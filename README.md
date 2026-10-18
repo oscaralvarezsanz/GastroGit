@@ -17,7 +17,8 @@ The master guide is [PROJECT_PLAN.md](PROJECT_PLAN.md). The original concept, in
 
 ## Prerequisites
 
-- JDK 21 (the Maven wrapper is included, so you don't need a separate Maven install)
+- JDK 21
+- Apache Maven (3.9+ recommended), installed locally and configured on your `PATH`
 - Docker (Docker Desktop on Windows/macOS), needed for the local DB and the Testcontainers integration tests
 - Flutter SDK (stable channel) for `app/`
 
@@ -29,10 +30,10 @@ docker compose -f infra/docker-compose.yml up -d
 
 # 2. Backend -> http://localhost:8080/actuator/health
 cd backend
-./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
+mvn spring-boot:run
 
 # (alternative: no compose, throw-away DB via Testcontainers)
-./mvnw spring-boot:test-run
+mvn spring-boot:test-run
 
 # 3. App
 cd ../app
@@ -43,9 +44,9 @@ flutter run -d chrome
 
 | Command | What it does |
 | --- | --- |
-| `./mvnw test` | Compile (with Error Prone) and run unit and ArchUnit tests. No Docker needed. |
-| `./mvnw verify` | Everything CI runs: tests, `*IT` integration tests (Testcontainers), Spotless check, JaCoCo report. |
-| `./mvnw spotless:apply` | Auto-format Java code (palantir-java-format). |
+| `mvn test` | Compile (with Error Prone) and run unit and ArchUnit tests. No Docker needed. |
+| `mvn verify` | Everything CI runs: tests, `*IT` integration tests (Testcontainers), Spotless check, JaCoCo report. |
+| `mvn spotless:apply` | Auto-format Java code (palantir-java-format). |
 
 Configuration comes from environment variables with local defaults: `GASTROGIT_DB_URL`, `GASTROGIT_DB_USER`, `GASTROGIT_DB_PASSWORD`.
 
