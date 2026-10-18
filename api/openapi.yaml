@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info:
+  title: GastroGit API
+  version: 0.0.1
+  description: |
+    API-first contract for GastroGit. This one spec generates the backend `Web*` DTOs and the Flutter client.
+    Endpoints are added feature by feature once their contract has been approved (gate G3, Phase 2).
+servers:
+  - url: http://localhost:8080
+    description: Local
+paths: {}
+components:
+  schemas: {}
