@@ -207,7 +207,7 @@ Features, in order (each one passes gates **G1 + G2** before coding):
   - Branches: create from commit, list, get, delete (not default).
   - Explore: basic search by name/owner.
   - Users: profile/handle, **delete account**.
-- Authentication & authorization with Spring Security (ADR-003): sign-up/sign-in, JWT access tokens, rotating refresh tokens, sign-out/revocation; ownership/visibility checks.
+- Authentication & authorization with Spring Security (ADR-003): sign-up/sign-in with username and password, JWT access tokens, rotating refresh tokens, sign-out/revocation; ownership/visibility checks.
 - Cross-cutting: Problem Details error model, cursor pagination, validation, rate limiting, CORS for web, request logging/tracing, OpenAPI docs UI.
 - Seed data: a few showcase recipes with history (Carbonara family) for demos and frontend development.
 - Integration tests with Testcontainers; contract tests against the OpenAPI spec.

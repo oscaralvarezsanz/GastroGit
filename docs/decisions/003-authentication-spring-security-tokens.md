@@ -13,7 +13,7 @@ The plan originally compared external identity providers (Keycloak, Firebase Aut
 
 The backend is its own authentication authority (module `identity`):
 
-- Credentials: email + password (hashed with a modern adaptive algorithm via Spring Security's `PasswordEncoder`).
+- Credentials: **username + password** (hashed with a modern adaptive algorithm via Spring Security's `PasswordEncoder`).
 - **Short-lived access token** (signed JWT, validated statelessly by Spring Security's resource-server support) sent as `Authorization: Bearer`.
 - **Long-lived refresh token**: opaque, stored server-side (hashed), **rotated on every use**, with reuse detection that revokes the whole token family, and revocable on sign-out and account deletion.
 - No external identity provider in the MVP.
@@ -34,5 +34,5 @@ Details to validate in Phase 2 (gates G1/G3 for `identity`):
 ## Consequences
 
 - We own password storage, token security and the account lifecycle. This needs careful security review (Phase 5).
-- **Store compliance:** if a third-party social login (Google, etc.) is ever added, **Sign in with Apple** becomes mandatory (Apple 4.8). With email/password only, it is not required.
+- **Store compliance:** if a third-party social login (Google, etc.) is ever added, **Sign in with Apple** becomes mandatory (Apple 4.8). With username/password only, it is not required.
 - Account deletion (Apple 5.1.1(v), Google Play) must revoke all refresh tokens.
