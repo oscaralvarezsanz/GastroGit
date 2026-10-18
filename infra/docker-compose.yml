@@ -1,0 +1,27 @@
+# Local development stack for GastroGit.
+#   docker compose -f infra/docker-compose.yml up -d
+# The backend's default datasource (application.yml) points at this database.
+name: gastrogit
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: gastrogit-postgres
+    environment:
+      POSTGRES_DB: gastrogit
+      POSTGRES_USER: gastrogit
+      POSTGRES_PASSWORD: gastrogit # local only, never reuse elsewhere
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gastrogit -d gastrogit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
