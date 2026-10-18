@@ -14,7 +14,6 @@ Thumbs.db
 
 # --- Java / Maven (backend) ---
 backend/target/
-backend/.mvn/wrapper/maven-wrapper.jar
 *.class
 *.log
 hs_err_pid*

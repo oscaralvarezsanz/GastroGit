@@ -43,6 +43,6 @@ The Definition of Done is in [PROJECT_PLAN.md §9](PROJECT_PLAN.md#9-definition-
 ## Code style
 
 - `.editorconfig` applies everywhere: LF line endings, UTF-8.
-- Java: `./mvnw spotless:apply` (palantir-java-format). Error Prone runs on every compile.
+- Java: `mvn spotless:apply` (palantir-java-format). Error Prone runs on every compile.
 - Dart: `dart format` and `flutter analyze` (strict).
 - Architecture rules are tests: see `backend/src/test/java/com/gastrogit/architecture`.

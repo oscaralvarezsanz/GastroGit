@@ -11,7 +11,7 @@
 - **Branching:** trunk-based. Short-lived `feat/…`, `fix/…` branches go through a PR and are **squash-merged** into `main`. Releases are tags.
 - **Commits:** Conventional Commits. The PR title is validated in CI (`pr-title.yml`).
 - **CI (GitHub Actions, `ci.yml`):**
-  - Backend: `./mvnw verify` runs Error Prone, unit and ArchUnit tests, Testcontainers integration tests, Spotless check and the JaCoCo report.
+  - Backend: `mvn verify` runs Error Prone, unit and ArchUnit tests, Testcontainers integration tests, Spotless check and the JaCoCo report.
   - App: `dart format` check, `flutter analyze`, `flutter test`, and a web release build.
   - Dependency review on PRs (fails on high-severity vulnerabilities). Dependabot runs weekly for Maven, pub and Actions, and monthly for Compose.
   - Path filters skip jobs that aren't affected on PRs. Everything runs on `main`.
