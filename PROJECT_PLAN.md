@@ -336,7 +336,7 @@ Considered from the MVP onwards, not at the end:
 | D1 | Frontend framework (Flutter recommended vs. React Native/Expo). | ✅ Flutter — [ADR-002](docs/decisions/002-frontend-stack-flutter.md) |
 | D2 | Identity provider (self-hosted Keycloak vs. managed). | ✅ No external IdP: Spring Security access + refresh tokens — [ADR-003](docs/decisions/003-authentication-spring-security-tokens.md) (details in P2) |
 | D3 | Domain model style: Java records vs. Lombok `@Value` (skill convention). | ✅ Lombok `@Value`/`@Builder` — [ADR-004](docs/decisions/004-domain-model-style-lombok.md) |
-| D4 | Ingredient identity: free text vs. curated catalogue (affects diff quality, search, i18n). | P1 gate |
+| D4 | Ingredient identity: free text vs. curated catalogue (affects diff quality, search, i18n). | ✅ Deterministic slug + display name — [ADR-007](docs/decisions/007-ingredients-identity-and-model.md) |
 | D5 | Fork storage: copy commits vs. share content-addressed commits. | P6 gate (keep schema open to both in P2) |
 | D6 | Step matching strategy for diff: stable IDs vs. similarity (Levenshtein/Jaro-Winkler) vs. hybrid. | Step IDs decided in P1; matching in P6 gate |
 | D7 | Final product name and brand. | P3 |

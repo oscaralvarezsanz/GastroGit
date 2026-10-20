@@ -13,3 +13,11 @@ Short records of architecture and domain decisions. Each approved gate (G1–G4)
 | [003](003-authentication-spring-security-tokens.md) | Authentication: Spring Security with access and refresh tokens | Accepted (details in Phase 2) |
 | [004](004-domain-model-style-lombok.md) | Domain model style: Lombok `@Value` / `@Builder` | Accepted |
 | [005](005-repository-and-delivery-conventions.md) | Monorepo, trunk-based development, CI | Accepted |
+| [006](006-quantities-and-units.md) | Quantities & Units domain model and behaviour | Accepted |
+| [007](007-ingredients-identity-and-model.md) | Ingredient identity and `RecipeIngredient` model | Accepted |
+| [008](008-cooking-steps-and-temperature.md) | Cooking Steps, `StepId`, and `Temperature` domain model | Accepted |
+| [009](009-recipe-snapshot-and-metadata.md) | `RecipeSnapshot`, `CookingMetadata`, and canonical SHA-256 hashing | Accepted |
+| [010](010-recipe-repository-domain-model.md) | `Recipe` (Repository) domain model and visibility rules | Accepted |
+| [011](011-commit-model-and-merkle-hashing.md) | `Commit` domain model and Merkle DAG SHA-256 hashing | Accepted |
+| [012](012-branch-model-and-fast-forward-rules.md) | `Branch` domain model, naming rules, and fast-forward semantics | Accepted |
+| [013](013-commit-graph-history-and-lca.md) | `CommitGraph`, history traversal, and in-memory LCA | Accepted |
