@@ -10,7 +10,7 @@ Short records of architecture and domain decisions. Each approved gate (G1–G4)
 | --- | --- | --- |
 | [001](001-hexagonal-modular-monolith.md) | Hexagonal modular monolith on Spring Boot 4 / Java 21 | Accepted |
 | [002](002-frontend-stack-flutter.md) | Frontend stack: Flutter | Accepted |
-| [003](003-authentication-spring-security-tokens.md) | Authentication: Spring Security with access and refresh tokens | Accepted (details in Phase 2) |
+| [003](003-authentication-spring-security-tokens.md) | Authentication: Spring Security with access and refresh tokens | Accepted (completed by [ADR-014](014-identity-auth-and-account-deletion.md)) |
 | [004](004-domain-model-style-lombok.md) | Domain model style: Lombok `@Value` / `@Builder` | Accepted |
 | [005](005-repository-and-delivery-conventions.md) | Monorepo, trunk-based development, CI | Accepted |
 | [006](006-quantities-and-units.md) | Quantities & Units domain model and behaviour | Accepted |
@@ -21,3 +21,6 @@ Short records of architecture and domain decisions. Each approved gate (G1–G4)
 | [011](011-commit-model-and-merkle-hashing.md) | `Commit` domain model and Merkle DAG SHA-256 hashing | Accepted |
 | [012](012-branch-model-and-fast-forward-rules.md) | `Branch` domain model, naming rules, and fast-forward semantics | Accepted |
 | [013](013-commit-graph-history-and-lca.md) | `CommitGraph`, history traversal, and in-memory LCA | Accepted |
+| [014](014-identity-auth-and-account-deletion.md) | Identity domain model, password hashing, token lifecycle, and account deletion | Accepted |
+| [015](015-persistence-schema-ltree-and-cas.md) | PostgreSQL persistence schema, `ltree` path materialisation, and content-addressed commit reuse | Accepted |
+| [016](016-rest-api-contract-and-error-handling.md) | REST API contract, atomic recipe creation, cursor pagination, and RFC 9457 Problem Details | Accepted |
