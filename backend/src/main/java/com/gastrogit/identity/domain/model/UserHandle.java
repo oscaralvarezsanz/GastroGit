@@ -17,9 +17,25 @@ public class UserHandle {
     public static final Pattern HANDLE_PATTERN = Pattern.compile("^[a-z0-9]+(-[a-z0-9]+)*$");
 
     public static final Set<String> RESERVED_HANDLES = Set.of(
-            "admin", "api", "auth", "explore", "health", "login", "logout", "me", "null",
-            "profile", "recipes", "register", "root", "search", "settings", "signup",
-            "system", "undefined", "users");
+            "admin",
+            "api",
+            "auth",
+            "explore",
+            "health",
+            "login",
+            "logout",
+            "me",
+            "null",
+            "profile",
+            "recipes",
+            "register",
+            "root",
+            "search",
+            "settings",
+            "signup",
+            "system",
+            "undefined",
+            "users");
 
     String value;
 

@@ -25,13 +25,7 @@ public class User {
     String passwordHash;
     Instant createdAt;
 
-    public User(
-            UUID id,
-            UserHandle handle,
-            String displayName,
-            String email,
-            String passwordHash,
-            Instant createdAt) {
+    public User(UUID id, UserHandle handle, String displayName, String email, String passwordHash, Instant createdAt) {
         if (id == null) {
             throw new InvalidUserException("User id must not be null");
         }
@@ -51,7 +45,8 @@ public class User {
         } else {
             resolvedDisplayName = WHITESPACE.matcher(displayName.trim()).replaceAll(" ");
             if (resolvedDisplayName.length() > MAX_DISPLAY_NAME_LENGTH) {
-                throw new InvalidUserException("Display name must not exceed " + MAX_DISPLAY_NAME_LENGTH + " characters");
+                throw new InvalidUserException(
+                        "Display name must not exceed " + MAX_DISPLAY_NAME_LENGTH + " characters");
             }
         }
 
