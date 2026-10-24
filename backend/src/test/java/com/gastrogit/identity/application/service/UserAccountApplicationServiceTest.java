@@ -31,7 +31,6 @@ class UserAccountApplicationServiceTest {
     private static final UUID USER_ID_1 = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID USER_ID_2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
     private static final UserHandle HANDLE_1 = UserHandle.of("oscar");
-    private static final UserHandle HANDLE_2 = UserHandle.of("luigi");
 
     @Mock
     private UserRepository userRepository;
