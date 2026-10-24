@@ -45,7 +45,8 @@ public class RefreshToken {
             throw new InvalidUserException("RefreshToken familyId must not be null");
         }
         if (tokenHash == null || !TOKEN_HASH_PATTERN.matcher(tokenHash).matches()) {
-            throw new InvalidUserException("RefreshToken tokenHash must be a 64-character lowercase hex SHA-256 digest");
+            throw new InvalidUserException(
+                    "RefreshToken tokenHash must be a 64-character lowercase hex SHA-256 digest");
         }
         if (createdAt == null) {
             throw new InvalidUserException("RefreshToken createdAt must not be null");
@@ -82,7 +83,10 @@ public class RefreshToken {
         if (now == null) {
             throw new InvalidUserException("Instant 'now' must not be null when revoking");
         }
-        return this.toBuilder().revokedAt(now).replacedByTokenId(replacedByTokenId).build();
+        return this.toBuilder()
+                .revokedAt(now)
+                .replacedByTokenId(replacedByTokenId)
+                .build();
     }
 
     public static String hashRawToken(String rawToken) {
