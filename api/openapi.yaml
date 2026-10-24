@@ -1,13 +1,1556 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
   title: GastroGit API
   version: 0.0.1
   description: |
-    API-first contract for GastroGit. This one spec generates the backend `Web*` DTOs and the Flutter client.
-    Endpoints are added feature by feature once their contract has been approved (gate G3, Phase 2).
+    API-first contract for GastroGit. This specification generates the backend `Web*` DTOs,
+    Spring MVC controller interfaces, and the Flutter client.
 servers:
   - url: http://localhost:8080
-    description: Local
-paths: {}
+    description: Local development server
+
+paths:
+  # ============================================================================
+  # Auth & Users (IdentityApi)
+  # ============================================================================
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Identity
+      summary: Register a new user
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: Handle or email already in use
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Identity
+      summary: Sign in with credentials
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Signed in successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Invalid handle or password
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/auth/refresh:
+    post:
+      tags:
+        - Identity
+      summary: Refresh access token using rotating refresh token
+      operationId: refreshAccessToken
+      parameters:
+        - in: cookie
+          name: gastrogit_refresh_token
+          required: false
+          schema:
+            type: string
+          description: Optional refresh token provided as an HTTP-only cookie
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New access token and rotated refresh token issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Missing or malformed refresh token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Expired, invalid, or compromised refresh token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Identity
+      summary: Revoke refresh token and log out
+      operationId: logout
+      parameters:
+        - in: cookie
+          name: gastrogit_refresh_token
+          required: false
+          schema:
+            type: string
+          description: Optional refresh token provided as an HTTP-only cookie
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Refresh token revoked successfully
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/users/me:
+    get:
+      tags:
+        - Identity
+      summary: Get current authenticated user profile
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Authenticated user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    delete:
+      tags:
+        - Identity
+      summary: Delete authenticated user account and all personal data
+      operationId: deleteCurrentUser
+      responses:
+        '204':
+          description: Account deleted successfully
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/users/{handle}:
+    get:
+      tags:
+        - Identity
+      summary: Get public user profile by handle
+      operationId: getUserByHandle
+      parameters:
+        - in: path
+          name: handle
+          required: true
+          schema:
+            type: string
+          description: Chef handle
+      responses:
+        '200':
+          description: Public user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicUserProfileResponse'
+        '404':
+          description: User not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  # ============================================================================
+  # Recipes (RecipesApi)
+  # ============================================================================
+  /api/v1/recipes:
+    post:
+      tags:
+        - Recipes
+      summary: Create a recipe atomically with initial root commit and main branch
+      operationId: createRecipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRecipeRequest'
+      responses:
+        '201':
+          description: Recipe created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDetailResponse'
+        '400':
+          description: Validation error in recipe metadata or snapshot
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: Recipe with the same slug already exists for user
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    get:
+      tags:
+        - Recipes
+      summary: List authenticated user recipes (public and private)
+      operationId: listMyRecipes
+      parameters:
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+          description: Opaque pagination cursor
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Page size
+      responses:
+        '200':
+          description: Paginated list of recipes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePageResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/users/{ownerHandle}/recipes:
+    get:
+      tags:
+        - Recipes
+      summary: List recipes of a given user
+      operationId: listUserRecipes
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+          description: Opaque pagination cursor
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Page size
+      responses:
+        '200':
+          description: Paginated list of chef's recipes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePageResponse'
+        '404':
+          description: User not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}:
+    get:
+      tags:
+        - Recipes
+      summary: Get recipe details by chef handle and slug
+      operationId: getRecipe
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+      responses:
+        '200':
+          description: Recipe details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDetailResponse'
+        '403':
+          description: Access denied (e.g. private recipe of another user)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe or user not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    delete:
+      tags:
+        - Recipes
+      summary: Delete a recipe (owner only)
+      operationId: deleteRecipe
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+      responses:
+        '204':
+          description: Recipe deleted successfully
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (must be owner)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}/visibility:
+    patch:
+      tags:
+        - Recipes
+      summary: Update recipe visibility (PUBLIC / PRIVATE)
+      operationId: updateRecipeVisibility
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVisibilityRequest'
+      responses:
+        '200':
+          description: Recipe visibility updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDetailResponse'
+        '400':
+          description: Invalid visibility parameter
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (must be owner)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  # ============================================================================
+  # Commits & History (CommitsApi)
+  # ============================================================================
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}/commits:
+    post:
+      tags:
+        - Commits
+      summary: Create a new commit on a branch
+      description: |
+        Accepts the target branch name in the request body to avoid URL path encoding
+        ambiguities with hierarchical branch names (e.g. `exp/more-pepper`).
+      operationId: createCommit
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommitRequest'
+      responses:
+        '201':
+          description: Commit created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommitDetailResponse'
+        '400':
+          description: Invalid commit snapshot, identical snapshot, or validation failure
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (owner only)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe or branch not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: Non-fast-forward / CAS update conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits:
+    post:
+      tags:
+        - Commits
+      summary: Create a new commit on the named branch
+      operationId: createCommitOnBranch
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+        - in: path
+          name: branchName
+          required: true
+          schema:
+            type: string
+          description: Target branch name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommitRequest'
+      responses:
+        '201':
+          description: Commit created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommitDetailResponse'
+        '400':
+          description: Invalid commit snapshot, identical snapshot, or validation failure
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (owner only)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe or branch not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: Non-fast-forward / CAS update conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}/commits/{commitRef}:
+    get:
+      tags:
+        - Commits
+      summary: Get commit details by 64-char hash or UUID
+      operationId: getCommit
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+        - in: path
+          name: commitRef
+          required: true
+          schema:
+            type: string
+          description: Commit hash (64 hex characters) or UUID
+      responses:
+        '200':
+          description: Commit details and snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommitDetailResponse'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Commit or recipe not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}/history:
+    get:
+      tags:
+        - Commits
+      summary: Get recipe commit history and branches
+      operationId: getRecipeHistory
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+        - in: query
+          name: branch
+          required: false
+          schema:
+            type: string
+          description: Branch to traverse (defaults to recipe default branch)
+        - in: query
+          name: firstParentOnly
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: Whether to restrict traversal to first parents
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+          description: Opaque pagination cursor
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Page size
+      responses:
+        '200':
+          description: Commit history DAG and branch pointers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommitHistoryResponse'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe or branch not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  # ============================================================================
+  # Branches (BranchesApi)
+  # ============================================================================
+  /api/v1/recipes/{ownerHandle}/{recipeSlug}/branches:
+    post:
+      tags:
+        - Branches
+      summary: Create a new branch pointing to an existing commit
+      operationId: createBranch
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBranchRequest'
+      responses:
+        '201':
+          description: Branch created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BranchResponse'
+        '400':
+          description: Invalid branch name
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (must be owner)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe or commit not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: Branch with this name already exists
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    get:
+      tags:
+        - Branches
+      summary: List all branches of a recipe
+      operationId: listBranches
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+      responses:
+        '200':
+          description: List of branches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BranchResponse'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    delete:
+      tags:
+        - Branches
+      summary: Delete a branch
+      description: Branch name is passed as query parameter to safely support slashes (e.g. `exp/more-pepper`).
+      operationId: deleteBranch
+      parameters:
+        - in: path
+          name: ownerHandle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef
+        - in: path
+          name: recipeSlug
+          required: true
+          schema:
+            type: string
+          description: Recipe URL slug
+        - in: query
+          name: name
+          required: true
+          schema:
+            type: string
+          description: Name of the branch to delete
+      responses:
+        '204':
+          description: Branch deleted successfully
+        '400':
+          description: Cannot delete default branch
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (must be owner)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Recipe or branch not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  # ============================================================================
+  # Discovery / Explore (ExploreApi)
+  # ============================================================================
+  /api/v1/explore/recipes:
+    get:
+      tags:
+        - Explore
+      summary: Explore public recipes
+      operationId: exploreRecipes
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema:
+            type: string
+          description: Optional search query matching recipe name, slug, or chef handle
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+          description: Opaque pagination cursor
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Page size
+      responses:
+        '200':
+          description: Paginated public recipes matching query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePageResponse'
+
+# ============================================================================
+# Schemas
+# ============================================================================
 components:
-  schemas: {}
+  schemas:
+    # --------------------------------------------------------------------------
+    # Error contract (RFC 9457 Problem Details)
+    # --------------------------------------------------------------------------
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+        - errorCode
+        - timestamp
+      properties:
+        type:
+          type: string
+          format: uri
+          description: RFC 9457 URI reference identifying problem type
+          example: about:blank
+        title:
+          type: string
+          description: Short, human-readable summary of problem
+          example: Bad Request
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence
+          example: Invalid user handle format
+        instance:
+          type: string
+          description: URI reference identifying specific occurrence
+          example: /api/v1/auth/register
+        errorCode:
+          type: string
+          description: Stable machine-readable error code
+          example: VALIDATION_ERROR
+        timestamp:
+          type: string
+          format: date-time
+          description: Time error occurred
+        fieldErrors:
+          type: array
+          description: Field-level validation failures
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: handle
+        message:
+          type: string
+          example: User handle must be between 3 and 30 characters
+
+    # --------------------------------------------------------------------------
+    # Identity Models
+    # --------------------------------------------------------------------------
+    RegisterRequest:
+      type: object
+      required:
+        - handle
+        - password
+      properties:
+        handle:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          example: oscar
+        displayName:
+          type: string
+          maxLength: 80
+          example: Oscar
+        email:
+          type: string
+          format: email
+          example: oscar@example.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          format: password
+          example: securePassword123!
+
+    LoginRequest:
+      type: object
+      required:
+        - handle
+        - password
+      properties:
+        handle:
+          type: string
+          example: oscar
+        password:
+          type: string
+          format: password
+          example: securePassword123!
+
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          description: Refresh token string (optional if sent via HTTP-only cookie)
+          example: rtk_abc123...
+
+    UserProfileResponse:
+      type: object
+      required:
+        - id
+        - handle
+        - displayName
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+          example: oscar
+        displayName:
+          type: string
+          example: Oscar
+        email:
+          type: string
+          format: email
+          example: oscar@example.com
+        createdAt:
+          type: string
+          format: date-time
+
+    PublicUserProfileResponse:
+      type: object
+      required:
+        - id
+        - handle
+        - displayName
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+          example: oscar
+        displayName:
+          type: string
+          example: Oscar
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required:
+        - user
+        - accessToken
+        - expiresIn
+      properties:
+        user:
+          $ref: '#/components/schemas/UserProfileResponse'
+        accessToken:
+          type: string
+          description: Short-lived JWT bearer token
+        expiresIn:
+          type: integer
+          description: Token lifespan in seconds
+          example: 900
+        refreshToken:
+          type: string
+          description: Rotating refresh token (when not set in HTTP-only cookie)
+
+    # --------------------------------------------------------------------------
+    # Kitchen Models (Snapshot)
+    # --------------------------------------------------------------------------
+    RecipeVisibility:
+      type: string
+      enum:
+        - PUBLIC
+        - PRIVATE
+
+    Difficulty:
+      type: string
+      enum:
+        - EASY
+        - MEDIUM
+        - HARD
+
+    TemperatureUnit:
+      type: string
+      enum:
+        - C
+        - F
+
+    Temperature:
+      type: object
+      required:
+        - degrees
+        - unit
+      properties:
+        degrees:
+          type: integer
+          example: 180
+        unit:
+          $ref: '#/components/schemas/TemperatureUnit'
+
+    Quantity:
+      type: object
+      required:
+        - unit
+      properties:
+        amount:
+          type: number
+          nullable: true
+          example: 200
+        unit:
+          type: string
+          example: g
+
+    RecipeIngredient:
+      type: object
+      required:
+        - name
+        - quantity
+      properties:
+        slug:
+          type: string
+          example: guanciale
+        name:
+          type: string
+          maxLength: 100
+          example: Guanciale
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        preparation:
+          type: string
+          maxLength: 200
+          nullable: true
+          example: cut into strips
+        optional:
+          type: boolean
+          default: false
+        anchor:
+          type: boolean
+          default: false
+
+    CookingStep:
+      type: object
+      required:
+        - id
+        - stepNumber
+        - instruction
+      properties:
+        id:
+          type: string
+          example: step-1
+        stepNumber:
+          type: integer
+          minimum: 1
+          example: 1
+        instruction:
+          type: string
+          maxLength: 2000
+          example: Brown the guanciale gently in a pan over medium heat.
+        durationSeconds:
+          type: integer
+          minimum: 1
+          maximum: 604800
+          nullable: true
+          example: 600
+        temperature:
+          $ref: '#/components/schemas/Temperature'
+
+    CookingMetadata:
+      type: object
+      required:
+        - servings
+        - prepTimeMinutes
+        - cookTimeMinutes
+        - difficulty
+      properties:
+        servings:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 4
+        prepTimeMinutes:
+          type: integer
+          minimum: 0
+          maximum: 10080
+          example: 15
+        cookTimeMinutes:
+          type: integer
+          minimum: 0
+          maximum: 10080
+          example: 20
+        difficulty:
+          $ref: '#/components/schemas/Difficulty'
+        notes:
+          type: string
+          maxLength: 1000
+          nullable: true
+          example: Traditional Roman recipe without cream.
+
+    RecipeSnapshot:
+      type: object
+      required:
+        - ingredients
+        - steps
+        - metadata
+      properties:
+        ingredients:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RecipeIngredient'
+        steps:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CookingStep'
+        metadata:
+          $ref: '#/components/schemas/CookingMetadata'
+
+    # --------------------------------------------------------------------------
+    # Versioning & API DTOs
+    # --------------------------------------------------------------------------
+    CreateRecipeRequest:
+      type: object
+      required:
+        - name
+        - visibility
+        - initialSnapshot
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          example: Carbonara Clásica
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          example: Auténtica pasta carbonara romana.
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+        initialCommitMessage:
+          type: string
+          maxLength: 500
+          default: Initial recipe
+          example: Initial recipe
+        initialSnapshot:
+          $ref: '#/components/schemas/RecipeSnapshot'
+
+    UpdateVisibilityRequest:
+      type: object
+      required:
+        - visibility
+      properties:
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+
+    BranchResponse:
+      type: object
+      required:
+        - id
+        - recipeId
+        - name
+        - headCommitId
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        recipeId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: main
+        headCommitId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateBranchRequest:
+      type: object
+      required:
+        - name
+        - sourceCommitId
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: '^[a-zA-Z0-9._-]+(/[a-zA-Z0-9._-]+)*$'
+          example: exp/more-pepper
+        sourceCommitId:
+          type: string
+          format: uuid
+
+    CreateCommitRequest:
+      type: object
+      required:
+        - expectedHeadCommitId
+        - message
+        - snapshot
+      properties:
+        branchName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Target branch name (required if not passed in request URL path)
+          example: main
+        expectedHeadCommitId:
+          type: string
+          format: uuid
+          description: Current head commit ID of the branch for CAS / fast-forward check
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: Add extra black pepper
+        snapshot:
+          $ref: '#/components/schemas/RecipeSnapshot'
+
+    CommitSummaryResponse:
+      type: object
+      required:
+        - id
+        - recipeId
+        - authorId
+        - commitHash
+        - message
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        recipeId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+        mergeParentId:
+          type: string
+          format: uuid
+          nullable: true
+        commitHash:
+          type: string
+          minLength: 64
+          maxLength: 64
+          example: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        message:
+          type: string
+          example: Initial recipe
+        createdAt:
+          type: string
+          format: date-time
+
+    CommitDetailResponse:
+      type: object
+      required:
+        - id
+        - recipeId
+        - authorId
+        - commitHash
+        - message
+        - snapshot
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        recipeId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+        mergeParentId:
+          type: string
+          format: uuid
+          nullable: true
+        commitHash:
+          type: string
+          minLength: 64
+          maxLength: 64
+        message:
+          type: string
+          example: Initial recipe
+        snapshot:
+          $ref: '#/components/schemas/RecipeSnapshot'
+        createdAt:
+          type: string
+          format: date-time
+
+    RecipeSummaryResponse:
+      type: object
+      required:
+        - id
+        - ownerId
+        - ownerHandle
+        - name
+        - slug
+        - visibility
+        - defaultBranchId
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerId:
+          type: string
+          format: uuid
+        ownerHandle:
+          type: string
+          example: oscar
+        name:
+          type: string
+          example: Carbonara Clásica
+        slug:
+          type: string
+          example: carbonara-clasica
+        description:
+          type: string
+          nullable: true
+          example: Auténtica pasta carbonara romana.
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+        defaultBranchId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    RecipeDetailResponse:
+      type: object
+      required:
+        - id
+        - ownerId
+        - ownerHandle
+        - name
+        - slug
+        - visibility
+        - defaultBranchId
+        - defaultBranchName
+        - headCommit
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerId:
+          type: string
+          format: uuid
+        ownerHandle:
+          type: string
+          example: oscar
+        name:
+          type: string
+          example: Carbonara Clásica
+        slug:
+          type: string
+          example: carbonara-clasica
+        description:
+          type: string
+          nullable: true
+          example: Auténtica pasta carbonara romana.
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+        defaultBranchId:
+          type: string
+          format: uuid
+        defaultBranchName:
+          type: string
+          example: main
+        headCommit:
+          $ref: '#/components/schemas/CommitSummaryResponse'
+        createdAt:
+          type: string
+          format: date-time
+
+    RecipePageResponse:
+      type: object
+      required:
+        - items
+        - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeSummaryResponse'
+        nextCursor:
+          type: string
+          nullable: true
+          description: Base64URL encoded cursor for fetching next page
+          example: eyJjcmVhdGVkQXQiOiIyMDI2...
+        hasMore:
+          type: boolean
+          description: Whether more items exist after this page
+          example: false
+
+    CommitHistoryResponse:
+      type: object
+      required:
+        - commits
+        - branches
+        - hasMore
+      properties:
+        commits:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommitSummaryResponse'
+        branches:
+          type: array
+          items:
+            $ref: '#/components/schemas/BranchResponse'
+        nextCursor:
+          type: string
+          nullable: true
+          example: eyJvZmZzZXQiOjIwfQ==
+        hasMore:
+          type: boolean
+          example: false
