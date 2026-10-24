@@ -44,11 +44,11 @@ public class UserHandle {
             throw new InvalidUserException("User handle must not be null or blank");
         }
         String normalized = value.trim().toLowerCase(Locale.ROOT);
-        if (normalized.length() < MIN_LENGTH || normalized.length() > MAX_LENGTH) {
-            throw new InvalidUserException("User handle must be between 3 and 30 characters");
-        }
         if (RESERVED_HANDLES.contains(normalized)) {
             throw new InvalidUserException("User handle is reserved: " + normalized);
+        }
+        if (normalized.length() < MIN_LENGTH || normalized.length() > MAX_LENGTH) {
+            throw new InvalidUserException("User handle must be between 3 and 30 characters");
         }
         if (!HANDLE_PATTERN.matcher(normalized).matches()) {
             throw new InvalidUserException("Invalid user handle format: " + value);
