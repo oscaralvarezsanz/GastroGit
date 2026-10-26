@@ -14,11 +14,16 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class CommitPersistenceAdapter implements CommitRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(CommitPersistenceAdapter.class);
 
     private final JdbcClient jdbc;
     private final RecipeSnapshotJsonCodec jsonCodec;
@@ -33,21 +38,31 @@ public class CommitPersistenceAdapter implements CommitRepository {
         String treePath = LtreePathHelper.toLabel(rootCommit.getId());
         String snapshotJson = jsonCodec.toJson(rootCommit.getSnapshot());
 
-        jdbc.sql("""
-                INSERT INTO commits (id, repo_id, author_id, parent_id, merge_parent_id, commit_hash, message, tree_path, snapshot, created_at)
-                VALUES (:id, :repoId, :authorId, NULL, NULL, :commitHash, :message, :treePath::ltree, :snapshot::jsonb, :createdAt)
-                """)
-                .param("id", rootCommit.getId())
-                .param("repoId", rootCommit.getRecipeId())
-                .param("authorId", rootCommit.getAuthorId())
-                .param("commitHash", rootCommit.getHash().getValue())
-                .param("message", rootCommit.getMessage())
-                .param("treePath", treePath)
-                .param("snapshot", snapshotJson)
-                .param("createdAt", OffsetDateTime.ofInstant(rootCommit.getCreatedAt(), ZoneOffset.UTC))
-                .update();
+        try {
+            jdbc.sql("""
+                    INSERT INTO commits (id, repo_id, author_id, parent_id, merge_parent_id, commit_hash, message, tree_path, snapshot, created_at)
+                    VALUES (:id, :repoId, :authorId, NULL, NULL, :commitHash, :message, :treePath::ltree, :snapshot::jsonb, :createdAt)
+                    """)
+                    .param("id", rootCommit.getId())
+                    .param("repoId", rootCommit.getRecipeId())
+                    .param("authorId", rootCommit.getAuthorId())
+                    .param("commitHash", rootCommit.getHash().getValue())
+                    .param("message", rootCommit.getMessage())
+                    .param("treePath", treePath)
+                    .param("snapshot", snapshotJson)
+                    .param("createdAt", OffsetDateTime.ofInstant(rootCommit.getCreatedAt(), ZoneOffset.UTC))
+                    .update();
 
-        return rootCommit;
+            return rootCommit;
+        } catch (DataIntegrityViolationException ex) {
+            log.error(
+                    "Failed to save root commit due to data integrity violation (commitId={}, recipeId={}, hash='{}')",
+                    rootCommit.getId(),
+                    rootCommit.getRecipeId(),
+                    rootCommit.getHash().getValue(),
+                    ex);
+            throw ex;
+        }
     }
 
     @Override
@@ -58,28 +73,46 @@ public class CommitPersistenceAdapter implements CommitRepository {
                 .param("repoId", childCommit.getRecipeId())
                 .query(String.class)
                 .optional()
-                .orElseThrow(
-                        () -> new CommitNotFoundException("Parent commit " + childCommit.getParentId() + " not found"));
+                .orElseThrow(() -> {
+                    log.error(
+                            "Parent commit {} not found in recipe {} when saving child commit {}",
+                            childCommit.getParentId(),
+                            childCommit.getRecipeId(),
+                            childCommit.getId());
+                    return new CommitNotFoundException(
+                            "Parent commit " + childCommit.getParentId() + " not found");
+                });
 
         String childTreePath = LtreePathHelper.childPath(parentTreePath, childCommit.getId());
         String snapshotJson = jsonCodec.toJson(childCommit.getSnapshot());
 
-        jdbc.sql("""
-                INSERT INTO commits (id, repo_id, author_id, parent_id, merge_parent_id, commit_hash, message, tree_path, snapshot, created_at)
-                VALUES (:id, :repoId, :authorId, :parentId, NULL, :commitHash, :message, :treePath::ltree, :snapshot::jsonb, :createdAt)
-                """)
-                .param("id", childCommit.getId())
-                .param("repoId", childCommit.getRecipeId())
-                .param("authorId", childCommit.getAuthorId())
-                .param("parentId", childCommit.getParentId())
-                .param("commitHash", childCommit.getHash().getValue())
-                .param("message", childCommit.getMessage())
-                .param("treePath", childTreePath)
-                .param("snapshot", snapshotJson)
-                .param("createdAt", OffsetDateTime.ofInstant(childCommit.getCreatedAt(), ZoneOffset.UTC))
-                .update();
+        try {
+            jdbc.sql("""
+                    INSERT INTO commits (id, repo_id, author_id, parent_id, merge_parent_id, commit_hash, message, tree_path, snapshot, created_at)
+                    VALUES (:id, :repoId, :authorId, :parentId, NULL, :commitHash, :message, :treePath::ltree, :snapshot::jsonb, :createdAt)
+                    """)
+                    .param("id", childCommit.getId())
+                    .param("repoId", childCommit.getRecipeId())
+                    .param("authorId", childCommit.getAuthorId())
+                    .param("parentId", childCommit.getParentId())
+                    .param("commitHash", childCommit.getHash().getValue())
+                    .param("message", childCommit.getMessage())
+                    .param("treePath", childTreePath)
+                    .param("snapshot", snapshotJson)
+                    .param("createdAt", OffsetDateTime.ofInstant(childCommit.getCreatedAt(), ZoneOffset.UTC))
+                    .update();
 
-        return childCommit;
+            return childCommit;
+        } catch (DataIntegrityViolationException ex) {
+            log.error(
+                    "Failed to save child commit due to data integrity violation (commitId={}, recipeId={}, parentId={}, hash='{}')",
+                    childCommit.getId(),
+                    childCommit.getRecipeId(),
+                    childCommit.getParentId(),
+                    childCommit.getHash().getValue(),
+                    ex);
+            throw ex;
+        }
     }
 
     @Override
@@ -90,29 +123,48 @@ public class CommitPersistenceAdapter implements CommitRepository {
                 .param("repoId", mergeCommit.getRecipeId())
                 .query(String.class)
                 .optional()
-                .orElseThrow(
-                        () -> new CommitNotFoundException("Parent commit " + mergeCommit.getParentId() + " not found"));
+                .orElseThrow(() -> {
+                    log.error(
+                            "Parent commit {} not found in recipe {} when saving merge commit {}",
+                            mergeCommit.getParentId(),
+                            mergeCommit.getRecipeId(),
+                            mergeCommit.getId());
+                    return new CommitNotFoundException(
+                            "Parent commit " + mergeCommit.getParentId() + " not found");
+                });
 
         String childTreePath = LtreePathHelper.childPath(parentTreePath, mergeCommit.getId());
         String snapshotJson = jsonCodec.toJson(mergeCommit.getSnapshot());
 
-        jdbc.sql("""
-                INSERT INTO commits (id, repo_id, author_id, parent_id, merge_parent_id, commit_hash, message, tree_path, snapshot, created_at)
-                VALUES (:id, :repoId, :authorId, :parentId, :mergeParentId, :commitHash, :message, :treePath::ltree, :snapshot::jsonb, :createdAt)
-                """)
-                .param("id", mergeCommit.getId())
-                .param("repoId", mergeCommit.getRecipeId())
-                .param("authorId", mergeCommit.getAuthorId())
-                .param("parentId", mergeCommit.getParentId())
-                .param("mergeParentId", mergeCommit.getMergeParentId())
-                .param("commitHash", mergeCommit.getHash().getValue())
-                .param("message", mergeCommit.getMessage())
-                .param("treePath", childTreePath)
-                .param("snapshot", snapshotJson)
-                .param("createdAt", OffsetDateTime.ofInstant(mergeCommit.getCreatedAt(), ZoneOffset.UTC))
-                .update();
+        try {
+            jdbc.sql("""
+                    INSERT INTO commits (id, repo_id, author_id, parent_id, merge_parent_id, commit_hash, message, tree_path, snapshot, created_at)
+                    VALUES (:id, :repoId, :authorId, :parentId, :mergeParentId, :commitHash, :message, :treePath::ltree, :snapshot::jsonb, :createdAt)
+                    """)
+                    .param("id", mergeCommit.getId())
+                    .param("repoId", mergeCommit.getRecipeId())
+                    .param("authorId", mergeCommit.getAuthorId())
+                    .param("parentId", mergeCommit.getParentId())
+                    .param("mergeParentId", mergeCommit.getMergeParentId())
+                    .param("commitHash", mergeCommit.getHash().getValue())
+                    .param("message", mergeCommit.getMessage())
+                    .param("treePath", childTreePath)
+                    .param("snapshot", snapshotJson)
+                    .param("createdAt", OffsetDateTime.ofInstant(mergeCommit.getCreatedAt(), ZoneOffset.UTC))
+                    .update();
 
-        return mergeCommit;
+            return mergeCommit;
+        } catch (DataIntegrityViolationException ex) {
+            log.error(
+                    "Failed to save merge commit due to data integrity violation (commitId={}, recipeId={}, parentId={}, mergeParentId={}, hash='{}')",
+                    mergeCommit.getId(),
+                    mergeCommit.getRecipeId(),
+                    mergeCommit.getParentId(),
+                    mergeCommit.getMergeParentId(),
+                    mergeCommit.getHash().getValue(),
+                    ex);
+            throw ex;
+        }
     }
 
     @Override

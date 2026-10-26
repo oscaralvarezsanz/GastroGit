@@ -9,12 +9,16 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class PostgresRecipeRepository implements RecipeRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(PostgresRecipeRepository.class);
 
     private final RecipeSpringDataRepository repository;
 
@@ -32,11 +36,23 @@ public class PostgresRecipeRepository implements RecipeRepository {
             String msg = ex.getMessage();
             if (msg != null
                     && (msg.contains("uq_repositories_owner_slug") || msg.contains("repositories_owner_id_slug_key"))) {
+                log.warn(
+                        "Failed to save recipe: duplicate slug '{}' for owner {} (recipeId={})",
+                        recipe.getSlug().getValue(),
+                        recipe.getOwnerId(),
+                        recipe.getId(),
+                        ex);
                 throw new DuplicateRecipeException(
                         "Recipe with slug '" + recipe.getSlug().getValue() + "' already exists for owner "
                                 + recipe.getOwnerId(),
                         ex);
             }
+            log.error(
+                    "Failed to save recipe due to data integrity violation (recipeId={}, ownerId={}, slug='{}')",
+                    recipe.getId(),
+                    recipe.getOwnerId(),
+                    recipe.getSlug().getValue(),
+                    ex);
             throw ex;
         }
     }
@@ -76,7 +92,12 @@ public class PostgresRecipeRepository implements RecipeRepository {
 
     @Override
     public void deleteById(UUID id) {
-        repository.deleteById(id);
+        try {
+            repository.deleteById(id);
+        } catch (Exception ex) {
+            log.error("Failed to delete recipe with id {}", id, ex);
+            throw ex;
+        }
     }
 
     private Recipe toDomain(RecipeJpaEntity entity) {

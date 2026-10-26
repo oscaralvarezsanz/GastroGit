@@ -13,12 +13,16 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class BranchPersistenceAdapter implements BranchRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(BranchPersistenceAdapter.class);
 
     private final JdbcClient jdbc;
 
@@ -43,11 +47,23 @@ public class BranchPersistenceAdapter implements BranchRepository {
         } catch (DataIntegrityViolationException ex) {
             String msg = ex.getMessage();
             if (msg != null && (msg.contains("uq_branches_repo_name") || msg.contains("branches_repo_id_name_key"))) {
+                log.warn(
+                        "Failed to save branch: duplicate name '{}' in recipe {} (branchId={})",
+                        branch.getName().getValue(),
+                        branch.getRecipeId(),
+                        branch.getId(),
+                        ex);
                 throw new DuplicateBranchException(
                         "Branch with name '" + branch.getName().getValue() + "' already exists in recipe "
                                 + branch.getRecipeId(),
                         ex);
             }
+            log.error(
+                    "Failed to save branch due to data integrity violation (branchId={}, recipeId={}, name='{}')",
+                    branch.getId(),
+                    branch.getRecipeId(),
+                    branch.getName().getValue(),
+                    ex);
             throw ex;
         }
     }
@@ -97,6 +113,12 @@ public class BranchPersistenceAdapter implements BranchRepository {
                 .update();
 
         if (rows == 0) {
+            log.warn(
+                    "Branch head CAS update failed: head has moved (branchId={}, recipeId={}, expectedHeadCommitId={}, newHeadCommitId={})",
+                    branch.getId(),
+                    branch.getRecipeId(),
+                    expectedHeadCommitId,
+                    newHeadCommitId);
             throw new NonFastForwardException("Branch head has moved: expected " + expectedHeadCommitId
                     + " but current head does not match on branch " + branch.getId());
         }
@@ -106,7 +128,12 @@ public class BranchPersistenceAdapter implements BranchRepository {
 
     @Override
     public void deleteById(UUID id) {
-        jdbc.sql("DELETE FROM branches WHERE id = :id").param("id", id).update();
+        try {
+            jdbc.sql("DELETE FROM branches WHERE id = :id").param("id", id).update();
+        } catch (Exception ex) {
+            log.error("Failed to delete branch with id {}", id, ex);
+            throw ex;
+        }
     }
 
     private Branch mapBranch(ResultSet rs, int rowNum) throws SQLException {
