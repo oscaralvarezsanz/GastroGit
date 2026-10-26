@@ -5,11 +5,15 @@ import com.gastrogit.identity.domain.model.RefreshToken;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class PostgresRefreshTokenRepository implements RefreshTokenRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(PostgresRefreshTokenRepository.class);
 
     private final RefreshTokenSpringDataRepository repository;
 
@@ -21,31 +25,61 @@ public class PostgresRefreshTokenRepository implements RefreshTokenRepository {
     @Transactional
     public RefreshToken save(RefreshToken token) {
         RefreshTokenJpaEntity entity = toEntity(token);
-        RefreshTokenJpaEntity saved = repository.saveAndFlush(entity);
-        return toDomain(saved);
+        try {
+            RefreshTokenJpaEntity saved = repository.saveAndFlush(entity);
+            return toDomain(saved);
+        } catch (Exception ex) {
+            log.error(
+                    "Failed to save refresh token (tokenId={}, userId={}, familyId={})",
+                    token.getId(),
+                    token.getUserId(),
+                    token.getFamilyId(),
+                    ex);
+            throw ex;
+        }
     }
 
     @Override
     public Optional<RefreshToken> findByTokenHash(String tokenHash) {
-        return repository.findByTokenHash(tokenHash).map(this::toDomain);
+        try {
+            return repository.findByTokenHash(tokenHash).map(this::toDomain);
+        } catch (Exception ex) {
+            log.error("Failed to find refresh token by hash", ex);
+            throw ex;
+        }
     }
 
     @Override
     @Transactional
     public void revokeFamily(UUID familyId, Instant revokedAt) {
-        repository.revokeFamily(familyId, revokedAt);
+        try {
+            repository.revokeFamily(familyId, revokedAt);
+        } catch (Exception ex) {
+            log.error("Failed to revoke refresh token family (familyId={})", familyId, ex);
+            throw ex;
+        }
     }
 
     @Override
     @Transactional
     public void revokeAllByUserId(UUID userId, Instant revokedAt) {
-        repository.revokeAllByUserId(userId, revokedAt);
+        try {
+            repository.revokeAllByUserId(userId, revokedAt);
+        } catch (Exception ex) {
+            log.error("Failed to revoke refresh tokens for user (userId={})", userId, ex);
+            throw ex;
+        }
     }
 
     @Override
     @Transactional
     public void deleteAllByUserId(UUID userId) {
-        repository.deleteAllByUserId(userId);
+        try {
+            repository.deleteAllByUserId(userId);
+        } catch (Exception ex) {
+            log.error("Failed to delete refresh tokens for user (userId={})", userId, ex);
+            throw ex;
+        }
     }
 
     private RefreshTokenJpaEntity toEntity(RefreshToken token) {
