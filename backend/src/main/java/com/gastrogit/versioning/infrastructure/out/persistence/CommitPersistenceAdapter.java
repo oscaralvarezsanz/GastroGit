@@ -79,8 +79,7 @@ public class CommitPersistenceAdapter implements CommitRepository {
                             childCommit.getParentId(),
                             childCommit.getRecipeId(),
                             childCommit.getId());
-                    return new CommitNotFoundException(
-                            "Parent commit " + childCommit.getParentId() + " not found");
+                    return new CommitNotFoundException("Parent commit " + childCommit.getParentId() + " not found");
                 });
 
         String childTreePath = LtreePathHelper.childPath(parentTreePath, childCommit.getId());
@@ -129,8 +128,7 @@ public class CommitPersistenceAdapter implements CommitRepository {
                             mergeCommit.getParentId(),
                             mergeCommit.getRecipeId(),
                             mergeCommit.getId());
-                    return new CommitNotFoundException(
-                            "Parent commit " + mergeCommit.getParentId() + " not found");
+                    return new CommitNotFoundException("Parent commit " + mergeCommit.getParentId() + " not found");
                 });
 
         String childTreePath = LtreePathHelper.childPath(parentTreePath, mergeCommit.getId());
