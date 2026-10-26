@@ -225,6 +225,26 @@ class RecipeApplicationServiceTest {
             verify(commitRepository, never()).saveRoot(any());
             verify(branchRepository, never()).save(any());
         }
+
+        @Test
+        @DisplayName("Scenario 2b: throws RecipeNotFoundException when owner is not found on createRecipe")
+        void throwsRecipeNotFoundExceptionWhenOwnerNotFoundOnCreate() {
+            RecipeSnapshot snapshot = createSampleSnapshot();
+            CreateRecipeCommand command = new CreateRecipeCommand(
+                    OWNER_ID, "Spaghetti Carbonara", "Auth error", RecipeVisibility.PUBLIC, "commit", snapshot);
+
+            when(recipeRepository.existsByOwnerIdAndSlug(eq(OWNER_ID), any(RecipeSlug.class)))
+                    .thenReturn(false);
+            when(recipeRepository.save(any(Recipe.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(commitRepository.saveRoot(any(Commit.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(branchRepository.save(any(Branch.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(getUserProfilePort.getById(OWNER_ID))
+                    .thenThrow(new UserNotFoundException("User not found: " + OWNER_ID));
+
+            assertThatThrownBy(() -> service.createRecipe(command))
+                    .isInstanceOf(RecipeNotFoundException.class)
+                    .hasMessageContaining("User not found: " + OWNER_ID);
+        }
     }
 
     @Nested
@@ -593,6 +613,17 @@ class RecipeApplicationServiceTest {
             assertThat(page.hasMore()).isFalse();
             assertThat(page.nextCursor()).isNull();
             verify(recipeRepository).findByOwnerId(OWNER_ID, cursorTime, cursorId, 6);
+        }
+
+        @Test
+        @DisplayName("Scenario 9d: throws RecipeNotFoundException when owner is not found on listMyRecipes")
+        void throwsRecipeNotFoundExceptionWhenOwnerNotFoundOnListMy() {
+            when(getUserProfilePort.getById(OWNER_ID))
+                    .thenThrow(new UserNotFoundException("User not found: " + OWNER_ID));
+
+            assertThatThrownBy(() -> service.listMyRecipes(OWNER_ID, null, 5))
+                    .isInstanceOf(RecipeNotFoundException.class)
+                    .hasMessageContaining("User not found: " + OWNER_ID);
         }
     }
 

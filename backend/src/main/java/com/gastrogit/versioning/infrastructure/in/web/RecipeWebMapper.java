@@ -62,11 +62,6 @@ public class RecipeWebMapper {
             return null;
         }
 
-        String commitMessage = (request.getInitialCommitMessage() != null
-                        && !request.getInitialCommitMessage().isBlank())
-                ? request.getInitialCommitMessage()
-                : "Initial recipe";
-
         RecipeVisibility visibility = request.getVisibility() != null
                 ? RecipeVisibility.valueOf(request.getVisibility().getValue())
                 : null;
@@ -76,7 +71,7 @@ public class RecipeWebMapper {
                 request.getName(),
                 request.getDescription(),
                 visibility,
-                commitMessage,
+                request.getInitialCommitMessage(),
                 toDomain(request.getInitialSnapshot()));
     }
 
@@ -185,6 +180,12 @@ public class RecipeWebMapper {
             return null;
         }
 
+        if (i.getQuantity() == null
+                || i.getQuantity().getUnit() == null
+                || i.getQuantity().getUnit().isBlank()) {
+            throw new InvalidRecipeSnapshotException("Ingredient quantity and unit must not be null or blank");
+        }
+
         IngredientSlug slug = (i.getSlug() != null && !i.getSlug().isBlank())
                 ? IngredientSlug.of(i.getSlug())
                 : IngredientSlug.fromName(i.getName());
@@ -213,11 +214,14 @@ public class RecipeWebMapper {
         }
 
         StepId id = StepId.of(s.getId());
-        Temperature temp = s.getTemperature() != null && s.getTemperature().getUnit() != null
-                ? Temperature.of(
-                        s.getTemperature().getDegrees(),
-                        TemperatureUnit.fromCode(s.getTemperature().getUnit().getValue()))
-                : null;
+        Temperature temp = null;
+        if (s.getTemperature() != null
+                && s.getTemperature().getDegrees() != null
+                && s.getTemperature().getUnit() != null) {
+            temp = Temperature.of(
+                    s.getTemperature().getDegrees(),
+                    TemperatureUnit.fromCode(s.getTemperature().getUnit().getValue()));
+        }
 
         return CookingStep.builder()
                 .id(id)

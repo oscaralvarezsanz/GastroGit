@@ -93,8 +93,13 @@ public class RecipeApplicationService
 
         Recipe boundRecipe = recipeRepository.save(initialRecipe.withDefaultBranchId(mainBranch.getId()));
 
-        String ownerHandle =
-                getUserProfilePort.getById(command.ownerId()).getHandle().getValue();
+        String ownerHandle;
+        try {
+            ownerHandle =
+                    getUserProfilePort.getById(command.ownerId()).getHandle().getValue();
+        } catch (UserNotFoundException e) {
+            throw new RecipeNotFoundException("User not found: " + command.ownerId());
+        }
 
         return new RecipeDetailView(boundRecipe, ownerHandle, mainBranch, rootCommit);
     }
@@ -153,7 +158,12 @@ public class RecipeApplicationService
 
     @Override
     public RecipePage listMyRecipes(UUID ownerId, String cursor, int limit) {
-        String ownerHandle = getUserProfilePort.getById(ownerId).getHandle().getValue();
+        String ownerHandle;
+        try {
+            ownerHandle = getUserProfilePort.getById(ownerId).getHandle().getValue();
+        } catch (UserNotFoundException e) {
+            throw new RecipeNotFoundException("User not found: " + ownerId);
+        }
         RecipeCursor recipeCursor = RecipeCursor.decode(cursor);
         Instant cursorCreatedAt = recipeCursor != null ? recipeCursor.createdAt() : null;
         UUID cursorId = recipeCursor != null ? recipeCursor.id() : null;

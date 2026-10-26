@@ -302,4 +302,65 @@ class RecipeWebMapperTest {
                 .isInstanceOf(InvalidRecipeSnapshotException.class)
                 .hasMessageContaining("Recipe snapshot must not be null");
     }
+
+    @Test
+    @DisplayName("Should throw InvalidRecipeSnapshotException when ingredient quantity is null")
+    void shouldThrowWhenIngredientQuantityIsNull() {
+        WebRecipeIngredient ingredient = new WebRecipeIngredient("Salt", null);
+        WebRecipeSnapshot snapshot = new WebRecipeSnapshot(List.of(ingredient), List.of(), null);
+
+        assertThatThrownBy(() -> mapper.toDomain(snapshot))
+                .isInstanceOf(InvalidRecipeSnapshotException.class)
+                .hasMessageContaining("Ingredient quantity and unit must not be null or blank");
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidRecipeSnapshotException when ingredient quantity unit is null or blank")
+    void shouldThrowWhenIngredientQuantityUnitIsNullOrBlank() {
+        WebRecipeIngredient ingredientNullUnit = new WebRecipeIngredient("Salt", new WebQuantity(null));
+        WebRecipeSnapshot snapshotNullUnit = new WebRecipeSnapshot(List.of(ingredientNullUnit), List.of(), null);
+
+        assertThatThrownBy(() -> mapper.toDomain(snapshotNullUnit))
+                .isInstanceOf(InvalidRecipeSnapshotException.class)
+                .hasMessageContaining("Ingredient quantity and unit must not be null or blank");
+
+        WebRecipeIngredient ingredientBlankUnit = new WebRecipeIngredient("Salt", new WebQuantity("   "));
+        WebRecipeSnapshot snapshotBlankUnit = new WebRecipeSnapshot(List.of(ingredientBlankUnit), List.of(), null);
+
+        assertThatThrownBy(() -> mapper.toDomain(snapshotBlankUnit))
+                .isInstanceOf(InvalidRecipeSnapshotException.class)
+                .hasMessageContaining("Ingredient quantity and unit must not be null or blank");
+    }
+
+    @Test
+    @DisplayName("Should set temperature to null when temperature degrees is null")
+    void shouldSetTemperatureToNullWhenDegreesIsNull() {
+        WebRecipeIngredient ingredient = new WebRecipeIngredient("Salt", new WebQuantity("to_taste"));
+        WebCookingStep step =
+                new WebCookingStep("step-1", 1, "Simmer").temperature(new WebTemperature(null, WebTemperatureUnit.C));
+        WebCookingMetadata metadata = new WebCookingMetadata(2, 5, 10, WebDifficulty.EASY);
+        WebRecipeSnapshot snapshot = new WebRecipeSnapshot(List.of(ingredient), List.of(step), metadata);
+
+        RecipeSnapshot domain = mapper.toDomain(snapshot);
+
+        assertThat(domain.getSteps()).hasSize(1);
+        assertThat(domain.getSteps().get(0).getTemperature()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should pass initialCommitMessage directly in toCommand without defaulting")
+    void shouldPassInitialCommitMessageDirectlyInToCommand() {
+        UUID ownerId = UUID.randomUUID();
+        WebRecipeIngredient ingredient = new WebRecipeIngredient("Salt", new WebQuantity("to_taste"));
+        WebCookingStep step = new WebCookingStep("step-1", 1, "Boil water");
+        WebCookingMetadata metadata = new WebCookingMetadata(2, 5, 10, WebDifficulty.EASY);
+        WebRecipeSnapshot snapshot = new WebRecipeSnapshot(List.of(ingredient), List.of(step), metadata);
+        WebCreateRecipeRequest request =
+                new WebCreateRecipeRequest("Soup", WebRecipeVisibility.PUBLIC, snapshot).initialCommitMessage(null);
+
+        CreateRecipeCommand command = mapper.toCommand(ownerId, request);
+
+        assertThat(command).isNotNull();
+        assertThat(command.initialCommitMessage()).isNull();
+    }
 }

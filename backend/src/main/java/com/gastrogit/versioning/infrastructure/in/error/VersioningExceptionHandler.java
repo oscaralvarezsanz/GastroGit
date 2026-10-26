@@ -1,5 +1,7 @@
 package com.gastrogit.versioning.infrastructure.in.error;
 
+import com.gastrogit.identity.domain.exception.AuthenticationFailedException;
+import com.gastrogit.identity.domain.exception.UserNotFoundException;
 import com.gastrogit.kitchen.domain.exception.InvalidCookingStepException;
 import com.gastrogit.kitchen.domain.exception.InvalidIngredientException;
 import com.gastrogit.kitchen.domain.exception.InvalidQuantityException;
@@ -76,7 +78,19 @@ public class VersioningExceptionHandler {
         return buildResponse(HttpStatus.FORBIDDEN, "Access Denied", ex.getMessage(), "ACCESS_DENIED", request);
     }
 
-    @ExceptionHandler({RecipeNotFoundException.class, BranchNotFoundException.class, CommitNotFoundException.class})
+    @ExceptionHandler(AuthenticationFailedException.class)
+    public ResponseEntity<ProblemDetail> handleAuthenticationFailed(
+            AuthenticationFailedException ex, HttpServletRequest request) {
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED, "Authentication Failed", ex.getMessage(), "AUTHENTICATION_FAILED", request);
+    }
+
+    @ExceptionHandler({
+        RecipeNotFoundException.class,
+        BranchNotFoundException.class,
+        CommitNotFoundException.class,
+        UserNotFoundException.class
+    })
     public ResponseEntity<ProblemDetail> handleNotFound(RuntimeException ex, HttpServletRequest request) {
         return buildResponse(
                 HttpStatus.NOT_FOUND, "Resource Not Found", ex.getMessage(), "RESOURCE_NOT_FOUND", request);
