@@ -18,9 +18,5 @@ public interface CreateCommitPort {
             String message,
             RecipeSnapshot snapshot) {}
 
-    record CommitResult(
-            Commit commit,
-            String authorHandle,
-            Branch updatedBranch,
-            boolean reusedExistingCommit) {}
+    record CommitResult(Commit commit, String authorHandle, Branch updatedBranch, boolean reusedExistingCommit) {}
 }

@@ -82,8 +82,7 @@ public class CommitController implements CommitsApi {
     }
 
     @Override
-    public ResponseEntity<WebCommitDetailResponse> getCommit(
-            String ownerHandle, String recipeSlug, String commitRef) {
+    public ResponseEntity<WebCommitDetailResponse> getCommit(String ownerHandle, String recipeSlug, String commitRef) {
         UUID requesterId = extractOptionalUserId();
         CommitView view = getCommitPort.getCommit(ownerHandle, recipeSlug, commitRef, requesterId);
         return ResponseEntity.ok(recipeWebMapper.toCommitDetailResponse(view.commit()));

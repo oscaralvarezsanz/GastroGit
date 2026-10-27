@@ -11,7 +11,6 @@ import com.gastrogit.versioning.application.port.out.CommitRepository;
 import com.gastrogit.versioning.application.port.out.RecipeRepository;
 import com.gastrogit.versioning.domain.exception.BranchNotFoundException;
 import com.gastrogit.versioning.domain.exception.CommitNotFoundException;
-import com.gastrogit.versioning.domain.exception.InvalidCommitException;
 import com.gastrogit.versioning.domain.exception.InvalidRecipeException;
 import com.gastrogit.versioning.domain.exception.NonFastForwardException;
 import com.gastrogit.versioning.domain.exception.RecipeAccessDeniedException;
@@ -81,8 +80,7 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
 
         Commit headCommit = commitRepository
                 .findById(branch.getHeadCommitId())
-                .orElseThrow(() ->
-                        new CommitNotFoundException("Head commit not found: " + branch.getHeadCommitId()));
+                .orElseThrow(() -> new CommitNotFoundException("Head commit not found: " + branch.getHeadCommitId()));
 
         UUID newCommitId = UUID.randomUUID();
         Instant now = Instant.now();
@@ -168,8 +166,8 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
         } else {
             branch = branchRepository
                     .findById(recipe.getDefaultBranchId())
-                    .orElseThrow(() -> new BranchNotFoundException(
-                            "Default branch not found for recipe: " + recipe.getId()));
+                    .orElseThrow(() ->
+                            new BranchNotFoundException("Default branch not found for recipe: " + recipe.getId()));
         }
 
         HistoryCursor historyCursor = HistoryCursor.decode(query.cursor());

@@ -3,7 +3,6 @@ package com.gastrogit.versioning.infrastructure.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -46,8 +45,8 @@ class CommitControllerTest {
     private final GetCommitHistoryPort getCommitHistoryPort = mock(GetCommitHistoryPort.class);
     private final RecipeWebMapper recipeWebMapper = mock(RecipeWebMapper.class);
 
-    private final CommitController controller = new CommitController(
-            createCommitPort, getCommitPort, getCommitHistoryPort, recipeWebMapper);
+    private final CommitController controller =
+            new CommitController(createCommitPort, getCommitPort, getCommitHistoryPort, recipeWebMapper);
 
     private UUID userId;
 
@@ -78,8 +77,8 @@ class CommitControllerTest {
 
         UUID expectedHeadId = UUID.randomUUID();
         WebRecipeSnapshot webSnapshot = new WebRecipeSnapshot();
-        WebCreateCommitRequest request = new WebCreateCommitRequest(expectedHeadId, "New commit", webSnapshot)
-                .branchName("main");
+        WebCreateCommitRequest request =
+                new WebCreateCommitRequest(expectedHeadId, "New commit", webSnapshot).branchName("main");
 
         Commit commit = mock(Commit.class);
         Branch branch = mock(Branch.class);
@@ -147,7 +146,8 @@ class CommitControllerTest {
         CommitView view = new CommitView(commit, "oscar");
         WebCommitDetailResponse responseDto = new WebCommitDetailResponse();
 
-        when(getCommitPort.getCommit("oscar", "carbonara", "commit-ref-123", null)).thenReturn(view);
+        when(getCommitPort.getCommit("oscar", "carbonara", "commit-ref-123", null))
+                .thenReturn(view);
         when(recipeWebMapper.toCommitDetailResponse(commit)).thenReturn(responseDto);
 
         ResponseEntity<WebCommitDetailResponse> response = controller.getCommit("oscar", "carbonara", "commit-ref-123");

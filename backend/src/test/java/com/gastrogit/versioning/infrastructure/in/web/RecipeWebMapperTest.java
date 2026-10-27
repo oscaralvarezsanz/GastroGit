@@ -427,7 +427,12 @@ class RecipeWebMapperTest {
                 .stepNumber(1)
                 .instruction("Season")
                 .build();
-        CookingMetadata metadata = CookingMetadata.builder().servings(2).prepTimeMinutes(1).cookTimeMinutes(2).difficulty(Difficulty.EASY).build();
+        CookingMetadata metadata = CookingMetadata.builder()
+                .servings(2)
+                .prepTimeMinutes(1)
+                .cookTimeMinutes(2)
+                .difficulty(Difficulty.EASY)
+                .build();
         RecipeSnapshot snapshot = new RecipeSnapshot(List.of(ingredient), List.of(step), metadata);
 
         Commit commit = Commit.builder()

@@ -188,7 +188,9 @@ public class RecipeWebMapper {
         }
 
         List<WebRecipeIngredient> ingredients = snapshot.getIngredients() != null
-                ? snapshot.getIngredients().stream().map(this::toIngredientResponse).toList()
+                ? snapshot.getIngredients().stream()
+                        .map(this::toIngredientResponse)
+                        .toList()
                 : List.of();
 
         List<WebCookingStep> steps = snapshot.getSteps() != null
@@ -271,13 +273,11 @@ public class RecipeWebMapper {
         }
 
         WebCookingStep web = new WebCookingStep(
-                step.getId() != null ? step.getId().getValue() : null,
-                step.getStepNumber(),
-                step.getInstruction());
+                step.getId() != null ? step.getId().getValue() : null, step.getStepNumber(), step.getInstruction());
         web.setDurationSeconds(step.getDurationSeconds());
         if (step.getTemperature() != null) {
-            WebTemperatureUnit unit = WebTemperatureUnit.fromValue(
-                    step.getTemperature().getUnit().getCode());
+            WebTemperatureUnit unit =
+                    WebTemperatureUnit.fromValue(step.getTemperature().getUnit().getCode());
             web.setTemperature(new WebTemperature(step.getTemperature().getDegrees(), unit));
         }
         return web;
@@ -293,10 +293,7 @@ public class RecipeWebMapper {
                 : null;
 
         WebCookingMetadata web = new WebCookingMetadata(
-                metadata.getServings(),
-                metadata.getPrepTimeMinutes(),
-                metadata.getCookTimeMinutes(),
-                difficulty);
+                metadata.getServings(), metadata.getPrepTimeMinutes(), metadata.getCookTimeMinutes(), difficulty);
         web.setNotes(metadata.getNotes());
         return web;
     }

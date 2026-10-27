@@ -49,9 +49,8 @@ public class BranchController implements BranchesApi {
     public ResponseEntity<List<WebBranchResponse>> listBranches(String ownerHandle, String recipeSlug) {
         UUID requesterId = extractOptionalUserId();
         List<Branch> branches = listBranchesPort.listBranches(ownerHandle, recipeSlug, requesterId);
-        List<WebBranchResponse> response = branches.stream()
-                .map(recipeWebMapper::toBranchResponse)
-                .toList();
+        List<WebBranchResponse> response =
+                branches.stream().map(recipeWebMapper::toBranchResponse).toList();
         return ResponseEntity.ok(response);
     }
 

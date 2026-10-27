@@ -1,7 +1,6 @@
 package com.gastrogit.versioning;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -85,8 +84,7 @@ class VersioningGitFlowIT {
     }
 
     private String carbonaraSnapshotJson(int guancialeGrams, boolean extraPepper) {
-        String step3 = extraPepper
-                ? """
+        String step3 = extraPepper ? """
                 {
                     "id": "step-3",
                     "stepNumber": 3,
@@ -97,8 +95,7 @@ class VersioningGitFlowIT {
                         "unit": "C"
                     }
                 }
-                """
-                : """
+                """ : """
                 {
                     "id": "step-3",
                     "stepNumber": 3,
@@ -224,8 +221,11 @@ class VersioningGitFlowIT {
                 }
                 """.formatted(c1Id, carbonaraSnapshotJson(200, false));
 
-        MvcResult result = mockMvc.perform(post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits",
-                        OWNER_HANDLE, RECIPE_SLUG, "main")
+        MvcResult result = mockMvc.perform(post(
+                                "/api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits",
+                                OWNER_HANDLE,
+                                RECIPE_SLUG,
+                                "main")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + oscarToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(commitJson))
@@ -262,8 +262,11 @@ class VersioningGitFlowIT {
                 }
                 """.formatted(c1Id, carbonaraSnapshotJson(220, false));
 
-        mockMvc.perform(post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits",
-                        OWNER_HANDLE, RECIPE_SLUG, "main")
+        mockMvc.perform(post(
+                                "/api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits",
+                                OWNER_HANDLE,
+                                RECIPE_SLUG,
+                                "main")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + oscarToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(staleCommitJson))
@@ -300,11 +303,11 @@ class VersioningGitFlowIT {
                 }
                 """.formatted(c1Id, carbonaraSnapshotJson(150, true));
 
-        MvcResult result = mockMvc.perform(post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits",
-                        OWNER_HANDLE, RECIPE_SLUG)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + oscarToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(commitJson))
+        MvcResult result = mockMvc.perform(
+                        post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits", OWNER_HANDLE, RECIPE_SLUG)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + oscarToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(commitJson))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.parentId", is(c1Id.toString())))
                 .andExpect(jsonPath("$.message", is("Toast black pepper (c3)")))
@@ -345,11 +348,11 @@ class VersioningGitFlowIT {
                 }
                 """.formatted(c1Id, carbonaraSnapshotJson(200, false));
 
-        MvcResult result = mockMvc.perform(post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits",
-                        OWNER_HANDLE, RECIPE_SLUG)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + oscarToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(reuseCommitJson))
+        MvcResult result = mockMvc.perform(
+                        post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits", OWNER_HANDLE, RECIPE_SLUG)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + oscarToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(reuseCommitJson))
                 .andExpect(status().isCreated())
                 // Must reuse c2's ID and Hash!
                 .andExpect(jsonPath("$.id", is(c2Id.toString())))
@@ -367,16 +370,22 @@ class VersioningGitFlowIT {
     @DisplayName("6. GET commit by 64-char hex hash and by UUID reference")
     void test6_getCommitByHashAndId() throws Exception {
         // By hash
-        mockMvc.perform(get("/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits/{commitRef}",
-                        OWNER_HANDLE, RECIPE_SLUG, c2Hash))
+        mockMvc.perform(get(
+                        "/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits/{commitRef}",
+                        OWNER_HANDLE,
+                        RECIPE_SLUG,
+                        c2Hash))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(c2Id.toString())))
                 .andExpect(jsonPath("$.commitHash", is(c2Hash)))
                 .andExpect(jsonPath("$.snapshot.ingredients[?(@.slug == 'guanciale')].quantity.amount", hasItem(200)));
 
         // By UUID
-        mockMvc.perform(get("/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits/{commitRef}",
-                        OWNER_HANDLE, RECIPE_SLUG, c2Id.toString()))
+        mockMvc.perform(get(
+                        "/api/v1/recipes/{ownerHandle}/{recipeSlug}/commits/{commitRef}",
+                        OWNER_HANDLE,
+                        RECIPE_SLUG,
+                        c2Id.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(c2Id.toString())))
                 .andExpect(jsonPath("$.commitHash", is(c2Hash)));
@@ -438,8 +447,11 @@ class VersioningGitFlowIT {
                 }
                 """.formatted(c2Id, carbonaraSnapshotJson(300, false));
 
-        mockMvc.perform(post("/api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits",
-                        OWNER_HANDLE, RECIPE_SLUG, "main")
+        mockMvc.perform(post(
+                                "/api/v1/recipes/{ownerHandle}/{recipeSlug}/branches/{branchName}/commits",
+                                OWNER_HANDLE,
+                                RECIPE_SLUG,
+                                "main")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(commitJson))

@@ -21,8 +21,5 @@ public interface GetCommitHistoryPort {
     record CommitSummaryView(Commit commit, String authorHandle) {}
 
     record CommitHistoryPage(
-            List<CommitSummaryView> items,
-            List<Branch> branches,
-            String nextCursor,
-            boolean hasMore) {}
+            List<CommitSummaryView> items, List<Branch> branches, String nextCursor, boolean hasMore) {}
 }

@@ -28,7 +28,6 @@ import com.gastrogit.versioning.domain.exception.CommitNotFoundException;
 import com.gastrogit.versioning.domain.exception.DuplicateBranchException;
 import com.gastrogit.versioning.domain.exception.InvalidBranchException;
 import com.gastrogit.versioning.domain.exception.RecipeAccessDeniedException;
-import com.gastrogit.versioning.domain.exception.RecipeNotFoundException;
 import com.gastrogit.versioning.domain.model.Branch;
 import com.gastrogit.versioning.domain.model.BranchName;
 import com.gastrogit.versioning.domain.model.Commit;
@@ -51,8 +50,8 @@ class BranchApplicationServiceTest {
     private final CommitRepository commitRepository = mock(CommitRepository.class);
     private final GetUserProfilePort getUserProfilePort = mock(GetUserProfilePort.class);
 
-    private final BranchApplicationService service = new BranchApplicationService(
-            recipeRepository, branchRepository, commitRepository, getUserProfilePort);
+    private final BranchApplicationService service =
+            new BranchApplicationService(recipeRepository, branchRepository, commitRepository, getUserProfilePort);
 
     private UUID ownerId;
     private UUID otherUserId;
@@ -121,7 +120,8 @@ class BranchApplicationServiceTest {
     void shouldCreateBranchSuccessfully() {
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
-        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("exp/more-pepper"))).thenReturn(Optional.empty());
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("exp/more-pepper")))
+                .thenReturn(Optional.empty());
         when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
         when(branchRepository.save(any(Branch.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -157,10 +157,12 @@ class BranchApplicationServiceTest {
         UUID nonExistentCommitId = UUID.randomUUID();
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
-        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("exp/pepper"))).thenReturn(Optional.empty());
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("exp/pepper")))
+                .thenReturn(Optional.empty());
         when(commitRepository.findById(nonExistentCommitId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.createBranch(ownerHandleStr, recipeSlugStr, ownerId, "exp/pepper", nonExistentCommitId))
+        assertThatThrownBy(() ->
+                        service.createBranch(ownerHandleStr, recipeSlugStr, ownerId, "exp/pepper", nonExistentCommitId))
                 .isInstanceOf(CommitNotFoundException.class)
                 .hasMessageContaining("Source commit not found");
 
@@ -173,7 +175,8 @@ class BranchApplicationServiceTest {
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
 
-        assertThatThrownBy(() -> service.createBranch(ownerHandleStr, recipeSlugStr, otherUserId, "exp/pepper", rootCommitId))
+        assertThatThrownBy(() ->
+                        service.createBranch(ownerHandleStr, recipeSlugStr, otherUserId, "exp/pepper", rootCommitId))
                 .isInstanceOf(RecipeAccessDeniedException.class)
                 .hasMessageContaining("owner");
 
@@ -218,7 +221,8 @@ class BranchApplicationServiceTest {
 
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
-        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("exp/guanciale"))).thenReturn(Optional.of(expBranch));
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("exp/guanciale")))
+                .thenReturn(Optional.of(expBranch));
 
         service.deleteBranch(ownerHandleStr, recipeSlugStr, ownerId, "exp/guanciale");
 
@@ -244,7 +248,8 @@ class BranchApplicationServiceTest {
     void shouldThrowBranchNotFoundWhenDeletingNonExistentBranch() {
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
-        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("nonexistent"))).thenReturn(Optional.empty());
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("nonexistent")))
+                .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.deleteBranch(ownerHandleStr, recipeSlugStr, ownerId, "nonexistent"))
                 .isInstanceOf(BranchNotFoundException.class)

@@ -43,22 +43,18 @@ class HistoryCursorTest {
     @Test
     @DisplayName("should reject negative offset in decoded payload")
     void shouldRejectNegativeOffsetInDecodedPayload() {
-        String negativeEncoded = Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString("-10".getBytes(StandardCharsets.UTF_8));
+        String negativeEncoded =
+                Base64.getUrlEncoder().withoutPadding().encodeToString("-10".getBytes(StandardCharsets.UTF_8));
 
-        assertThatThrownBy(() -> HistoryCursor.decode(negativeEncoded))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> HistoryCursor.decode(negativeEncoded)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     @DisplayName("should reject invalid non-numeric payload")
     void shouldRejectInvalidNonNumericPayload() {
-        String invalidEncoded = Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString("not-a-number".getBytes(StandardCharsets.UTF_8));
+        String invalidEncoded =
+                Base64.getUrlEncoder().withoutPadding().encodeToString("not-a-number".getBytes(StandardCharsets.UTF_8));
 
-        assertThatThrownBy(() -> HistoryCursor.decode(invalidEncoded))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> HistoryCursor.decode(invalidEncoded)).isInstanceOf(IllegalArgumentException.class);
     }
 }

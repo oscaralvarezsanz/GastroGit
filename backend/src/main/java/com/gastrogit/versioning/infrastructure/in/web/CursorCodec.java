@@ -1,8 +1,6 @@
 package com.gastrogit.versioning.infrastructure.in.web;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.UUID;
 
 /**

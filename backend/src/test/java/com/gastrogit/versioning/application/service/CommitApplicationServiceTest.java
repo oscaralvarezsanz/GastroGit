@@ -22,8 +22,8 @@ import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
 import com.gastrogit.kitchen.domain.model.StepId;
 import com.gastrogit.kitchen.domain.model.Unit;
-import com.gastrogit.versioning.application.port.in.CreateCommitPort.CreateCommitCommand;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort.CommitResult;
+import com.gastrogit.versioning.application.port.in.CreateCommitPort.CreateCommitCommand;
 import com.gastrogit.versioning.application.port.in.GetCommitHistoryPort.CommitHistoryPage;
 import com.gastrogit.versioning.application.port.in.GetCommitHistoryPort.HistoryQuery;
 import com.gastrogit.versioning.application.port.in.GetCommitPort.CommitView;
@@ -59,8 +59,8 @@ class CommitApplicationServiceTest {
     private final CommitRepository commitRepository = mock(CommitRepository.class);
     private final GetUserProfilePort getUserProfilePort = mock(GetUserProfilePort.class);
 
-    private final CommitApplicationService service = new CommitApplicationService(
-            recipeRepository, branchRepository, commitRepository, getUserProfilePort);
+    private final CommitApplicationService service =
+            new CommitApplicationService(recipeRepository, branchRepository, commitRepository, getUserProfilePort);
 
     private UUID ownerId;
     private UUID otherUserId;
@@ -94,7 +94,8 @@ class CommitApplicationServiceTest {
         initialSnapshot = createSnapshot(100);
         modifiedSnapshot = createSnapshot(150);
 
-        rootCommit = Commit.createRoot(rootCommitId, recipeId, ownerId, "Initial commit", initialSnapshot, Instant.now());
+        rootCommit =
+                Commit.createRoot(rootCommitId, recipeId, ownerId, "Initial commit", initialSnapshot, Instant.now());
         mainBranch = Branch.create(mainBranchId, recipeId, BranchName.MAIN, rootCommit, Instant.now());
 
         publicRecipe = Recipe.builder()
@@ -139,10 +140,12 @@ class CommitApplicationServiceTest {
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
         when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.MAIN)).thenReturn(Optional.of(mainBranch));
         when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
-        when(commitRepository.findByRecipeIdAndHash(eq(recipeId), any(CommitHash.class))).thenReturn(Optional.empty());
+        when(commitRepository.findByRecipeIdAndHash(eq(recipeId), any(CommitHash.class)))
+                .thenReturn(Optional.empty());
         when(commitRepository.saveChild(any(Commit.class))).thenAnswer(i -> i.getArgument(0));
         when(branchRepository.updateHeadCas(eq(mainBranch), eq(rootCommitId), any(UUID.class)))
-                .thenAnswer(i -> mainBranch.toBuilder().headCommitId(i.getArgument(2)).build());
+                .thenAnswer(i ->
+                        mainBranch.toBuilder().headCommitId(i.getArgument(2)).build());
 
         CreateCommitCommand command = new CreateCommitCommand(
                 ownerHandleStr, recipeSlugStr, ownerId, "main", rootCommitId, "Increase guanciale", modifiedSnapshot);
@@ -154,12 +157,14 @@ class CommitApplicationServiceTest {
         assertThat(result.commit().getParentId()).isEqualTo(rootCommitId);
         assertThat(result.commit().getMessage()).isEqualTo("Increase guanciale");
         assertThat(result.reusedExistingCommit()).isFalse();
-        assertThat(result.updatedBranch().getHeadCommitId()).isEqualTo(result.commit().getId());
+        assertThat(result.updatedBranch().getHeadCommitId())
+                .isEqualTo(result.commit().getId());
 
         ArgumentCaptor<Commit> captor = ArgumentCaptor.forClass(Commit.class);
         verify(commitRepository).saveChild(captor.capture());
         assertThat(captor.getValue().getSnapshot()).isEqualTo(modifiedSnapshot);
-        verify(branchRepository).updateHeadCas(mainBranch, rootCommitId, result.commit().getId());
+        verify(branchRepository)
+                .updateHeadCas(mainBranch, rootCommitId, result.commit().getId());
     }
 
     @Test
@@ -171,14 +176,27 @@ class CommitApplicationServiceTest {
         when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
 
         Commit candidate = Commit.createChild(
-                UUID.randomUUID(), recipeId, ownerId, rootCommit, "Earlier commit message", modifiedSnapshot, Instant.now());
+                UUID.randomUUID(),
+                recipeId,
+                ownerId,
+                rootCommit,
+                "Earlier commit message",
+                modifiedSnapshot,
+                Instant.now());
         when(commitRepository.findByRecipeIdAndHash(eq(recipeId), eq(candidate.getHash())))
                 .thenReturn(Optional.of(candidate));
         when(branchRepository.updateHeadCas(eq(mainBranch), eq(rootCommitId), eq(candidate.getId())))
-                .thenReturn(mainBranch.toBuilder().headCommitId(candidate.getId()).build());
+                .thenReturn(
+                        mainBranch.toBuilder().headCommitId(candidate.getId()).build());
 
         CreateCommitCommand command = new CreateCommitCommand(
-                ownerHandleStr, recipeSlugStr, ownerId, "main", rootCommitId, "Different message but same snapshot", modifiedSnapshot);
+                ownerHandleStr,
+                recipeSlugStr,
+                ownerId,
+                "main",
+                rootCommitId,
+                "Different message but same snapshot",
+                modifiedSnapshot);
 
         CommitResult result = service.createCommit(command);
 
@@ -235,7 +253,13 @@ class CommitApplicationServiceTest {
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
 
         CreateCommitCommand command = new CreateCommitCommand(
-                ownerHandleStr, recipeSlugStr, otherUserId, "main", rootCommitId, "Unauthorized commit", modifiedSnapshot);
+                ownerHandleStr,
+                recipeSlugStr,
+                otherUserId,
+                "main",
+                rootCommitId,
+                "Unauthorized commit",
+                modifiedSnapshot);
 
         assertThatThrownBy(() -> service.createCommit(command))
                 .isInstanceOf(RecipeAccessDeniedException.class)
@@ -253,8 +277,7 @@ class CommitApplicationServiceTest {
         CreateCommitCommand command = new CreateCommitCommand(
                 "nonexistent", recipeSlugStr, ownerId, "main", rootCommitId, "Commit", modifiedSnapshot);
 
-        assertThatThrownBy(() -> service.createCommit(command))
-                .isInstanceOf(RecipeNotFoundException.class);
+        assertThatThrownBy(() -> service.createCommit(command)).isInstanceOf(RecipeNotFoundException.class);
     }
 
     @Test
@@ -262,7 +285,8 @@ class CommitApplicationServiceTest {
     void shouldThrowBranchNotFoundWhenBranchDoesNotExist() {
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
-        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("feature"))).thenReturn(Optional.empty());
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.of("feature")))
+                .thenReturn(Optional.empty());
 
         CreateCommitCommand command = new CreateCommitCommand(
                 ownerHandleStr, recipeSlugStr, ownerId, "feature", rootCommitId, "Commit", modifiedSnapshot);
@@ -277,9 +301,11 @@ class CommitApplicationServiceTest {
     void shouldGetCommitBy64CharHash() {
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
         when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
-        when(commitRepository.findByRecipeIdAndHash(recipeId, rootCommit.getHash())).thenReturn(Optional.of(rootCommit));
+        when(commitRepository.findByRecipeIdAndHash(recipeId, rootCommit.getHash()))
+                .thenReturn(Optional.of(rootCommit));
 
-        CommitView view = service.getCommit(ownerHandleStr, recipeSlugStr, rootCommit.getHash().getValue(), otherUserId);
+        CommitView view = service.getCommit(
+                ownerHandleStr, recipeSlugStr, rootCommit.getHash().getValue(), otherUserId);
 
         assertThat(view).isNotNull();
         assertThat(view.commit()).isEqualTo(rootCommit);
@@ -330,8 +356,10 @@ class CommitApplicationServiceTest {
         when(branchRepository.findById(mainBranchId)).thenReturn(Optional.of(mainBranch));
         when(branchRepository.findAllByRecipeId(recipeId)).thenReturn(List.of(mainBranch));
 
-        Commit c2 = Commit.createChild(UUID.randomUUID(), recipeId, ownerId, rootCommit, "Commit 2", modifiedSnapshot, Instant.now());
-        when(commitRepository.findFirstParentHistory(recipeId, rootCommitId, 0, 3)).thenReturn(List.of(c2, rootCommit));
+        Commit c2 = Commit.createChild(
+                UUID.randomUUID(), recipeId, ownerId, rootCommit, "Commit 2", modifiedSnapshot, Instant.now());
+        when(commitRepository.findFirstParentHistory(recipeId, rootCommitId, 0, 3))
+                .thenReturn(List.of(c2, rootCommit));
 
         HistoryQuery query = new HistoryQuery(ownerHandleStr, recipeSlugStr, otherUserId, null, true, null, 2);
         CommitHistoryPage page = service.getHistory(query);
@@ -350,7 +378,8 @@ class CommitApplicationServiceTest {
         when(branchRepository.findById(mainBranchId)).thenReturn(Optional.of(mainBranch));
         when(branchRepository.findAllByRecipeId(recipeId)).thenReturn(List.of(mainBranch));
 
-        Commit c2 = Commit.createChild(UUID.randomUUID(), recipeId, ownerId, rootCommit, "Commit 2", modifiedSnapshot, Instant.now());
+        Commit c2 = Commit.createChild(
+                UUID.randomUUID(), recipeId, ownerId, rootCommit, "Commit 2", modifiedSnapshot, Instant.now());
         when(commitRepository.findAllByRecipeId(recipeId)).thenReturn(List.of(rootCommit, c2));
 
         Branch mainAtC2 = mainBranch.toBuilder().headCommitId(c2.getId()).build();
