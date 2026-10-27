@@ -15,32 +15,15 @@ public final class CursorCodec {
     public record RecipeCursor(Instant createdAt, UUID id) {}
 
     public static String encodeRecipeCursor(Instant createdAt, UUID id) {
-        if (createdAt == null || id == null) {
-            return null;
-        }
-        String payload = createdAt.toString() + "#" + id;
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        return new com.gastrogit.versioning.domain.model.RecipeCursor(createdAt, id).encode();
     }
 
     public static RecipeCursor decodeRecipeCursor(String cursor) {
-        if (cursor == null || cursor.isBlank()) {
+        var domainCursor = com.gastrogit.versioning.domain.model.RecipeCursor.decode(cursor);
+        if (domainCursor == null) {
             return null;
         }
-        try {
-            byte[] bytes = Base64.getUrlDecoder().decode(cursor);
-            String raw = new String(bytes, StandardCharsets.UTF_8);
-            int separatorIdx = raw.indexOf('#');
-            if (separatorIdx <= 0 || separatorIdx == raw.length() - 1) {
-                throw new IllegalArgumentException("Invalid cursor format");
-            }
-            Instant createdAt = Instant.parse(raw.substring(0, separatorIdx));
-            UUID id = UUID.fromString(raw.substring(separatorIdx + 1));
-            return new RecipeCursor(createdAt, id);
-        } catch (IllegalArgumentException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid pagination cursor: " + cursor, e);
-        }
+        return new RecipeCursor(domainCursor.createdAt(), domainCursor.id());
     }
 
     public static String encodeOffsetCursor(int offset) {

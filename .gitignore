@@ -17,3 +17,6 @@ backend/target/
 *.class
 *.log
 hs_err_pid*
+
+# --- Superpowers scratch ---
+.superpowers/
