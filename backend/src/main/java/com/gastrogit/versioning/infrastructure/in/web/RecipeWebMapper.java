@@ -1,15 +1,21 @@
 package com.gastrogit.versioning.infrastructure.in.web;
 
+import com.gastrogit.api.generated.model.WebBranchResponse;
+import com.gastrogit.api.generated.model.WebCommitDetailResponse;
 import com.gastrogit.api.generated.model.WebCommitSummaryResponse;
 import com.gastrogit.api.generated.model.WebCookingMetadata;
 import com.gastrogit.api.generated.model.WebCookingStep;
 import com.gastrogit.api.generated.model.WebCreateRecipeRequest;
+import com.gastrogit.api.generated.model.WebDifficulty;
+import com.gastrogit.api.generated.model.WebQuantity;
 import com.gastrogit.api.generated.model.WebRecipeDetailResponse;
 import com.gastrogit.api.generated.model.WebRecipeIngredient;
 import com.gastrogit.api.generated.model.WebRecipePageResponse;
 import com.gastrogit.api.generated.model.WebRecipeSnapshot;
 import com.gastrogit.api.generated.model.WebRecipeSummaryResponse;
 import com.gastrogit.api.generated.model.WebRecipeVisibility;
+import com.gastrogit.api.generated.model.WebTemperature;
+import com.gastrogit.api.generated.model.WebTemperatureUnit;
 import com.gastrogit.kitchen.domain.exception.InvalidRecipeSnapshotException;
 import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
@@ -28,6 +34,7 @@ import com.gastrogit.versioning.application.port.in.CreateRecipePort.CreateRecip
 import com.gastrogit.versioning.application.port.in.CreateRecipePort.RecipeDetailView;
 import com.gastrogit.versioning.application.port.in.ListRecipesPort.RecipePage;
 import com.gastrogit.versioning.application.port.in.ListRecipesPort.RecipeSummaryView;
+import com.gastrogit.versioning.domain.model.Branch;
 import com.gastrogit.versioning.domain.model.Commit;
 import com.gastrogit.versioning.domain.model.Recipe;
 import com.gastrogit.versioning.domain.model.RecipeVisibility;
@@ -173,6 +180,125 @@ public class RecipeWebMapper {
 
     public RecipeVisibility toDomain(WebRecipeVisibility visibility) {
         return visibility != null ? RecipeVisibility.valueOf(visibility.getValue()) : null;
+    }
+
+    public WebRecipeSnapshot toSnapshotResponse(RecipeSnapshot snapshot) {
+        if (snapshot == null) {
+            return null;
+        }
+
+        List<WebRecipeIngredient> ingredients = snapshot.getIngredients() != null
+                ? snapshot.getIngredients().stream().map(this::toIngredientResponse).toList()
+                : List.of();
+
+        List<WebCookingStep> steps = snapshot.getSteps() != null
+                ? snapshot.getSteps().stream().map(this::toStepResponse).toList()
+                : List.of();
+
+        WebCookingMetadata metadata =
+                snapshot.getMetadata() != null ? toMetadataResponse(snapshot.getMetadata()) : null;
+
+        return new WebRecipeSnapshot(ingredients, steps, metadata);
+    }
+
+    public WebCommitDetailResponse toCommitDetailResponse(Commit commit) {
+        if (commit == null) {
+            return null;
+        }
+
+        WebCommitDetailResponse response = new WebCommitDetailResponse();
+        response.setId(commit.getId());
+        response.setRecipeId(commit.getRecipeId());
+        response.setAuthorId(commit.getAuthorId());
+        response.setParentId(commit.getParentId());
+        response.setMergeParentId(commit.getMergeParentId());
+        if (commit.getHash() != null) {
+            response.setCommitHash(commit.getHash().getValue());
+        }
+        response.setMessage(commit.getMessage());
+        if (commit.getSnapshot() != null) {
+            response.setSnapshot(toSnapshotResponse(commit.getSnapshot()));
+        }
+        if (commit.getCreatedAt() != null) {
+            response.setCreatedAt(commit.getCreatedAt().atOffset(ZoneOffset.UTC));
+        }
+        return response;
+    }
+
+    public WebBranchResponse toBranchResponse(Branch branch) {
+        if (branch == null) {
+            return null;
+        }
+
+        WebBranchResponse response = new WebBranchResponse();
+        response.setId(branch.getId());
+        response.setRecipeId(branch.getRecipeId());
+        if (branch.getName() != null) {
+            response.setName(branch.getName().getValue());
+        }
+        response.setHeadCommitId(branch.getHeadCommitId());
+        if (branch.getCreatedAt() != null) {
+            response.setCreatedAt(branch.getCreatedAt().atOffset(ZoneOffset.UTC));
+        }
+        return response;
+    }
+
+    private WebRecipeIngredient toIngredientResponse(RecipeIngredient ingredient) {
+        if (ingredient == null) {
+            return null;
+        }
+
+        WebQuantity quantity = null;
+        if (ingredient.getQuantity() instanceof MeasuredQuantity measured) {
+            quantity = new WebQuantity(measured.getUnit().getCode()).amount(measured.getAmount());
+        } else if (ingredient.getQuantity() instanceof UnmeasuredQuantity unmeasured) {
+            quantity = new WebQuantity(unmeasured.getUnit().getCode());
+        }
+
+        WebRecipeIngredient web = new WebRecipeIngredient(ingredient.getName(), quantity);
+        if (ingredient.getSlug() != null) {
+            web.setSlug(ingredient.getSlug().getValue());
+        }
+        web.setPreparation(ingredient.getPreparation());
+        web.setOptional(ingredient.isOptional());
+        web.setAnchor(ingredient.isAnchor());
+        return web;
+    }
+
+    private WebCookingStep toStepResponse(CookingStep step) {
+        if (step == null) {
+            return null;
+        }
+
+        WebCookingStep web = new WebCookingStep(
+                step.getId() != null ? step.getId().getValue() : null,
+                step.getStepNumber(),
+                step.getInstruction());
+        web.setDurationSeconds(step.getDurationSeconds());
+        if (step.getTemperature() != null) {
+            WebTemperatureUnit unit = WebTemperatureUnit.fromValue(
+                    step.getTemperature().getUnit().getCode());
+            web.setTemperature(new WebTemperature(step.getTemperature().getDegrees(), unit));
+        }
+        return web;
+    }
+
+    private WebCookingMetadata toMetadataResponse(CookingMetadata metadata) {
+        if (metadata == null) {
+            return null;
+        }
+
+        WebDifficulty difficulty = metadata.getDifficulty() != null
+                ? WebDifficulty.fromValue(metadata.getDifficulty().name())
+                : null;
+
+        WebCookingMetadata web = new WebCookingMetadata(
+                metadata.getServings(),
+                metadata.getPrepTimeMinutes(),
+                metadata.getCookTimeMinutes(),
+                difficulty);
+        web.setNotes(metadata.getNotes());
+        return web;
     }
 
     private RecipeIngredient toIngredientDomain(WebRecipeIngredient i) {

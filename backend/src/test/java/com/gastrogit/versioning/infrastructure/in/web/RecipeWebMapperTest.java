@@ -19,6 +19,7 @@ import com.gastrogit.kitchen.domain.exception.InvalidRecipeSnapshotException;
 import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
+import com.gastrogit.kitchen.domain.model.IngredientSlug;
 import com.gastrogit.kitchen.domain.model.MeasuredQuantity;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
@@ -362,5 +363,122 @@ class RecipeWebMapperTest {
 
         assertThat(command).isNotNull();
         assertThat(command.initialCommitMessage()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should map domain RecipeSnapshot to WebRecipeSnapshot")
+    void shouldMapDomainSnapshotToWebSnapshot() {
+        RecipeIngredient ingredient = RecipeIngredient.builder()
+                .slug(IngredientSlug.of("guanciale"))
+                .name("Guanciale")
+                .quantity(Quantity.of("150", Unit.GRAM))
+                .preparation("diced")
+                .optional(false)
+                .anchor(true)
+                .build();
+        CookingStep step = CookingStep.builder()
+                .id(StepId.of("step-1"))
+                .stepNumber(1)
+                .instruction("Brown guanciale")
+                .durationSeconds(360)
+                .temperature(com.gastrogit.kitchen.domain.model.Temperature.of(160, TemperatureUnit.CELSIUS))
+                .build();
+        CookingMetadata metadata = CookingMetadata.builder()
+                .servings(4)
+                .prepTimeMinutes(10)
+                .cookTimeMinutes(15)
+                .difficulty(Difficulty.EASY)
+                .notes("Delicious")
+                .build();
+        RecipeSnapshot domain = new RecipeSnapshot(List.of(ingredient), List.of(step), metadata);
+
+        WebRecipeSnapshot web = mapper.toSnapshotResponse(domain);
+
+        assertThat(web).isNotNull();
+        assertThat(web.getIngredients()).hasSize(1);
+        assertThat(web.getIngredients().get(0).getName()).isEqualTo("Guanciale");
+        assertThat(web.getIngredients().get(0).getQuantity().getUnit()).isEqualTo("g");
+        assertThat(web.getIngredients().get(0).getQuantity().getAmount()).isEqualTo(new BigDecimal("150"));
+        assertThat(web.getIngredients().get(0).getAnchor()).isTrue();
+        assertThat(web.getSteps()).hasSize(1);
+        assertThat(web.getSteps().get(0).getInstruction()).isEqualTo("Brown guanciale");
+        assertThat(web.getSteps().get(0).getTemperature().getDegrees()).isEqualTo(160);
+        assertThat(web.getSteps().get(0).getTemperature().getUnit()).isEqualTo(WebTemperatureUnit.C);
+        assertThat(web.getMetadata().getServings()).isEqualTo(4);
+        assertThat(web.getMetadata().getDifficulty()).isEqualTo(WebDifficulty.EASY);
+    }
+
+    @Test
+    @DisplayName("Should map domain Commit to WebCommitDetailResponse")
+    void shouldMapCommitToWebCommitDetailResponse() {
+        UUID commitId = UUID.randomUUID();
+        UUID recipeId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+        UUID parentId = UUID.randomUUID();
+        Instant now = Instant.parse("2026-10-27T12:00:00Z");
+
+        RecipeIngredient ingredient = RecipeIngredient.builder()
+                .slug(IngredientSlug.of("salt"))
+                .name("Salt")
+                .quantity(Quantity.of("1", Unit.TEASPOON))
+                .build();
+        CookingStep step = CookingStep.builder()
+                .id(StepId.of("step-1"))
+                .stepNumber(1)
+                .instruction("Season")
+                .build();
+        CookingMetadata metadata = CookingMetadata.builder().servings(2).prepTimeMinutes(1).cookTimeMinutes(2).difficulty(Difficulty.EASY).build();
+        RecipeSnapshot snapshot = new RecipeSnapshot(List.of(ingredient), List.of(step), metadata);
+
+        Commit commit = Commit.builder()
+                .id(commitId)
+                .recipeId(recipeId)
+                .authorId(authorId)
+                .parentId(parentId)
+                .mergeParentId(null)
+                .hash(CommitHash.calculate(snapshot, null, null))
+                .message("Test commit")
+                .snapshot(snapshot)
+                .createdAt(now)
+                .build();
+
+        var response = mapper.toCommitDetailResponse(commit);
+
+        assertThat(response).isNotNull();
+        assertThat(response.getId()).isEqualTo(commitId);
+        assertThat(response.getRecipeId()).isEqualTo(recipeId);
+        assertThat(response.getAuthorId()).isEqualTo(authorId);
+        assertThat(response.getParentId()).isEqualTo(parentId);
+        assertThat(response.getMergeParentId()).isNull();
+        assertThat(response.getCommitHash()).isEqualTo(commit.getHash().getValue());
+        assertThat(response.getMessage()).isEqualTo("Test commit");
+        assertThat(response.getCreatedAt()).isEqualTo(now.atOffset(ZoneOffset.UTC));
+        assertThat(response.getSnapshot()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Should map domain Branch to WebBranchResponse")
+    void shouldMapBranchToWebBranchResponse() {
+        UUID branchId = UUID.randomUUID();
+        UUID recipeId = UUID.randomUUID();
+        UUID headCommitId = UUID.randomUUID();
+        Instant now = Instant.parse("2026-10-27T12:00:00Z");
+
+        Branch branch = Branch.builder()
+                .id(branchId)
+                .recipeId(recipeId)
+                .name(BranchName.of("exp/pepper"))
+                .headCommitId(headCommitId)
+                .createdAt(now)
+                .build();
+
+        var response = mapper.toBranchResponse(branch);
+
+        assertThat(response).isNotNull();
+        assertThat(response.getId()).isEqualTo(branchId);
+        assertThat(response.getRecipeId()).isEqualTo(recipeId);
+        assertThat(response.getName()).isEqualTo("exp/pepper");
+        assertThat(response.getHeadCommitId()).isEqualTo(headCommitId);
+        assertThat(response.getCreatedAt()).isEqualTo(now.atOffset(ZoneOffset.UTC));
     }
 }
