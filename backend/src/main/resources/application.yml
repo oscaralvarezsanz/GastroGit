@@ -39,3 +39,7 @@ info:
   app:
     name: GastroGit
     description: Version control for recipes
+
+gastrogit:
+  seed:
+    enabled: ${GASTROGIT_SEED_ENABLED:false}
