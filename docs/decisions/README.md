@@ -24,3 +24,5 @@ Short records of architecture and domain decisions. Each approved gate (G1–G4)
 | [014](014-identity-auth-and-account-deletion.md) | Identity domain model, password hashing, token lifecycle, and account deletion | Accepted |
 | [015](015-persistence-schema-ltree-and-cas.md) | PostgreSQL persistence schema, `ltree` path materialisation, and content-addressed commit reuse | Accepted |
 | [016](016-rest-api-contract-and-error-handling.md) | REST API contract, atomic recipe creation, cursor pagination, and RFC 9457 Problem Details | Accepted |
+| [017](017-brand-identity-and-design-system.md) | Brand identity and design system ("kitchen meets terminal") | Accepted |
+| [018](018-flutter-app-shell-architecture.md) | Flutter app shell architecture, navigation, session handling and offline behaviour | Accepted |
