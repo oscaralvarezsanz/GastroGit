@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <rect width="1024" height="1024" fill="#B8321C"/>
+  <!-- Web maskable icon: symbol inside 80% safe circle (scaled 6.5x = 624px, offset 200) -->
+  <g transform="translate(200, 200) scale(6.5)">
+    <path d="M48 92V52" stroke="#FBF7F0" stroke-width="8" stroke-linecap="round"/>
+    <path d="M48 56C48 40 24 40 24 24V14" stroke="#FBF7F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 56V14" stroke="#FBF7F0" stroke-width="6" stroke-linecap="round"/>
+    <path d="M48 56C48 40 72 40 72 24V14" stroke="#FBF7F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="14" r="6" fill="#FBF7F0"/>
+    <circle cx="72" cy="14" r="6" fill="#FBF7F0"/>
+    <circle cx="48" cy="36" r="6" fill="#FBF7F0"/>
+    <circle cx="48" cy="14" r="6" fill="#E0A526"/>
+  </g>
+</svg>

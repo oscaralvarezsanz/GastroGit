@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Empty dinner plate (outer & inner rim) -->
+  <circle cx="112" cy="92" r="58" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="112" cy="92" r="40" stroke="currentColor" stroke-width="2.5"/>
+  <!-- Question-mark-shaped noodle on the plate (Saffron #E0A526 accent) -->
+  <path d="M100 76C100 66 108 60 116 62C124 64 128 72 122 80C116 86 112 90 112 98" stroke="#E0A526" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 76C100 66 108 60 116 62C124 64 128 72 122 80C116 86 112 90 112 98" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="112" cy="112" r="4.5" fill="#E0A526" stroke="currentColor" stroke-width="2.5"/>
+  <!-- Dinner fork to the right of the plate -->
+  <path d="M192 146V88" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M184 52V74C184 82 192 84 192 88" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M192 52V88" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M200 52V74C200 82 192 84 192 88" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

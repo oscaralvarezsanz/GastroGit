@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <!-- Handle -->
+  <path d="M48 92V52" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+  <!-- Tines (branch graph lines) -->
+  <path d="M48 56C48 40 24 40 24 24V14" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 56V14" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+  <path d="M48 56C48 40 72 40 72 24V14" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Commit nodes -->
+  <circle cx="24" cy="14" r="6" fill="currentColor"/>
+  <circle cx="72" cy="14" r="6" fill="currentColor"/>
+  <circle cx="48" cy="36" r="6" fill="currentColor"/>
+  <circle cx="48" cy="14" r="6" fill="currentColor"/>
+</svg>

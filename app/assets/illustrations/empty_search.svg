@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Open cookbook -->
+  <path d="M44 52C68 44 96 46 116 56V138C96 128 68 126 44 134V52Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M188 52C164 44 136 46 116 56V138C136 128 164 126 188 134V52Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bookmark ribbon (Saffron #E0A526 accent) -->
+  <path d="M110 54V88L116 82L122 88V54" fill="#E0A526" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Recipe lines on left page -->
+  <path d="M58 72H98" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M58 88H94" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M58 104H86" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Magnifying glass over right page -->
+  <circle cx="152" cy="88" r="24" fill="#E0A526" fill-opacity="0.25" stroke="currentColor" stroke-width="2.5"/>
+  <path d="M169 105L194 130" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  <path d="M142 82C145 77 151 74 157 76" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

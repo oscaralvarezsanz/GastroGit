@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Cutting board outline & handle hole -->
+  <rect x="36" y="24" width="168" height="132" rx="14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="48" y="68" width="10" height="44" rx="5" stroke="currentColor" stroke-width="2.5"/>
+  <!-- Herb-sprig commit graph on the cutting board -->
+  <path d="M76 116H172" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M98 116C110 116 114 78 130 78H166" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126 116C136 116 140 54 154 54" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Herb leaves (Saffron accent #E0A526 + line art) -->
+  <path d="M130 78C124 68 132 58 142 64C138 74 130 78 130 78Z" fill="#E0A526" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M166 78C174 70 184 74 180 84C172 86 166 78 166 78Z" fill="#E0A526" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M154 54C150 44 160 38 168 46C164 54 154 54 154 54Z" fill="#E0A526" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Commit nodes along the stem -->
+  <circle cx="84" cy="116" r="5" fill="#E0A526" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="118" cy="116" r="5" fill="#E0A526" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="152" cy="116" r="5" fill="#E0A526" stroke="currentColor" stroke-width="2.5"/>
+</svg>

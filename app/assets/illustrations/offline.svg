@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Cooking pot body & handles -->
+  <path d="M56 72H144V118C144 130 134 140 122 140H78C66 140 56 130 56 118V72Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 80H56V94H46C43.8 94 42 92.2 42 90V80Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M144 80H158V90C158 92.2 156.2 94 154 94H144V80Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Pot lid with Saffron knob (#E0A526) -->
+  <path d="M50 72C50 60 72 54 100 54C128 54 150 60 150 72H50Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="100" cy="46" r="7" fill="#E0A526" stroke="currentColor" stroke-width="2.5"/>
+  <!-- Disconnected power cord & plug -->
+  <path d="M136 128C156 128 162 108 178 108H186" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="186" y="96" width="16" height="24" rx="4" fill="#E0A526" stroke="currentColor" stroke-width="2.5"/>
+  <path d="M202 103H212" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M202 113H212" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

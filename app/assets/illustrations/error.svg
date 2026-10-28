@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Smoke wisps above toast -->
+  <path d="M96 44C92 36 100 30 96 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M120 40C116 32 124 26 120 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M144 44C140 36 148 30 144 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Slice of toast -->
+  <path d="M76 84C66 80 64 62 78 56C88 52 104 52 120 52C136 52 152 52 162 56C176 62 174 80 164 84V138C164 146 158 152 150 152H90C82 152 76 146 76 138V84Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Slightly burnt spot in the center (Tomato accent #B8321C) -->
+  <path d="M98 92C98 78 110 72 122 74C136 76 144 86 140 102C138 116 126 126 112 122C98 118 98 104 98 92Z" fill="#B8321C" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Toast texture marks -->
+  <path d="M88 136H98" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M142 136H152" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
