@@ -35,11 +35,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: SvgPicture.asset(
-                  svgPath,
-                  width: 96,
-                  height: 96,
-                ),
+                child: SvgPicture.asset(svgPath, width: 96, height: 96),
               ),
             ),
           ),
@@ -52,4 +48,3 @@ void main() {
     }
   });
 }
-

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:gastrogit/design_system/design_system.dart';
 
 void main() {
   runApp(const GastroGitApp());
 }
 
-/// Phase 0 placeholder. The real app shell (theme, routing, l10n, API client) is built in Phase 3 once the
-/// brand identity and design system are approved (gate G4).
+/// App entrypoint configured with GastroGit light and dark design system themes.
 class GastroGitApp extends StatelessWidget {
   const GastroGitApp({super.key});
 
@@ -14,7 +14,9 @@ class GastroGitApp extends StatelessWidget {
     return MaterialApp(
       title: 'GastroGit',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
+      theme: GastroTheme.light(),
+      darkTheme: GastroTheme.dark(),
+      themeMode: ThemeMode.system,
       home: const Scaffold(body: Center(child: Text('GastroGit'))),
     );
   }
