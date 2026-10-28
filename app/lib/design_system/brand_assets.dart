@@ -89,8 +89,5 @@ abstract final class BrandAssets {
   ];
 
   /// Every asset path declared in [BrandAssets].
-  static const List<String> all = [
-    ...allSvgs,
-    ...fontLicenses,
-  ];
+  static const List<String> all = [...allSvgs, ...fontLicenses];
 }
