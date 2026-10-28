@@ -339,7 +339,7 @@ Considered from the MVP onwards, not at the end:
 | D4 | Ingredient identity: free text vs. curated catalogue (affects diff quality, search, i18n). | ✅ Deterministic slug + display name — [ADR-007](docs/decisions/007-ingredients-identity-and-model.md) |
 | D5 | Fork storage: copy commits vs. share content-addressed commits. | P6 gate (keep schema open to both in P2) |
 | D6 | Step matching strategy for diff: stable IDs vs. similarity (Levenshtein/Jaro-Winkler) vs. hybrid. | Step IDs decided in P1; matching in P6 gate |
-| D7 | Final product name and brand. | P3 |
+| D7 | Final product name and brand. | ✅ GastroGit, warm editorial "kitchen meets terminal" — [ADR-017](docs/decisions/017-brand-identity-and-design-system.md) |
 | D8 | Hosting provider. | P2/P5 |
 | R1 | Unit normalisation across volume↔mass needs ingredient densities — scope carefully (Phase 6: start without cross-dimension conversion). | Risk |
 | R2 | Commit-graph rendering performance on low-end devices with long histories. | Risk |
