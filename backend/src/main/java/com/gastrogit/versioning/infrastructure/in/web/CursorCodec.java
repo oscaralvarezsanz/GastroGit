@@ -1,8 +1,6 @@
 package com.gastrogit.versioning.infrastructure.in.web;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.UUID;
 
 /**
@@ -27,29 +25,11 @@ public final class CursorCodec {
     }
 
     public static String encodeOffsetCursor(int offset) {
-        if (offset < 0) {
-            throw new IllegalArgumentException("Offset must be non-negative");
-        }
-        String payload = Integer.toString(offset);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        return new com.gastrogit.versioning.domain.model.HistoryCursor(offset).encode();
     }
 
     public static Integer decodeOffsetCursor(String cursor) {
-        if (cursor == null || cursor.isBlank()) {
-            return null;
-        }
-        try {
-            byte[] bytes = Base64.getUrlDecoder().decode(cursor);
-            String raw = new String(bytes, StandardCharsets.UTF_8);
-            int offset = Integer.parseInt(raw);
-            if (offset < 0) {
-                throw new IllegalArgumentException("Offset must be non-negative");
-            }
-            return offset;
-        } catch (IllegalArgumentException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid offset cursor: " + cursor, e);
-        }
+        var domainCursor = com.gastrogit.versioning.domain.model.HistoryCursor.decode(cursor);
+        return domainCursor != null ? domainCursor.offset() : null;
     }
 }
