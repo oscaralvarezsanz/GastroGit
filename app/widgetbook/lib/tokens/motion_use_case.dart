@@ -33,24 +33,24 @@ class _MotionViewState extends State<MotionView> {
 
     final motionDemos = [
       (
-        'Fast Motion (150ms)',
+        'Fast Motion (120ms)',
         'Micro-interactions: buttons, icons, tooltips, checkboxes.',
         motion.fast,
-        GastroMotion.standardEaseInOut,
+        motion.enter,
         cs.primary,
       ),
       (
-        'Medium Motion (250ms)',
+        'Base Motion (200ms)',
         'Content choreography: cards, expansion panels, dialogs.',
-        motion.medium,
-        GastroMotion.standardEaseOut,
+        motion.base,
+        motion.enter,
         cs.secondary,
       ),
       (
-        'Slow Motion (400ms)',
+        'Slow Motion (320ms)',
         'Page transitions: full route changes, large modals, recipe diffs.',
         motion.slow,
-        GastroMotion.standardEaseOut,
+        motion.exit,
         cs.tertiary,
       ),
     ];

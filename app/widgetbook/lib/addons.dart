@@ -3,7 +3,7 @@ import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-final widgetbookAddons = [
+final List<WidgetbookAddon<dynamic>> widgetbookAddons = [
   MaterialThemeAddon(
     themes: [
       WidgetbookTheme(
