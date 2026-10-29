@@ -1,0 +1,26 @@
+name: gastrogit_widgetbook
+description: "GastroGit Widgetbook component catalogue"
+publish_to: 'none'
+version: 0.0.1+1
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  gastrogit:
+    path: ..
+  widgetbook: ^3.20.0
+  widgetbook_annotation: ^3.10.0
+
+dev_dependencies:
+  build_runner: ^2.4.15
+  flutter_test:
+    sdk: flutter
+  widgetbook_generator: ">=3.19.0 <3.22.0"
+
+flutter:
+  uses-material-design: true
