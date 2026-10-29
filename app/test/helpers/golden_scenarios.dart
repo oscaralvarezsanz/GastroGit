@@ -1,5 +1,6 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 
@@ -35,6 +36,7 @@ void gastroGoldenGroup(
   bool locales = false,
   double maxWidth = 400.0,
   BoxConstraints? constraints,
+  List<Override> overrides = const [],
 }) {
   final effectiveConstraints =
       constraints ?? BoxConstraints(maxWidth: maxWidth);
@@ -58,6 +60,7 @@ void gastroGoldenGroup(
                   locale: locale,
                   scenario: scenario,
                   constraints: effectiveConstraints,
+                  overrides: overrides,
                 ),
               ),
             );
@@ -69,6 +72,7 @@ void gastroGoldenGroup(
                   locale: locale,
                   scenario: scenario,
                   constraints: effectiveConstraints,
+                  overrides: overrides,
                 ),
               ),
             );
@@ -82,6 +86,7 @@ void gastroGoldenGroup(
                 locale: const Locale('en'),
                 scenario: scenario,
                 constraints: effectiveConstraints,
+                overrides: overrides,
               ),
             ),
           );
@@ -93,6 +98,7 @@ void gastroGoldenGroup(
                 locale: const Locale('en'),
                 scenario: scenario,
                 constraints: effectiveConstraints,
+                overrides: overrides,
               ),
             ),
           );
@@ -109,17 +115,21 @@ Widget _buildThemedScenario({
   required Locale locale,
   required GoldenScenario scenario,
   required BoxConstraints constraints,
+  List<Override> overrides = const [],
 }) {
-  return Theme(
-    data: theme,
-    child: Localizations(
-      locale: locale,
-      delegates: AppLocalizations.localizationsDelegates,
-      child: Material(
-        color: theme.scaffoldBackgroundColor,
-        child: ConstrainedBox(
-          constraints: constraints,
-          child: Builder(builder: (context) => scenario.build(context)),
+  return ProviderScope(
+    overrides: overrides,
+    child: Theme(
+      data: theme,
+      child: Localizations(
+        locale: locale,
+        delegates: AppLocalizations.localizationsDelegates,
+        child: Material(
+          color: theme.scaffoldBackgroundColor,
+          child: ConstrainedBox(
+            constraints: constraints,
+            child: Builder(builder: (context) => scenario.build(context)),
+          ),
         ),
       ),
     ),

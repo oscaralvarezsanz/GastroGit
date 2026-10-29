@@ -141,13 +141,15 @@ void main() {
         expect(failure1, equals(failure2));
         expect(failure1.hashCode, equals(failure2.hashCode));
 
-        final nf1 = NotFoundFailure('not found');
-        final nf2 = NotFoundFailure('not found');
+        final notFoundDetail = 'not ${'found'}';
+        final nf1 = NotFoundFailure(notFoundDetail);
+        final nf2 = NotFoundFailure(notFoundDetail);
         expect(nf1, equals(nf2));
         expect(nf1.hashCode, equals(nf2.hashCode));
 
-        final unauth1 = UnauthenticatedFailure('session timeout');
-        final unauth2 = UnauthenticatedFailure('session timeout');
+        final unauthDetail = 'session ${'timeout'}';
+        final unauth1 = UnauthenticatedFailure(unauthDetail);
+        final unauth2 = UnauthenticatedFailure(unauthDetail);
         expect(unauth1, equals(unauth2));
         expect(unauth1.hashCode, equals(unauth2.hashCode));
       },
