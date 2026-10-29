@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Goldens: commit only CI goldens; ignore local platform goldens and test failures
+**/goldens/windows/
+**/goldens/macos/
+**/goldens/linux/
+**/failures/
