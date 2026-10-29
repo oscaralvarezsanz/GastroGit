@@ -55,7 +55,7 @@ class ColorPaletteView extends StatelessWidget {
               ),
             ),
             SizedBox(height: spacing.lg),
-            for (final (name, color, onColor) in swatches)
+            for (final (name, color, _) in swatches)
               Card(
                 margin: EdgeInsets.only(bottom: spacing.sm),
                 elevation: 0,

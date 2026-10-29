@@ -4,9 +4,9 @@ import 'golden_scenarios.dart';
 
 void main() {
   test('GoldenScenario supports child widget and builder', () {
-    final direct = GoldenScenario(
+    const direct = GoldenScenario(
       name: 'Direct Child',
-      child: const Text('Child Content'),
+      child: Text('Child Content'),
     );
     expect(direct.name, 'Direct Child');
 

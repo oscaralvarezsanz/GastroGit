@@ -7,17 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final isCi = Platform.environment.containsKey('CI') ||
+  final isCi =
+      Platform.environment.containsKey('CI') ||
       const bool.fromEnvironment('CI');
 
   return AlchemistConfig.runWithConfig(
     config: AlchemistConfig(
-      platformGoldensConfig: PlatformGoldensConfig(
-        enabled: !isCi,
-      ),
-      ciGoldensConfig: const CiGoldensConfig(
-        enabled: true,
-      ),
+      platformGoldensConfig: PlatformGoldensConfig(enabled: !isCi),
+      ciGoldensConfig: const CiGoldensConfig(enabled: true),
     ),
     run: () async {
       await _loadAppFonts();
@@ -40,9 +37,7 @@ Future<void> _loadAppFonts() async {
 
     final mono = FontLoader('JetBrainsMono')
       ..addFont(
-        rootBundle.load(
-          'assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf',
-        ),
+        rootBundle.load('assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf'),
       );
     await mono.load();
 

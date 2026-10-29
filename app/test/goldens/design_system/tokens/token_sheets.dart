@@ -47,7 +47,7 @@ class ColorPaletteSheet extends StatelessWidget {
             ),
           ),
           SizedBox(height: spacing.sm),
-          for (final (name, color, onColor) in swatches)
+          for (final (name, color, _) in swatches)
             Padding(
               padding: EdgeInsets.symmetric(vertical: spacing.xxs),
               child: Row(

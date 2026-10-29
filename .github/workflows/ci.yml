@@ -87,9 +87,50 @@ jobs:
       - name: Format check
         run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
-      - run: flutter test
+      - name: Run unit and widget tests
+        run: flutter test --exclude-tags golden
+      - name: Run golden tests
+        run: flutter test --tags golden
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: app/test/**/failures/
+          if-no-files-found: ignore
       - name: Web build (smoke)
         run: flutter build web --release --dart-define-from-file=env/prod.json
+
+  widgetbook:
+    name: Widgetbook (analyze, test, web build)
+    needs: changes
+    if: needs.changes.outputs.app == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/widgetbook
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Verify generated directories are committed and up to date
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code lib/main.directories.g.dart
+      - name: Format check
+        run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build Widgetbook Web
+        run: flutter build web --release --base-href /
+      - name: Upload Widgetbook Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: widgetbook-web
+          path: app/widgetbook/build/web
 
   dependency-review:
     name: Dependency review

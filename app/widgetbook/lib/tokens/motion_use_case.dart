@@ -170,8 +170,9 @@ class _MotionViewState extends State<MotionView> {
                                 height: 32,
                                 decoration: BoxDecoration(
                                   color: color,
-                                  borderRadius:
-                                      BorderRadius.circular(radius.sm),
+                                  borderRadius: BorderRadius.circular(
+                                    radius.sm,
+                                  ),
                                 ),
                               ),
                             ),

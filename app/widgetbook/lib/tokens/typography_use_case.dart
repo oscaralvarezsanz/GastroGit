@@ -148,10 +148,7 @@ class TypographyView extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: spacing.xs),
-                    Text(
-                      sampleText,
-                      style: style,
-                    ),
+                    Text(sampleText, style: style),
                   ],
                 ),
               ),

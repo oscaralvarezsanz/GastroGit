@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gastrogit/design_system/design_system.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(
-  name: 'Lane Colors',
-  type: LaneColorsView,
-  path: '[Tokens]',
-)
+@widgetbook.UseCase(name: 'Lane Colors', type: LaneColorsView, path: '[Tokens]')
 Widget laneColorsUseCase(BuildContext context) {
   return const LaneColorsView();
 }

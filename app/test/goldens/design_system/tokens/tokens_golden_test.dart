@@ -9,24 +9,14 @@ void main() {
   group('Design Tokens Golden Tests', () {
     gastroGoldenGroup(
       'Color Palette Sheet',
-      [
-        const GoldenScenario(
-          name: 'Palette',
-          child: ColorPaletteSheet(),
-        ),
-      ],
+      [const GoldenScenario(name: 'Palette', child: ColorPaletteSheet())],
       fileName: 'palette_sheet',
       maxWidth: 400,
     );
 
     gastroGoldenGroup(
       'Typography Scale Sheet',
-      [
-        const GoldenScenario(
-          name: 'Typography',
-          child: TypographySheet(),
-        ),
-      ],
+      [const GoldenScenario(name: 'Typography', child: TypographySheet())],
       fileName: 'typography_sheet',
       maxWidth: 400,
     );
@@ -45,12 +35,7 @@ void main() {
 
     gastroGoldenGroup(
       'Elevation Sheet',
-      [
-        const GoldenScenario(
-          name: 'Elevation',
-          child: ElevationSheet(),
-        ),
-      ],
+      [const GoldenScenario(name: 'Elevation', child: ElevationSheet())],
       fileName: 'elevation_sheet',
       maxWidth: 400,
     );

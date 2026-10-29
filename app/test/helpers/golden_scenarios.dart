@@ -5,20 +5,14 @@ import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 
 /// Represents a scenario to be tested across themes (and optionally locales).
 class GoldenScenario {
-  const GoldenScenario({
-    required this.name,
-    this.child,
-    this.builder,
-  }) : assert(
-         child != null || builder != null,
-         'Provide either child or builder',
-       );
+  const GoldenScenario({required this.name, this.child, this.builder})
+    : assert(
+        child != null || builder != null,
+        'Provide either child or builder',
+      );
 
-  const GoldenScenario.builder({
-    required this.name,
-    required WidgetBuilder builder,
-  })  : child = null,
-        builder = builder;
+  const GoldenScenario.builder({required this.name, required this.builder})
+    : child = null;
 
   final String name;
   final Widget? child;
@@ -105,10 +99,7 @@ void gastroGoldenGroup(
         }
       }
 
-      return GoldenTestGroup(
-        columns: 2,
-        children: children,
-      );
+      return GoldenTestGroup(columns: 2, children: children);
     },
   );
 }
@@ -128,9 +119,7 @@ Widget _buildThemedScenario({
         color: theme.scaffoldBackgroundColor,
         child: ConstrainedBox(
           constraints: constraints,
-          child: Builder(
-            builder: (context) => scenario.build(context),
-          ),
+          child: Builder(builder: (context) => scenario.build(context)),
         ),
       ),
     ),

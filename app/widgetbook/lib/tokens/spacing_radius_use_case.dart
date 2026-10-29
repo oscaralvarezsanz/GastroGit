@@ -102,8 +102,9 @@ class SpacingRadiusView extends StatelessWidget {
                                 width: val * 4,
                                 decoration: BoxDecoration(
                                   color: cs.primary.withValues(alpha: 0.85),
-                                  borderRadius:
-                                      BorderRadius.circular(radius.sm),
+                                  borderRadius: BorderRadius.circular(
+                                    radius.sm,
+                                  ),
                                 ),
                               ),
                             ),
