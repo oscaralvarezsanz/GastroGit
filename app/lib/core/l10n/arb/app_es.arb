@@ -1,0 +1,228 @@
+{
+  "@@locale": "es",
+  "appName": "GastroGit",
+  "@appName": {
+    "description": "Nombre de la aplicación"
+  },
+  "appTagline": "Versiona tus recetas como si fueran código.",
+  "@appTagline": {
+    "description": "Lema de la marca de la aplicación"
+  },
+  "navExplore": "Explorar",
+  "@navExplore": {
+    "description": "Pestaña de navegación Explorar"
+  },
+  "navMyRecipes": "Mis recetas",
+  "@navMyRecipes": {
+    "description": "Pestaña de navegación Mis recetas"
+  },
+  "navProfile": "Perfil",
+  "@navProfile": {
+    "description": "Pestaña de navegación Perfil"
+  },
+  "actionRetry": "Reintentar",
+  "@actionRetry": {
+    "description": "Etiqueta del botón Reintentar"
+  },
+  "actionCancel": "Cancelar",
+  "@actionCancel": {
+    "description": "Etiqueta del botón Cancelar"
+  },
+  "actionContinue": "Continuar",
+  "@actionContinue": {
+    "description": "Etiqueta del botón Continuar"
+  },
+  "actionSave": "Guardar",
+  "@actionSave": {
+    "description": "Etiqueta del botón Guardar"
+  },
+  "actionDelete": "Eliminar",
+  "@actionDelete": {
+    "description": "Etiqueta del botón Eliminar"
+  },
+  "actionCopy": "Copiar",
+  "@actionCopy": {
+    "description": "Etiqueta del botón Copiar"
+  },
+  "actionCopied": "Copiado",
+  "@actionCopied": {
+    "description": "Mensaje de confirmación de copiado"
+  },
+  "actionSignIn": "Iniciar sesión",
+  "@actionSignIn": {
+    "description": "Etiqueta de acción Iniciar sesión"
+  },
+  "actionSignUp": "Registrarse",
+  "@actionSignUp": {
+    "description": "Etiqueta de acción Registrarse"
+  },
+  "actionSignOut": "Cerrar sesión",
+  "@actionSignOut": {
+    "description": "Etiqueta de acción Cerrar sesión"
+  },
+  "actionBrowseAsGuest": "Explorar como invitado",
+  "@actionBrowseAsGuest": {
+    "description": "Etiqueta de acción Explorar como invitado"
+  },
+  "errorValidation": "Por favor, revisa los valores introducidos.",
+  "@errorValidation": {
+    "description": "Mensaje de error de validación"
+  },
+  "errorUnauthenticated": "Inicia sesión para continuar.",
+  "@errorUnauthenticated": {
+    "description": "Mensaje de error no autenticado"
+  },
+  "errorTokenCompromised": "Tu sesión ha expirado o se ha utilizado en otro lugar. Inicia sesión de nuevo.",
+  "@errorTokenCompromised": {
+    "description": "Mensaje de error de token comprometido"
+  },
+  "errorForbidden": "No tienes permiso para acceder a este recurso.",
+  "@errorForbidden": {
+    "description": "Mensaje de error de acceso denegado"
+  },
+  "errorNotFound": "No se ha encontrado el recurso solicitado.",
+  "@errorNotFound": {
+    "description": "Mensaje de error de recurso no encontrado"
+  },
+  "errorNonFastForward": "No se puede actualizar la rama porque se han enviado cambios mientras tanto.",
+  "@errorNonFastForward": {
+    "description": "Mensaje de error de conflicto no fast-forward"
+  },
+  "errorConflict": "Se ha producido un conflicto con este recurso.",
+  "@errorConflict": {
+    "description": "Mensaje de error de conflicto de recursos"
+  },
+  "errorRateLimited": "Límite de solicitudes superado. Espera {seconds} segundos.",
+  "@errorRateLimited": {
+    "description": "Mensaje de error de límite de velocidad superado",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNetwork": "No es posible conectar. Comprueba tu conexión de red.",
+  "@errorNetwork": {
+    "description": "Mensaje de error de conexión de red"
+  },
+  "errorGeneric": "Ha ocurrido un error inesperado.",
+  "@errorGeneric": {
+    "description": "Mensaje de error genérico inesperado"
+  },
+  "emptyMyRecipes": "Aún no tienes recetas. Crea tu primera receta para empezar.",
+  "@emptyMyRecipes": {
+    "description": "Mensaje de estado vacío para mis recetas"
+  },
+  "emptySearch": "Ninguna receta coincide con tu búsqueda.",
+  "@emptySearch": {
+    "description": "Mensaje de estado vacío para resultados de búsqueda"
+  },
+  "offlineBanner": "Estás sin conexión. Mostrando recetas en caché.",
+  "@offlineBanner": {
+    "description": "Mensaje de banner cuando la aplicación está desconectada"
+  },
+  "unitG": "g",
+  "@unitG": {
+    "description": "Símbolo de unidad gramos"
+  },
+  "unitKg": "kg",
+  "@unitKg": {
+    "description": "Símbolo de unidad kilogramos"
+  },
+  "unitMg": "mg",
+  "@unitMg": {
+    "description": "Símbolo de unidad miligramos"
+  },
+  "unitMl": "ml",
+  "@unitMl": {
+    "description": "Símbolo de unidad mililitros"
+  },
+  "unitCl": "cl",
+  "@unitCl": {
+    "description": "Símbolo de unidad centilitros"
+  },
+  "unitDl": "dl",
+  "@unitDl": {
+    "description": "Símbolo de unidad decilitros"
+  },
+  "unitL": "l",
+  "@unitL": {
+    "description": "Símbolo de unidad litros"
+  },
+  "unitTsp": "{count, plural, one{1 cdta} other{{count} cdta}}",
+  "@unitTsp": {
+    "description": "Unidad cucharaditas",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTbsp": "{count, plural, one{1 cda} other{{count} cda}}",
+  "@unitTbsp": {
+    "description": "Unidad cucharadas",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitCup": "{count, plural, one{1 taza} other{{count} tazas}}",
+  "@unitCup": {
+    "description": "Unidad tazas",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTimes": "×{count}",
+  "@unitTimes": {
+    "description": "Unidad multiplicador de repeticiones",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPiece": "{count, plural, one{1 ud} other{{count} uds}}",
+  "@unitPiece": {
+    "description": "Unidad piezas",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitClove": "{count, plural, one{1 diente} other{{count} dientes}}",
+  "@unitClove": {
+    "description": "Unidad dientes de ajo",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitSlice": "{count, plural, one{1 loncha} other{{count} lonchas}}",
+  "@unitSlice": {
+    "description": "Unidad lonchas",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPinch": "{count, plural, one{1 pizca} other{{count} pizcas}}",
+  "@unitPinch": {
+    "description": "Unidad pizcas",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitToTaste": "al gusto",
+  "@unitToTaste": {
+    "description": "Unidad al gusto"
+  }
+}
