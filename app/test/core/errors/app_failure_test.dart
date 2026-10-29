@@ -132,22 +132,27 @@ void main() {
       expect(failure.message(l10nEs), contains('60'));
     });
 
-    test('non-const AppFailure instances with identical details evaluate as equal', () {
-      final detail = 'item-${100 + 23}';
-      final failure1 = ConflictFailure(detail);
-      final failure2 = ConflictFailure(detail);
-      expect(failure1, equals(failure2));
-      expect(failure1.hashCode, equals(failure2.hashCode));
+    test(
+      'non-const AppFailure instances with identical details evaluate as equal',
+      () {
+        final detail = 'item-${100 + 23}';
+        final failure1 = ConflictFailure(detail);
+        final failure2 = ConflictFailure(detail);
+        expect(failure1, equals(failure2));
+        expect(failure1.hashCode, equals(failure2.hashCode));
 
-      final nf1 = NotFoundFailure('not found');
-      final nf2 = NotFoundFailure('not found');
-      expect(nf1, equals(nf2));
-      expect(nf1.hashCode, equals(nf2.hashCode));
+        final notFoundDetail = 'not ${'found'}';
+        final nf1 = NotFoundFailure(notFoundDetail);
+        final nf2 = NotFoundFailure(notFoundDetail);
+        expect(nf1, equals(nf2));
+        expect(nf1.hashCode, equals(nf2.hashCode));
 
-      final unauth1 = UnauthenticatedFailure('session timeout');
-      final unauth2 = UnauthenticatedFailure('session timeout');
-      expect(unauth1, equals(unauth2));
-      expect(unauth1.hashCode, equals(unauth2.hashCode));
-    });
+        final unauthDetail = 'session ${'timeout'}';
+        final unauth1 = UnauthenticatedFailure(unauthDetail);
+        final unauth2 = UnauthenticatedFailure(unauthDetail);
+        expect(unauth1, equals(unauth2));
+        expect(unauth1.hashCode, equals(unauth2.hashCode));
+      },
+    );
   });
 }

@@ -21,6 +21,7 @@ dependencies:
   shared_preferences: ^2.5.2
 
 dev_dependencies:
+  alchemist: ^0.14.1
   build_runner: ^2.4.15
   flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
