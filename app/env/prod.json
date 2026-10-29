@@ -1,0 +1,5 @@
+{
+  "API_BASE_URL": "https://api.gastrogit.com",
+  "ENV_NAME": "prod",
+  "LOG_LEVEL": "warning"
+}

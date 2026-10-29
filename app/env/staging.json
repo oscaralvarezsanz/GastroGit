@@ -1,0 +1,5 @@
+{
+  "API_BASE_URL": "https://staging-api.gastrogit.com",
+  "ENV_NAME": "staging",
+  "LOG_LEVEL": "info"
+}

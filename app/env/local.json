@@ -1,0 +1,5 @@
+{
+  "API_BASE_URL": "http://localhost:8080",
+  "ENV_NAME": "local",
+  "LOG_LEVEL": "debug"
+}
