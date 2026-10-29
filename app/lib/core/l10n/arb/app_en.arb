@@ -1,0 +1,228 @@
+{
+  "@@locale": "en",
+  "appName": "GastroGit",
+  "@appName": {
+    "description": "Application name"
+  },
+  "appTagline": "Version your recipes like code.",
+  "@appTagline": {
+    "description": "Application brand tagline"
+  },
+  "navExplore": "Explore",
+  "@navExplore": {
+    "description": "Explore navigation tab"
+  },
+  "navMyRecipes": "My recipes",
+  "@navMyRecipes": {
+    "description": "My recipes navigation tab"
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Profile navigation tab"
+  },
+  "actionRetry": "Retry",
+  "@actionRetry": {
+    "description": "Retry button label"
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Cancel button label"
+  },
+  "actionContinue": "Continue",
+  "@actionContinue": {
+    "description": "Continue button label"
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Save button label"
+  },
+  "actionDelete": "Delete",
+  "@actionDelete": {
+    "description": "Delete button label"
+  },
+  "actionCopy": "Copy",
+  "@actionCopy": {
+    "description": "Copy button label"
+  },
+  "actionCopied": "Copied",
+  "@actionCopied": {
+    "description": "Copied confirmation feedback"
+  },
+  "actionSignIn": "Sign in",
+  "@actionSignIn": {
+    "description": "Sign in action label"
+  },
+  "actionSignUp": "Sign up",
+  "@actionSignUp": {
+    "description": "Sign up action label"
+  },
+  "actionSignOut": "Sign out",
+  "@actionSignOut": {
+    "description": "Sign out action label"
+  },
+  "actionBrowseAsGuest": "Browse as guest",
+  "@actionBrowseAsGuest": {
+    "description": "Browse as guest action label"
+  },
+  "errorValidation": "Please check the entered values.",
+  "@errorValidation": {
+    "description": "Validation error message"
+  },
+  "errorUnauthenticated": "Please sign in to continue.",
+  "@errorUnauthenticated": {
+    "description": "Unauthenticated error message"
+  },
+  "errorTokenCompromised": "Your session has expired or was used elsewhere. Please sign in again.",
+  "@errorTokenCompromised": {
+    "description": "Token compromised error message"
+  },
+  "errorForbidden": "You do not have permission to access this resource.",
+  "@errorForbidden": {
+    "description": "Forbidden error message"
+  },
+  "errorNotFound": "The requested resource was not found.",
+  "@errorNotFound": {
+    "description": "Not found error message"
+  },
+  "errorNonFastForward": "Branch cannot be updated because changes were pushed in the meantime.",
+  "@errorNonFastForward": {
+    "description": "Non fast-forward conflict error message"
+  },
+  "errorConflict": "A conflict occurred with this resource.",
+  "@errorConflict": {
+    "description": "Resource conflict error message"
+  },
+  "errorRateLimited": "Rate limit exceeded. Please wait {seconds} seconds.",
+  "@errorRateLimited": {
+    "description": "Rate limited error message",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNetwork": "Unable to connect. Please check your network connection.",
+  "@errorNetwork": {
+    "description": "Network connection error message"
+  },
+  "errorGeneric": "An unexpected error occurred.",
+  "@errorGeneric": {
+    "description": "Generic unexpected error message"
+  },
+  "emptyMyRecipes": "No recipes yet. Create your first recipe to get started.",
+  "@emptyMyRecipes": {
+    "description": "Empty state message for my recipes"
+  },
+  "emptySearch": "No recipes match your search.",
+  "@emptySearch": {
+    "description": "Empty state message for search results"
+  },
+  "offlineBanner": "You are offline. Showing cached recipes.",
+  "@offlineBanner": {
+    "description": "Banner message when application is offline"
+  },
+  "unitG": "g",
+  "@unitG": {
+    "description": "Grams unit symbol"
+  },
+  "unitKg": "kg",
+  "@unitKg": {
+    "description": "Kilograms unit symbol"
+  },
+  "unitMg": "mg",
+  "@unitMg": {
+    "description": "Milligrams unit symbol"
+  },
+  "unitMl": "ml",
+  "@unitMl": {
+    "description": "Milliliters unit symbol"
+  },
+  "unitCl": "cl",
+  "@unitCl": {
+    "description": "Centiliters unit symbol"
+  },
+  "unitDl": "dl",
+  "@unitDl": {
+    "description": "Deciliters unit symbol"
+  },
+  "unitL": "l",
+  "@unitL": {
+    "description": "Liters unit symbol"
+  },
+  "unitTsp": "{count, plural, one{1 tsp} other{{count} tsp}}",
+  "@unitTsp": {
+    "description": "Teaspoons unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTbsp": "{count, plural, one{1 tbsp} other{{count} tbsp}}",
+  "@unitTbsp": {
+    "description": "Tablespoons unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitCup": "{count, plural, one{1 cup} other{{count} cups}}",
+  "@unitCup": {
+    "description": "Cups unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTimes": "×{count}",
+  "@unitTimes": {
+    "description": "Multiplication factor unit count",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPiece": "{count, plural, one{1 pc} other{{count} pcs}}",
+  "@unitPiece": {
+    "description": "Piece unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitClove": "{count, plural, one{1 clove} other{{count} cloves}}",
+  "@unitClove": {
+    "description": "Cloves unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitSlice": "{count, plural, one{1 slice} other{{count} slices}}",
+  "@unitSlice": {
+    "description": "Slices unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPinch": "{count, plural, one{1 pinch} other{{count} pinches}}",
+  "@unitPinch": {
+    "description": "Pinches unit",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitToTaste": "to taste",
+  "@unitToTaste": {
+    "description": "To taste unit"
+  }
+}

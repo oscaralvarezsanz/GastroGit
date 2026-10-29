@@ -1,5 +1,5 @@
 /// GastroGit Design System — Brand Identity, Tokens, and Theme.
-library design_system;
+library;
 
 export 'brand_assets.dart';
 export 'theme/gastro_theme.dart';
