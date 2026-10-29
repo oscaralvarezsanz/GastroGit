@@ -29,6 +29,16 @@ sealed class AppFailure {
 
   const AppFailure([this.detail]);
 
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppFailure &&
+          runtimeType == other.runtimeType &&
+          detail == other.detail;
+
+  @override
+  int get hashCode => Object.hash(runtimeType, detail);
+
   /// Pure mapping from API problem detail `errorCode` to typed [AppFailure].
   ///
   /// Unknown or null error codes map to [UnknownFailure].
