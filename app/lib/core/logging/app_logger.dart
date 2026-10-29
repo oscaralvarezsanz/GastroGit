@@ -11,7 +11,10 @@ class AppLogger {
 
     // Authorization header (Bearer token or other schemes)
     sanitized = sanitized.replaceAllMapped(
-      RegExp(r'(Authorization:\s*)([^\s,]+(\s+[^\s,]+)?)', caseSensitive: false),
+      RegExp(
+        r'(Authorization:\s*)([^\s,]+(\s+[^\s,]+)?)',
+        caseSensitive: false,
+      ),
       (m) => '${m[1]}[REDACTED]',
     );
 

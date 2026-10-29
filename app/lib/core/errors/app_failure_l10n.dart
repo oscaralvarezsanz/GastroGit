@@ -13,8 +13,9 @@ extension AppFailureL10nX on AppFailure {
       NotFoundFailure() => l10n.errorNotFound,
       NonFastForwardFailure() => l10n.errorNonFastForward,
       ConflictFailure() => l10n.errorConflict,
-      RateLimitedFailure(:final retryAfter) =>
-        l10n.errorRateLimited(retryAfter?.inSeconds ?? 0),
+      RateLimitedFailure(:final retryAfter) => l10n.errorRateLimited(
+        retryAfter?.inSeconds ?? 0,
+      ),
       NetworkFailure() => l10n.errorNetwork,
       UnknownFailure() => l10n.errorGeneric,
     };

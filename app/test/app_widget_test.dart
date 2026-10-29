@@ -22,7 +22,8 @@ void main() {
       SharedPreferences? sp,
       Locale? platformLocale,
     }) {
-      final effectiveEnv = env ??
+      final effectiveEnv =
+          env ??
           const AppEnvironment(
             apiBaseUrl: 'http://localhost:8080',
             envName: EnvName.local,
@@ -38,52 +39,61 @@ void main() {
       );
     }
 
-    testWidgets('pumps with es locale and shows localised appName and Spanish tagline', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'pref.locale': 'es',
-      });
-      final customPrefs = await SharedPreferences.getInstance();
+    testWidgets(
+      'pumps with es locale and shows localised appName and Spanish tagline',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({'pref.locale': 'es'});
+        final customPrefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(createTestApp(sp: customPrefs));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestApp(sp: customPrefs));
+        await tester.pumpAndSettle();
 
-      expect(find.text('GastroGit'), findsOneWidget);
-      expect(find.text('Versiona tus recetas como si fueran código.'), findsOneWidget);
-    });
+        expect(find.text('GastroGit'), findsOneWidget);
+        expect(
+          find.text('Versiona tus recetas como si fueran código.'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('switching preferences to dark updates Theme.of(context).brightness', (tester) async {
-      final container = ProviderContainer(
-        overrides: [
-          environmentProvider.overrideWithValue(
-            const AppEnvironment(
-              apiBaseUrl: 'http://localhost:8080',
-              envName: EnvName.local,
-              logLevel: Level.INFO,
+    testWidgets(
+      'switching preferences to dark updates Theme.of(context).brightness',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            environmentProvider.overrideWithValue(
+              const AppEnvironment(
+                apiBaseUrl: 'http://localhost:8080',
+                envName: EnvName.local,
+                logLevel: Level.INFO,
+              ),
             ),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const GastroGitApp(),
           ),
-          sharedPreferencesProvider.overrideWithValue(prefs),
-        ],
-      );
-      addTearDown(container.dispose);
+        );
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const GastroGitApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        final lightContext = tester.element(find.text('GastroGit'));
+        expect(Theme.of(lightContext).brightness, equals(Brightness.light));
 
-      final lightContext = tester.element(find.text('GastroGit'));
-      expect(Theme.of(lightContext).brightness, equals(Brightness.light));
+        // Switch to dark mode
+        await container
+            .read(preferencesControllerProvider.notifier)
+            .setThemeMode(ThemeMode.dark);
+        await tester.pumpAndSettle();
 
-      // Switch to dark mode
-      await container.read(preferencesControllerProvider.notifier).setThemeMode(ThemeMode.dark);
-      await tester.pumpAndSettle();
-
-      final darkContext = tester.element(find.text('GastroGit'));
-      expect(Theme.of(darkContext).brightness, equals(Brightness.dark));
-    });
+        final darkContext = tester.element(find.text('GastroGit'));
+        expect(Theme.of(darkContext).brightness, equals(Brightness.dark));
+      },
+    );
 
     testWidgets('displays LOCAL ribbon on local environment', (tester) async {
       await tester.pumpWidget(

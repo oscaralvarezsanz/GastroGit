@@ -31,9 +31,7 @@ class GastroGitApp extends ConsumerWidget {
         return const Locale('en');
       },
       builder: (context, child) {
-        return EnvRibbon(
-          child: child ?? const SizedBox.shrink(),
-        );
+        return EnvRibbon(child: child ?? const SizedBox.shrink());
       },
       home: const _AppShellHome(),
     );

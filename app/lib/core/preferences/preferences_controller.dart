@@ -15,7 +15,9 @@ const String kPrefLocaleKey = 'pref.locale';
 /// Must be overridden in [ProviderScope] at bootstrap.
 @Riverpod(keepAlive: true)
 SharedPreferences sharedPreferences(Ref ref) {
-  throw UnimplementedError('sharedPreferencesProvider must be overridden at bootstrap');
+  throw UnimplementedError(
+    'sharedPreferencesProvider must be overridden at bootstrap',
+  );
 }
 
 /// Manages persisted application preferences (theme mode and locale override).
@@ -36,10 +38,7 @@ class PreferencesController extends _$PreferencesController {
         ? Locale(rawLocale)
         : null;
 
-    return AppPreferences(
-      themeMode: themeMode,
-      localeOverride: localeOverride,
-    );
+    return AppPreferences(themeMode: themeMode, localeOverride: localeOverride);
   }
 
   /// Updates and persists the selected [ThemeMode].

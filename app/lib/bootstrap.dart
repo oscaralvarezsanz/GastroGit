@@ -12,13 +12,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Registers bundled font open-source licenses with Flutter's [LicenseRegistry].
 void registerFontLicenses() {
   LicenseRegistry.addLicense(() async* {
-    final frauncesLicense = await rootBundle.loadString('assets/fonts/fraunces/OFL.txt');
+    final frauncesLicense = await rootBundle.loadString(
+      'assets/fonts/fraunces/OFL.txt',
+    );
     yield LicenseEntryWithLineBreaks(['Fraunces'], frauncesLicense);
 
-    final interLicense = await rootBundle.loadString('assets/fonts/inter/OFL.txt');
+    final interLicense = await rootBundle.loadString(
+      'assets/fonts/inter/OFL.txt',
+    );
     yield LicenseEntryWithLineBreaks(['Inter'], interLicense);
 
-    final jetbrainsLicense = await rootBundle.loadString('assets/fonts/jetbrains_mono/OFL.txt');
+    final jetbrainsLicense = await rootBundle.loadString(
+      'assets/fonts/jetbrains_mono/OFL.txt',
+    );
     yield LicenseEntryWithLineBreaks(['JetBrainsMono'], jetbrainsLicense);
   });
 }

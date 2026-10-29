@@ -14,62 +14,94 @@ void main() {
       l10nEs = await AppLocalizations.delegate.load(const Locale('es'));
     });
 
-    test('fromErrorCode maps all ADR-016 error codes to the correct subclass', () {
-      expect(
-        AppFailure.fromErrorCode(
-          'VALIDATION_ERROR',
-          fieldErrors: const [FieldErrorInfo(field: 'name', message: 'required')],
-          detail: 'Validation failed',
-        ),
-        isA<ValidationFailure>().having((f) => f.fieldErrors.first.field, 'field', 'name'),
-      );
+    test(
+      'fromErrorCode maps all ADR-016 error codes to the correct subclass',
+      () {
+        expect(
+          AppFailure.fromErrorCode(
+            'VALIDATION_ERROR',
+            fieldErrors: const [
+              FieldErrorInfo(field: 'name', message: 'required'),
+            ],
+            detail: 'Validation failed',
+          ),
+          isA<ValidationFailure>().having(
+            (f) => f.fieldErrors.first.field,
+            'field',
+            'name',
+          ),
+        );
 
-      expect(
-        AppFailure.fromErrorCode('AUTHENTICATION_FAILED'),
-        isA<UnauthenticatedFailure>(),
-      );
+        expect(
+          AppFailure.fromErrorCode('AUTHENTICATION_FAILED'),
+          isA<UnauthenticatedFailure>(),
+        );
 
-      expect(
-        AppFailure.fromErrorCode('TOKEN_COMPROMISED'),
-        isA<TokenCompromisedFailure>(),
-      );
+        expect(
+          AppFailure.fromErrorCode('TOKEN_COMPROMISED'),
+          isA<TokenCompromisedFailure>(),
+        );
 
-      expect(
-        AppFailure.fromErrorCode('ACCESS_DENIED'),
-        isA<ForbiddenFailure>(),
-      );
+        expect(
+          AppFailure.fromErrorCode('ACCESS_DENIED'),
+          isA<ForbiddenFailure>(),
+        );
 
-      expect(
-        AppFailure.fromErrorCode('RESOURCE_NOT_FOUND'),
-        isA<NotFoundFailure>(),
-      );
+        expect(
+          AppFailure.fromErrorCode('RESOURCE_NOT_FOUND'),
+          isA<NotFoundFailure>(),
+        );
 
-      expect(
-        AppFailure.fromErrorCode('NON_FAST_FORWARD'),
-        isA<NonFastForwardFailure>(),
-      );
+        expect(
+          AppFailure.fromErrorCode('NON_FAST_FORWARD'),
+          isA<NonFastForwardFailure>(),
+        );
 
-      expect(
-        AppFailure.fromErrorCode('RESOURCE_CONFLICT', detail: 'Duplicate slug'),
-        isA<ConflictFailure>().having((f) => f.detail, 'detail', 'Duplicate slug'),
-      );
+        expect(
+          AppFailure.fromErrorCode(
+            'RESOURCE_CONFLICT',
+            detail: 'Duplicate slug',
+          ),
+          isA<ConflictFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'Duplicate slug',
+          ),
+        );
 
-      expect(
-        AppFailure.fromErrorCode(
-          'RATE_LIMIT_EXCEEDED',
-          retryAfter: const Duration(seconds: 30),
-        ),
-        isA<RateLimitedFailure>().having((f) => f.retryAfter?.inSeconds, 'retryAfter', 30),
-      );
-    });
+        expect(
+          AppFailure.fromErrorCode(
+            'RATE_LIMIT_EXCEEDED',
+            retryAfter: const Duration(seconds: 30),
+          ),
+          isA<RateLimitedFailure>().having(
+            (f) => f.retryAfter?.inSeconds,
+            'retryAfter',
+            30,
+          ),
+        );
+      },
+    );
 
-    test('unknown or null error codes map to UnknownFailure with preserved status', () {
-      final unknown1 = AppFailure.fromErrorCode('SOME_RANDOM_CODE', status: 500);
-      expect(unknown1, isA<UnknownFailure>().having((f) => f.status, 'status', 500));
+    test(
+      'unknown or null error codes map to UnknownFailure with preserved status',
+      () {
+        final unknown1 = AppFailure.fromErrorCode(
+          'SOME_RANDOM_CODE',
+          status: 500,
+        );
+        expect(
+          unknown1,
+          isA<UnknownFailure>().having((f) => f.status, 'status', 500),
+        );
 
-      final unknown2 = AppFailure.fromErrorCode(null, status: 502);
-      expect(unknown2, isA<UnknownFailure>().having((f) => f.status, 'status', 502));
-    });
+        final unknown2 = AppFailure.fromErrorCode(null, status: 502);
+        expect(
+          unknown2,
+          isA<UnknownFailure>().having((f) => f.status, 'status', 502),
+        );
+      },
+    );
 
     test('every AppFailure subclass has a non-empty message in en and es', () {
       final failures = <AppFailure>[

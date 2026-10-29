@@ -9,11 +9,7 @@ class EnvRibbon extends ConsumerWidget {
   final Widget child;
   final EnvName? envName;
 
-  const EnvRibbon({
-    super.key,
-    required this.child,
-    this.envName,
-  });
+  const EnvRibbon({super.key, required this.child, this.envName});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

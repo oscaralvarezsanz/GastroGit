@@ -6,10 +6,7 @@ class FieldErrorInfo {
   final String field;
   final String message;
 
-  const FieldErrorInfo({
-    required this.field,
-    required this.message,
-  });
+  const FieldErrorInfo({required this.field, required this.message});
 
   @override
   bool operator ==(Object other) =>

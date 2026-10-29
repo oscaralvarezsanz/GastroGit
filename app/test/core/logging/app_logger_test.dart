@@ -8,11 +8,7 @@ void main() {
 
     setUp(() {
       logs = [];
-      AppLogger.init(
-        Level.FINE,
-        isDebug: true,
-        printer: logs.add,
-      );
+      AppLogger.init(Level.FINE, isDebug: true, printer: logs.add);
     });
 
     tearDown(() {
@@ -24,7 +20,10 @@ void main() {
       log.info('System initialized successfully');
 
       expect(logs, hasLength(1));
-      expect(logs.first, contains('[INFO] TestLogger: System initialized successfully'));
+      expect(
+        logs.first,
+        contains('[INFO] TestLogger: System initialized successfully'),
+      );
     });
 
     test('ignores logs below configured level threshold', () {
@@ -36,16 +35,23 @@ void main() {
 
     test('redacts Authorization bearer header', () {
       final log = Logger('AuthLogger');
-      log.info('Sending Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.xyz');
+      log.info(
+        'Sending Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.xyz',
+      );
 
       expect(logs, hasLength(1));
       expect(logs.first, contains('Authorization: [REDACTED]'));
-      expect(logs.first, isNot(contains('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9')));
+      expect(
+        logs.first,
+        isNot(contains('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9')),
+      );
     });
 
     test('redacts refreshToken in query and json parameters', () {
       final log = Logger('AuthLogger');
-      log.info('Token response: {"refreshToken": "secret_refresh_token_12345", "status": "ok"}');
+      log.info(
+        'Token response: {"refreshToken": "secret_refresh_token_12345", "status": "ok"}',
+      );
       log.info('URL: /auth/refresh?refreshToken=xyz789');
 
       expect(logs, hasLength(2));
@@ -70,11 +76,7 @@ void main() {
     test('does not log when isDebug is false', () {
       Logger.root.clearListeners();
       logs.clear();
-      AppLogger.init(
-        Level.ALL,
-        isDebug: false,
-        printer: logs.add,
-      );
+      AppLogger.init(Level.ALL, isDebug: false, printer: logs.add);
 
       final log = Logger('ProdLogger');
       log.shout('Critical alert');

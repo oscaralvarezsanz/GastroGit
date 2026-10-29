@@ -96,16 +96,31 @@ void main() {
       ];
 
       for (final key in requiredKeys) {
-        expect(enKeys, contains(key), reason: 'app_en.arb missing required key $key');
-        expect(esKeys, contains(key), reason: 'app_es.arb missing required key $key');
+        expect(
+          enKeys,
+          contains(key),
+          reason: 'app_en.arb missing required key $key',
+        );
+        expect(
+          esKeys,
+          contains(key),
+          reason: 'app_es.arb missing required key $key',
+        );
       }
     });
 
-    Set<String> extractPlaceholders(dynamic value, Map<String, dynamic> json, String key) {
+    Set<String> extractPlaceholders(
+      dynamic value,
+      Map<String, dynamic> json,
+      String key,
+    ) {
       final placeholders = <String>{};
       final meta = json['@$key'];
-      if (meta is Map<String, dynamic> && meta['placeholders'] is Map<String, dynamic>) {
-        placeholders.addAll((meta['placeholders'] as Map<String, dynamic>).keys);
+      if (meta is Map<String, dynamic> &&
+          meta['placeholders'] is Map<String, dynamic>) {
+        placeholders.addAll(
+          (meta['placeholders'] as Map<String, dynamic>).keys,
+        );
       } else if (value is String) {
         final matches = RegExp(r'\{([a-zA-Z0-9_]+)[,\}]').allMatches(value);
         for (final m in matches) {
@@ -123,7 +138,8 @@ void main() {
         expect(
           esPlaceholders,
           equals(enPlaceholders),
-          reason: 'Placeholder mismatch for key "$key": en has $enPlaceholders, es has $esPlaceholders',
+          reason:
+              'Placeholder mismatch for key "$key": en has $enPlaceholders, es has $esPlaceholders',
         );
       }
     });

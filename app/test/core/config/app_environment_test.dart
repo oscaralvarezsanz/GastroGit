@@ -46,10 +46,7 @@ void main() {
     test('throws StateError when API_BASE_URL is missing or empty', () {
       expect(
         () => AppEnvironment.fromDefines(
-          overrides: {
-            'API_BASE_URL': '',
-            'ENV_NAME': 'local',
-          },
+          overrides: {'API_BASE_URL': '', 'ENV_NAME': 'local'},
         ),
         throwsA(
           isA<StateError>().having(
@@ -72,27 +69,30 @@ void main() {
       );
     });
 
-    test('rewrites localhost and 127.0.0.1 to 10.0.2.2 on Android when env is local', () {
-      final envLocalhost = AppEnvironment.fromDefines(
-        overrides: {
-          'API_BASE_URL': 'http://localhost:8080/api/v1',
-          'ENV_NAME': 'local',
-        },
-        platform: TargetPlatform.android,
-        isWeb: false,
-      );
-      expect(envLocalhost.apiBaseUrl, equals('http://10.0.2.2:8080/api/v1'));
+    test(
+      'rewrites localhost and 127.0.0.1 to 10.0.2.2 on Android when env is local',
+      () {
+        final envLocalhost = AppEnvironment.fromDefines(
+          overrides: {
+            'API_BASE_URL': 'http://localhost:8080/api/v1',
+            'ENV_NAME': 'local',
+          },
+          platform: TargetPlatform.android,
+          isWeb: false,
+        );
+        expect(envLocalhost.apiBaseUrl, equals('http://10.0.2.2:8080/api/v1'));
 
-      final envIp = AppEnvironment.fromDefines(
-        overrides: {
-          'API_BASE_URL': 'http://127.0.0.1:8080',
-          'ENV_NAME': 'local',
-        },
-        platform: TargetPlatform.android,
-        isWeb: false,
-      );
-      expect(envIp.apiBaseUrl, equals('http://10.0.2.2:8080'));
-    });
+        final envIp = AppEnvironment.fromDefines(
+          overrides: {
+            'API_BASE_URL': 'http://127.0.0.1:8080',
+            'ENV_NAME': 'local',
+          },
+          platform: TargetPlatform.android,
+          isWeb: false,
+        );
+        expect(envIp.apiBaseUrl, equals('http://10.0.2.2:8080'));
+      },
+    );
 
     test('does NOT rewrite host on Android if platform is Web', () {
       final env = AppEnvironment.fromDefines(
@@ -119,7 +119,12 @@ void main() {
     });
 
     test('does NOT rewrite host on iOS/macOS/Windows/Linux', () {
-      for (final p in [TargetPlatform.iOS, TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux]) {
+      for (final p in [
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      ]) {
         final env = AppEnvironment.fromDefines(
           overrides: {
             'API_BASE_URL': 'http://localhost:8080',
@@ -128,7 +133,11 @@ void main() {
           platform: p,
           isWeb: false,
         );
-        expect(env.apiBaseUrl, equals('http://localhost:8080'), reason: 'Failed for platform $p');
+        expect(
+          env.apiBaseUrl,
+          equals('http://localhost:8080'),
+          reason: 'Failed for platform $p',
+        );
       }
     });
   });

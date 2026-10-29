@@ -5,11 +5,7 @@ import 'package:logging/logging.dart';
 part 'app_environment.freezed.dart';
 
 /// Target environments supported by the application.
-enum EnvName {
-  local,
-  staging,
-  prod,
-}
+enum EnvName { local, staging, prod }
 
 /// Typed application environment configuration parsed from `--dart-define` / `--dart-define-from-file`.
 @freezed
@@ -30,7 +26,8 @@ class AppEnvironment with _$AppEnvironment {
     TargetPlatform? platform,
     bool isWeb = kIsWeb,
   }) {
-    final rawBaseUrl = overrides?['API_BASE_URL'] ??
+    final rawBaseUrl =
+        overrides?['API_BASE_URL'] ??
         const String.fromEnvironment('API_BASE_URL');
 
     if (rawBaseUrl.trim().isEmpty) {
@@ -40,7 +37,8 @@ class AppEnvironment with _$AppEnvironment {
       );
     }
 
-    final rawEnv = overrides?['ENV_NAME'] ??
+    final rawEnv =
+        overrides?['ENV_NAME'] ??
         const String.fromEnvironment('ENV_NAME', defaultValue: 'local');
     final envName = switch (rawEnv.toLowerCase()) {
       'staging' => EnvName.staging,
@@ -48,7 +46,8 @@ class AppEnvironment with _$AppEnvironment {
       _ => EnvName.local,
     };
 
-    final rawLogLevel = overrides?['LOG_LEVEL'] ??
+    final rawLogLevel =
+        overrides?['LOG_LEVEL'] ??
         const String.fromEnvironment('LOG_LEVEL', defaultValue: 'info');
     final logLevel = switch (rawLogLevel.toLowerCase()) {
       'all' => Level.ALL,
@@ -66,7 +65,9 @@ class AppEnvironment with _$AppEnvironment {
 
     var apiBaseUrl = rawBaseUrl.trim();
     final effectivePlatform = platform ?? defaultTargetPlatform;
-    if (!isWeb && effectivePlatform == TargetPlatform.android && envName == EnvName.local) {
+    if (!isWeb &&
+        effectivePlatform == TargetPlatform.android &&
+        envName == EnvName.local) {
       final uri = Uri.tryParse(apiBaseUrl);
       if (uri != null && (uri.host == 'localhost' || uri.host == '127.0.0.1')) {
         final newUri = uri.replace(host: '10.0.2.2');
