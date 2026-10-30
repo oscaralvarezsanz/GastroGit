@@ -224,5 +224,21 @@
   "unitToTaste": "al gusto",
   "@unitToTaste": {
     "description": "Unidad al gusto"
+  },
+  "showPassword": "Mostrar contraseña",
+  "@showPassword": {
+    "description": "Accessibility label to reveal obscured password text"
+  },
+  "hidePassword": "Ocultar contraseña",
+  "@hidePassword": {
+    "description": "Accessibility label to hide obscured password text"
+  },
+  "actionClear": "Limpiar",
+  "@actionClear": {
+    "description": "Clear button action label"
+  },
+  "loading": "Cargando",
+  "@loading": {
+    "description": "Loading state label"
   }
 }

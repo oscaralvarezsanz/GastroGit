@@ -207,4 +207,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitToTaste => 'to taste';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get actionClear => 'Clear';
+
+  @override
+  String get loading => 'Loading';
 }
