@@ -56,15 +56,15 @@ void main() {
             ),
           ),
         ),
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Avatars Grid',
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Wrap(
               spacing: 12,
               runSpacing: 12,
               crossAxisAlignment: WrapCrossAlignment.center,
-              children: const [
+              children: [
                 GgAvatar(name: 'Oscar Álvarez', seed: 'oscar', size: 32),
                 GgAvatar(name: 'Julia Child', seed: 'frenchchef', size: 40),
                 GgAvatar(name: 'Gordon Ramsay', seed: 'hellskitchen', size: 56),

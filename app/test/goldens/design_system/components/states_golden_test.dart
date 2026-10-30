@@ -15,23 +15,23 @@ void main() {
     gastroGoldenGroup(
       'Loading and Skeleton States',
       [
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Loading Indicators',
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: const [
+              children: [
                 GgLoadingIndicator(),
                 GgLoadingIndicator(label: 'Syncing recipes...'),
               ],
             ),
           ),
         ),
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Skeletons',
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: SizedBox(
               width: 320,
               child: Column(
@@ -39,7 +39,7 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
-                    children: const [
+                    children: [
                       GgSkeleton.circle(size: 48),
                       SizedBox(width: 12),
                       Expanded(
@@ -54,8 +54,8 @@ void main() {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  const GgSkeleton.box(width: double.infinity, height: 80),
+                  SizedBox(height: 16),
+                  GgSkeleton.box(width: double.infinity, height: 80),
                 ],
               ),
             ),

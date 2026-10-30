@@ -30,10 +30,10 @@ void main() {
   group('GgSkeleton', () {
     testWidgets('when disableAnimations is true, no ticker is active', (tester) async {
       await tester.pumpGastro(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
           child: Column(
-            children: const [
+            children: [
               GgSkeleton.box(width: 100, height: 100),
               GgSkeleton.line(),
               GgSkeleton.circle(size: 40),

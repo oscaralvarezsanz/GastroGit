@@ -14,6 +14,7 @@ analyzer:
     - "**/*.freezed.dart"
     - "lib/core/l10n/gen/**"
     - "lib/api/generated/**"
+    - "widgetbook/**"
 
 linter:
   rules:

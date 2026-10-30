@@ -30,7 +30,6 @@ class GgBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = context.colors;
     final spacing = context.tokens.spacing;
 
     final bgColor = tone.containerColor(context);

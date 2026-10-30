@@ -10,6 +10,28 @@
 // **************************************************************************
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:gastrogit_widgetbook/foundations/avatar_use_case.dart'
+    as _gastrogit_widgetbook_foundations_avatar_use_case;
+import 'package:gastrogit_widgetbook/foundations/button_use_case.dart'
+    as _gastrogit_widgetbook_foundations_button_use_case;
+import 'package:gastrogit_widgetbook/foundations/card_use_case.dart'
+    as _gastrogit_widgetbook_foundations_card_use_case;
+import 'package:gastrogit_widgetbook/foundations/chip_use_case.dart'
+    as _gastrogit_widgetbook_foundations_chip_use_case;
+import 'package:gastrogit_widgetbook/foundations/feedback_use_case.dart'
+    as _gastrogit_widgetbook_foundations_feedback_use_case;
+import 'package:gastrogit_widgetbook/foundations/icon_button_use_case.dart'
+    as _gastrogit_widgetbook_foundations_icon_button_use_case;
+import 'package:gastrogit_widgetbook/foundations/illustration_use_case.dart'
+    as _gastrogit_widgetbook_foundations_illustration_use_case;
+import 'package:gastrogit_widgetbook/foundations/overlays_use_case.dart'
+    as _gastrogit_widgetbook_foundations_overlays_use_case;
+import 'package:gastrogit_widgetbook/foundations/search_field_use_case.dart'
+    as _gastrogit_widgetbook_foundations_search_field_use_case;
+import 'package:gastrogit_widgetbook/foundations/text_field_use_case.dart'
+    as _gastrogit_widgetbook_foundations_text_field_use_case;
+import 'package:gastrogit_widgetbook/states/states_use_case.dart'
+    as _gastrogit_widgetbook_states_states_use_case;
 import 'package:gastrogit_widgetbook/tokens/color_palette_use_case.dart'
     as _gastrogit_widgetbook_tokens_color_palette_use_case;
 import 'package:gastrogit_widgetbook/tokens/elevation_use_case.dart'
@@ -25,6 +47,156 @@ import 'package:gastrogit_widgetbook/tokens/typography_use_case.dart'
 import 'package:widgetbook/widgetbook.dart' as _widgetbook;
 
 final directories = <_widgetbook.WidgetbookNode>[
+  _widgetbook.WidgetbookCategory(
+    name: 'Foundations',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'Dialog',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Dialog & BottomSheet',
+            builder: _gastrogit_widgetbook_foundations_overlays_use_case
+                .overlaysUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgAvatar',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Avatar',
+            builder:
+                _gastrogit_widgetbook_foundations_avatar_use_case.avatarUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgBanner',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Banner & Snackbar',
+            builder: _gastrogit_widgetbook_foundations_feedback_use_case
+                .feedbackUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgButton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Button',
+            builder:
+                _gastrogit_widgetbook_foundations_button_use_case.buttonUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgCard',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Card',
+            builder:
+                _gastrogit_widgetbook_foundations_card_use_case.cardUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgChip',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Chip',
+            builder:
+                _gastrogit_widgetbook_foundations_chip_use_case.chipUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgIconButton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Icon Button',
+            builder: _gastrogit_widgetbook_foundations_icon_button_use_case
+                .iconButtonUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgIllustration',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Illustrations',
+            builder: _gastrogit_widgetbook_foundations_illustration_use_case
+                .illustrationUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgSearchField',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Search Field',
+            builder: _gastrogit_widgetbook_foundations_search_field_use_case
+                .searchFieldUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgTextField',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Text Field',
+            builder: _gastrogit_widgetbook_foundations_text_field_use_case
+                .textFieldUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookCategory(
+    name: 'States',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'GgEmptyState',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Empty State',
+            builder:
+                _gastrogit_widgetbook_states_states_use_case.emptyStateUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgErrorState',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Error State',
+            builder:
+                _gastrogit_widgetbook_states_states_use_case.errorStateUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgLoadingIndicator',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Loading Indicator',
+            builder: _gastrogit_widgetbook_states_states_use_case
+                .loadingIndicatorUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'GgSkeleton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Skeletons',
+            builder:
+                _gastrogit_widgetbook_states_states_use_case.skeletonUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
   _widgetbook.WidgetbookCategory(
     name: 'Tokens',
     children: [

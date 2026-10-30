@@ -12,7 +12,7 @@ void main() {
           builder: (context) {
             return ElevatedButton(
               onPressed: () {
-                showGgDialog(
+                showGgDialog<void>(
                   context: context,
                   title: 'Delete branch?',
                   content: const Text('This action cannot be undone.'),
@@ -49,7 +49,7 @@ void main() {
           builder: (context) {
             return ElevatedButton(
               onPressed: () {
-                showGgBottomSheet(
+                showGgBottomSheet<void>(
                   context: context,
                   title: 'Filter Recipes',
                   builder: (ctx) => const Padding(

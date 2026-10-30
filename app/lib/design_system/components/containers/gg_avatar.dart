@@ -80,7 +80,7 @@ class GgAvatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => content,
+        errorBuilder: (context, error, stackTrace) => content,
       );
     }
 
