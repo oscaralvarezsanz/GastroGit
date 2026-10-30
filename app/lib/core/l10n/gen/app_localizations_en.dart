@@ -222,4 +222,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionBack => 'Back';
+
+  @override
+  String get labelAnchorIngredient => 'Anchor ingredient';
+
+  @override
+  String get labelOptional => 'optional';
+
+  @override
+  String get labelDefault => 'default';
+
+  @override
+  String get deletedChef => 'Deleted chef';
+
+  @override
+  String get visibilityPublic => 'Public';
+
+  @override
+  String get visibilityPrivate => 'Private';
+
+  @override
+  String get relativeTimeJustNow => 'just now';
+
+  @override
+  String relativeTimeMinutesAgo(int minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String relativeTimeHoursAgo(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours h ago',
+      one: '1 h ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get relativeTimeYesterday => 'yesterday';
+
+  @override
+  String get unitSeconds => 's';
+
+  @override
+  String get unitMinutes => 'min';
+
+  @override
+  String get unitHours => 'h';
+
+  @override
+  String get semanticsDoubleTapToCopy => 'double tap to copy';
+
+  @override
+  String semanticsCommitHash(String spacedHash) {
+    return 'commit $spacedHash';
+  }
 }

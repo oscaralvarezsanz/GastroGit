@@ -397,6 +397,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get actionBack;
+
+  /// Label for anchor ingredient
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor ingredient'**
+  String get labelAnchorIngredient;
+
+  /// Label indicating an optional ingredient or field
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get labelOptional;
+
+  /// Label indicating a default branch
+  ///
+  /// In en, this message translates to:
+  /// **'default'**
+  String get labelDefault;
+
+  /// Fallback label when a recipe author is deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted chef'**
+  String get deletedChef;
+
+  /// Badge label for public recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get visibilityPublic;
+
+  /// Badge label for private recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get visibilityPrivate;
+
+  /// Relative time indicator for less than one minute ago
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get relativeTimeJustNow;
+
+  /// Relative time indicator in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String relativeTimeMinutesAgo(int minutes);
+
+  /// Relative time indicator in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{1 h ago} other{{hours} h ago}}'**
+  String relativeTimeHoursAgo(int hours);
+
+  /// Relative time indicator for yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get relativeTimeYesterday;
+
+  /// Seconds unit symbol
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get unitSeconds;
+
+  /// Minutes unit symbol
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get unitMinutes;
+
+  /// Hours unit symbol
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get unitHours;
+
+  /// Accessibility hint for copyable text
+  ///
+  /// In en, this message translates to:
+  /// **'double tap to copy'**
+  String get semanticsDoubleTapToCopy;
+
+  /// Accessibility announcement for commit hash characters
+  ///
+  /// In en, this message translates to:
+  /// **'commit {spacedHash}'**
+  String semanticsCommitHash(String spacedHash);
 }
 
 class _AppLocalizationsDelegate

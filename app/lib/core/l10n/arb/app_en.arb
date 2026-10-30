@@ -244,5 +244,80 @@
   "actionBack": "Back",
   "@actionBack": {
     "description": "Back button action label"
+  },
+  "labelAnchorIngredient": "Anchor ingredient",
+  "@labelAnchorIngredient": {
+    "description": "Label for anchor ingredient"
+  },
+  "labelOptional": "optional",
+  "@labelOptional": {
+    "description": "Label indicating an optional ingredient or field"
+  },
+  "labelDefault": "default",
+  "@labelDefault": {
+    "description": "Label indicating a default branch"
+  },
+  "deletedChef": "Deleted chef",
+  "@deletedChef": {
+    "description": "Fallback label when a recipe author is deleted"
+  },
+  "visibilityPublic": "Public",
+  "@visibilityPublic": {
+    "description": "Badge label for public recipes"
+  },
+  "visibilityPrivate": "Private",
+  "@visibilityPrivate": {
+    "description": "Badge label for private recipes"
+  },
+  "relativeTimeJustNow": "just now",
+  "@relativeTimeJustNow": {
+    "description": "Relative time indicator for less than one minute ago"
+  },
+  "relativeTimeMinutesAgo": "{minutes} min ago",
+  "@relativeTimeMinutesAgo": {
+    "description": "Relative time indicator in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeHoursAgo": "{hours, plural, one{1 h ago} other{{hours} h ago}}",
+  "@relativeTimeHoursAgo": {
+    "description": "Relative time indicator in hours",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeYesterday": "yesterday",
+  "@relativeTimeYesterday": {
+    "description": "Relative time indicator for yesterday"
+  },
+  "unitSeconds": "s",
+  "@unitSeconds": {
+    "description": "Seconds unit symbol"
+  },
+  "unitMinutes": "min",
+  "@unitMinutes": {
+    "description": "Minutes unit symbol"
+  },
+  "unitHours": "h",
+  "@unitHours": {
+    "description": "Hours unit symbol"
+  },
+  "semanticsDoubleTapToCopy": "double tap to copy",
+  "@semanticsDoubleTapToCopy": {
+    "description": "Accessibility hint for copyable text"
+  },
+  "semanticsCommitHash": "commit {spacedHash}",
+  "@semanticsCommitHash": {
+    "description": "Accessibility announcement for commit hash characters",
+    "placeholders": {
+      "spacedHash": {
+        "type": "String"
+      }
+    }
   }
 }
