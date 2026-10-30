@@ -240,5 +240,9 @@
   "loading": "Cargando",
   "@loading": {
     "description": "Loading state label"
+  },
+  "actionBack": "Volver",
+  "@actionBack": {
+    "description": "Back button action label"
   }
 }

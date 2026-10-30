@@ -391,6 +391,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loading;
+
+  /// Back button action label
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get actionBack;
 }
 
 class _AppLocalizationsDelegate

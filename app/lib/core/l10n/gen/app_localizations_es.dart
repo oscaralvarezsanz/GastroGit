@@ -218,4 +218,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loading => 'Cargando';
+
+  @override
+  String get actionBack => 'Volver';
 }
