@@ -14,6 +14,7 @@ extension GastroTesterX on WidgetTester {
     double? textScale,
     Size? size,
     List<Override> overrides = const [],
+    bool settle = true,
   }) async {
     if (size != null) {
       view.physicalSize = size;
@@ -48,6 +49,10 @@ extension GastroTesterX on WidgetTester {
       ),
     );
 
-    await pumpAndSettle();
+    if (settle) {
+      await pumpAndSettle();
+    } else {
+      await pump();
+    }
   }
 }

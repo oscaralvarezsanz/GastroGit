@@ -224,5 +224,25 @@
   "unitToTaste": "to taste",
   "@unitToTaste": {
     "description": "To taste unit"
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Accessibility label to reveal obscured password text"
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "Accessibility label to hide obscured password text"
+  },
+  "actionClear": "Clear",
+  "@actionClear": {
+    "description": "Clear button action label"
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Loading state label"
+  },
+  "actionBack": "Back",
+  "@actionBack": {
+    "description": "Back button action label"
   }
 }

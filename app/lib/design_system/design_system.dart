@@ -1,7 +1,24 @@
-/// GastroGit Design System — Brand Identity, Tokens, and Theme.
+/// GastroGit Design System — Brand Identity, Tokens, Theme, and Foundation Components.
 library;
 
 export 'brand_assets.dart';
+export 'components/buttons/gg_button.dart';
+export 'components/buttons/gg_icon_button.dart';
+export 'components/containers/gg_avatar.dart';
+export 'components/containers/gg_card.dart';
+export 'components/containers/gg_chip.dart';
+export 'components/feedback/gg_banner.dart';
+export 'components/feedback/gg_snackbar.dart';
+export 'components/gg_tone.dart';
+export 'components/illustrations/gg_illustration.dart';
+export 'components/inputs/gg_search_field.dart';
+export 'components/inputs/gg_text_field.dart';
+export 'components/overlays/gg_bottom_sheet.dart';
+export 'components/overlays/gg_dialog.dart';
+export 'components/states/gg_empty_state.dart';
+export 'components/states/gg_error_state.dart';
+export 'components/states/gg_loading_indicator.dart';
+export 'components/states/gg_skeleton.dart';
 export 'theme/gastro_theme.dart';
 export 'theme/gastro_tokens.dart';
 export 'theme/theme_context_ext.dart';

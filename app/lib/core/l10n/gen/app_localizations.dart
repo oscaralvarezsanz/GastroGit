@@ -367,6 +367,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'to taste'**
   String get unitToTaste;
+
+  /// Accessibility label to reveal obscured password text
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Accessibility label to hide obscured password text
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// Clear button action label
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get actionClear;
+
+  /// Loading state label
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// Back button action label
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get actionBack;
 }
 
 class _AppLocalizationsDelegate

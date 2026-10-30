@@ -121,14 +121,17 @@ Widget _buildThemedScenario({
     overrides: overrides,
     child: Theme(
       data: theme,
-      child: Localizations(
-        locale: locale,
-        delegates: AppLocalizations.localizationsDelegates,
-        child: Material(
-          color: theme.scaffoldBackgroundColor,
-          child: ConstrainedBox(
-            constraints: constraints,
-            child: Builder(builder: (context) => scenario.build(context)),
+      child: MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: Localizations(
+          locale: locale,
+          delegates: AppLocalizations.localizationsDelegates,
+          child: Material(
+            color: theme.scaffoldBackgroundColor,
+            child: ConstrainedBox(
+              constraints: constraints,
+              child: Builder(builder: (context) => scenario.build(context)),
+            ),
           ),
         ),
       ),

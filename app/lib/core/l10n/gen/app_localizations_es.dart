@@ -206,4 +206,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unitToTaste => 'al gusto';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get actionClear => 'Limpiar';
+
+  @override
+  String get loading => 'Cargando';
+
+  @override
+  String get actionBack => 'Volver';
 }

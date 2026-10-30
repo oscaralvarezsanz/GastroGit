@@ -41,6 +41,32 @@ void main() {
       greaterThanOrEqualTo(6),
       reason: 'Tokens must have at least 6 use cases (got $totalUseCases)',
     );
+
+    final foundationsCategory = directories
+        .whereType<WidgetbookCategory>()
+        .firstWhere(
+          (c) => c.name.toLowerCase() == 'foundations',
+          orElse: () => throw StateError('Foundations category not found'),
+        );
+    final foundationsCount = countUseCases(foundationsCategory);
+    expect(
+      foundationsCount,
+      greaterThanOrEqualTo(10),
+      reason: 'Foundations must have at least 10 use cases (got $foundationsCount)',
+    );
+
+    final statesCategory = directories
+        .whereType<WidgetbookCategory>()
+        .firstWhere(
+          (c) => c.name.toLowerCase() == 'states',
+          orElse: () => throw StateError('States category not found'),
+        );
+    final statesCount = countUseCases(statesCategory);
+    expect(
+      statesCount,
+      greaterThanOrEqualTo(4),
+      reason: 'States must have at least 4 use cases (got $statesCount)',
+    );
   });
 
   testWidgets('GastroWidgetbookApp pumps without exceptions', (tester) async {
