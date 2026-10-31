@@ -8,7 +8,7 @@ part of 'app_router.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appRouterHash() => r'f924c54696b5d654bf6c6eb6c5020998161d9926';
+String _$appRouterHash() => r'50c55263d647b3ba706bd8c91ad497780b9d3e57';
 
 /// Provides the centralized application [GoRouter] instance configured with responsive shell,
 /// deep links, auth state redirects, and reserved handle validations (ADR-014, ADR-018).

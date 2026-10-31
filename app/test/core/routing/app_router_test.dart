@@ -5,6 +5,7 @@ import 'package:gastrogit/core/config/app_environment.dart';
 import 'package:gastrogit/core/config/environment_provider.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/connectivity/connectivity_controller.dart';
+import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/routing/app_router.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/core/routing/not_found_screen.dart';
@@ -14,13 +15,19 @@ import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
+import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
+import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/guest_prompt_view.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
+import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
+import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:logging/logging.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestAuthController extends AuthController {
   _TestAuthController(this._initialState);
@@ -29,6 +36,8 @@ class _TestAuthController extends AuthController {
   @override
   AuthState build() => _initialState;
 }
+
+late SharedPreferences _prefs;
 
 Widget createRouterTestApp({
   AuthState authState = const AuthState.guest(),
@@ -44,6 +53,7 @@ Widget createRouterTestApp({
         ),
       ),
       isOfflineProvider.overrideWith((ref) => false),
+      sharedPreferencesProvider.overrideWithValue(_prefs),
       authControllerProvider.overrideWith(() => _TestAuthController(authState)),
     ],
     child: Consumer(
@@ -64,6 +74,11 @@ Widget createRouterTestApp({
 }
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    _prefs = await SharedPreferences.getInstance();
+  });
+
   group('AppRouter Navigation & Deep Links', () {
     testWidgets('navigating to / lands on /explore and renders shell', (tester) async {
       await tester.pumpWidget(createRouterTestApp(initialRoute: '/'));
@@ -161,7 +176,40 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign In'), findsAtLeastNWidgets(1));
+      expect(find.byType(SignInScreen), findsOneWidget);
+    });
+
+    testWidgets('navigating to /welcome renders WelcomeScreen', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          initialRoute: AppRoutes.welcome,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+    });
+
+    testWidgets('navigating to /sign-up renders SignUpScreen', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          initialRoute: AppRoutes.signUp,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SignUpScreen), findsOneWidget);
+    });
+
+    testWidgets('navigating to /settings renders SettingsScreen', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          initialRoute: AppRoutes.settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
     });
 
     testWidgets('unknown path /unknown/path/xyz renders NotFoundScreen', (tester) async {
@@ -213,7 +261,7 @@ void main() {
       await tester.tap(signInButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign In'), findsAtLeastNWidgets(1));
+      expect(find.byType(SignInScreen), findsOneWidget);
     });
 
     testWidgets('signed-in user visiting /sign-in?from=%2Fme%2Frecipes redirects to /me/recipes', (tester) async {
@@ -245,7 +293,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Guest is redirected to /sign-in?from=%2Fsettings%2Fdelete-account
-      expect(find.text('Sign In'), findsAtLeastNWidgets(1));
+      expect(find.byType(SignInScreen), findsOneWidget);
     });
   });
 }
