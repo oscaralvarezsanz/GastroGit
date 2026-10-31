@@ -13,10 +13,10 @@ import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
-import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
+import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
@@ -145,8 +145,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) =>
-                    const ExploreShellPlaceholderScreen(),
+                builder: (context, state) => const ExploreScreen(),
               ),
             ],
           ),
@@ -154,7 +153,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.myRecipes,
-                builder: (context, state) => const MyRecipesPlaceholderScreen(),
+                builder: (context, state) => const MyRecipesScreen(),
               ),
             ],
           ),

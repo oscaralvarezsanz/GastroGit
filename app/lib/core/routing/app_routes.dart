@@ -8,6 +8,7 @@ abstract final class AppRoutes {
   static const String signUp = '/sign-up';
   static const String explore = '/explore';
   static const String myRecipes = '/me/recipes';
+  static const String newRecipe = '/recipes/new';
   static const String profile = '/profile';
   static const String settings = '/settings';
   static const String deleteAccount = '/settings/delete-account';
@@ -20,6 +21,9 @@ abstract final class AppRoutes {
 
   /// Builds a deep link to a recipe's default branch head.
   static String recipe(String owner, String slug) => '/$owner/$slug';
+
+  /// Builds a link to a chef profile by [handle].
+  static String user(String handle) => '/users/$handle';
 
   /// Builds a deep link to a specific recipe branch with URL encoding.
   static String recipeBranch(String owner, String slug, String branch) =>

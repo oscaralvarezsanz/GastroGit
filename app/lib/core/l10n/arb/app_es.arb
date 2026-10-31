@@ -474,5 +474,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exploreSearchHint": "Buscar recetas, platos o @chefs…",
+  "emptySearchTitle": "Sin platos coincidentes",
+  "exploreEmptyTitle": "No se encontraron recetas",
+  "exploreEmptyMessage": "Vuelve más tarde o ajusta tu búsqueda.",
+  "emptyMyRecipesTitle": "Aún no tienes recetas",
+  "actionNewRecipe": "Nueva receta",
+  "filterAll": "Todas",
+  "filterPublic": "Públicas",
+  "filterPrivate": "Privadas",
+  "loadMoreError": "Error al cargar más recetas",
+  "loadMoreRetry": "Pulsa para reintentar"
 }

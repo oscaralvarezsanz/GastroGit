@@ -574,4 +574,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String semanticsStepNumber(int number) {
     return 'Step $number';
   }
+
+  @override
+  String get exploreSearchHint => 'Search recipes, dishes or @chefs…';
+
+  @override
+  String get emptySearchTitle => 'No matching dishes';
+
+  @override
+  String get exploreEmptyTitle => 'No recipes found';
+
+  @override
+  String get exploreEmptyMessage =>
+      'Check back later or try adjusting your search.';
+
+  @override
+  String get emptyMyRecipesTitle => 'No recipes yet';
+
+  @override
+  String get actionNewRecipe => 'New recipe';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterPublic => 'Public';
+
+  @override
+  String get filterPrivate => 'Private';
+
+  @override
+  String get loadMoreError => 'Failed to load more recipes';
+
+  @override
+  String get loadMoreRetry => 'Tap to retry';
 }

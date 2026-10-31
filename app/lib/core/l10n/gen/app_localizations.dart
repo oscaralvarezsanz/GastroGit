@@ -889,6 +889,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {number}'**
   String semanticsStepNumber(int number);
+
+  /// Hint text for Explore search input
+  ///
+  /// In en, this message translates to:
+  /// **'Search recipes, dishes or @chefs…'**
+  String get exploreSearchHint;
+
+  /// Title when search query yields 0 recipes
+  ///
+  /// In en, this message translates to:
+  /// **'No matching dishes'**
+  String get emptySearchTitle;
+
+  /// Title when Explore feed is completely empty
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes found'**
+  String get exploreEmptyTitle;
+
+  /// Message when Explore feed is completely empty
+  ///
+  /// In en, this message translates to:
+  /// **'Check back later or try adjusting your search.'**
+  String get exploreEmptyMessage;
+
+  /// Title when authenticated chef has no recipes
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes yet'**
+  String get emptyMyRecipesTitle;
+
+  /// Label for new recipe action button
+  ///
+  /// In en, this message translates to:
+  /// **'New recipe'**
+  String get actionNewRecipe;
+
+  /// Filter chip label for all recipes
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// Filter chip label for public recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get filterPublic;
+
+  /// Filter chip label for private recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get filterPrivate;
+
+  /// Error message when loading next page fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load more recipes'**
+  String get loadMoreError;
+
+  /// Retry label for compact error state
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get loadMoreRetry;
 }
 
 class _AppLocalizationsDelegate

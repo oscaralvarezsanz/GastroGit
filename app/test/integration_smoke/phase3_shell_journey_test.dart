@@ -17,7 +17,12 @@ import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
-import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
+import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/features/explore/data/explore_repository.dart';
+import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:logging/logging.dart';
@@ -25,6 +30,17 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _FakeExploreRepository implements ExploreRepository {
+  @override
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> exploreRecipes({
+    String? query,
+    String? cursor,
+    int? limit,
+  }) async {
+    return const Ok(CursorPage(items: [], nextCursor: null, hasMore: false));
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,6 +73,7 @@ void main() {
         isOfflineProvider.overrideWith((ref) => false),
         sharedPreferencesProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(mockAuthRepo),
+        exploreRepositoryProvider.overrideWithValue(_FakeExploreRepository()),
       ],
       child: Consumer(
         builder: (context, ref, _) {
@@ -120,7 +137,7 @@ void main() {
 
         // Verify navigated to /explore within AdaptiveScaffold
         expect(find.byType(AdaptiveScaffold), findsOneWidget);
-        expect(find.byType(ExploreShellPlaceholderScreen), findsOneWidget);
+        expect(find.byType(ExploreScreen), findsOneWidget);
 
         // 3. Navigate to Sign Up flow (/sign-up)
         final container = ProviderScope.containerOf(
