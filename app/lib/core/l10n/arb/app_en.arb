@@ -652,5 +652,49 @@
         "type": "int"
       }
     }
+  },
+  "exploreSearchHint": "Search recipes, dishes or @chefs…",
+  "@exploreSearchHint": {
+    "description": "Hint text for Explore search input"
+  },
+  "emptySearchTitle": "No matching dishes",
+  "@emptySearchTitle": {
+    "description": "Title when search query yields 0 recipes"
+  },
+  "exploreEmptyTitle": "No recipes found",
+  "@exploreEmptyTitle": {
+    "description": "Title when Explore feed is completely empty"
+  },
+  "exploreEmptyMessage": "Check back later or try adjusting your search.",
+  "@exploreEmptyMessage": {
+    "description": "Message when Explore feed is completely empty"
+  },
+  "emptyMyRecipesTitle": "No recipes yet",
+  "@emptyMyRecipesTitle": {
+    "description": "Title when authenticated chef has no recipes"
+  },
+  "actionNewRecipe": "New recipe",
+  "@actionNewRecipe": {
+    "description": "Label for new recipe action button"
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Filter chip label for all recipes"
+  },
+  "filterPublic": "Public",
+  "@filterPublic": {
+    "description": "Filter chip label for public recipes"
+  },
+  "filterPrivate": "Private",
+  "@filterPrivate": {
+    "description": "Filter chip label for private recipes"
+  },
+  "loadMoreError": "Failed to load more recipes",
+  "@loadMoreError": {
+    "description": "Error message when loading next page fails"
+  },
+  "loadMoreRetry": "Tap to retry",
+  "@loadMoreRetry": {
+    "description": "Retry label for compact error state"
   }
 }
