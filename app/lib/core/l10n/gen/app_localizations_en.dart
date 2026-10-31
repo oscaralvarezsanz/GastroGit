@@ -279,4 +279,184 @@ class AppLocalizationsEn extends AppLocalizations {
   String semanticsCommitHash(String spacedHash) {
     return 'commit $spacedHash';
   }
+
+  @override
+  String get authWelcomeTitle => 'GastroGit';
+
+  @override
+  String get authWelcomePitch => 'Version your recipes like code.';
+
+  @override
+  String get authCreateAccount => 'Create account';
+
+  @override
+  String get authSignInCTA => 'Sign in';
+
+  @override
+  String get authBrowseAsGuest => 'Browse as guest';
+
+  @override
+  String get authPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get authTermsOfService => 'Terms of Service';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authSignInSubtitle => 'Welcome back, chef.';
+
+  @override
+  String get authNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get authSignUpLink => 'Create one';
+
+  @override
+  String get errorInvalidCredentials => 'Incorrect handle or password.';
+
+  @override
+  String errorRateLimitedCountdown(int seconds) {
+    return 'Too many attempts. Please wait ${seconds}s.';
+  }
+
+  @override
+  String get authSignUpTitle => 'Create account';
+
+  @override
+  String get authSignUpSubtitle => 'Join the decentralized culinary network.';
+
+  @override
+  String get authHaveAccount => 'Already have an account?';
+
+  @override
+  String get authSignInLink => 'Sign in';
+
+  @override
+  String get authHandleLabel => 'Handle';
+
+  @override
+  String get authHandleHint => 'chef-handle';
+
+  @override
+  String get authHandleHelper => '3–30 lowercase letters, numbers or hyphens';
+
+  @override
+  String get authDisplayNameLabel => 'Display name';
+
+  @override
+  String get authDisplayNameHint => 'Chef Mario';
+
+  @override
+  String get authDisplayNameHelper => 'How you appear to others (optional)';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordHelper => 'At least 8 characters';
+
+  @override
+  String get errorHandleTaken => 'That handle is already taken';
+
+  @override
+  String get requireAuthTitle => 'Account required';
+
+  @override
+  String get requireAuthPitch =>
+      'Sign in or create an account to unlock forks, branches, and versioned recipes.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsThemeSystem => 'System default';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLangSystem => 'System default';
+
+  @override
+  String get settingsLangEn => 'English';
+
+  @override
+  String get settingsLangEs => 'Español';
+
+  @override
+  String get settingsAboutLegal => 'About & Legal';
+
+  @override
+  String get settingsLicenses => 'Open-source licenses';
+
+  @override
+  String get settingsAppVersion => 'Version';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String get settingsSignOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get settingsSignOutConfirmMessage =>
+      'Are you sure you want to sign out of GastroGit?';
+
+  @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get settingsGuestNotSignedIn => 'Not signed in';
+
+  @override
+  String get settingsGuestSignInPrompt =>
+      'Sign in to manage your chef profile and recipes.';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete account';
+
+  @override
+  String get settingsDeleteAccountWarning =>
+      'This action is permanent and cannot be undone.';
+
+  @override
+  String get settingsDeleteAccountConsequence1 =>
+      'Your account profile and login credentials will be permanently erased.';
+
+  @override
+  String get settingsDeleteAccountConsequence2 =>
+      'All recipes, branches, and commits you created will be deleted.';
+
+  @override
+  String get settingsDeleteAccountConsequence3 =>
+      'Any commits you contributed to other chefs\' recipes will be anonymized as \'Deleted chef\'.';
+
+  @override
+  String get settingsDeleteAccountConsequence4 =>
+      'All active sessions will be terminated immediately.';
+
+  @override
+  String settingsDeleteAccountTypeInstruction(String handle) {
+    return 'Type @$handle to confirm';
+  }
+
+  @override
+  String get settingsDeleteAccountConfirmButton => 'Permanently delete account';
+
+  @override
+  String get settingsAccountDeletedSuccess => 'Your account has been deleted.';
 }

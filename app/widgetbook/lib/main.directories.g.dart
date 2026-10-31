@@ -12,6 +12,16 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:gastrogit_widgetbook/domain/domain_use_cases.dart'
     as _gastrogit_widgetbook_domain_domain_use_cases;
+import 'package:gastrogit_widgetbook/features/auth/sign_in_use_case.dart'
+    as _gastrogit_widgetbook_features_auth_sign_in_use_case;
+import 'package:gastrogit_widgetbook/features/auth/sign_up_use_case.dart'
+    as _gastrogit_widgetbook_features_auth_sign_up_use_case;
+import 'package:gastrogit_widgetbook/features/auth/welcome_use_case.dart'
+    as _gastrogit_widgetbook_features_auth_welcome_use_case;
+import 'package:gastrogit_widgetbook/features/settings/delete_account_use_case.dart'
+    as _gastrogit_widgetbook_features_settings_delete_account_use_case;
+import 'package:gastrogit_widgetbook/features/settings/settings_use_case.dart'
+    as _gastrogit_widgetbook_features_settings_settings_use_case;
 import 'package:gastrogit_widgetbook/foundations/avatar_use_case.dart'
     as _gastrogit_widgetbook_foundations_avatar_use_case;
 import 'package:gastrogit_widgetbook/foundations/button_use_case.dart'
@@ -143,6 +153,73 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'VisibilityBadge',
             builder: _gastrogit_widgetbook_domain_domain_use_cases
                 .visibilityBadgeUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookCategory(
+    name: 'Features',
+    children: [
+      _widgetbook.WidgetbookFolder(
+        name: 'Auth',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'SignInScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'SignInScreen',
+                builder: _gastrogit_widgetbook_features_auth_sign_in_use_case
+                    .signInUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'SignUpScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'SignUpScreen',
+                builder: _gastrogit_widgetbook_features_auth_sign_up_use_case
+                    .signUpUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'WelcomeScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'WelcomeScreen',
+                builder: _gastrogit_widgetbook_features_auth_welcome_use_case
+                    .welcomeUseCase,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'Settings',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'DeleteAccountScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'DeleteAccountScreen',
+                builder:
+                    _gastrogit_widgetbook_features_settings_delete_account_use_case
+                        .deleteAccountUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'SettingsScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'SettingsScreen',
+                builder:
+                    _gastrogit_widgetbook_features_settings_settings_use_case
+                        .settingsUseCase,
+              ),
+            ],
           ),
         ],
       ),

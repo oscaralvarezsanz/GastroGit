@@ -65,7 +65,7 @@ final refreshDioProvider = Provider<Dio>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef RefreshDioRef = ProviderRef<Dio>;
-String _$dioHash() => r'fd819fe634747039714d8016bdbd136059487afd';
+String _$dioHash() => r'bfe9ca304d496da26efde22e03fb1a7874664dd6';
 
 /// Provides the configured production [Dio] HTTP client pipeline (ADR-018 §2 & §3).
 ///

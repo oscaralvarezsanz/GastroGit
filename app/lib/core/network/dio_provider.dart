@@ -11,6 +11,7 @@ import 'package:gastrogit/core/network/interceptors/retry_interceptor.dart';
 import 'package:gastrogit/core/network/web_credentials.dart';
 import 'package:gastrogit/core/storage/http_cache_store.dart';
 import 'package:gastrogit/core/storage/token_storage.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -71,6 +72,12 @@ Dio dio(Ref ref) {
       tokenStorage: tokenStorage,
       refreshDio: bareRefreshDio,
       isWeb: kIsWeb,
+      onSessionExpired: () {
+        ref.read(authControllerProvider.notifier).handleSessionExpired();
+      },
+      onSessionCompromised: () {
+        ref.read(authControllerProvider.notifier).handleSessionCompromised();
+      },
       onClearCache: () {
         cacheStore.clear();
       },

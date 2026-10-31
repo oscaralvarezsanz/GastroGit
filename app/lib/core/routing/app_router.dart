@@ -10,12 +10,17 @@ import 'package:gastrogit/core/routing/router_refresh_notifier.dart';
 import 'package:gastrogit/core/widgets/env_ribbon.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
+import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
+import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
 import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
+import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
+import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -77,23 +82,29 @@ GoRouter appRouter(Ref ref) {
       // Static guest entry & auth screens (declared before :owner parameterised routes)
       GoRoute(
         path: AppRoutes.welcome,
-        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Welcome'),
+        builder: (context, state) => WelcomeScreen(
+          from: state.uri.queryParameters['from'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.signIn,
-        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Sign In'),
+        builder: (context, state) => SignInScreen(
+          from: state.uri.queryParameters['from'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.signUp,
-        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Sign Up'),
+        builder: (context, state) => SignUpScreen(
+          from: state.uri.queryParameters['from'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Settings'),
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,
-        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Delete Account'),
+        builder: (context, state) => const DeleteAccountScreen(),
       ),
 
       // Adaptive responsive shell with 3 indexed branches: Explore, My Recipes, Profile
@@ -246,23 +257,4 @@ GoRouter appRouter(Ref ref) {
 
   ref.onDispose(router.dispose);
   return router;
-}
-
-class _StaticPlaceholderScreen extends StatelessWidget {
-  const _StaticPlaceholderScreen({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-      ),
-    );
-  }
 }

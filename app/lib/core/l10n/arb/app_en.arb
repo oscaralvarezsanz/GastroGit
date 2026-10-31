@@ -319,5 +319,239 @@
         "type": "String"
       }
     }
+  },
+  "authWelcomeTitle": "GastroGit",
+  "@authWelcomeTitle": {
+    "description": "Welcome screen title"
+  },
+  "authWelcomePitch": "Version your recipes like code.",
+  "@authWelcomePitch": {
+    "description": "Welcome screen pitch"
+  },
+  "authCreateAccount": "Create account",
+  "@authCreateAccount": {
+    "description": "Create account button label"
+  },
+  "authSignInCTA": "Sign in",
+  "@authSignInCTA": {
+    "description": "Sign in button label"
+  },
+  "authBrowseAsGuest": "Browse as guest",
+  "@authBrowseAsGuest": {
+    "description": "Browse as guest button label"
+  },
+  "authPrivacyPolicy": "Privacy Policy",
+  "@authPrivacyPolicy": {
+    "description": "Privacy policy link label"
+  },
+  "authTermsOfService": "Terms of Service",
+  "@authTermsOfService": {
+    "description": "Terms of service link label"
+  },
+  "authSignInTitle": "Sign in",
+  "@authSignInTitle": {
+    "description": "Sign in screen title"
+  },
+  "authSignInSubtitle": "Welcome back, chef.",
+  "@authSignInSubtitle": {
+    "description": "Sign in screen subtitle"
+  },
+  "authNoAccount": "Don't have an account?",
+  "@authNoAccount": {
+    "description": "Prompt for users without an account"
+  },
+  "authSignUpLink": "Create one",
+  "@authSignUpLink": {
+    "description": "Link to sign up screen"
+  },
+  "errorInvalidCredentials": "Incorrect handle or password.",
+  "@errorInvalidCredentials": {
+    "description": "Error banner message when credentials do not match"
+  },
+  "errorRateLimitedCountdown": "Too many attempts. Please wait {seconds}s.",
+  "@errorRateLimitedCountdown": {
+    "description": "Rate limited countdown message",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authSignUpTitle": "Create account",
+  "@authSignUpTitle": {
+    "description": "Sign up screen title"
+  },
+  "authSignUpSubtitle": "Join the decentralized culinary network.",
+  "@authSignUpSubtitle": {
+    "description": "Sign up screen subtitle"
+  },
+  "authHaveAccount": "Already have an account?",
+  "@authHaveAccount": {
+    "description": "Prompt for users who already have an account"
+  },
+  "authSignInLink": "Sign in",
+  "@authSignInLink": {
+    "description": "Link to sign in screen"
+  },
+  "authHandleLabel": "Handle",
+  "@authHandleLabel": {
+    "description": "Chef handle field label"
+  },
+  "authHandleHint": "chef-handle",
+  "@authHandleHint": {
+    "description": "Chef handle field hint"
+  },
+  "authHandleHelper": "3–30 lowercase letters, numbers or hyphens",
+  "@authHandleHelper": {
+    "description": "Chef handle field helper text"
+  },
+  "authDisplayNameLabel": "Display name",
+  "@authDisplayNameLabel": {
+    "description": "Display name field label"
+  },
+  "authDisplayNameHint": "Chef Mario",
+  "@authDisplayNameHint": {
+    "description": "Display name field hint"
+  },
+  "authDisplayNameHelper": "How you appear to others (optional)",
+  "@authDisplayNameHelper": {
+    "description": "Display name field helper text"
+  },
+  "authPasswordLabel": "Password",
+  "@authPasswordLabel": {
+    "description": "Password field label"
+  },
+  "authPasswordHelper": "At least 8 characters",
+  "@authPasswordHelper": {
+    "description": "Password field helper text"
+  },
+  "errorHandleTaken": "That handle is already taken",
+  "@errorHandleTaken": {
+    "description": "Error message when chosen handle already exists"
+  },
+  "requireAuthTitle": "Account required",
+  "@requireAuthTitle": {
+    "description": "Guest auth sheet title"
+  },
+  "requireAuthPitch": "Sign in or create an account to unlock forks, branches, and versioned recipes.",
+  "@requireAuthPitch": {
+    "description": "Guest auth sheet pitch"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "Settings appearance section header"
+  },
+  "settingsThemeSystem": "System default",
+  "@settingsThemeSystem": {
+    "description": "System theme option"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Light theme option"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Dark theme option"
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings language section header"
+  },
+  "settingsLangSystem": "System default",
+  "@settingsLangSystem": {
+    "description": "System language option"
+  },
+  "settingsLangEn": "English",
+  "@settingsLangEn": {
+    "description": "English language option"
+  },
+  "settingsLangEs": "Español",
+  "@settingsLangEs": {
+    "description": "Spanish language option"
+  },
+  "settingsAboutLegal": "About & Legal",
+  "@settingsAboutLegal": {
+    "description": "Settings about and legal section header"
+  },
+  "settingsLicenses": "Open-source licenses",
+  "@settingsLicenses": {
+    "description": "Open source licenses option"
+  },
+  "settingsAppVersion": "Version",
+  "@settingsAppVersion": {
+    "description": "Application version label"
+  },
+  "settingsAccount": "Account",
+  "@settingsAccount": {
+    "description": "Settings account section header"
+  },
+  "settingsSignOut": "Sign out",
+  "@settingsSignOut": {
+    "description": "Sign out button label"
+  },
+  "settingsSignOutConfirmTitle": "Sign out?",
+  "@settingsSignOutConfirmTitle": {
+    "description": "Sign out confirmation dialog title"
+  },
+  "settingsSignOutConfirmMessage": "Are you sure you want to sign out of GastroGit?",
+  "@settingsSignOutConfirmMessage": {
+    "description": "Sign out confirmation dialog message"
+  },
+  "settingsDeleteAccount": "Delete account",
+  "@settingsDeleteAccount": {
+    "description": "Delete account row label"
+  },
+  "settingsGuestNotSignedIn": "Not signed in",
+  "@settingsGuestNotSignedIn": {
+    "description": "Settings guest status label"
+  },
+  "settingsGuestSignInPrompt": "Sign in to manage your chef profile and recipes.",
+  "@settingsGuestSignInPrompt": {
+    "description": "Settings guest sign-in prompt"
+  },
+  "settingsDeleteAccountTitle": "Delete account",
+  "@settingsDeleteAccountTitle": {
+    "description": "Delete account screen title"
+  },
+  "settingsDeleteAccountWarning": "This action is permanent and cannot be undone.",
+  "@settingsDeleteAccountWarning": {
+    "description": "Delete account warning banner"
+  },
+  "settingsDeleteAccountConsequence1": "Your account profile and login credentials will be permanently erased.",
+  "@settingsDeleteAccountConsequence1": {
+    "description": "Delete account consequence 1"
+  },
+  "settingsDeleteAccountConsequence2": "All recipes, branches, and commits you created will be deleted.",
+  "@settingsDeleteAccountConsequence2": {
+    "description": "Delete account consequence 2"
+  },
+  "settingsDeleteAccountConsequence3": "Any commits you contributed to other chefs' recipes will be anonymized as 'Deleted chef'.",
+  "@settingsDeleteAccountConsequence3": {
+    "description": "Delete account consequence 3"
+  },
+  "settingsDeleteAccountConsequence4": "All active sessions will be terminated immediately.",
+  "@settingsDeleteAccountConsequence4": {
+    "description": "Delete account consequence 4"
+  },
+  "settingsDeleteAccountTypeInstruction": "Type @{handle} to confirm",
+  "@settingsDeleteAccountTypeInstruction": {
+    "description": "Instruction for confirming account deletion with handle",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteAccountConfirmButton": "Permanently delete account",
+  "@settingsDeleteAccountConfirmButton": {
+    "description": "Destructive delete account button label"
+  },
+  "settingsAccountDeletedSuccess": "Your account has been deleted.",
+  "@settingsAccountDeletedSuccess": {
+    "description": "Confirmation snackbar when account is deleted"
   }
 }
