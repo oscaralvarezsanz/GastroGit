@@ -7,6 +7,7 @@ import 'package:gastrogit/core/config/app_environment.dart';
 import 'package:gastrogit/core/config/environment_provider.dart';
 import 'package:gastrogit/core/logging/app_logger.dart';
 import 'package:gastrogit/core/preferences/preferences_controller.dart';
+import 'package:gastrogit/core/routing/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Registers bundled font open-source licenses with Flutter's [LicenseRegistry].
@@ -32,6 +33,9 @@ void registerFontLicenses() {
 /// Bootstraps core services and mounts the root [ProviderScope] with overrides.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Configure path URL routing for Web
+  configureAppUrlStrategy();
 
   // Register font licenses
   registerFontLicenses();
