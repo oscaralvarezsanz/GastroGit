@@ -26,3 +26,4 @@ Short records of architecture and domain decisions. Each approved gate (G1–G4)
 | [016](016-rest-api-contract-and-error-handling.md) | REST API contract, atomic recipe creation, cursor pagination, and RFC 9457 Problem Details | Accepted |
 | [017](017-brand-identity-and-design-system.md) | Brand identity and design system ("kitchen meets terminal") | Accepted |
 | [018](018-flutter-app-shell-architecture.md) | Flutter app shell architecture, navigation, session handling and offline behaviour | Accepted |
+| [019](019-phase-4-mvp-app-ux.md) | Phase 4 MVP app features UX — "Kitchen First, Git Under the Hood" | Accepted |
