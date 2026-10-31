@@ -955,6 +955,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to retry'**
   String get loadMoreRetry;
+
+  /// Label for editing recipe or creating new iteration
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Dish'**
+  String get actionEditDish;
+
+  /// Button to view commit history timeline
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get actionTimelineHistory;
+
+  /// Button to start a new branch variant from this commit
+  ///
+  /// In en, this message translates to:
+  /// **'Start a Variant'**
+  String get actionStartVariant;
+
+  /// Action to toggle recipe visibility to public
+  ///
+  /// In en, this message translates to:
+  /// **'Make Public'**
+  String get actionMakePublic;
+
+  /// Action to toggle recipe visibility to private
+  ///
+  /// In en, this message translates to:
+  /// **'Make Private'**
+  String get actionMakePrivate;
+
+  /// Action to delete recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recipe'**
+  String get actionDeleteRecipe;
+
+  /// Confirmation title for recipe deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this recipe?'**
+  String get deleteRecipeDialogTitle;
+
+  /// Confirmation message for recipe deletion
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. All variants and commits will be deleted permanently.'**
+  String get deleteRecipeDialogMessage;
+
+  /// Feedback message after recipe is deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe deleted'**
+  String get recipeDeletedMessage;
+
+  /// Feedback message after recipe visibility is toggled
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe visibility updated'**
+  String get recipeVisibilityUpdated;
+
+  /// Badge showing current scale multiplier preview
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled preview ({multiplier}×)'**
+  String scaledPreviewBadge(String multiplier);
+
+  /// Button to reset display scaling to original 1x
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to 1×'**
+  String get actionResetScaling;
+
+  /// Toggle chip label for Baker's percentages
+  ///
+  /// In en, this message translates to:
+  /// **'Baker\'s %'**
+  String get labelBakersPercentage;
+
+  /// Badge indicating anchor ingredient at 100%
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor (100%)'**
+  String get labelBakersAnchor;
+
+  /// Formatted servings count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 serving} other{{count} servings}}'**
+  String labelServingsCount(int count);
+
+  /// Formatted prep time in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Prep: {minutes}m'**
+  String labelPrepTime(int minutes);
+
+  /// Formatted cook time in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Cook: {minutes}m'**
+  String labelCookTime(int minutes);
+
+  /// Formatted total time in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {minutes}m'**
+  String labelTotalTime(int minutes);
+
+  /// Formatted difficulty label
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty: {difficulty}'**
+  String labelDifficulty(String difficulty);
+
+  /// Header for chef's notes/headnote
+  ///
+  /// In en, this message translates to:
+  /// **'Chef\'s Notes'**
+  String get labelChefHeadnote;
+
+  /// Header for commit tasting note callout
+  ///
+  /// In en, this message translates to:
+  /// **'Chef\'s Tasting Note'**
+  String get labelTastingNoteTitle;
+
+  /// Headline for commit changes summary
+  ///
+  /// In en, this message translates to:
+  /// **'What changed?'**
+  String get labelWhatChangedTitle;
+
+  /// Title for recipe ingredients section
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get sectionIngredients;
+
+  /// Title for recipe cooking steps / method section
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get sectionMethod;
+
+  /// Title for ingredient shifts section in visual diff
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient Shifts'**
+  String get sectionIngredientShifts;
+
+  /// Title for technique deltas section in visual diff
+  ///
+  /// In en, this message translates to:
+  /// **'Technique Deltas'**
+  String get sectionTechniqueDeltas;
+
+  /// Title for metadata deltas section in visual diff
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Details'**
+  String get sectionMetadataDeltas;
+
+  /// Subtitle tag for default branch
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get labelOriginalVariant;
 }
 
 class _AppLocalizationsDelegate

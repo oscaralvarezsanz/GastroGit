@@ -608,4 +608,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadMoreRetry => 'Tap to retry';
+
+  @override
+  String get actionEditDish => 'Edit Dish';
+
+  @override
+  String get actionTimelineHistory => 'History';
+
+  @override
+  String get actionStartVariant => 'Start a Variant';
+
+  @override
+  String get actionMakePublic => 'Make Public';
+
+  @override
+  String get actionMakePrivate => 'Make Private';
+
+  @override
+  String get actionDeleteRecipe => 'Delete recipe';
+
+  @override
+  String get deleteRecipeDialogTitle => 'Delete this recipe?';
+
+  @override
+  String get deleteRecipeDialogMessage =>
+      'This action cannot be undone. All variants and commits will be deleted permanently.';
+
+  @override
+  String get recipeDeletedMessage => 'Recipe deleted';
+
+  @override
+  String get recipeVisibilityUpdated => 'Recipe visibility updated';
+
+  @override
+  String scaledPreviewBadge(String multiplier) {
+    return 'Scaled preview ($multiplier×)';
+  }
+
+  @override
+  String get actionResetScaling => 'Reset to 1×';
+
+  @override
+  String get labelBakersPercentage => 'Baker\'s %';
+
+  @override
+  String get labelBakersAnchor => 'Anchor (100%)';
+
+  @override
+  String labelServingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servings',
+      one: '1 serving',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelPrepTime(int minutes) {
+    return 'Prep: ${minutes}m';
+  }
+
+  @override
+  String labelCookTime(int minutes) {
+    return 'Cook: ${minutes}m';
+  }
+
+  @override
+  String labelTotalTime(int minutes) {
+    return 'Total: ${minutes}m';
+  }
+
+  @override
+  String labelDifficulty(String difficulty) {
+    return 'Difficulty: $difficulty';
+  }
+
+  @override
+  String get labelChefHeadnote => 'Chef\'s Notes';
+
+  @override
+  String get labelTastingNoteTitle => 'Chef\'s Tasting Note';
+
+  @override
+  String get labelWhatChangedTitle => 'What changed?';
+
+  @override
+  String get sectionIngredients => 'Ingredients';
+
+  @override
+  String get sectionMethod => 'Method';
+
+  @override
+  String get sectionIngredientShifts => 'Ingredient Shifts';
+
+  @override
+  String get sectionTechniqueDeltas => 'Technique Deltas';
+
+  @override
+  String get sectionMetadataDeltas => 'Recipe Details';
+
+  @override
+  String get labelOriginalVariant => 'Original';
 }
