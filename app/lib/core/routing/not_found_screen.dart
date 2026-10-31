@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
 import 'package:gastrogit/design_system/components/states/gg_empty_state.dart';
 
@@ -27,7 +28,7 @@ class NotFoundScreen extends StatelessWidget {
             ? 'The requested page "$path" could not be found or may have moved.'
             : 'The requested page could not be found.',
         actionLabel: 'Explore recipes',
-        onAction: onGoHome ?? () => context.go('/explore'),
+        onAction: onGoHome ?? () => context.go(AppRoutes.explore),
       ),
     );
   }

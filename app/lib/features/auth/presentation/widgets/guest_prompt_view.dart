@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
@@ -37,8 +38,7 @@ class GuestPromptView extends StatelessWidget {
       onSignIn!();
       return;
     }
-    final encodedFrom = Uri.encodeComponent(redirectUri);
-    context.push('/sign-in?from=$encodedFrom');
+    context.push(AppRoutes.signInWithFrom(redirectUri));
   }
 
   void _handleSignUp(BuildContext context) {
@@ -46,8 +46,7 @@ class GuestPromptView extends StatelessWidget {
       onSignUp!();
       return;
     }
-    final encodedFrom = Uri.encodeComponent(redirectUri);
-    context.push('/sign-up?from=$encodedFrom');
+    context.push(AppRoutes.signUpWithFrom(redirectUri));
   }
 
   @override

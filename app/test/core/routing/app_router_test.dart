@@ -18,6 +18,7 @@ import 'package:gastrogit/features/explore/presentation/explore_shell_placeholde
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 import 'package:logging/logging.dart';
 
 class _TestAuthController extends AuthController {
@@ -104,6 +105,56 @@ void main() {
       expect(recipeScreen.owner, 'oscar');
       expect(recipeScreen.slug, 'carbonara-clasica');
       expect(recipeScreen.branch, 'exp/more-pepper');
+    });
+
+    testWidgets('invalid percent-encoding in branch deep link renders NotFoundScreen without throwing', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          initialRoute: '/oscar/carbonara-clasica/tree/invalid%ZZ',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NotFoundScreen), findsOneWidget);
+    });
+
+    testWidgets('history deep link /oscar/carbonara-clasica/history?branch=exp%2Fmore-pepper resolves branch without double-decode error', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          initialRoute: '/oscar/carbonara-clasica/history?branch=exp%2Fmore-pepper',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RecipeHistoryPlaceholderScreen), findsOneWidget);
+      final historyScreen = tester.widget<RecipeHistoryPlaceholderScreen>(
+        find.byType(RecipeHistoryPlaceholderScreen),
+      );
+      expect(historyScreen.branch, 'exp/more-pepper');
+    });
+
+    testWidgets('external open redirect in ?from= is sanitized to /explore', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          authState: const AuthState.authenticated(handle: 'oscar'),
+          initialRoute: '/sign-in?from=https%3A%2F%2Fevil.com',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExploreShellPlaceholderScreen), findsOneWidget);
+    });
+
+    testWidgets('auth initializing state prevents unauthenticated access to /settings/delete-account', (tester) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          authState: const AuthState.initializing(),
+          initialRoute: AppRoutes.deleteAccount,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign In'), findsAtLeastNWidgets(1));
     });
 
     testWidgets('unknown path /unknown/path/xyz renders NotFoundScreen', (tester) async {

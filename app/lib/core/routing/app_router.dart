@@ -19,16 +19,34 @@ import 'package:gastrogit/features/recipes/presentation/recipe_history_placehold
 
 part 'app_router.g.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'rootNav');
+/// Sanitizes redirect destinations to prevent open redirects and auth redirect loops.
+String? _sanitizeFromRedirect(String? from) {
+  if (from == null || from.isEmpty) return null;
+  // Must be an internal relative path and never scheme-relative (e.g. //evil.com)
+  if (!from.startsWith('/') || from.startsWith('//')) return null;
+  final uri = Uri.tryParse(from);
+  if (uri == null) return null;
+  final targetPath = uri.path;
+  if (targetPath == AppRoutes.welcome ||
+      targetPath == AppRoutes.signIn ||
+      targetPath == AppRoutes.signUp) {
+    return null;
+  }
+  return from;
+}
 
 /// Provides the centralized application [GoRouter] instance configured with responsive shell,
 /// deep links, auth state redirects, and reserved handle validations (ADR-014, ADR-018).
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+  final navigatorKey = GlobalKey<NavigatorState>(debugLabel: 'appRouterNav');
+  final refreshNotifier = RouterRefreshNotifier(ref);
+  ref.onDispose(refreshNotifier.dispose);
+
+  final router = GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: AppRoutes.explore,
-    refreshListenable: RouterRefreshNotifier(ref),
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
       final path = state.uri.path;
@@ -43,18 +61,11 @@ GoRouter appRouter(Ref ref) {
         if (path == AppRoutes.welcome ||
             path == AppRoutes.signIn ||
             path == AppRoutes.signUp) {
-          final from = state.uri.queryParameters['from'];
-          if (from != null &&
-              from.isNotEmpty &&
-              from != AppRoutes.signIn &&
-              from != AppRoutes.signUp &&
-              from != AppRoutes.welcome) {
-            return from;
-          }
-          return AppRoutes.explore;
+          final sanitizedFrom = _sanitizeFromRedirect(state.uri.queryParameters['from']);
+          return sanitizedFrom ?? AppRoutes.explore;
         }
-      } else if (authState.isGuest) {
-        // Protected actions (e.g. account deletion) redirect unauthenticated guests to sign-in
+      } else {
+        // Protected actions (e.g. account deletion) redirect unauthenticated sessions (guest or initializing) to sign-in
         if (path == AppRoutes.deleteAccount) {
           return AppRoutes.signInWithFrom(state.uri.toString());
         }
@@ -180,7 +191,13 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          final decodedBranch = Uri.decodeComponent(rawBranch);
+          String decodedBranch;
+          try {
+            decodedBranch = Uri.decodeComponent(rawBranch);
+          } catch (_) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+
           return RecipeDetailPlaceholderScreen(
             owner: owner,
             slug: slug,
@@ -193,18 +210,17 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) {
           final owner = state.pathParameters['owner'] ?? '';
           final slug = state.pathParameters['slug'] ?? '';
-          final rawBranch = state.uri.queryParameters['branch'];
+          // Query parameter is already decoded by Uri.queryParameters
+          final branch = state.uri.queryParameters['branch'];
 
           if (AppRoutes.isReservedHandle(owner)) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          final decodedBranch =
-              rawBranch != null ? Uri.decodeComponent(rawBranch) : null;
           return RecipeHistoryPlaceholderScreen(
             owner: owner,
             slug: slug,
-            branch: decodedBranch,
+            branch: branch,
           );
         },
       ),
@@ -227,6 +243,9 @@ GoRouter appRouter(Ref ref) {
     ],
     errorBuilder: (context, state) => NotFoundScreen(path: state.uri.toString()),
   );
+
+  ref.onDispose(router.dispose);
+  return router;
 }
 
 class _StaticPlaceholderScreen extends StatelessWidget {
