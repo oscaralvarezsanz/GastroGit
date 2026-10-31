@@ -8,7 +8,9 @@ import '../../../helpers/pump_app.dart';
 
 void main() {
   group('GgSnackbar', () {
-    testWidgets('shows floating snackbar with message and tone icon', (tester) async {
+    testWidgets('shows floating snackbar with message and tone icon', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         Scaffold(
           body: Builder(
@@ -38,21 +40,21 @@ void main() {
   });
 
   group('GgBanner', () {
-    testWidgets('renders warning tone with Saffron container and liveRegion semantics', (tester) async {
-      await tester.pumpGastro(
-        const GgBanner(
-          message: 'Offline mode active',
-          tone: GgTone.warning,
-        ),
-      );
+    testWidgets(
+      'renders warning tone with Saffron container and liveRegion semantics',
+      (tester) async {
+        await tester.pumpGastro(
+          const GgBanner(message: 'Offline mode active', tone: GgTone.warning),
+        );
 
-      expect(find.text('Offline mode active'), findsOneWidget);
-      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+        expect(find.text('Offline mode active'), findsOneWidget);
+        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
 
-      final semantics = tester.getSemantics(find.byType(GgBanner));
-      expect(semantics.label, contains('Offline mode active'));
-      expect(semantics.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
-    });
+        final semantics = tester.getSemantics(find.byType(GgBanner));
+        expect(semantics.label, contains('Offline mode active'));
+        expect(semantics.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
+      },
+    );
 
     testWidgets('fires onDismiss when close button is tapped', (tester) async {
       var dismissed = false;

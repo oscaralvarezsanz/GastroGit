@@ -46,48 +46,44 @@ class GgEmptyState extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                if (showIllustration) ...[
-                  GgIllustration(
-                    type: illustration,
-                    width: 200,
-                    height: 200,
-                  ),
-                  SizedBox(height: spacing.lg),
-                ],
-                Text(
-                  title,
-                  style: context.text.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                if (message != null && message!.isNotEmpty) ...[
-                  SizedBox(height: spacing.sm),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Text(
-                      message!,
-                      style: context.text.bodyLarge?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
+                  if (showIllustration) ...[
+                    GgIllustration(type: illustration, width: 200, height: 200),
+                    SizedBox(height: spacing.lg),
+                  ],
+                  Text(
+                    title,
+                    style: context.text.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
+                    textAlign: TextAlign.center,
                   ),
+                  if (message != null && message!.isNotEmpty) ...[
+                    SizedBox(height: spacing.sm),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Text(
+                        message!,
+                        style: context.text.bodyLarge?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                  if (actionLabel != null && onAction != null) ...[
+                    SizedBox(height: spacing.xl),
+                    GgButton(
+                      label: actionLabel!,
+                      onPressed: onAction,
+                      variant: GgButtonVariant.primary,
+                    ),
+                  ],
                 ],
-                if (actionLabel != null && onAction != null) ...[
-                  SizedBox(height: spacing.xl),
-                  GgButton(
-                    label: actionLabel!,
-                    onPressed: onAction,
-                    variant: GgButtonVariant.primary,
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
     );
   }
 }

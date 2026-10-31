@@ -55,7 +55,9 @@ class AdaptiveScaffold extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final effectiveContent = bodyWrapper != null ? bodyWrapper!(context, body) : body;
+    final effectiveContent = bodyWrapper != null
+        ? bodyWrapper!(context, body)
+        : body;
 
     Widget scaffold;
     switch (windowSize) {
@@ -98,11 +100,7 @@ class AdaptiveScaffold extends StatelessWidget {
                 thickness: 1,
                 color: theme.colorScheme.outlineVariant,
               ),
-              Expanded(
-                child: MaxWidthBox(
-                  child: effectiveContent,
-                ),
-              ),
+              Expanded(child: MaxWidthBox(child: effectiveContent)),
             ],
           ),
         );
@@ -130,9 +128,7 @@ class AdaptiveScaffold extends StatelessWidget {
                 thickness: 1,
                 color: theme.colorScheme.outlineVariant,
               ),
-              Expanded(
-                child: effectiveContent,
-              ),
+              Expanded(child: effectiveContent),
             ],
           ),
         );
@@ -140,9 +136,15 @@ class AdaptiveScaffold extends StatelessWidget {
 
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.digit1, alt: true): _SwitchTabIntent(0),
-        SingleActivator(LogicalKeyboardKey.digit2, alt: true): _SwitchTabIntent(1),
-        SingleActivator(LogicalKeyboardKey.digit3, alt: true): _SwitchTabIntent(2),
+        SingleActivator(LogicalKeyboardKey.digit1, alt: true): _SwitchTabIntent(
+          0,
+        ),
+        SingleActivator(LogicalKeyboardKey.digit2, alt: true): _SwitchTabIntent(
+          1,
+        ),
+        SingleActivator(LogicalKeyboardKey.digit3, alt: true): _SwitchTabIntent(
+          2,
+        ),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -150,10 +152,7 @@ class AdaptiveScaffold extends StatelessWidget {
             onInvoke: (intent) => onDestinationSelected(intent.index),
           ),
         },
-        child: Focus(
-          autofocus: true,
-          child: scaffold,
-        ),
+        child: Focus(autofocus: true, child: scaffold),
       ),
     );
   }
@@ -176,11 +175,7 @@ class _BrandRailHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(
-            BrandAssets.symbol,
-            width: 28,
-            height: 28,
-          ),
+          SvgPicture.asset(BrandAssets.symbol, width: 28, height: 28),
           const SizedBox(width: GastroSpacing.smValue),
           SvgPicture.asset(
             isDark ? BrandAssets.wordmarkDark : BrandAssets.wordmarkLight,

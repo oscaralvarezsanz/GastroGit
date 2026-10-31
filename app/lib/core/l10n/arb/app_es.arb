@@ -368,6 +368,105 @@
   "settingsDeleteAccountTypeInstruction": "Escribe @{handle} para confirmar",
   "settingsDeleteAccountConfirmButton": "Eliminar cuenta permanentemente",
   "settingsAccountDeletedSuccess": "Tu cuenta ha sido eliminada.",
+  "unitGramSpelled": "{count, plural, one{{count} gramo} other{{count} gramos}}",
+  "@unitGramSpelled": {
+    "description": "Unidad gramos deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitKilogramSpelled": "{count, plural, one{{count} kilogramo} other{{count} kilogramos}}",
+  "@unitKilogramSpelled": {
+    "description": "Unidad kilogramos deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitMilligramSpelled": "{count, plural, one{{count} miligramo} other{{count} miligramos}}",
+  "@unitMilligramSpelled": {
+    "description": "Unidad miligramos deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitMilliliterSpelled": "{count, plural, one{{count} mililitro} other{{count} mililitros}}",
+  "@unitMilliliterSpelled": {
+    "description": "Unidad mililitros deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitCentiliterSpelled": "{count, plural, one{{count} centilitro} other{{count} centilitros}}",
+  "@unitCentiliterSpelled": {
+    "description": "Unidad centilitros deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitDeciliterSpelled": "{count, plural, one{{count} decilitro} other{{count} decilitros}}",
+  "@unitDeciliterSpelled": {
+    "description": "Unidad decilitros deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitLiterSpelled": "{count, plural, one{{count} litro} other{{count} litros}}",
+  "@unitLiterSpelled": {
+    "description": "Unidad litros deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTeaspoonSpelled": "{count, plural, one{{count} cucharadita} other{{count} cucharaditas}}",
+  "@unitTeaspoonSpelled": {
+    "description": "Unidad cucharadita deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTablespoonSpelled": "{count, plural, one{{count} cucharada} other{{count} cucharadas}}",
+  "@unitTablespoonSpelled": {
+    "description": "Unidad cucharada deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPieceSpelled": "{count, plural, one{{count} pieza} other{{count} piezas}}",
+  "@unitPieceSpelled": {
+    "description": "Unidad pieza deletreada para accesibilidad",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "semanticsStepNumber": "Paso {number}",
+  "@semanticsStepNumber": {
+    "description": "Etiqueta de accesibilidad para número de paso",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "@semanticsCommitHash": {
     "description": "Accessibility announcement for commit hash characters",
     "placeholders": {

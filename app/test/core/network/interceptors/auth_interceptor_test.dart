@@ -83,165 +83,182 @@ void main() {
       expect(capturedAuthHeader, 'Bearer initial_access_jwt');
     });
 
-    test('skips auth header on auth endpoints (login, register, refresh)', () async {
-      final capturedHeaders = <String, String?>{};
-      appDio.httpClientAdapter = _MockAdapter((options) {
-        capturedHeaders[options.path] = options.headers['Authorization'] as String?;
-        return ResponseBody.fromString(
-          jsonEncode({'ok': true}),
-          200,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        );
-      });
-
-      await appDio.post<dynamic>('/api/v1/auth/login');
-      await appDio.post<dynamic>('/api/v1/auth/register');
-      await appDio.post<dynamic>('/api/v1/auth/refresh');
-
-      expect(capturedHeaders['/api/v1/auth/login'], isNull);
-      expect(capturedHeaders['/api/v1/auth/register'], isNull);
-      expect(capturedHeaders['/api/v1/auth/refresh'], isNull);
-    });
-
-    test('3 concurrent requests receiving 401 trigger exactly 1 refresh call and then all succeed', () async {
-      var refreshCallCount = 0;
-
-      final adapter = _MockAdapter((options) {
-        if (options.path.contains('/api/v1/auth/refresh')) {
-          refreshCallCount++;
+    test(
+      'skips auth header on auth endpoints (login, register, refresh)',
+      () async {
+        final capturedHeaders = <String, String?>{};
+        appDio.httpClientAdapter = _MockAdapter((options) {
+          capturedHeaders[options.path] =
+              options.headers['Authorization'] as String?;
           return ResponseBody.fromString(
-            jsonEncode({
-              'accessToken': 'new_rotated_jwt',
-              'refreshToken': 'new_rotated_refresh_token',
-            }),
+            jsonEncode({'ok': true}),
             200,
             headers: {
               Headers.contentTypeHeader: [Headers.jsonContentType],
             },
           );
-        }
+        });
 
-        final authHeader = options.headers['Authorization'] as String?;
-        if (authHeader == 'Bearer initial_access_jwt') {
+        await appDio.post<dynamic>('/api/v1/auth/login');
+        await appDio.post<dynamic>('/api/v1/auth/register');
+        await appDio.post<dynamic>('/api/v1/auth/refresh');
+
+        expect(capturedHeaders['/api/v1/auth/login'], isNull);
+        expect(capturedHeaders['/api/v1/auth/register'], isNull);
+        expect(capturedHeaders['/api/v1/auth/refresh'], isNull);
+      },
+    );
+
+    test(
+      '3 concurrent requests receiving 401 trigger exactly 1 refresh call and then all succeed',
+      () async {
+        var refreshCallCount = 0;
+
+        final adapter = _MockAdapter((options) {
+          if (options.path.contains('/api/v1/auth/refresh')) {
+            refreshCallCount++;
+            return ResponseBody.fromString(
+              jsonEncode({
+                'accessToken': 'new_rotated_jwt',
+                'refreshToken': 'new_rotated_refresh_token',
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+
+          final authHeader = options.headers['Authorization'] as String?;
+          if (authHeader == 'Bearer initial_access_jwt') {
+            return ResponseBody.fromString(
+              jsonEncode({
+                'status': 401,
+                'errorCode': 'AUTHENTICATION_FAILED',
+                'detail': 'Token expired',
+              }),
+              401,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+
+          // When retried with new token
+          if (authHeader == 'Bearer new_rotated_jwt') {
+            return ResponseBody.fromString(
+              jsonEncode({'path': options.path, 'data': 'success'}),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+
+          return ResponseBody.fromString('Unauthorized', 401);
+        });
+
+        refreshDio.httpClientAdapter = adapter;
+        appDio.httpClientAdapter = adapter;
+
+        // Fire 3 concurrent requests
+        final results = await Future.wait([
+          appDio.get<dynamic>('/api/v1/recipes/1'),
+          appDio.get<dynamic>('/api/v1/recipes/2'),
+          appDio.get<dynamic>('/api/v1/recipes/3'),
+        ]);
+
+        expect(refreshCallCount, 1, reason: 'Only 1 refresh call must be made');
+        expect(results[0].statusCode, 200);
+        expect(results[1].statusCode, 200);
+        expect(results[2].statusCode, 200);
+        expect(tokenStorage.accessToken, 'new_rotated_jwt');
+        expect(tokenStorage.refreshToken, 'new_rotated_refresh_token');
+        expect(sessionExpiredCalled, isFalse);
+        expect(sessionCompromisedCalled, isFalse);
+      },
+    );
+
+    test(
+      '401 with TOKEN_COMPROMISED clears storage, clears cache, and triggers onSessionCompromised without calling refresh',
+      () async {
+        var refreshCallCount = 0;
+        refreshDio.httpClientAdapter = _MockAdapter((options) {
+          refreshCallCount++;
+          return ResponseBody.fromString('{}', 200);
+        });
+
+        appDio.httpClientAdapter = _MockAdapter((options) {
           return ResponseBody.fromString(
             jsonEncode({
               'status': 401,
-              'errorCode': 'AUTHENTICATION_FAILED',
-              'detail': 'Token expired',
+              'errorCode': 'TOKEN_COMPROMISED',
+              'detail': 'Token reuse detected',
             }),
             401,
             headers: {
               Headers.contentTypeHeader: [Headers.jsonContentType],
             },
           );
-        }
+        });
 
-        // When retried with new token
-        if (authHeader == 'Bearer new_rotated_jwt') {
+        try {
+          await appDio.get<dynamic>('/api/v1/recipes/1');
+          fail('Should throw');
+        } on DioException catch (e) {
+          expect(e.error, isA<TokenCompromisedFailure>());
+          expect(
+            refreshCallCount,
+            0,
+            reason: 'Must not call refresh on TOKEN_COMPROMISED',
+          );
+          expect(tokenStorage.clearCallCount, 1);
+          expect(sessionCompromisedCalled, isTrue);
+          expect(clearCacheCalled, isTrue);
+        }
+      },
+    );
+
+    test(
+      'Failed refresh call clears storage and triggers onSessionExpired',
+      () async {
+        refreshDio.httpClientAdapter = _MockAdapter((options) {
           return ResponseBody.fromString(
-            jsonEncode({'path': options.path, 'data': 'success'}),
-            200,
+            jsonEncode({
+              'status': 401,
+              'errorCode': 'AUTHENTICATION_FAILED',
+              'detail': 'Refresh token expired',
+            }),
+            401,
             headers: {
               Headers.contentTypeHeader: [Headers.jsonContentType],
             },
           );
+        });
+
+        appDio.httpClientAdapter = _MockAdapter((options) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'status': 401,
+              'errorCode': 'AUTHENTICATION_FAILED',
+              'detail': 'Access token expired',
+            }),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+        try {
+          await appDio.get<dynamic>('/api/v1/recipes/1');
+          fail('Should throw');
+        } on DioException catch (_) {
+          expect(tokenStorage.clearCallCount, 1);
+          expect(sessionExpiredCalled, isTrue);
         }
-
-        return ResponseBody.fromString('Unauthorized', 401);
-      });
-
-      refreshDio.httpClientAdapter = adapter;
-      appDio.httpClientAdapter = adapter;
-
-      // Fire 3 concurrent requests
-      final results = await Future.wait([
-        appDio.get<dynamic>('/api/v1/recipes/1'),
-        appDio.get<dynamic>('/api/v1/recipes/2'),
-        appDio.get<dynamic>('/api/v1/recipes/3'),
-      ]);
-
-      expect(refreshCallCount, 1, reason: 'Only 1 refresh call must be made');
-      expect(results[0].statusCode, 200);
-      expect(results[1].statusCode, 200);
-      expect(results[2].statusCode, 200);
-      expect(tokenStorage.accessToken, 'new_rotated_jwt');
-      expect(tokenStorage.refreshToken, 'new_rotated_refresh_token');
-      expect(sessionExpiredCalled, isFalse);
-      expect(sessionCompromisedCalled, isFalse);
-    });
-
-    test('401 with TOKEN_COMPROMISED clears storage, clears cache, and triggers onSessionCompromised without calling refresh', () async {
-      var refreshCallCount = 0;
-      refreshDio.httpClientAdapter = _MockAdapter((options) {
-        refreshCallCount++;
-        return ResponseBody.fromString('{}', 200);
-      });
-
-      appDio.httpClientAdapter = _MockAdapter((options) {
-        return ResponseBody.fromString(
-          jsonEncode({
-            'status': 401,
-            'errorCode': 'TOKEN_COMPROMISED',
-            'detail': 'Token reuse detected',
-          }),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        );
-      });
-
-      try {
-        await appDio.get<dynamic>('/api/v1/recipes/1');
-        fail('Should throw');
-      } on DioException catch (e) {
-        expect(e.error, isA<TokenCompromisedFailure>());
-        expect(refreshCallCount, 0, reason: 'Must not call refresh on TOKEN_COMPROMISED');
-        expect(tokenStorage.clearCallCount, 1);
-        expect(sessionCompromisedCalled, isTrue);
-        expect(clearCacheCalled, isTrue);
-      }
-    });
-
-    test('Failed refresh call clears storage and triggers onSessionExpired', () async {
-      refreshDio.httpClientAdapter = _MockAdapter((options) {
-        return ResponseBody.fromString(
-          jsonEncode({
-            'status': 401,
-            'errorCode': 'AUTHENTICATION_FAILED',
-            'detail': 'Refresh token expired',
-          }),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        );
-      });
-
-      appDio.httpClientAdapter = _MockAdapter((options) {
-        return ResponseBody.fromString(
-          jsonEncode({
-            'status': 401,
-            'errorCode': 'AUTHENTICATION_FAILED',
-            'detail': 'Access token expired',
-          }),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        );
-      });
-
-      try {
-        await appDio.get<dynamic>('/api/v1/recipes/1');
-        fail('Should throw');
-      } on DioException catch (_) {
-        expect(tokenStorage.clearCallCount, 1);
-        expect(sessionExpiredCalled, isTrue);
-      }
-    });
+      },
+    );
   });
 }
 

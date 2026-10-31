@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/theme_context_ext.dart';
 
 /// Button visual variant (ADR-017 §7).
-enum GgButtonVariant {
-  primary,
-  secondary,
-  tonal,
-  ghost,
-  destructive,
-}
+enum GgButtonVariant { primary, secondary, tonal, ghost, destructive }
 
 /// Button size constraint (ADR-017 §7).
 enum GgButtonSize {
@@ -92,14 +86,13 @@ class GgButton extends StatelessWidget {
 
     final buttonStyle = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(minWidth, minHeight)),
-      maximumSize: expand ? const WidgetStatePropertyAll(Size(double.infinity, double.infinity)) : null,
+      maximumSize: expand
+          ? const WidgetStatePropertyAll(Size(double.infinity, double.infinity))
+          : null,
       shape: WidgetStatePropertyAll(roundedShape),
       side: WidgetStateProperty.resolveWith(resolveSide),
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(
-          horizontal: spacing.lg,
-          vertical: spacing.xs,
-        ),
+        EdgeInsets.symmetric(horizontal: spacing.lg, vertical: spacing.xs),
       ),
     );
 
@@ -136,10 +129,13 @@ class GgButton extends StatelessWidget {
         children.add(SizedBox(width: spacing.sm));
       }
       children.add(
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
+        Flexible(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       );
       if (trailingIcon != null) {

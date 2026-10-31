@@ -8,10 +8,7 @@ void main() {
     testWidgets('fires onPressed when tapped', (tester) async {
       var tapped = false;
       await tester.pumpGastro(
-        GgButton(
-          label: 'Click me',
-          onPressed: () => tapped = true,
-        ),
+        GgButton(label: 'Click me', onPressed: () => tapped = true),
       );
 
       await tester.tap(find.text('Click me'));
@@ -20,45 +17,47 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('isLoading blocks taps, shows spinner, and sets Loading semantics', (tester) async {
-      var tapped = false;
-      await tester.pumpGastro(
-        GgButton(
-          label: 'Submit',
-          isLoading: true,
-          onPressed: () => tapped = true,
-        ),
-        settle: false,
-      );
+    testWidgets(
+      'isLoading blocks taps, shows spinner, and sets Loading semantics',
+      (tester) async {
+        var tapped = false;
+        await tester.pumpGastro(
+          GgButton(
+            label: 'Submit',
+            isLoading: true,
+            onPressed: () => tapped = true,
+          ),
+          settle: false,
+        );
 
-      // Label is hidden or replaced by spinner
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        // Label is hidden or replaced by spinner
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      // Taps should not trigger callback
-      await tester.tap(find.byType(GgButton), warnIfMissed: false);
-      await tester.pump();
-      expect(tapped, isFalse);
+        // Taps should not trigger callback
+        await tester.tap(find.byType(GgButton), warnIfMissed: false);
+        await tester.pump();
+        expect(tapped, isFalse);
 
-      // Semantics should expose Loading
-      expect(
-        tester.getSemantics(find.byType(GgButton)),
-        matchesSemantics(
-          label: 'Loading',
-          isButton: true,
-          isLiveRegion: true,
-        ),
-      );
-    });
+        // Semantics should expose Loading
+        expect(
+          tester.getSemantics(find.byType(GgButton)),
+          matchesSemantics(
+            label: 'Loading',
+            isButton: true,
+            isLiveRegion: true,
+          ),
+        );
+      },
+    );
 
     testWidgets('disabled when onPressed is null', (tester) async {
       await tester.pumpGastro(
-        const GgButton(
-          label: 'Disabled',
-          onPressed: null,
-        ),
+        const GgButton(label: 'Disabled', onPressed: null),
       );
 
-      final button = tester.widget<ButtonStyleButton>(find.byType(FilledButton));
+      final button = tester.widget<ButtonStyleButton>(
+        find.byType(FilledButton),
+      );
       expect(button.enabled, isFalse);
     });
 
@@ -87,12 +86,18 @@ void main() {
             GgButton(label: 'Secondary', variant: GgButtonVariant.secondary),
             GgButton(label: 'Tonal', variant: GgButtonVariant.tonal),
             GgButton(label: 'Ghost', variant: GgButtonVariant.ghost),
-            GgButton(label: 'Destructive', variant: GgButtonVariant.destructive),
+            GgButton(
+              label: 'Destructive',
+              variant: GgButtonVariant.destructive,
+            ),
           ],
         ),
       );
 
-      expect(find.byType(FilledButton), findsNWidgets(3)); // primary, tonal, destructive
+      expect(
+        find.byType(FilledButton),
+        findsNWidgets(3),
+      ); // primary, tonal, destructive
       expect(find.byType(OutlinedButton), findsOneWidget); // secondary
       expect(find.byType(TextButton), findsOneWidget); // ghost
     });
@@ -102,10 +107,7 @@ void main() {
         const Center(
           child: SizedBox(
             width: 320,
-            child: GgButton(
-              label: 'Expanded',
-              expand: true,
-            ),
+            child: GgButton(label: 'Expanded', expand: true),
           ),
         ),
       );

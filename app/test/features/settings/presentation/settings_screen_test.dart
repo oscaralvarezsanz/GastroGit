@@ -25,47 +25,60 @@ void main() {
   });
 
   group('SettingsScreen', () {
-    testWidgets('renders appearance, language, about sections, and guest status when unauthenticated', (tester) async {
-      await tester.pumpGastro(
-        const SettingsScreen(),
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authControllerProvider.overrideWith(() => _TestAuthController(const AuthState.guest())),
-        ],
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'renders appearance, language, about sections, and guest status when unauthenticated',
+      (tester) async {
+        await tester.pumpGastro(
+          const SettingsScreen(),
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('Appearance'), findsOneWidget);
-      expect(find.text('Language'), findsOneWidget);
-      expect(find.text('About & Legal'), findsOneWidget);
-      expect(find.text('Not signed in'), findsOneWidget);
-      expect(find.text('Sign in'), findsOneWidget);
-    });
+        expect(find.text('Settings'), findsOneWidget);
+        expect(find.text('Appearance'), findsOneWidget);
+        expect(find.text('Language'), findsOneWidget);
+        expect(find.text('About & Legal'), findsOneWidget);
+        expect(find.text('Not signed in'), findsOneWidget);
+        expect(find.text('Sign in'), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders chef chip, sign out, and delete account row when authenticated', (tester) async {
+    testWidgets(
+      'renders chef chip, sign out, and delete account row when authenticated',
+      (tester) async {
+        await tester.pumpGastro(
+          const SettingsScreen(),
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authControllerProvider.overrideWith(
+              () =>
+                  _TestAuthController(AuthState.authenticated(user: testUser)),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ChefChip), findsOneWidget);
+        expect(find.text('Sign out'), findsOneWidget);
+        expect(find.text('Delete account'), findsOneWidget);
+      },
+    );
+
+    testWidgets('changing theme mode triggers preferences update', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         const SettingsScreen(),
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           authControllerProvider.overrideWith(
-            () => _TestAuthController(AuthState.authenticated(user: testUser)),
+            () => _TestAuthController(const AuthState.guest()),
           ),
-        ],
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ChefChip), findsOneWidget);
-      expect(find.text('Sign out'), findsOneWidget);
-      expect(find.text('Delete account'), findsOneWidget);
-    });
-
-    testWidgets('changing theme mode triggers preferences update', (tester) async {
-      await tester.pumpGastro(
-        const SettingsScreen(),
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authControllerProvider.overrideWith(() => _TestAuthController(const AuthState.guest())),
         ],
       );
       await tester.pumpAndSettle();

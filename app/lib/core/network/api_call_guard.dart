@@ -92,11 +92,6 @@ Future<Result<T, AppFailure>> guardApiCall<T>(Future<T> Function() call) async {
       ),
     );
   } catch (error) {
-    return Err(
-      AppFailure.fromErrorCode(
-        null,
-        detail: error.toString(),
-      ),
-    );
+    return Err(AppFailure.fromErrorCode(null, detail: error.toString()));
   }
 }

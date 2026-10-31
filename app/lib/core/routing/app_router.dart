@@ -66,7 +66,9 @@ GoRouter appRouter(Ref ref) {
         if (path == AppRoutes.welcome ||
             path == AppRoutes.signIn ||
             path == AppRoutes.signUp) {
-          final sanitizedFrom = _sanitizeFromRedirect(state.uri.queryParameters['from']);
+          final sanitizedFrom = _sanitizeFromRedirect(
+            state.uri.queryParameters['from'],
+          );
           return sanitizedFrom ?? AppRoutes.explore;
         }
       } else {
@@ -82,21 +84,18 @@ GoRouter appRouter(Ref ref) {
       // Static guest entry & auth screens (declared before :owner parameterised routes)
       GoRoute(
         path: AppRoutes.welcome,
-        builder: (context, state) => WelcomeScreen(
-          from: state.uri.queryParameters['from'],
-        ),
+        builder: (context, state) =>
+            WelcomeScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: AppRoutes.signIn,
-        builder: (context, state) => SignInScreen(
-          from: state.uri.queryParameters['from'],
-        ),
+        builder: (context, state) =>
+            SignInScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: AppRoutes.signUp,
-        builder: (context, state) => SignUpScreen(
-          from: state.uri.queryParameters['from'],
-        ),
+        builder: (context, state) =>
+            SignUpScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: AppRoutes.settings,
@@ -119,11 +118,8 @@ GoRouter appRouter(Ref ref) {
                 initialLocation: index == navigationShell.currentIndex,
               );
             },
-            bodyWrapper: (context, child) => EnvRibbon(
-              child: OfflineBannerHost(
-                child: child,
-              ),
-            ),
+            bodyWrapper: (context, child) =>
+                EnvRibbon(child: OfflineBannerHost(child: child)),
             destinations: [
               AdaptiveScaffoldDestination(
                 label: l10n.navExplore,
@@ -149,7 +145,8 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) => const ExploreShellPlaceholderScreen(),
+                builder: (context, state) =>
+                    const ExploreShellPlaceholderScreen(),
               ),
             ],
           ),
@@ -180,7 +177,8 @@ GoRouter appRouter(Ref ref) {
           final slug = state.pathParameters['slug'] ?? '';
           final hash = state.pathParameters['hash'] ?? '';
 
-          if (AppRoutes.isReservedHandle(owner) || !AppRoutes.isValidCommitHash(hash)) {
+          if (AppRoutes.isReservedHandle(owner) ||
+              !AppRoutes.isValidCommitHash(hash)) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
@@ -245,14 +243,12 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return RecipeDetailPlaceholderScreen(
-            owner: owner,
-            slug: slug,
-          );
+          return RecipeDetailPlaceholderScreen(owner: owner, slug: slug);
         },
       ),
     ],
-    errorBuilder: (context, state) => NotFoundScreen(path: state.uri.toString()),
+    errorBuilder: (context, state) =>
+        NotFoundScreen(path: state.uri.toString()),
   );
 
   ref.onDispose(router.dispose);

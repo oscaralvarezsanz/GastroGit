@@ -31,7 +31,9 @@ void main() {
   }
 
   group('GuestPromptView', () {
-    testWidgets('renders illustration, title, description and action buttons', (tester) async {
+    testWidgets('renders illustration, title, description and action buttons', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           title: 'Your Culinary Hub',
@@ -49,7 +51,9 @@ void main() {
       expect(find.byType(GgButton), findsNWidgets(2));
     });
 
-    testWidgets('triggers onSignIn and onSignUp callbacks when tapped', (tester) async {
+    testWidgets('triggers onSignIn and onSignUp callbacks when tapped', (
+      tester,
+    ) async {
       var signInTapped = false;
       var signUpTapped = false;
 

@@ -34,7 +34,10 @@ void main() {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           const Text('Shell placeholder content area'),
         ],
@@ -67,7 +70,9 @@ void main() {
               currentIndex: 0,
               onDestinationSelected: (_) {},
               destinations: destinations,
-              body: buildSampleContent('Compact Viewport (Bottom Navigation Bar)'),
+              body: buildSampleContent(
+                'Compact Viewport (Bottom Navigation Bar)',
+              ),
             ),
           ),
         ),
@@ -93,7 +98,9 @@ void main() {
               currentIndex: 0,
               onDestinationSelected: (_) {},
               destinations: destinations,
-              body: buildSampleContent('Expanded Viewport (Extended Rail with Wordmark)'),
+              body: buildSampleContent(
+                'Expanded Viewport (Extended Rail with Wordmark)',
+              ),
             ),
           ),
         ),

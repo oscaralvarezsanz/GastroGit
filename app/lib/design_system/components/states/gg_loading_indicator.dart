@@ -3,11 +3,7 @@ import '../../theme/theme_context_ext.dart';
 
 /// Primary-coloured circular loading indicator with optional label and accessibility live-region (ADR-017 §7).
 class GgLoadingIndicator extends StatelessWidget {
-  const GgLoadingIndicator({
-    super.key,
-    this.size = 24.0,
-    this.label,
-  });
+  const GgLoadingIndicator({super.key, this.size = 24.0, this.label});
 
   /// Diameter of the circular progress indicator.
   final double size;

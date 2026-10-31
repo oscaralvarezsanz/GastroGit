@@ -36,13 +36,9 @@ class GgChip extends StatelessWidget {
 
     final borderRadius = BorderRadius.circular(radius.sm);
 
-    final bgColor = selected
-        ? tone.containerColor(context)
-        : cs.surface;
+    final bgColor = selected ? tone.containerColor(context) : cs.surface;
 
-    final fgColor = selected
-        ? tone.onContainerColor(context)
-        : cs.onSurface;
+    final fgColor = selected ? tone.onContainerColor(context) : cs.onSurface;
 
     final children = <Widget>[];
     if (icon != null) {

@@ -90,13 +90,8 @@ class GgAvatar extends StatelessWidget {
         width: size,
         height: size,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: bgColor,
-            shape: BoxShape.circle,
-          ),
-          child: ClipOval(
-            child: ExcludeSemantics(child: content),
-          ),
+          decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+          child: ClipOval(child: ExcludeSemantics(child: content)),
         ),
       ),
     );

@@ -26,15 +26,49 @@ Or select **GastroGit (Local)**, **GastroGit (Staging)**, or **GastroGit (Prod)*
 ### Code Generation & Localisation
 
 ```powershell
-# Run build_runner (freezed, riverpod, json_serializable)
-dart run build_runner build --delete-conflicting-outputs
+# Regenerate OpenAPI client from backend OpenAPI specification
+# (PowerShell)
+pwsh tool/openapi/generate_api.ps1
+# (Bash / Linux / macOS)
+./tool/openapi/generate_api.sh
 
 # Generate localisation files from ARB
 flutter gen-l10n
 
-# Analyze and test
+# Run build_runner (freezed, riverpod, json_serializable)
+dart run build_runner build --delete-conflicting-outputs
+
+# Format and analyze
+dart format --output=none --set-exit-if-changed lib test
 flutter analyze
-flutter test
+```
+
+### Accessibility & Smoke Tests
+
+GastroGit enforces WCAG AA accessibility compliance, keyboard traversal, 200% dynamic type scaling without overflow, and reduce-motion adaptation.
+
+```powershell
+# Run the complete accessibility test suite
+flutter test test/accessibility
+
+# Specific accessibility suites:
+# 1. Tap targets (48x48dp), contrast ratios, screen reader semantics
+flutter test test/accessibility/a11y_guidelines_suite_test.dart
+
+# 2. 200% dynamic type scaling on 375x667 viewport (RenderFlex overflow checks)
+flutter test test/accessibility/text_scaling_200_test.dart
+
+# 3. Keyboard Tab order, Enter submission, and Escape dismissals
+flutter test test/accessibility/keyboard_navigation_test.dart
+
+# 4. Reduce-motion verification (zero running animations when disableAnimations=true)
+flutter test test/accessibility/reduce_motion_suite_test.dart
+
+# Integration smoke journey (Welcome -> Guest -> Sign Up -> Settings -> Delete Account)
+flutter test test/integration_smoke/phase3_shell_journey_test.dart
+
+# Architectural boundary enforcement
+flutter test test/architecture/import_rules_test.dart
 ```
 
 ### Golden Tests

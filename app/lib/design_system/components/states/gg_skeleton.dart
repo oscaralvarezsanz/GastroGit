@@ -20,13 +20,11 @@ class GgSkeleton extends StatefulWidget {
     this.borderRadius,
   }) : shape = GgSkeletonShape.box;
 
-  const GgSkeleton.circle({
-    required double size,
-    super.key,
-  })  : width = size,
-        height = size,
-        borderRadius = null,
-        shape = GgSkeletonShape.circle;
+  const GgSkeleton.circle({required double size, super.key})
+    : width = size,
+      height = size,
+      borderRadius = null,
+      shape = GgSkeletonShape.circle;
 
   final double width;
   final double height;
@@ -37,7 +35,8 @@ class GgSkeleton extends StatefulWidget {
   State<GgSkeleton> createState() => _GgSkeletonState();
 }
 
-class _GgSkeletonState extends State<GgSkeleton> with SingleTickerProviderStateMixin {
+class _GgSkeletonState extends State<GgSkeleton>
+    with SingleTickerProviderStateMixin {
   AnimationController? _controller;
 
   @override
@@ -68,7 +67,8 @@ class _GgSkeletonState extends State<GgSkeleton> with SingleTickerProviderStateM
     final baseColor = cs.surfaceContainerHighest;
     final highlightColor = cs.surfaceContainerLow;
 
-    final radius = widget.borderRadius ??
+    final radius =
+        widget.borderRadius ??
         (widget.shape == GgSkeletonShape.circle
             ? null
             : BorderRadius.circular(context.tokens.radius.sm));
@@ -76,7 +76,9 @@ class _GgSkeletonState extends State<GgSkeleton> with SingleTickerProviderStateM
     final decoration = BoxDecoration(
       color: baseColor,
       borderRadius: radius,
-      shape: widget.shape == GgSkeletonShape.circle ? BoxShape.circle : BoxShape.rectangle,
+      shape: widget.shape == GgSkeletonShape.circle
+          ? BoxShape.circle
+          : BoxShape.rectangle,
     );
 
     if (_controller == null) {
@@ -98,11 +100,7 @@ class _GgSkeletonState extends State<GgSkeleton> with SingleTickerProviderStateM
             _controller!.value.clamp(0.0, 1.0),
             (_controller!.value + 0.3).clamp(0.0, 1.0),
           ],
-          colors: [
-            baseColor,
-            highlightColor,
-            baseColor,
-          ],
+          colors: [baseColor, highlightColor, baseColor],
         );
 
         return SizedBox(
@@ -112,7 +110,9 @@ class _GgSkeletonState extends State<GgSkeleton> with SingleTickerProviderStateM
             decoration: BoxDecoration(
               gradient: gradient,
               borderRadius: radius,
-              shape: widget.shape == GgSkeletonShape.circle ? BoxShape.circle : BoxShape.rectangle,
+              shape: widget.shape == GgSkeletonShape.circle
+                  ? BoxShape.circle
+                  : BoxShape.rectangle,
             ),
           ),
         );

@@ -460,4 +460,119 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAccountDeletedSuccess => 'Tu cuenta ha sido eliminada.';
+
+  @override
+  String unitGramSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gramos',
+      one: '$count gramo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitKilogramSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kilogramos',
+      one: '$count kilogramo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitMilligramSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miligramos',
+      one: '$count miligramo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitMilliliterSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mililitros',
+      one: '$count mililitro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitCentiliterSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centilitros',
+      one: '$count centilitro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitDeciliterSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count decilitros',
+      one: '$count decilitro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitLiterSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count litros',
+      one: '$count litro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitTeaspoonSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cucharaditas',
+      one: '$count cucharadita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitTablespoonSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cucharadas',
+      one: '$count cucharada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPieceSpelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '$count pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semanticsStepNumber(int number) {
+    return 'Paso $number';
+  }
 }

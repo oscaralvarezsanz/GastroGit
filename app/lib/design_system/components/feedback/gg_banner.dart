@@ -35,12 +35,7 @@ class GgBanner extends StatelessWidget {
     final bgColor = tone.containerColor(context);
     final fgColor = tone.onContainerColor(context);
 
-    final leadingIcon = icon ??
-        Icon(
-          tone.icon,
-          size: 20,
-          color: fgColor,
-        );
+    final leadingIcon = icon ?? Icon(tone.icon, size: 20, color: fgColor);
 
     final children = <Widget>[
       leadingIcon,
@@ -65,11 +60,7 @@ class GgBanner extends StatelessWidget {
       children.add(SizedBox(width: spacing.xs));
       children.add(
         IconButton(
-          icon: Icon(
-            Icons.close_rounded,
-            size: 20,
-            color: fgColor,
-          ),
+          icon: Icon(Icons.close_rounded, size: 20, color: fgColor),
           onPressed: onDismiss,
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         ),
@@ -86,9 +77,7 @@ class GgBanner extends StatelessWidget {
           horizontal: spacing.lg,
           vertical: spacing.xs,
         ),
-        child: Row(
-          children: children,
-        ),
+        child: Row(children: children),
       ),
     );
   }

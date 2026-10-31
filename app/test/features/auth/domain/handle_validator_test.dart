@@ -20,8 +20,14 @@ void main() {
       expect(HandleValidator.validate('a' * 31), isNotNull); // > 30 chars
       expect(HandleValidator.validate('-oscar'), isNotNull); // leading hyphen
       expect(HandleValidator.validate('oscar-'), isNotNull); // trailing hyphen
-      expect(HandleValidator.validate('oscar--1'), isNotNull); // consecutive hyphens
-      expect(HandleValidator.validate('chef_1'), isNotNull); // underscore not allowed
+      expect(
+        HandleValidator.validate('oscar--1'),
+        isNotNull,
+      ); // consecutive hyphens
+      expect(
+        HandleValidator.validate('chef_1'),
+        isNotNull,
+      ); // underscore not allowed
       expect(HandleValidator.validate('chef 1'), isNotNull); // internal space
     });
 
@@ -59,9 +65,15 @@ void main() {
       expect(HandleValidator.validateDisplayName('Chef Mario'), isNull);
       expect(HandleValidator.validateDisplayName('a' * 81), isNotNull);
 
-      expect(HandleValidator.validatePassword('1234567'), isNotNull); // < 8 chars
+      expect(
+        HandleValidator.validatePassword('1234567'),
+        isNotNull,
+      ); // < 8 chars
       expect(HandleValidator.validatePassword('password123'), isNull);
-      expect(HandleValidator.validatePassword('a' * 129), isNotNull); // > 128 chars
+      expect(
+        HandleValidator.validatePassword('a' * 129),
+        isNotNull,
+      ); // > 128 chars
     });
   });
 }

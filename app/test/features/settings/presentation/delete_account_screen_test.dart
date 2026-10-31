@@ -16,56 +16,72 @@ void main() {
   );
 
   group('DeleteAccountScreen', () {
-    testWidgets('delete button disabled initially and when typing incorrect handle', (tester) async {
-      await tester.pumpGastro(
-        const DeleteAccountScreen(),
-        overrides: [
-          authControllerProvider.overrideWith(
-            () => _FakeDeleteAuthController(AuthState.authenticated(user: testUser)),
-          ),
-        ],
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'delete button disabled initially and when typing incorrect handle',
+      (tester) async {
+        await tester.pumpGastro(
+          const DeleteAccountScreen(),
+          overrides: [
+            authControllerProvider.overrideWith(
+              () => _FakeDeleteAuthController(
+                AuthState.authenticated(user: testUser),
+              ),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
 
-      final buttonFinder = find.widgetWithText(GgButton, 'Permanently delete account');
-      expect(buttonFinder, findsOneWidget);
+        final buttonFinder = find.widgetWithText(
+          GgButton,
+          'Permanently delete account',
+        );
+        expect(buttonFinder, findsOneWidget);
 
-      final ggButton = tester.widget<GgButton>(buttonFinder);
-      expect(ggButton.onPressed, isNull);
+        final ggButton = tester.widget<GgButton>(buttonFinder);
+        expect(ggButton.onPressed, isNull);
 
-      // Type wrong handle
-      await tester.enterText(find.byType(TextField), '@wrong');
-      await tester.pumpAndSettle();
+        // Type wrong handle
+        await tester.enterText(find.byType(TextField), '@wrong');
+        await tester.pumpAndSettle();
 
-      final updatedButton = tester.widget<GgButton>(buttonFinder);
-      expect(updatedButton.onPressed, isNull);
-    });
+        final updatedButton = tester.widget<GgButton>(buttonFinder);
+        expect(updatedButton.onPressed, isNull);
+      },
+    );
 
-    testWidgets('typing exact handle enables delete button and tapping executes delete', (tester) async {
-      final fakeController = _FakeDeleteAuthController(AuthState.authenticated(user: testUser));
+    testWidgets(
+      'typing exact handle enables delete button and tapping executes delete',
+      (tester) async {
+        final fakeController = _FakeDeleteAuthController(
+          AuthState.authenticated(user: testUser),
+        );
 
-      await tester.pumpGastro(
-        const DeleteAccountScreen(),
-        overrides: [
-          authControllerProvider.overrideWith(() => fakeController),
-        ],
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpGastro(
+          const DeleteAccountScreen(),
+          overrides: [
+            authControllerProvider.overrideWith(() => fakeController),
+          ],
+        );
+        await tester.pumpAndSettle();
 
-      final buttonFinder = find.widgetWithText(GgButton, 'Permanently delete account');
+        final buttonFinder = find.widgetWithText(
+          GgButton,
+          'Permanently delete account',
+        );
 
-      // Type exact handle with @
-      await tester.enterText(find.byType(TextField), '@oscar');
-      await tester.pumpAndSettle();
+        // Type exact handle with @
+        await tester.enterText(find.byType(TextField), '@oscar');
+        await tester.pumpAndSettle();
 
-      final enabledButton = tester.widget<GgButton>(buttonFinder);
-      expect(enabledButton.onPressed, isNotNull);
+        final enabledButton = tester.widget<GgButton>(buttonFinder);
+        expect(enabledButton.onPressed, isNotNull);
 
-      await tester.tap(buttonFinder);
-      await tester.pumpAndSettle();
+        await tester.tap(buttonFinder);
+        await tester.pumpAndSettle();
 
-      expect(fakeController.deleteAccountCalled, isTrue);
-    });
+        expect(fakeController.deleteAccountCalled, isTrue);
+      },
+    );
   });
 }
 

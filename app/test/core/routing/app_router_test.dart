@@ -79,7 +79,9 @@ void main() {
   });
 
   group('AppRouter Navigation & Deep Links', () {
-    testWidgets('navigating to / lands on /explore and renders shell', (tester) async {
+    testWidgets('navigating to / lands on /explore and renders shell', (
+      tester,
+    ) async {
       await tester.pumpWidget(createRouterTestApp(initialRoute: '/'));
       await tester.pumpAndSettle();
 
@@ -87,68 +89,83 @@ void main() {
       expect(find.byType(ExploreShellPlaceholderScreen), findsOneWidget);
     });
 
-    testWidgets('deep link /oscar/carbonara-clasica/commits/a3f8a80 resolves commit detail', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/oscar/carbonara-clasica/commits/a3f8a80',
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'deep link /oscar/carbonara-clasica/commits/a3f8a80 resolves commit detail',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            initialRoute: '/oscar/carbonara-clasica/commits/a3f8a80',
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CommitDetailPlaceholderScreen), findsOneWidget);
-      final commitScreen = tester.widget<CommitDetailPlaceholderScreen>(
-        find.byType(CommitDetailPlaceholderScreen),
-      );
-      expect(commitScreen.owner, 'oscar');
-      expect(commitScreen.slug, 'carbonara-clasica');
-      expect(commitScreen.hash, 'a3f8a80');
-      expect(find.byType(CommitHash), findsOneWidget);
-    });
+        expect(find.byType(CommitDetailPlaceholderScreen), findsOneWidget);
+        final commitScreen = tester.widget<CommitDetailPlaceholderScreen>(
+          find.byType(CommitDetailPlaceholderScreen),
+        );
+        expect(commitScreen.owner, 'oscar');
+        expect(commitScreen.slug, 'carbonara-clasica');
+        expect(commitScreen.hash, 'a3f8a80');
+        expect(find.byType(CommitHash), findsOneWidget);
+      },
+    );
 
-    testWidgets('branch with slash /oscar/carbonara-clasica/tree/exp%2Fmore-pepper decodes branch parameter', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/oscar/carbonara-clasica/tree/exp%2Fmore-pepper',
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'branch with slash /oscar/carbonara-clasica/tree/exp%2Fmore-pepper decodes branch parameter',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            initialRoute: '/oscar/carbonara-clasica/tree/exp%2Fmore-pepper',
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(RecipeDetailPlaceholderScreen), findsOneWidget);
-      final recipeScreen = tester.widget<RecipeDetailPlaceholderScreen>(
-        find.byType(RecipeDetailPlaceholderScreen),
-      );
-      expect(recipeScreen.owner, 'oscar');
-      expect(recipeScreen.slug, 'carbonara-clasica');
-      expect(recipeScreen.branch, 'exp/more-pepper');
-    });
+        expect(find.byType(RecipeDetailPlaceholderScreen), findsOneWidget);
+        final recipeScreen = tester.widget<RecipeDetailPlaceholderScreen>(
+          find.byType(RecipeDetailPlaceholderScreen),
+        );
+        expect(recipeScreen.owner, 'oscar');
+        expect(recipeScreen.slug, 'carbonara-clasica');
+        expect(recipeScreen.branch, 'exp/more-pepper');
+      },
+    );
 
-    testWidgets('invalid percent-encoding in branch deep link renders NotFoundScreen without throwing', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/oscar/carbonara-clasica/tree/invalid%ZZ',
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'invalid percent-encoding in branch deep link renders NotFoundScreen without throwing',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            initialRoute: '/oscar/carbonara-clasica/tree/invalid%ZZ',
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(NotFoundScreen), findsOneWidget);
-    });
+        expect(find.byType(NotFoundScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('history deep link /oscar/carbonara-clasica/history?branch=exp%2Fmore-pepper resolves branch without double-decode error', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/oscar/carbonara-clasica/history?branch=exp%2Fmore-pepper',
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'history deep link /oscar/carbonara-clasica/history?branch=exp%2Fmore-pepper resolves branch without double-decode error',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            initialRoute:
+                '/oscar/carbonara-clasica/history?branch=exp%2Fmore-pepper',
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(RecipeHistoryPlaceholderScreen), findsOneWidget);
-      final historyScreen = tester.widget<RecipeHistoryPlaceholderScreen>(
-        find.byType(RecipeHistoryPlaceholderScreen),
-      );
-      expect(historyScreen.branch, 'exp/more-pepper');
-    });
+        expect(find.byType(RecipeHistoryPlaceholderScreen), findsOneWidget);
+        final historyScreen = tester.widget<RecipeHistoryPlaceholderScreen>(
+          find.byType(RecipeHistoryPlaceholderScreen),
+        );
+        expect(historyScreen.branch, 'exp/more-pepper');
+      },
+    );
 
-    testWidgets('external open redirect in ?from= is sanitized to /explore', (tester) async {
+    testWidgets('external open redirect in ?from= is sanitized to /explore', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         createRouterTestApp(
           authState: AuthState.authenticated(
@@ -166,23 +183,24 @@ void main() {
       expect(find.byType(ExploreShellPlaceholderScreen), findsOneWidget);
     });
 
-    testWidgets('auth initializing state prevents unauthenticated access to /settings/delete-account', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          authState: const AuthState.initializing(),
-          initialRoute: AppRoutes.deleteAccount,
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'auth initializing state prevents unauthenticated access to /settings/delete-account',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.initializing(),
+            initialRoute: AppRoutes.deleteAccount,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(SignInScreen), findsOneWidget);
-    });
+        expect(find.byType(SignInScreen), findsOneWidget);
+      },
+    );
 
     testWidgets('navigating to /welcome renders WelcomeScreen', (tester) async {
       await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: AppRoutes.welcome,
-        ),
+        createRouterTestApp(initialRoute: AppRoutes.welcome),
       );
       await tester.pumpAndSettle();
 
@@ -191,108 +209,116 @@ void main() {
 
     testWidgets('navigating to /sign-up renders SignUpScreen', (tester) async {
       await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: AppRoutes.signUp,
-        ),
+        createRouterTestApp(initialRoute: AppRoutes.signUp),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(SignUpScreen), findsOneWidget);
     });
 
-    testWidgets('navigating to /settings renders SettingsScreen', (tester) async {
+    testWidgets('navigating to /settings renders SettingsScreen', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: AppRoutes.settings,
-        ),
+        createRouterTestApp(initialRoute: AppRoutes.settings),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(SettingsScreen), findsOneWidget);
     });
 
-    testWidgets('unknown path /unknown/path/xyz renders NotFoundScreen', (tester) async {
+    testWidgets('unknown path /unknown/path/xyz renders NotFoundScreen', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/unknown/path/xyz',
-        ),
+        createRouterTestApp(initialRoute: '/unknown/path/xyz'),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(NotFoundScreen), findsOneWidget);
     });
 
-    testWidgets('reserved handle /admin/foo renders NotFoundScreen (404)', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/admin/foo',
-        ),
-      );
+    testWidgets('reserved handle /admin/foo renders NotFoundScreen (404)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createRouterTestApp(initialRoute: '/admin/foo'));
       await tester.pumpAndSettle();
 
       expect(find.byType(NotFoundScreen), findsOneWidget);
     });
 
-    testWidgets('invalid commit hash /oscar/carbonara-clasica/commits/not-hex-123 renders NotFoundScreen', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          initialRoute: '/oscar/carbonara-clasica/commits/not-hex-123',
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(NotFoundScreen), findsOneWidget);
-    });
-
-    testWidgets('guest visiting /me/recipes sees GuestPromptView and tapping Sign in navigates to /sign-in?from=...', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          authState: const AuthState.guest(),
-          initialRoute: AppRoutes.myRecipes,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(MyRecipesPlaceholderScreen), findsOneWidget);
-      expect(find.byType(GuestPromptView), findsOneWidget);
-
-      final signInButton = find.text('Sign in');
-      await tester.tap(signInButton);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(SignInScreen), findsOneWidget);
-    });
-
-    testWidgets('signed-in user visiting /sign-in?from=%2Fme%2Frecipes redirects to /me/recipes', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          authState: AuthState.authenticated(
-            user: AuthenticatedUser(
-              id: 'test-1',
-              handle: 'oscar',
-              createdAt: DateTime(2026),
-            ),
+    testWidgets(
+      'invalid commit hash /oscar/carbonara-clasica/commits/not-hex-123 renders NotFoundScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            initialRoute: '/oscar/carbonara-clasica/commits/not-hex-123',
           ),
-          initialRoute: '/sign-in?from=%2Fme%2Frecipes',
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(MyRecipesPlaceholderScreen), findsOneWidget);
-      expect(find.byType(GuestPromptView), findsNothing);
-    });
+        expect(find.byType(NotFoundScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('guest visiting /settings/delete-account redirects to /sign-in?from=...', (tester) async {
-      await tester.pumpWidget(
-        createRouterTestApp(
-          authState: const AuthState.guest(),
-          initialRoute: AppRoutes.deleteAccount,
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'guest visiting /me/recipes sees GuestPromptView and tapping Sign in navigates to /sign-in?from=...',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.guest(),
+            initialRoute: AppRoutes.myRecipes,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Guest is redirected to /sign-in?from=%2Fsettings%2Fdelete-account
-      expect(find.byType(SignInScreen), findsOneWidget);
-    });
+        expect(find.byType(MyRecipesPlaceholderScreen), findsOneWidget);
+        expect(find.byType(GuestPromptView), findsOneWidget);
+
+        final signInButton = find.text('Sign in');
+        await tester.tap(signInButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SignInScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'signed-in user visiting /sign-in?from=%2Fme%2Frecipes redirects to /me/recipes',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: AuthState.authenticated(
+              user: AuthenticatedUser(
+                id: 'test-1',
+                handle: 'oscar',
+                createdAt: DateTime(2026),
+              ),
+            ),
+            initialRoute: '/sign-in?from=%2Fme%2Frecipes',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(MyRecipesPlaceholderScreen), findsOneWidget);
+        expect(find.byType(GuestPromptView), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'guest visiting /settings/delete-account redirects to /sign-in?from=...',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.guest(),
+            initialRoute: AppRoutes.deleteAccount,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Guest is redirected to /sign-in?from=%2Fsettings%2Fdelete-account
+        expect(find.byType(SignInScreen), findsOneWidget);
+      },
+    );
   });
 }

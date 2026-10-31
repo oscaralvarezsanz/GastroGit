@@ -21,25 +21,30 @@ class VisibilityBadge extends StatelessWidget {
     final label = isPublic ? l10n.visibilityPublic : l10n.visibilityPrivate;
     final iconData = isPublic ? Icons.public_rounded : Icons.lock_rounded;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(context.tokens.radius.sm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(iconData, size: 14, color: foregroundColor),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: context.text.labelSmall?.copyWith(
-              color: foregroundColor,
-              fontWeight: FontWeight.w600,
+    return Semantics(
+      label: label,
+      container: true,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(iconData, size: 14, color: foregroundColor),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: context.text.labelSmall?.copyWith(
+                color: foregroundColor,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

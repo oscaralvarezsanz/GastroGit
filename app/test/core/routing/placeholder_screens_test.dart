@@ -26,10 +26,15 @@ class _TestAuthController extends AuthController {
 }
 
 void main() {
-  Widget buildTestable(Widget child, {AuthState authState = const AuthState.guest()}) {
+  Widget buildTestable(
+    Widget child, {
+    AuthState authState = const AuthState.guest(),
+  }) {
     return ProviderScope(
       overrides: [
-        authControllerProvider.overrideWith(() => _TestAuthController(authState)),
+        authControllerProvider.overrideWith(
+          () => _TestAuthController(authState),
+        ),
       ],
       child: MaterialApp(
         theme: GastroTheme.light(),
@@ -41,85 +46,110 @@ void main() {
   }
 
   group('Placeholder Screens', () {
-    testWidgets('NotFoundScreen renders GgEmptyState with not_found illustration', (tester) async {
-      var actionTriggered = false;
-      await tester.pumpWidget(
-        buildTestable(
-          NotFoundScreen(
-            path: '/unknown/route',
-            onGoHome: () => actionTriggered = true,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(GgEmptyState), findsOneWidget);
-      expect(find.textContaining('not found', findRichText: true), findsOneWidget);
-
-      final button = find.text('Explore recipes');
-      if (button.evaluate().isNotEmpty) {
-        await tester.tap(button);
-        await tester.pumpAndSettle();
-        expect(actionTriggered, isTrue);
-      }
-    });
-
-    testWidgets('ExploreShellPlaceholderScreen renders explore placeholder content', (tester) async {
-      await tester.pumpWidget(buildTestable(const ExploreShellPlaceholderScreen()));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Explore'), findsOneWidget);
-    });
-
-    testWidgets('MyRecipesPlaceholderScreen renders GuestPromptView when guest', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const MyRecipesPlaceholderScreen(),
-          authState: const AuthState.guest(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(GuestPromptView), findsOneWidget);
-    });
-
-    testWidgets('MyRecipesPlaceholderScreen renders empty state when authenticated', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const MyRecipesPlaceholderScreen(),
-          authState: AuthState.authenticated(
-            user: AuthenticatedUser(
-              id: 'test-1',
-              handle: 'oscar',
-              createdAt: DateTime(2026),
+    testWidgets(
+      'NotFoundScreen renders GgEmptyState with not_found illustration',
+      (tester) async {
+        var actionTriggered = false;
+        await tester.pumpWidget(
+          buildTestable(
+            NotFoundScreen(
+              path: '/unknown/route',
+              onGoHome: () => actionTriggered = true,
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(GuestPromptView), findsNothing);
-      expect(find.byType(GgEmptyState), findsOneWidget);
-    });
+        expect(find.byType(GgEmptyState), findsOneWidget);
+        expect(
+          find.textContaining('not found', findRichText: true),
+          findsOneWidget,
+        );
 
-    testWidgets('RecipeDetailPlaceholderScreen displays owner, slug and branch', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const RecipeDetailPlaceholderScreen(
-            owner: 'oscar',
-            slug: 'carbonara-clasica',
-            branch: 'exp/more-pepper',
+        final button = find.text('Explore recipes');
+        if (button.evaluate().isNotEmpty) {
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+          expect(actionTriggered, isTrue);
+        }
+      },
+    );
+
+    testWidgets(
+      'ExploreShellPlaceholderScreen renders explore placeholder content',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(const ExploreShellPlaceholderScreen()),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Explore'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'MyRecipesPlaceholderScreen renders GuestPromptView when guest',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const MyRecipesPlaceholderScreen(),
+            authState: const AuthState.guest(),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('oscar'), findsAtLeastNWidgets(1));
-      expect(find.textContaining('carbonara-clasica'), findsAtLeastNWidgets(1));
-      expect(find.textContaining('exp/more-pepper'), findsOneWidget);
-    });
+        expect(find.byType(GuestPromptView), findsOneWidget);
+      },
+    );
 
-    testWidgets('CommitDetailPlaceholderScreen renders CommitHash', (tester) async {
+    testWidgets(
+      'MyRecipesPlaceholderScreen renders empty state when authenticated',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const MyRecipesPlaceholderScreen(),
+            authState: AuthState.authenticated(
+              user: AuthenticatedUser(
+                id: 'test-1',
+                handle: 'oscar',
+                createdAt: DateTime(2026),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GuestPromptView), findsNothing);
+        expect(find.byType(GgEmptyState), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'RecipeDetailPlaceholderScreen displays owner, slug and branch',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const RecipeDetailPlaceholderScreen(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
+              branch: 'exp/more-pepper',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('oscar'), findsAtLeastNWidgets(1));
+        expect(
+          find.textContaining('carbonara-clasica'),
+          findsAtLeastNWidgets(1),
+        );
+        expect(find.textContaining('exp/more-pepper'), findsOneWidget);
+      },
+    );
+
+    testWidgets('CommitDetailPlaceholderScreen renders CommitHash', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           const CommitDetailPlaceholderScreen(
@@ -136,7 +166,9 @@ void main() {
       expect(find.textContaining('carbonara-clasica'), findsOneWidget);
     });
 
-    testWidgets('RecipeHistoryPlaceholderScreen renders history placeholder', (tester) async {
+    testWidgets('RecipeHistoryPlaceholderScreen renders history placeholder', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           const RecipeHistoryPlaceholderScreen(
@@ -152,7 +184,9 @@ void main() {
       expect(find.textContaining('carbonara-clasica'), findsOneWidget);
     });
 
-    testWidgets('ProfilePlaceholderScreen renders guest prompt when guest', (tester) async {
+    testWidgets('ProfilePlaceholderScreen renders guest prompt when guest', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           const ProfilePlaceholderScreen(),
@@ -164,24 +198,27 @@ void main() {
       expect(find.byType(GuestPromptView), findsOneWidget);
     });
 
-    testWidgets('ProfilePlaceholderScreen renders handle and settings link when authenticated', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const ProfilePlaceholderScreen(),
-          authState: AuthState.authenticated(
-            user: AuthenticatedUser(
-              id: 'test-2',
-              handle: 'chef-oscar',
-              displayName: 'Chef Oscar',
-              createdAt: DateTime(2026),
+    testWidgets(
+      'ProfilePlaceholderScreen renders handle and settings link when authenticated',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const ProfilePlaceholderScreen(),
+            authState: AuthState.authenticated(
+              user: AuthenticatedUser(
+                id: 'test-2',
+                handle: 'chef-oscar',
+                displayName: 'Chef Oscar',
+                createdAt: DateTime(2026),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(GuestPromptView), findsNothing);
-      expect(find.textContaining('chef-oscar'), findsOneWidget);
-    });
+        expect(find.byType(GuestPromptView), findsNothing);
+        expect(find.textContaining('chef-oscar'), findsOneWidget);
+      },
+    );
   });
 }

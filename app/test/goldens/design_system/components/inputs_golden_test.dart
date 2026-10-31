@@ -44,7 +44,9 @@ void main() {
                 const SizedBox(height: 16),
                 GgTextField(
                   label: 'Monospace (Branch)',
-                  controller: TextEditingController(text: 'feat/spicy-arrabbiata'),
+                  controller: TextEditingController(
+                    text: 'feat/spicy-arrabbiata',
+                  ),
                   monospace: true,
                 ),
               ],
@@ -59,9 +61,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const GgSearchField(
-                  hint: 'Search recipes, tags, authors...',
-                ),
+                const GgSearchField(hint: 'Search recipes, tags, authors...'),
                 const SizedBox(height: 16),
                 GgSearchField(
                   hint: 'Search...',

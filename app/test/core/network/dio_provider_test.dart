@@ -45,16 +45,25 @@ void main() {
 
       expect(dio.options.baseUrl, 'https://test.gastrogit.com');
       expect(dio.interceptors.any((i) => i is AuthInterceptor), isTrue);
-      expect(dio.interceptors.any((i) => i is HttpCachePolicyInterceptor), isTrue);
+      expect(
+        dio.interceptors.any((i) => i is HttpCachePolicyInterceptor),
+        isTrue,
+      );
       expect(dio.interceptors.any((i) => i is DioCacheInterceptor), isTrue);
-      expect(dio.interceptors.any((i) => i is ProblemDetailsInterceptor), isTrue);
+      expect(
+        dio.interceptors.any((i) => i is ProblemDetailsInterceptor),
+        isTrue,
+      );
       expect(dio.interceptors.any((i) => i is RetryInterceptor), isTrue);
     });
 
-    test('gastroGitApiProvider provides GastroGitApi initialized with dioProvider', () {
-      final api = container.read(gastroGitApiProvider);
-      expect(api, isA<GastroGitApi>());
-      expect(api.dio.options.baseUrl, 'https://test.gastrogit.com');
-    });
+    test(
+      'gastroGitApiProvider provides GastroGitApi initialized with dioProvider',
+      () {
+        final api = container.read(gastroGitApiProvider);
+        expect(api, isA<GastroGitApi>());
+        expect(api.dio.options.baseUrl, 'https://test.gastrogit.com');
+      },
+    );
   });
 }

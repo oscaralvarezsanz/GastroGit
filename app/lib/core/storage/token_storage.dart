@@ -46,7 +46,7 @@ class MobileSecureTokenStorage implements TokenStorage {
   String? _accessToken;
 
   MobileSecureTokenStorage({FlutterSecureStorage? secureStorage})
-      : _secureStorage = secureStorage ?? const FlutterSecureStorage();
+    : _secureStorage = secureStorage ?? const FlutterSecureStorage();
 
   @override
   String? get accessToken => _accessToken;

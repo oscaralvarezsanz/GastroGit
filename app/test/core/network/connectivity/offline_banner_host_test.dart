@@ -10,16 +10,14 @@ import '../../../helpers/pump_app.dart';
 
 void main() {
   group('OfflineBannerHost', () {
-    testWidgets('shows nothing above child when isOffline is false', (tester) async {
+    testWidgets('shows nothing above child when isOffline is false', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         ProviderScope(
-          overrides: [
-            isOfflineProvider.overrideWith((ref) => false),
-          ],
+          overrides: [isOfflineProvider.overrideWith((ref) => false)],
           child: const OfflineBannerHost(
-            child: Scaffold(
-              body: Text('Main Content'),
-            ),
+            child: Scaffold(body: Text('Main Content')),
           ),
         ),
       );
@@ -28,28 +26,27 @@ void main() {
       expect(find.byType(GgBanner), findsNothing);
     });
 
-    testWidgets('renders GgBanner with warning tone and offline message when isOffline is true', (tester) async {
-      await tester.pumpGastro(
-        ProviderScope(
-          overrides: [
-            isOfflineProvider.overrideWith((ref) => true),
-          ],
-          child: const OfflineBannerHost(
-            child: Scaffold(
-              body: Text('Main Content'),
+    testWidgets(
+      'renders GgBanner with warning tone and offline message when isOffline is true',
+      (tester) async {
+        await tester.pumpGastro(
+          ProviderScope(
+            overrides: [isOfflineProvider.overrideWith((ref) => true)],
+            child: const OfflineBannerHost(
+              child: Scaffold(body: Text('Main Content')),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Main Content'), findsOneWidget);
-      expect(find.byType(GgBanner), findsOneWidget);
+        expect(find.text('Main Content'), findsOneWidget);
+        expect(find.byType(GgBanner), findsOneWidget);
 
-      final banner = tester.widget<GgBanner>(find.byType(GgBanner));
-      expect(banner.tone, GgTone.warning);
-      expect(banner.message, isNotEmpty);
-    });
+        final banner = tester.widget<GgBanner>(find.byType(GgBanner));
+        expect(banner.tone, GgTone.warning);
+        expect(banner.message, isNotEmpty);
+      },
+    );
   });
 }

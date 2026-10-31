@@ -5,7 +5,9 @@ import '../../../helpers/pump_app.dart';
 
 void main() {
   group('GgIconButton', () {
-    testWidgets('fires onPressed on tap and exposes semanticLabel', (tester) async {
+    testWidgets('fires onPressed on tap and exposes semanticLabel', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpGastro(
         GgIconButton(

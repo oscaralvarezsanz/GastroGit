@@ -22,10 +22,7 @@ class SettingsScreen extends ConsumerWidget {
     showGgDialog<void>(
       context: context,
       title: title,
-      content: Text(
-        body,
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
+      content: Text(body, style: Theme.of(context).textTheme.bodyMedium),
       primaryAction: GgButton(
         label: context.l10n.actionCancel,
         variant: GgButtonVariant.primary,
@@ -76,9 +73,7 @@ class SettingsScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -100,27 +95,35 @@ class SettingsScreen extends ConsumerWidget {
                           ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
-                                    Expanded(
-                                      child: ChefChip(
-                                        handle: user.handle,
-                                        displayName: user.displayName,
-                                      ),
+                                    ChefChip(
+                                      handle: user.handle,
+                                      displayName: user.displayName,
                                     ),
                                     TextButton.icon(
                                       icon: const Icon(Icons.logout, size: 18),
                                       label: Text(l10n.settingsSignOut),
-                                      onPressed: () => _confirmSignOut(context, ref),
+                                      onPressed: () =>
+                                          _confirmSignOut(context, ref),
                                     ),
                                   ],
                                 ),
                                 const Divider(height: GastroSpacing.xlValue),
                                 InkWell(
-                                  onTap: () => context.push(AppRoutes.deleteAccount),
-                                  borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                                  onTap: () =>
+                                      context.push(AppRoutes.deleteAccount),
+                                  borderRadius: BorderRadius.circular(
+                                    context.tokens.radius.sm,
+                                  ),
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
+                                    ),
                                     child: Row(
                                       children: [
                                         Icon(
@@ -128,15 +131,19 @@ class SettingsScreen extends ConsumerWidget {
                                           color: context.colors.error,
                                           size: 20,
                                         ),
-                                        const SizedBox(width: GastroSpacing.smValue),
-                                        Text(
-                                          l10n.settingsDeleteAccount,
-                                          style: context.text.bodyMedium?.copyWith(
-                                            color: context.colors.error,
-                                            fontWeight: FontWeight.w600,
+                                        const SizedBox(
+                                          width: GastroSpacing.smValue,
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            l10n.settingsDeleteAccount,
+                                            style: context.text.bodyMedium
+                                                ?.copyWith(
+                                                  color: context.colors.error,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                           ),
                                         ),
-                                        const Spacer(),
                                         Icon(
                                           Icons.chevron_right_rounded,
                                           color: context.colors.error,
@@ -168,7 +175,9 @@ class SettingsScreen extends ConsumerWidget {
                                   label: l10n.actionSignIn,
                                   variant: GgButtonVariant.primary,
                                   onPressed: () => context.push(
-                                    AppRoutes.signInWithFrom(AppRoutes.settings),
+                                    AppRoutes.signInWithFrom(
+                                      AppRoutes.settings,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -226,13 +235,15 @@ class SettingsScreen extends ConsumerWidget {
                           title: Text(l10n.settingsLangEn),
                           value: 'en',
                           groupValue: prefs.localeOverride?.languageCode,
-                          onChanged: (_) => prefsNotifier.setLocale(const Locale('en')),
+                          onChanged: (_) =>
+                              prefsNotifier.setLocale(const Locale('en')),
                         ),
                         RadioListTile<String?>(
                           title: Text(l10n.settingsLangEs),
                           value: 'es',
                           groupValue: prefs.localeOverride?.languageCode,
-                          onChanged: (_) => prefsNotifier.setLocale(const Locale('es')),
+                          onChanged: (_) =>
+                              prefsNotifier.setLocale(const Locale('es')),
                         ),
                       ],
                     ),
@@ -308,16 +319,13 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        left: 4,
-        bottom: GastroSpacing.xsValue,
-      ),
+      padding: const EdgeInsets.only(left: 4, bottom: GastroSpacing.xsValue),
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          fontWeight: FontWeight.bold,
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }

@@ -5,12 +5,10 @@ import '../../../helpers/pump_app.dart';
 
 void main() {
   group('GgTextField', () {
-    testWidgets('renders static label above field in labelLarge', (tester) async {
-      await tester.pumpGastro(
-        const GgTextField(
-          label: 'Username',
-        ),
-      );
+    testWidgets('renders static label above field in labelLarge', (
+      tester,
+    ) async {
+      await tester.pumpGastro(const GgTextField(label: 'Username'));
 
       final labelFinder = find.text('Username');
       expect(labelFinder, findsOneWidget);
@@ -19,14 +17,12 @@ void main() {
       expect(textWidget.style?.fontFamily, anyOf(isNull, contains('Inter')));
     });
 
-    testWidgets('obscure toggle switches visibility and semantics label', (tester) async {
+    testWidgets('obscure toggle switches visibility and semantics label', (
+      tester,
+    ) async {
       final controller = TextEditingController(text: 'secret123');
       await tester.pumpGastro(
-        GgTextField(
-          label: 'Password',
-          controller: controller,
-          obscure: true,
-        ),
+        GgTextField(label: 'Password', controller: controller, obscure: true),
       );
 
       // Initially obscured: obscureText is true, button semantics has "Show password"
@@ -43,12 +39,11 @@ void main() {
       expect(find.byIcon(Icons.visibility_off_rounded), findsOneWidget);
     });
 
-    testWidgets('errorText renders with error icon and Beet color', (tester) async {
+    testWidgets('errorText renders with error icon and Beet color', (
+      tester,
+    ) async {
       await tester.pumpGastro(
-        const GgTextField(
-          label: 'Email',
-          errorText: 'Invalid email address',
-        ),
+        const GgTextField(label: 'Email', errorText: 'Invalid email address'),
       );
 
       expect(find.text('Invalid email address'), findsOneWidget);

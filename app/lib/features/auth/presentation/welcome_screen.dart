@@ -20,10 +20,7 @@ class WelcomeScreen extends StatelessWidget {
     showGgDialog<void>(
       context: context,
       title: title,
-      content: Text(
-        body,
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
+      content: Text(body, style: Theme.of(context).textTheme.bodyMedium),
       primaryAction: GgButton(
         label: context.l10n.actionCancel,
         variant: GgButtonVariant.primary,
@@ -37,10 +34,16 @@ class WelcomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = context.l10n;
-    final wordmarkAsset = isDark ? BrandAssets.wordmarkDark : BrandAssets.wordmarkLight;
+    final wordmarkAsset = isDark
+        ? BrandAssets.wordmarkDark
+        : BrandAssets.wordmarkLight;
 
-    final signUpRoute = from != null ? AppRoutes.signUpWithFrom(from!) : AppRoutes.signUp;
-    final signInRoute = from != null ? AppRoutes.signInWithFrom(from!) : AppRoutes.signIn;
+    final signUpRoute = from != null
+        ? AppRoutes.signUpWithFrom(from!)
+        : AppRoutes.signUp;
+    final signInRoute = from != null
+        ? AppRoutes.signInWithFrom(from!)
+        : AppRoutes.signIn;
 
     return Scaffold(
       body: SafeArea(
@@ -66,10 +69,7 @@ class WelcomeScreen extends StatelessWidget {
                         width: 36,
                       ),
                       const SizedBox(width: GastroSpacing.smValue),
-                      SvgPicture.asset(
-                        wordmarkAsset,
-                        height: 24,
-                      ),
+                      SvgPicture.asset(wordmarkAsset, height: 24),
                     ],
                   ),
                   const SizedBox(height: GastroSpacing.xxlValue),
@@ -121,8 +121,9 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: GastroSpacing.xxlValue),
 
                   // Legal Links Footer
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       TextButton(
                         onPressed: () => _showPolicyDialog(
@@ -140,7 +141,9 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                       Text(
                         ' • ',
-                        style: TextStyle(color: theme.colorScheme.outlineVariant),
+                        style: TextStyle(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
                       ),
                       TextButton(
                         onPressed: () => _showPolicyDialog(

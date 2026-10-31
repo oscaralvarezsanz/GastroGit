@@ -111,16 +111,10 @@ class _GgSearchFieldState extends State<GgSearchField> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hint,
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          color: cs.onSurfaceVariant,
-        ),
+        prefixIcon: Icon(Icons.search_rounded, color: cs.onSurfaceVariant),
         suffixIcon: hasText
             ? IconButton(
-                icon: Icon(
-                  Icons.clear_rounded,
-                  color: cs.onSurfaceVariant,
-                ),
+                icon: Icon(Icons.clear_rounded, color: cs.onSurfaceVariant),
                 tooltip: l10n.actionClear,
                 onPressed: _handleClear,
               )

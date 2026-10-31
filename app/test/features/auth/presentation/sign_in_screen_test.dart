@@ -18,15 +18,18 @@ void main() {
   });
 
   group('SignInScreen', () {
-    testWidgets('shows error banner when credentials are incorrect', (tester) async {
-      when(() => mockRepo.signIn(handle: 'oscar', password: 'wrongpassword'))
-          .thenThrow(const UnauthenticatedFailure('Incorrect handle or password.'));
+    testWidgets('shows error banner when credentials are incorrect', (
+      tester,
+    ) async {
+      when(
+        () => mockRepo.signIn(handle: 'oscar', password: 'wrongpassword'),
+      ).thenThrow(
+        const UnauthenticatedFailure('Incorrect handle or password.'),
+      );
 
       await tester.pumpGastro(
         const SignInScreen(),
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
       );
 
       await tester.enterText(find.byType(TextField).at(0), 'oscar');
@@ -37,15 +40,16 @@ void main() {
       expect(find.text('Incorrect handle or password.'), findsOneWidget);
     });
 
-    testWidgets('shows countdown banner and disables submit on rate limit', (tester) async {
-      when(() => mockRepo.signIn(handle: 'oscar', password: 'password123'))
-          .thenThrow(const RateLimitedFailure(Duration(seconds: 5)));
+    testWidgets('shows countdown banner and disables submit on rate limit', (
+      tester,
+    ) async {
+      when(
+        () => mockRepo.signIn(handle: 'oscar', password: 'password123'),
+      ).thenThrow(const RateLimitedFailure(Duration(seconds: 5)));
 
       await tester.pumpGastro(
         const SignInScreen(),
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
       );
 
       await tester.enterText(find.byType(TextField).at(0), 'oscar');
@@ -54,7 +58,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.textContaining('Too many attempts. Please wait 5s.'), findsOneWidget);
+      expect(
+        find.textContaining('Too many attempts. Please wait 5s.'),
+        findsOneWidget,
+      );
 
       // Advance timer so it completes cleanly
       await tester.pump(const Duration(seconds: 6));
@@ -66,14 +73,13 @@ void main() {
         handle: 'oscar',
         createdAt: DateTime(2026),
       );
-      when(() => mockRepo.signIn(handle: 'oscar', password: 'password123'))
-          .thenAnswer((_) async => user);
+      when(
+        () => mockRepo.signIn(handle: 'oscar', password: 'password123'),
+      ).thenAnswer((_) async => user);
 
       await tester.pumpGastro(
         const SignInScreen(),
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
       );
 
       await tester.enterText(find.byType(TextField).at(0), 'oscar');
@@ -81,7 +87,9 @@ void main() {
       await tester.tap(find.widgetWithText(GgButton, 'Sign in'));
       await tester.pump();
 
-      verify(() => mockRepo.signIn(handle: 'oscar', password: 'password123')).called(1);
+      verify(
+        () => mockRepo.signIn(handle: 'oscar', password: 'password123'),
+      ).called(1);
     });
   });
 }

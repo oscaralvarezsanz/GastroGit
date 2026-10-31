@@ -18,48 +18,60 @@ void main() {
   });
 
   group('SignUpScreen', () {
-    testWidgets('submitting invalid handle shows inline error without calling API', (tester) async {
-      await tester.pumpGastro(
-        const SignUpScreen(),
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockRepo),
-        ],
-      );
+    testWidgets(
+      'submitting invalid handle shows inline error without calling API',
+      (tester) async {
+        await tester.pumpGastro(
+          const SignUpScreen(),
+          overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
+        );
 
-      await tester.enterText(find.byType(TextField).at(0), 'ab'); // invalid length
-      await tester.enterText(find.byType(TextField).at(2), 'password123');
-      await tester.tap(find.widgetWithText(GgButton, 'Create account'));
-      await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byType(TextField).at(0),
+          'ab',
+        ); // invalid length
+        await tester.enterText(find.byType(TextField).at(2), 'password123');
+        await tester.tap(find.widgetWithText(GgButton, 'Create account'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Handle must be at least 3 characters'), findsOneWidget);
-      verifyNever(() => mockRepo.signUp(
+        expect(
+          find.text('Handle must be at least 3 characters'),
+          findsOneWidget,
+        );
+        verifyNever(
+          () => mockRepo.signUp(
             handle: any(named: 'handle'),
             displayName: any(named: 'displayName'),
             password: any(named: 'password'),
-          ));
-    });
+          ),
+        );
+      },
+    );
 
-    testWidgets('shows inline handle error when handle is conflict (RESOURCE_CONFLICT)', (tester) async {
-      when(() => mockRepo.signUp(
+    testWidgets(
+      'shows inline handle error when handle is conflict (RESOURCE_CONFLICT)',
+      (tester) async {
+        when(
+          () => mockRepo.signUp(
             handle: 'existinguser',
             displayName: any(named: 'displayName'),
             password: 'password123',
-          )).thenThrow(const ConflictFailure('That handle is already taken'));
+          ),
+        ).thenThrow(const ConflictFailure('That handle is already taken'));
 
-      await tester.pumpGastro(
-        const SignUpScreen(),
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockRepo),
-        ],
-      );
+        await tester.pumpGastro(
+          const SignUpScreen(),
+          overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
+        );
 
-      await tester.enterText(find.byType(TextField).at(0), 'existinguser');
-      await tester.enterText(find.byType(TextField).at(2), 'password123');
-      await tester.tap(find.widgetWithText(GgButton, 'Create account'));
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).at(0), 'existinguser');
+        await tester.enterText(find.byType(TextField).at(2), 'password123');
+        await tester.tap(find.widgetWithText(GgButton, 'Create account'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('That handle is already taken'), findsOneWidget);
-    });
+        expect(find.text('That handle is already taken'), findsOneWidget);
+      },
+    );
 
     testWidgets('successful sign up invokes repo', (tester) async {
       final user = AuthenticatedUser(
@@ -68,17 +80,17 @@ void main() {
         displayName: 'Chef New',
         createdAt: DateTime(2026),
       );
-      when(() => mockRepo.signUp(
-            handle: 'newchef',
-            displayName: 'Chef New',
-            password: 'password123',
-          )).thenAnswer((_) async => user);
+      when(
+        () => mockRepo.signUp(
+          handle: 'newchef',
+          displayName: 'Chef New',
+          password: 'password123',
+        ),
+      ).thenAnswer((_) async => user);
 
       await tester.pumpGastro(
         const SignUpScreen(),
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
       );
 
       await tester.enterText(find.byType(TextField).at(0), 'newchef');
@@ -87,11 +99,13 @@ void main() {
       await tester.tap(find.widgetWithText(GgButton, 'Create account'));
       await tester.pump();
 
-      verify(() => mockRepo.signUp(
-            handle: 'newchef',
-            displayName: 'Chef New',
-            password: 'password123',
-          )).called(1);
+      verify(
+        () => mockRepo.signUp(
+          handle: 'newchef',
+          displayName: 'Chef New',
+          password: 'password123',
+        ),
+      ).called(1);
     });
   });
 }

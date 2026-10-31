@@ -23,22 +23,25 @@ void main() {
       );
     });
 
-    test('maps connectionError to NetworkFailure and reports network failure', () async {
-      dio.httpClientAdapter = _MockAdapter((options) {
-        throw DioException.connectionError(
-          requestOptions: options,
-          reason: 'No internet',
-        );
-      });
+    test(
+      'maps connectionError to NetworkFailure and reports network failure',
+      () async {
+        dio.httpClientAdapter = _MockAdapter((options) {
+          throw DioException.connectionError(
+            requestOptions: options,
+            reason: 'No internet',
+          );
+        });
 
-      try {
-        await dio.get<dynamic>('/test');
-        fail('Should throw');
-      } on DioException catch (e) {
-        expect(e.error, isA<NetworkFailure>());
-        expect(networkFailureReported, isTrue);
-      }
-    });
+        try {
+          await dio.get<dynamic>('/test');
+          fail('Should throw');
+        } on DioException catch (e) {
+          expect(e.error, isA<NetworkFailure>());
+          expect(networkFailureReported, isTrue);
+        }
+      },
+    );
 
     test('maps connectionTimeout to NetworkFailure', () async {
       dio.httpClientAdapter = _MockAdapter((options) {
@@ -58,43 +61,46 @@ void main() {
       }
     });
 
-    test('maps VALIDATION_ERROR with fieldErrors to ValidationFailure', () async {
-      dio.httpClientAdapter = _MockAdapter((options) {
-        return ResponseBody.fromString(
-          jsonEncode({
-            'type': 'about:blank',
-            'title': 'Bad Request',
-            'status': 400,
-            'detail': 'Invalid recipe data',
-            'errorCode': 'VALIDATION_ERROR',
-            'fieldErrors': [
-              {'field': 'name', 'message': 'Name is required'},
-              {'field': 'description', 'message': 'Too long'},
-            ],
-          }),
-          400,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        );
-      });
+    test(
+      'maps VALIDATION_ERROR with fieldErrors to ValidationFailure',
+      () async {
+        dio.httpClientAdapter = _MockAdapter((options) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'type': 'about:blank',
+              'title': 'Bad Request',
+              'status': 400,
+              'detail': 'Invalid recipe data',
+              'errorCode': 'VALIDATION_ERROR',
+              'fieldErrors': [
+                {'field': 'name', 'message': 'Name is required'},
+                {'field': 'description', 'message': 'Too long'},
+              ],
+            }),
+            400,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
 
-      try {
-        await dio.get<dynamic>('/test');
-        fail('Should throw');
-      } on DioException catch (e) {
-        expect(e.error, isA<ValidationFailure>());
-        final failure = e.error as ValidationFailure;
-        expect(failure.detail, 'Invalid recipe data');
-        expect(
-          failure.fieldErrors,
-          equals([
-            const FieldErrorInfo(field: 'name', message: 'Name is required'),
-            const FieldErrorInfo(field: 'description', message: 'Too long'),
-          ]),
-        );
-      }
-    });
+        try {
+          await dio.get<dynamic>('/test');
+          fail('Should throw');
+        } on DioException catch (e) {
+          expect(e.error, isA<ValidationFailure>());
+          final failure = e.error as ValidationFailure;
+          expect(failure.detail, 'Invalid recipe data');
+          expect(
+            failure.fieldErrors,
+            equals([
+              const FieldErrorInfo(field: 'name', message: 'Name is required'),
+              const FieldErrorInfo(field: 'description', message: 'Too long'),
+            ]),
+          );
+        }
+      },
+    );
 
     test('maps AUTHENTICATION_FAILED to UnauthenticatedFailure', () async {
       dio.httpClientAdapter = _MockAdapter((options) {
@@ -235,51 +241,57 @@ void main() {
       }
     });
 
-    test('maps RATE_LIMIT_EXCEEDED with Retry-After header to RateLimitedFailure', () async {
-      dio.httpClientAdapter = _MockAdapter((options) {
-        return ResponseBody.fromString(
-          jsonEncode({
-            'status': 429,
-            'errorCode': 'RATE_LIMIT_EXCEEDED',
-            'detail': 'Too many requests',
-          }),
-          429,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-            'retry-after': ['30'],
-          },
-        );
-      });
+    test(
+      'maps RATE_LIMIT_EXCEEDED with Retry-After header to RateLimitedFailure',
+      () async {
+        dio.httpClientAdapter = _MockAdapter((options) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'status': 429,
+              'errorCode': 'RATE_LIMIT_EXCEEDED',
+              'detail': 'Too many requests',
+            }),
+            429,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+              'retry-after': ['30'],
+            },
+          );
+        });
 
-      try {
-        await dio.get<dynamic>('/test');
-        fail('Should throw');
-      } on DioException catch (e) {
-        expect(e.error, isA<RateLimitedFailure>());
-        final failure = e.error as RateLimitedFailure;
-        expect(failure.retryAfter, equals(const Duration(seconds: 30)));
-      }
-    });
+        try {
+          await dio.get<dynamic>('/test');
+          fail('Should throw');
+        } on DioException catch (e) {
+          expect(e.error, isA<RateLimitedFailure>());
+          final failure = e.error as RateLimitedFailure;
+          expect(failure.retryAfter, equals(const Duration(seconds: 30)));
+        }
+      },
+    );
 
-    test('maps malformed response body or unknown 500 error to UnknownFailure', () async {
-      dio.httpClientAdapter = _MockAdapter((options) {
-        return ResponseBody.fromString(
-          'Internal Server Error (non-json)',
-          500,
-          headers: {
-            Headers.contentTypeHeader: ['text/plain'],
-          },
-        );
-      });
+    test(
+      'maps malformed response body or unknown 500 error to UnknownFailure',
+      () async {
+        dio.httpClientAdapter = _MockAdapter((options) {
+          return ResponseBody.fromString(
+            'Internal Server Error (non-json)',
+            500,
+            headers: {
+              Headers.contentTypeHeader: ['text/plain'],
+            },
+          );
+        });
 
-      try {
-        await dio.get<dynamic>('/test');
-        fail('Should throw');
-      } on DioException catch (e) {
-        expect(e.error, isA<UnknownFailure>());
-        expect((e.error as UnknownFailure).status, 500);
-      }
-    });
+        try {
+          await dio.get<dynamic>('/test');
+          fail('Should throw');
+        } on DioException catch (e) {
+          expect(e.error, isA<UnknownFailure>());
+          expect((e.error as UnknownFailure).status, 500);
+        }
+      },
+    );
 
     test('successful 200 response signals network success', () async {
       dio.httpClientAdapter = _MockAdapter((options) {

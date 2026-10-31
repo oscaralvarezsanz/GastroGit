@@ -56,41 +56,29 @@ void main() {
           ),
         ),
         isOfflineProvider.overrideWith((ref) => false),
-        preferencesControllerProvider.overrideWith(() => _GoldenPreferencesController()),
-        authControllerProvider.overrideWith(() => _GoldenAuthController(const AuthState.guest())),
+        preferencesControllerProvider.overrideWith(
+          () => _GoldenPreferencesController(),
+        ),
+        authControllerProvider.overrideWith(
+          () => _GoldenAuthController(const AuthState.guest()),
+        ),
       ],
       [
         const GoldenScenario(
           name: 'Welcome Screen',
-          child: SizedBox(
-            width: 400,
-            height: 700,
-            child: WelcomeScreen(),
-          ),
+          child: SizedBox(width: 400, height: 700, child: WelcomeScreen()),
         ),
         const GoldenScenario(
           name: 'Sign In Screen',
-          child: SizedBox(
-            width: 400,
-            height: 700,
-            child: SignInScreen(),
-          ),
+          child: SizedBox(width: 400, height: 700, child: SignInScreen()),
         ),
         const GoldenScenario(
           name: 'Sign Up Screen',
-          child: SizedBox(
-            width: 400,
-            height: 750,
-            child: SignUpScreen(),
-          ),
+          child: SizedBox(width: 400, height: 750, child: SignUpScreen()),
         ),
         const GoldenScenario(
           name: 'Settings Screen (Guest)',
-          child: SizedBox(
-            width: 400,
-            height: 800,
-            child: SettingsScreen(),
-          ),
+          child: SizedBox(width: 400, height: 800, child: SettingsScreen()),
         ),
         GoldenScenario(
           name: 'Settings Screen (Authenticated)',
@@ -100,7 +88,9 @@ void main() {
             child: ProviderScope(
               overrides: [
                 authControllerProvider.overrideWith(
-                  () => _GoldenAuthController(AuthState.authenticated(user: testUser)),
+                  () => _GoldenAuthController(
+                    AuthState.authenticated(user: testUser),
+                  ),
                 ),
               ],
               child: const SettingsScreen(),
@@ -115,7 +105,9 @@ void main() {
             child: ProviderScope(
               overrides: [
                 authControllerProvider.overrideWith(
-                  () => _GoldenAuthController(AuthState.authenticated(user: testUser)),
+                  () => _GoldenAuthController(
+                    AuthState.authenticated(user: testUser),
+                  ),
                 ),
               ],
               child: const DeleteAccountScreen(),

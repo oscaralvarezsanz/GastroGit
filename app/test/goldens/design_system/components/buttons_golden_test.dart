@@ -23,7 +23,10 @@ void main() {
                 for (final variant in GgButtonVariant.values) ...[
                   Text(
                     variant.name.toUpperCase(),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(

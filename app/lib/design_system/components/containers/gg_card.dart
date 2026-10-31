@@ -47,10 +47,7 @@ class _GgCardState extends State<GgCard> {
 
     final shadows = _isHovered ? elevation : null;
 
-    Widget body = Padding(
-      padding: effectivePadding,
-      child: widget.child,
-    );
+    Widget body = Padding(padding: effectivePadding, child: widget.child);
 
     if (widget.onTap != null) {
       body = InkWell(
@@ -81,11 +78,7 @@ class _GgCardState extends State<GgCard> {
     );
 
     if (widget.onTap != null) {
-      card = Semantics(
-        button: true,
-        enabled: true,
-        child: card,
-      );
+      card = Semantics(button: true, enabled: true, child: card);
     }
 
     return card;

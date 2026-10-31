@@ -44,7 +44,10 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final statusCode = err.response?.statusCode;
     if (statusCode != 401) {
       return handler.next(err);
@@ -67,7 +70,8 @@ class AuthInterceptor extends QueuedInterceptor {
     // If another request already rotated the access token while this request was in flight,
     // retry immediately with the fresh token without initiating a second refresh call.
     final currentToken = tokenStorage.accessToken;
-    final requestAuthHeader = err.requestOptions.headers['Authorization'] as String?;
+    final requestAuthHeader =
+        err.requestOptions.headers['Authorization'] as String?;
     final expectedHeader = currentToken != null ? 'Bearer $currentToken' : null;
 
     if (currentToken != null &&
@@ -87,12 +91,15 @@ class AuthInterceptor extends QueuedInterceptor {
 
       try {
         final storedRefreshToken = await tokenStorage.readRefreshToken();
-        if (!isWeb && (storedRefreshToken == null || storedRefreshToken.isEmpty)) {
+        if (!isWeb &&
+            (storedRefreshToken == null || storedRefreshToken.isEmpty)) {
           await tokenStorage.clear();
           onSessionExpired?.call();
           completer.complete(null);
         } else {
-          final requestData = isWeb ? <String, dynamic>{} : {'refreshToken': storedRefreshToken};
+          final requestData = isWeb
+              ? <String, dynamic>{}
+              : {'refreshToken': storedRefreshToken};
           final response = await refreshDio.post<dynamic>(
             '/api/v1/auth/refresh',
             data: requestData,

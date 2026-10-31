@@ -35,7 +35,8 @@ class ProfilePlaceholderScreen extends ConsumerWidget {
         body: const GuestPromptView(
           redirectUri: '/profile',
           title: 'Your Cook Profile',
-          description: 'Sign in to see your recipe repositories, starred dishes, and culinary contributions.',
+          description:
+              'Sign in to see your recipe repositories, starred dishes, and culinary contributions.',
         ),
       );
     }
@@ -53,30 +54,32 @@ class ProfilePlaceholderScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: MaxWidthBox(
-        child: Padding(
-          padding: const EdgeInsets.all(GastroSpacing.lgValue),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                user?.displayName ?? user?.handle ?? 'Chef',
-                style: theme.textTheme.headlineMedium,
-              ),
-              Text(
-                '@${user?.handle ?? ""}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+      body: SingleChildScrollView(
+        child: MaxWidthBox(
+          child: Padding(
+            padding: const EdgeInsets.all(GastroSpacing.lgValue),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user?.displayName ?? user?.handle ?? 'Chef',
+                  style: theme.textTheme.headlineMedium,
                 ),
-              ),
-              const SizedBox(height: GastroSpacing.xlValue),
-              GgButton(
-                label: 'Settings',
-                variant: GgButtonVariant.secondary,
-                icon: const Icon(Icons.settings),
-                onPressed: () => context.push('/settings'),
-              ),
-            ],
+                Text(
+                  '@${user?.handle ?? ""}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: GastroSpacing.xlValue),
+                GgButton(
+                  label: 'Settings',
+                  variant: GgButtonVariant.secondary,
+                  icon: const Icon(Icons.settings),
+                  onPressed: () => context.push('/settings'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

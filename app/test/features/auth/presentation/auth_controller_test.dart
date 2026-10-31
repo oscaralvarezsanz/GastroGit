@@ -23,35 +23,39 @@ void main() {
   setUp(() {
     mockRepo = MockAuthRepository();
     // Default restoreSession behavior for tests
-    when(() => mockRepo.restoreSession())
-        .thenAnswer((_) async => const AuthState.guest());
+    when(
+      () => mockRepo.restoreSession(),
+    ).thenAnswer((_) async => const AuthState.guest());
 
     container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(mockRepo),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
     );
   });
 
   tearDown(() => container.dispose());
 
   group('AuthController', () {
-    test('restoreSession updates state from initializing to authenticated', () async {
-      when(() => mockRepo.restoreSession())
-          .thenAnswer((_) async => AuthState.authenticated(user: testUser));
+    test(
+      'restoreSession updates state from initializing to authenticated',
+      () async {
+        when(
+          () => mockRepo.restoreSession(),
+        ).thenAnswer((_) async => AuthState.authenticated(user: testUser));
 
-      final controller = container.read(authControllerProvider.notifier);
-      await controller.restoreSession();
+        final controller = container.read(authControllerProvider.notifier);
+        await controller.restoreSession();
 
-      expect(
-        container.read(authControllerProvider),
-        AuthState.authenticated(user: testUser),
-      );
-    });
+        expect(
+          container.read(authControllerProvider),
+          AuthState.authenticated(user: testUser),
+        );
+      },
+    );
 
     test('signIn updates state to authenticated user', () async {
-      when(() => mockRepo.signIn(handle: 'oscar', password: 'password123'))
-          .thenAnswer((_) async => testUser);
+      when(
+        () => mockRepo.signIn(handle: 'oscar', password: 'password123'),
+      ).thenAnswer((_) async => testUser);
 
       final controller = container.read(authControllerProvider.notifier);
       await controller.signIn(handle: 'oscar', password: 'password123');
@@ -63,11 +67,13 @@ void main() {
     });
 
     test('signUp updates state to authenticated user', () async {
-      when(() => mockRepo.signUp(
-            handle: 'oscar',
-            displayName: 'Oscar Álvarez',
-            password: 'password123',
-          )).thenAnswer((_) async => testUser);
+      when(
+        () => mockRepo.signUp(
+          handle: 'oscar',
+          displayName: 'Oscar Álvarez',
+          password: 'password123',
+        ),
+      ).thenAnswer((_) async => testUser);
 
       final controller = container.read(authControllerProvider.notifier);
       await controller.signUp(

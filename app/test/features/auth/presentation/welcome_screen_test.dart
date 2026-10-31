@@ -5,9 +5,7 @@ import '../../../helpers/pump_app.dart';
 void main() {
   group('WelcomeScreen', () {
     testWidgets('renders headline, CTAs, and guest button', (tester) async {
-      await tester.pumpGastro(
-        const WelcomeScreen(),
-      );
+      await tester.pumpGastro(const WelcomeScreen());
       await tester.pumpAndSettle();
 
       expect(find.text('Version your recipes like code.'), findsOneWidget);
