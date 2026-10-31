@@ -59,7 +59,8 @@ class ExploreController extends _$ExploreController {
 
   /// Refreshes the feed using the active query from the beginning.
   Future<void> refresh() async {
-    final currentQuery = state.value?.query ?? '';
+    final currentQuery = state.asData?.value.query ?? '';
+    state = const AsyncValue.loading();
     state = await AsyncValue.guard(
       () => _fetchPage(query: currentQuery, cursor: null),
     );
