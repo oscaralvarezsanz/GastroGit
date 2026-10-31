@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
-import 'package:gastrogit/design_system/brand_assets.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';

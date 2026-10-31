@@ -75,7 +75,6 @@ void main() {
       expect(find.text('Secondary Pane'), findsOneWidget);
       expect(find.byType(VerticalDivider), findsOneWidget);
 
-      final primarySize = tester.getSize(find.text('Primary Pane'));
       // The parent SizedBox wraps primary with 380 width
       final sizedBox = tester.widget<SizedBox>(
         find.ancestor(

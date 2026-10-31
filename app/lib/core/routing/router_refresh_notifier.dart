@@ -6,7 +6,7 @@ import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 /// Bridges Riverpod's [authControllerProvider] to GoRouter's [Listenable] `refreshListenable`.
 class RouterRefreshNotifier extends ChangeNotifier {
   RouterRefreshNotifier(Ref ref) {
-    ref.listen<AuthState>(authControllerProvider, (_, __) {
+    ref.listen<AuthState>(authControllerProvider, (previous, next) {
       notifyListeners();
     });
   }

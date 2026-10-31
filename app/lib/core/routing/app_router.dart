@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/network/connectivity/offline_banner_host.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/core/routing/not_found_screen.dart';
 import 'package:gastrogit/core/routing/router_refresh_notifier.dart';
+import 'package:gastrogit/core/widgets/env_ribbon.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
@@ -95,6 +97,11 @@ GoRouter appRouter(Ref ref) {
                 initialLocation: index == navigationShell.currentIndex,
               );
             },
+            bodyWrapper: (context, child) => EnvRibbon(
+              child: OfflineBannerHost(
+                child: child,
+              ),
+            ),
             destinations: [
               AdaptiveScaffoldDestination(
                 label: l10n.navExplore,

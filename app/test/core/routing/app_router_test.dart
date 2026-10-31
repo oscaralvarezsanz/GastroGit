@@ -41,9 +41,7 @@ Widget createRouterTestApp({
           logLevel: Level.INFO,
         ),
       ),
-      connectivityControllerProvider.overrideWith(
-        (ref) => ConnectivityController(initialOffline: false),
-      ),
+      isOfflineProvider.overrideWith((ref) => false),
       authControllerProvider.overrideWith(() => _TestAuthController(authState)),
     ],
     child: Consumer(

@@ -44,7 +44,7 @@ void main() {
             logLevel: Level.INFO,
           ),
         ),
-        connectivityControllerProvider.overrideWith((ref) => ConnectivityController(initialOffline: false)),
+        isOfflineProvider.overrideWith((ref) => false),
       ],
       child: MediaQuery(
         data: MediaQueryData(size: size),

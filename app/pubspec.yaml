@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   connectivity_plus: ^7.3.2
   dio: ^5.7.0
   dio_cache_interceptor: ^3.5.1

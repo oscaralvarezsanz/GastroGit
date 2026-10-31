@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:gastrogit/core/network/connectivity/offline_banner_host.dart';
-import 'package:gastrogit/core/widgets/env_ribbon.dart';
 import 'package:gastrogit/design_system/brand_assets.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
@@ -32,7 +30,7 @@ class _SwitchTabIntent extends Intent {
 /// Features:
 /// - Breakpoint-aware layout (compact, medium, expanded).
 /// - Keyboard shortcuts `Alt+1`, `Alt+2`, `Alt+3` to switch top-level tabs on desktop/web.
-/// - Wraps the content in [OfflineBannerHost] and [EnvRibbon] automatically.
+/// - Supports custom [bodyWrapper] (e.g. for environment ribbons and offline banners).
 class AdaptiveScaffold extends StatelessWidget {
   const AdaptiveScaffold({
     super.key,
@@ -40,6 +38,7 @@ class AdaptiveScaffold extends StatelessWidget {
     required this.onDestinationSelected,
     required this.destinations,
     required this.body,
+    this.bodyWrapper,
   });
 
   final int currentIndex;
@@ -47,21 +46,22 @@ class AdaptiveScaffold extends StatelessWidget {
   final List<AdaptiveScaffoldDestination> destinations;
   final Widget body;
 
+  /// Optional wrapper for body content (e.g. environment badge or offline banner hosts).
+  final Widget Function(BuildContext context, Widget child)? bodyWrapper;
+
   @override
   Widget build(BuildContext context) {
     final windowSize = WindowSize.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final effectiveContent = bodyWrapper != null ? bodyWrapper!(context, body) : body;
+
     Widget scaffold;
     switch (windowSize) {
       case WindowSize.compact:
         scaffold = Scaffold(
-          body: EnvRibbon(
-            child: OfflineBannerHost(
-              child: body,
-            ),
-          ),
+          body: effectiveContent,
           bottomNavigationBar: NavigationBar(
             selectedIndex: currentIndex,
             onDestinationSelected: onDestinationSelected,
@@ -77,71 +77,63 @@ class AdaptiveScaffold extends StatelessWidget {
         );
       case WindowSize.medium:
         scaffold = Scaffold(
-          body: EnvRibbon(
-            child: OfflineBannerHost(
-              child: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: currentIndex,
-                    onDestinationSelected: onDestinationSelected,
-                    extended: false,
-                    labelType: NavigationRailLabelType.all,
-                    destinations: [
-                      for (final d in destinations)
-                        NavigationRailDestination(
-                          icon: d.icon,
-                          selectedIcon: d.selectedIcon,
-                          label: Text(d.label),
-                        ),
-                    ],
-                  ),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: theme.colorScheme.outlineVariant,
-                  ),
-                  Expanded(
-                    child: MaxWidthBox(
-                      child: body,
+          body: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: currentIndex,
+                onDestinationSelected: onDestinationSelected,
+                extended: false,
+                labelType: NavigationRailLabelType.all,
+                destinations: [
+                  for (final d in destinations)
+                    NavigationRailDestination(
+                      icon: d.icon,
+                      selectedIcon: d.selectedIcon,
+                      label: Text(d.label),
                     ),
-                  ),
                 ],
               ),
-            ),
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: theme.colorScheme.outlineVariant,
+              ),
+              Expanded(
+                child: MaxWidthBox(
+                  child: effectiveContent,
+                ),
+              ),
+            ],
           ),
         );
       case WindowSize.expanded:
         scaffold = Scaffold(
-          body: EnvRibbon(
-            child: OfflineBannerHost(
-              child: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: currentIndex,
-                    onDestinationSelected: onDestinationSelected,
-                    extended: true,
-                    minExtendedWidth: 220,
-                    leading: _BrandRailHeader(isDark: isDark),
-                    destinations: [
-                      for (final d in destinations)
-                        NavigationRailDestination(
-                          icon: d.icon,
-                          selectedIcon: d.selectedIcon,
-                          label: Text(d.label),
-                        ),
-                    ],
-                  ),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: theme.colorScheme.outlineVariant,
-                  ),
-                  Expanded(
-                    child: body,
-                  ),
+          body: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: currentIndex,
+                onDestinationSelected: onDestinationSelected,
+                extended: true,
+                minExtendedWidth: 220,
+                leading: _BrandRailHeader(isDark: isDark),
+                destinations: [
+                  for (final d in destinations)
+                    NavigationRailDestination(
+                      icon: d.icon,
+                      selectedIcon: d.selectedIcon,
+                      label: Text(d.label),
+                    ),
                 ],
               ),
-            ),
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: theme.colorScheme.outlineVariant,
+              ),
+              Expanded(
+                child: effectiveContent,
+              ),
+            ],
           ),
         );
     }
