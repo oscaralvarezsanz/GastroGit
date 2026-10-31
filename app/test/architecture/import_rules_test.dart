@@ -148,5 +148,49 @@ void main() {
             'A feature must never import another feature data layer:\n${violations.join('\n')}',
       );
     });
+
+    test(
+      'only lib/core/network and lib/features/*/data may import package:gastrogit_api',
+      () {
+        final violations = <String>[];
+        final dartFiles = libDir
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.path.endsWith('.dart') &&
+                  !f.path.endsWith('.g.dart') &&
+                  !f.path.endsWith('.freezed.dart'),
+            );
+
+        for (final file in dartFiles) {
+          final normalizedPath = p
+              .relative(file.path, from: libDir.path)
+              .replaceAll(r'\', '/');
+
+          final isAllowedPath = normalizedPath.startsWith('core/network/') ||
+              RegExp(r'^features/[^/]+/data/').hasMatch(normalizedPath);
+
+          if (!isAllowedPath) {
+            final lines = file.readAsLinesSync();
+            for (var i = 0; i < lines.length; i++) {
+              final line = lines[i];
+              if (line.contains('package:gastrogit_api')) {
+                violations.add(
+                  '${file.path}:${i + 1} -> forbidden import of gastrogit_api: $line',
+                );
+              }
+            }
+          }
+        }
+
+        expect(
+          violations,
+          isEmpty,
+          reason:
+              'gastrogit_api must only be imported in lib/core/network and lib/features/*/data:\n${violations.join('\n')}',
+        );
+      },
+    );
   });
 }
