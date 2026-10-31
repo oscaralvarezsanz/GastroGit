@@ -18,6 +18,8 @@ import 'package:gastrogit_widgetbook/features/auth/sign_up_use_case.dart'
     as _gastrogit_widgetbook_features_auth_sign_up_use_case;
 import 'package:gastrogit_widgetbook/features/auth/welcome_use_case.dart'
     as _gastrogit_widgetbook_features_auth_welcome_use_case;
+import 'package:gastrogit_widgetbook/features/explore/explore_and_recipe_card_use_case.dart'
+    as _gastrogit_widgetbook_features_explore_explore_and_recipe_card_use_case;
 import 'package:gastrogit_widgetbook/features/settings/delete_account_use_case.dart'
     as _gastrogit_widgetbook_features_settings_delete_account_use_case;
 import 'package:gastrogit_widgetbook/features/settings/settings_use_case.dart'
@@ -191,6 +193,49 @@ final directories = <_widgetbook.WidgetbookNode>[
                 name: 'WelcomeScreen',
                 builder: _gastrogit_widgetbook_features_auth_welcome_use_case
                     .welcomeUseCase,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'Explore',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'ExploreScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'ExploreScreen',
+                builder:
+                    _gastrogit_widgetbook_features_explore_explore_and_recipe_card_use_case
+                        .exploreScreenUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'RecipeCard',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'RecipeCard',
+                builder:
+                    _gastrogit_widgetbook_features_explore_explore_and_recipe_card_use_case
+                        .recipeCardUseCase,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'Recipes',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'MyRecipesScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'MyRecipesScreen',
+                builder:
+                    _gastrogit_widgetbook_features_explore_explore_and_recipe_card_use_case
+                        .myRecipesScreenUseCase,
               ),
             ],
           ),

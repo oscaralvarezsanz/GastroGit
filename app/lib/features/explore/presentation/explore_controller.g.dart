@@ -8,7 +8,7 @@ part of 'explore_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$exploreControllerHash() => r'40ed6f4b9934e474c34197604fed2be669700878';
+String _$exploreControllerHash() => r'82a7e613c016a158e29f8d1b7afb791e26f9d4e5';
 
 /// Controller managing the Explore feed search, pagination, and refresh states.
 ///
