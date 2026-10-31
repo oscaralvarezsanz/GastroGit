@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
+import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 
 /// Controller managing global authentication state and guest mode transitions (ADR-018 §5 & §6).
 class AuthController extends Notifier<AuthState> {
@@ -11,11 +12,17 @@ class AuthController extends Notifier<AuthState> {
     required String handle,
     String? displayName,
     String? email,
+    AuthenticatedUser? user,
   }) {
     state = AuthState.authenticated(
-      handle: handle,
-      displayName: displayName,
-      email: email,
+      user: user ??
+          AuthenticatedUser(
+            id: 'user-$handle',
+            handle: handle,
+            displayName: displayName,
+            email: email,
+            createdAt: DateTime.now(),
+          ),
     );
   }
 

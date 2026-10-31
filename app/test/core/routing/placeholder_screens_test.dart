@@ -7,6 +7,7 @@ import 'package:gastrogit/design_system/components/states/gg_empty_state.dart';
 import 'package:gastrogit/design_system/domain/commit_hash.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
+import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/guest_prompt_view.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
@@ -86,7 +87,13 @@ void main() {
       await tester.pumpWidget(
         buildTestable(
           const MyRecipesPlaceholderScreen(),
-          authState: const AuthState.authenticated(handle: 'oscar'),
+          authState: AuthState.authenticated(
+            user: AuthenticatedUser(
+              id: 'test-1',
+              handle: 'oscar',
+              createdAt: DateTime(2026),
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -161,9 +168,13 @@ void main() {
       await tester.pumpWidget(
         buildTestable(
           const ProfilePlaceholderScreen(),
-          authState: const AuthState.authenticated(
-            handle: 'chef-oscar',
-            displayName: 'Chef Oscar',
+          authState: AuthState.authenticated(
+            user: AuthenticatedUser(
+              id: 'test-2',
+              handle: 'chef-oscar',
+              displayName: 'Chef Oscar',
+              createdAt: DateTime(2026),
+            ),
           ),
         ),
       );

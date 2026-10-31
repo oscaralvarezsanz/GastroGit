@@ -12,6 +12,7 @@ import 'package:gastrogit/design_system/domain/commit_hash.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
+import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/guest_prompt_view.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
@@ -136,7 +137,13 @@ void main() {
     testWidgets('external open redirect in ?from= is sanitized to /explore', (tester) async {
       await tester.pumpWidget(
         createRouterTestApp(
-          authState: const AuthState.authenticated(handle: 'oscar'),
+          authState: AuthState.authenticated(
+            user: AuthenticatedUser(
+              id: 'test-1',
+              handle: 'oscar',
+              createdAt: DateTime(2026),
+            ),
+          ),
           initialRoute: '/sign-in?from=https%3A%2F%2Fevil.com',
         ),
       );
@@ -212,7 +219,13 @@ void main() {
     testWidgets('signed-in user visiting /sign-in?from=%2Fme%2Frecipes redirects to /me/recipes', (tester) async {
       await tester.pumpWidget(
         createRouterTestApp(
-          authState: const AuthState.authenticated(handle: 'oscar'),
+          authState: AuthState.authenticated(
+            user: AuthenticatedUser(
+              id: 'test-1',
+              handle: 'oscar',
+              createdAt: DateTime(2026),
+            ),
+          ),
           initialRoute: '/sign-in?from=%2Fme%2Frecipes',
         ),
       );

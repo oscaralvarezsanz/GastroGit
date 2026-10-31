@@ -1,51 +1,41 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
+
+part 'auth_state.freezed.dart';
+
 /// Sealed representation of application authentication and session state (ADR-014, ADR-018).
-sealed class AuthState {
-  const AuthState();
+@freezed
+sealed class AuthState with _$AuthState {
+  const AuthState._();
 
   const factory AuthState.initializing() = AuthInitializing;
   const factory AuthState.guest() = AuthGuest;
   const factory AuthState.authenticated({
-    required String handle,
-    String? displayName,
-    String? email,
+    required AuthenticatedUser user,
   }) = AuthAuthenticated;
 
   bool get isAuthenticated => this is AuthAuthenticated;
   bool get isGuest => this is AuthGuest;
   bool get isInitializing => this is AuthInitializing;
-}
 
-/// Initializing state during app startup before session restore completes.
-final class AuthInitializing extends AuthState {
-  const AuthInitializing();
-}
+  /// Returns the current authenticated chef handle, or null for guests / initializing.
+  String? get currentUserHandle => switch (this) {
+        AuthAuthenticated(:final user) => user.handle,
+        _ => null,
+      };
 
-/// Unauthenticated guest browsing session.
-final class AuthGuest extends AuthState {
-  const AuthGuest();
-}
+  /// Backwards-compatible accessor for handle.
+  String? get handle => currentUserHandle;
 
-/// Active authenticated user session.
-final class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated({
-    required this.handle,
-    this.displayName,
-    this.email,
-  });
+  /// Backwards-compatible accessor for displayName.
+  String? get displayName => switch (this) {
+        AuthAuthenticated(:final user) => user.displayName,
+        _ => null,
+      };
 
-  final String handle;
-  final String? displayName;
-  final String? email;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AuthAuthenticated &&
-          runtimeType == other.runtimeType &&
-          handle == other.handle &&
-          displayName == other.displayName &&
-          email == other.email;
-
-  @override
-  int get hashCode => Object.hash(handle, displayName, email);
+  /// Backwards-compatible accessor for email.
+  String? get email => switch (this) {
+        AuthAuthenticated(:final user) => user.email,
+        _ => null,
+      };
 }
