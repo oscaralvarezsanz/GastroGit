@@ -84,5 +84,38 @@ void main() {
       await tester.pump();
       expect(tapped, isTrue);
     });
+
+    testWidgets('renders Baker\'s percentage badge when provided', (tester) async {
+      const ingredient = IngredientView(
+        slug: 'spaghetti',
+        name: 'Spaghetti',
+        quantity: QuantityView(amount: 320, unitCode: 'g'),
+        anchor: true,
+      );
+
+      await tester.pumpGastro(
+        const IngredientRow(
+          ingredient: ingredient,
+          bakersPercentage: 100.0,
+        ),
+      );
+
+      expect(find.text('100%'), findsOneWidget);
+
+      const guanciale = IngredientView(
+        slug: 'guanciale',
+        name: 'Guanciale',
+        quantity: QuantityView(amount: 150, unitCode: 'g'),
+      );
+
+      await tester.pumpGastro(
+        const IngredientRow(
+          ingredient: guanciale,
+          bakersPercentage: 46.9,
+        ),
+      );
+
+      expect(find.text('46.9%'), findsOneWidget);
+    });
   });
 }
