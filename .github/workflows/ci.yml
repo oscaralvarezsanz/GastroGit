@@ -79,6 +79,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Verify generated API client is committed and up to date
+        run: |
+          chmod +x tool/openapi/generate_api.sh
+          ./tool/openapi/generate_api.sh
+          git diff --exit-code packages/gastrogit_api
       - name: Verify generated code is committed and up to date
         run: |
           dart run build_runner build --delete-conflicting-outputs
