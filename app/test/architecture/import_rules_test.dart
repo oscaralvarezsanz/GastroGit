@@ -168,7 +168,8 @@ void main() {
               .relative(file.path, from: libDir.path)
               .replaceAll(r'\', '/');
 
-          final isAllowedPath = normalizedPath.startsWith('core/network/') ||
+          final isAllowedPath =
+              normalizedPath.startsWith('core/network/') ||
               RegExp(r'^features/[^/]+/data/').hasMatch(normalizedPath);
 
           if (!isAllowedPath) {

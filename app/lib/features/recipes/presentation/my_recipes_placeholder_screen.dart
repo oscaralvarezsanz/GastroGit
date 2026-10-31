@@ -19,18 +19,18 @@ class MyRecipesPlaceholderScreen extends ConsumerWidget {
       return const GuestPromptView(
         redirectUri: '/me/recipes',
         title: 'Sign in to access your recipes',
-        description: 'Track version histories, branches, and experimental tweaks for your dishes.',
+        description:
+            'Track version histories, branches, and experimental tweaks for your dishes.',
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Recipes'),
-      ),
+      appBar: AppBar(title: const Text('My Recipes')),
       body: const GgEmptyState(
         illustration: GgIllustrationType.emptyRecipes,
         title: 'No recipes yet',
-        message: 'Create your first recipe or fork an existing dish from the Explore feed.',
+        message:
+            'Create your first recipe or fork an existing dish from the Explore feed.',
       ),
     );
   }

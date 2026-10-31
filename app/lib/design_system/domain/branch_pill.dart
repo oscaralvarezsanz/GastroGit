@@ -59,12 +59,15 @@ class BranchPill extends StatelessWidget {
             colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
           ),
           const SizedBox(width: 6),
-          Text(
-            branch.name,
-            style: context.tokens.mono.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: fgColor,
+          Flexible(
+            child: Text(
+              branch.name,
+              style: context.tokens.mono.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: fgColor,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (branch.isDefault) ...[
@@ -92,6 +95,11 @@ class BranchPill extends StatelessWidget {
       ),
     );
 
+    final interactiveChild = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      child: Center(widthFactor: 1.0, heightFactor: 1.0, child: content),
+    );
+
     return Semantics(
       button: onTap != null,
       selected: selected,
@@ -102,7 +110,7 @@ class BranchPill extends StatelessWidget {
             ? InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(context.tokens.radius.pill),
-                child: content,
+                child: interactiveChild,
               )
             : content,
       ),

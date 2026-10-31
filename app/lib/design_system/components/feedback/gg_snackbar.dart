@@ -22,19 +22,12 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGgSnackbar(
     ),
     content: Row(
       children: [
-        Icon(
-          tone.icon,
-          size: 20,
-          color: cs.onInverseSurface,
-        ),
+        Icon(tone.icon, size: 20, color: cs.onInverseSurface),
         SizedBox(width: spacing.sm),
         Expanded(
           child: Text(
             message,
-            style: TextStyle(
-              color: cs.onInverseSurface,
-              fontFamily: 'Inter',
-            ),
+            style: TextStyle(color: cs.onInverseSurface, fontFamily: 'Inter'),
           ),
         ),
       ],

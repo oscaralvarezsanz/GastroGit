@@ -48,67 +48,76 @@ void main() {
         ).called(1);
       });
 
-      test('writeRefreshToken writes to secure storage when non-null', () async {
-        when(
-          () => mockSecureStorage.write(
-            key: 'gastrogit.refresh_token',
-            value: 'new_token',
-            aOptions: any(named: 'aOptions'),
-            iOptions: any(named: 'iOptions'),
-          ),
-        ).thenAnswer((_) async {});
+      test(
+        'writeRefreshToken writes to secure storage when non-null',
+        () async {
+          when(
+            () => mockSecureStorage.write(
+              key: 'gastrogit.refresh_token',
+              value: 'new_token',
+              aOptions: any(named: 'aOptions'),
+              iOptions: any(named: 'iOptions'),
+            ),
+          ).thenAnswer((_) async {});
 
-        await storage.writeRefreshToken('new_token');
-        verify(
-          () => mockSecureStorage.write(
-            key: 'gastrogit.refresh_token',
-            value: 'new_token',
-            aOptions: any(named: 'aOptions'),
-            iOptions: any(named: 'iOptions'),
-          ),
-        ).called(1);
-      });
+          await storage.writeRefreshToken('new_token');
+          verify(
+            () => mockSecureStorage.write(
+              key: 'gastrogit.refresh_token',
+              value: 'new_token',
+              aOptions: any(named: 'aOptions'),
+              iOptions: any(named: 'iOptions'),
+            ),
+          ).called(1);
+        },
+      );
 
-      test('writeRefreshToken deletes key from secure storage when null', () async {
-        when(
-          () => mockSecureStorage.delete(
-            key: 'gastrogit.refresh_token',
-            aOptions: any(named: 'aOptions'),
-            iOptions: any(named: 'iOptions'),
-          ),
-        ).thenAnswer((_) async {});
+      test(
+        'writeRefreshToken deletes key from secure storage when null',
+        () async {
+          when(
+            () => mockSecureStorage.delete(
+              key: 'gastrogit.refresh_token',
+              aOptions: any(named: 'aOptions'),
+              iOptions: any(named: 'iOptions'),
+            ),
+          ).thenAnswer((_) async {});
 
-        await storage.writeRefreshToken(null);
-        verify(
-          () => mockSecureStorage.delete(
-            key: 'gastrogit.refresh_token',
-            aOptions: any(named: 'aOptions'),
-            iOptions: any(named: 'iOptions'),
-          ),
-        ).called(1);
-      });
+          await storage.writeRefreshToken(null);
+          verify(
+            () => mockSecureStorage.delete(
+              key: 'gastrogit.refresh_token',
+              aOptions: any(named: 'aOptions'),
+              iOptions: any(named: 'iOptions'),
+            ),
+          ).called(1);
+        },
+      );
 
-      test('clear removes in-memory access token and deletes refresh token from secure storage', () async {
-        storage.setAccessToken('active_jwt');
-        when(
-          () => mockSecureStorage.delete(
-            key: 'gastrogit.refresh_token',
-            aOptions: any(named: 'aOptions'),
-            iOptions: any(named: 'iOptions'),
-          ),
-        ).thenAnswer((_) async {});
+      test(
+        'clear removes in-memory access token and deletes refresh token from secure storage',
+        () async {
+          storage.setAccessToken('active_jwt');
+          when(
+            () => mockSecureStorage.delete(
+              key: 'gastrogit.refresh_token',
+              aOptions: any(named: 'aOptions'),
+              iOptions: any(named: 'iOptions'),
+            ),
+          ).thenAnswer((_) async {});
 
-        await storage.clear();
+          await storage.clear();
 
-        expect(storage.accessToken, isNull);
-        verify(
-          () => mockSecureStorage.delete(
-            key: 'gastrogit.refresh_token',
-            aOptions: any(named: 'aOptions'),
-            iOptions: any(named: 'iOptions'),
-          ),
-        ).called(1);
-      });
+          expect(storage.accessToken, isNull);
+          verify(
+            () => mockSecureStorage.delete(
+              key: 'gastrogit.refresh_token',
+              aOptions: any(named: 'aOptions'),
+              iOptions: any(named: 'iOptions'),
+            ),
+          ).called(1);
+        },
+      );
     });
 
     group('WebMemoryTokenStorage', () {

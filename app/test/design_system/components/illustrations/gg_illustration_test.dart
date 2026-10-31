@@ -73,7 +73,9 @@ void main() {
       }
     });
 
-    testWidgets('renders SvgPicture with specified width and height', (tester) async {
+    testWidgets('renders SvgPicture with specified width and height', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         const GgIllustration(
           type: GgIllustrationType.emptySearch,

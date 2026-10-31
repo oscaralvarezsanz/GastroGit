@@ -20,7 +20,8 @@ class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
 
   @override
-  ConsumerState<DeleteAccountScreen> createState() => _DeleteAccountScreenState();
+  ConsumerState<DeleteAccountScreen> createState() =>
+      _DeleteAccountScreenState();
 }
 
 class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
@@ -96,9 +97,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final isButtonEnabled = isMatch && !_isDeleting;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsDeleteAccountTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.settingsDeleteAccountTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -147,10 +146,18 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                             ],
                           ),
                           const SizedBox(height: GastroSpacing.mdValue),
-                          _ConsequenceItem(text: l10n.settingsDeleteAccountConsequence1),
-                          _ConsequenceItem(text: l10n.settingsDeleteAccountConsequence2),
-                          _ConsequenceItem(text: l10n.settingsDeleteAccountConsequence3),
-                          _ConsequenceItem(text: l10n.settingsDeleteAccountConsequence4),
+                          _ConsequenceItem(
+                            text: l10n.settingsDeleteAccountConsequence1,
+                          ),
+                          _ConsequenceItem(
+                            text: l10n.settingsDeleteAccountConsequence2,
+                          ),
+                          _ConsequenceItem(
+                            text: l10n.settingsDeleteAccountConsequence3,
+                          ),
+                          _ConsequenceItem(
+                            text: l10n.settingsDeleteAccountConsequence4,
+                          ),
                         ],
                       ),
                     ),
@@ -211,9 +218,9 @@ class _ConsequenceItem extends StatelessWidget {
             child: Text(
               text,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
             ),
           ),
         ],

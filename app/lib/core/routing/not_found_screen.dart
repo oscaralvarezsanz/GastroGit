@@ -6,11 +6,7 @@ import 'package:gastrogit/design_system/components/states/gg_empty_state.dart';
 
 /// Branded 404 screen rendering [GgEmptyState] with not_found illustration (ADR-018 §6).
 class NotFoundScreen extends StatelessWidget {
-  const NotFoundScreen({
-    super.key,
-    this.path,
-    this.onGoHome,
-  });
+  const NotFoundScreen({super.key, this.path, this.onGoHome});
 
   final String? path;
   final VoidCallback? onGoHome;
@@ -18,9 +14,7 @@ class NotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('GastroGit'),
-      ),
+      appBar: AppBar(title: const Text('GastroGit')),
       body: GgEmptyState(
         illustration: GgIllustrationType.notFound,
         title: 'Page not found',

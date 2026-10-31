@@ -24,7 +24,7 @@ class IngredientRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
-    final quantityText = QuantityFormatter.format(
+    final quantitySpelledOut = QuantityFormatter.formatSpelledOut(
       ingredient.quantity,
       l10n,
       locale,
@@ -32,7 +32,7 @@ class IngredientRow extends StatelessWidget {
 
     // Build accessibility semantics label
     final parts = <String>[
-      quantityText,
+      quantitySpelledOut,
       ingredient.name,
       if (ingredient.preparation != null &&
           ingredient.preparation!.trim().isNotEmpty)
@@ -43,6 +43,50 @@ class IngredientRow extends StatelessWidget {
     final semanticsLabel = parts.join(', ');
 
     final verticalPadding = dense ? 6.0 : 10.0;
+    final isScaled = MediaQuery.textScalerOf(context).scale(1.0) >= 1.5;
+
+    final detailsColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                ingredient.name,
+                style: context.text.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: context.colors.onSurface,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (ingredient.anchor) ...[
+              const SizedBox(width: 6),
+              Icon(
+                Icons.anchor_rounded,
+                size: 16,
+                color: context.colors.tertiary,
+              ),
+            ],
+          ],
+        ),
+        if (ingredient.preparation != null &&
+            ingredient.preparation!.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              ingredient.preparation!,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+    );
 
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
@@ -51,66 +95,44 @@ class IngredientRow extends StatelessWidget {
           horizontal: 16,
           vertical: verticalPadding,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            QuantityChip(
-              quantity: ingredient.quantity,
-              emphasis: ingredient.anchor
-                  ? QuantityEmphasis.strong
-                  : QuantityEmphasis.normal,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
+        child: isScaled
+            ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(
-                        child: Text(
-                          ingredient.name,
-                          style: context.text.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: context.colors.onSurface,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      QuantityChip(
+                        quantity: ingredient.quantity,
+                        emphasis: ingredient.anchor
+                            ? QuantityEmphasis.strong
+                            : QuantityEmphasis.normal,
                       ),
-                      if (ingredient.anchor) ...[
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.anchor_rounded,
-                          size: 16,
-                          color: context.colors.tertiary,
-                        ),
-                      ],
+                      if (ingredient.optional)
+                        GgChip(label: l10n.labelOptional, tone: GgTone.neutral),
                     ],
                   ),
-                  if (ingredient.preparation != null &&
-                      ingredient.preparation!.trim().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        ingredient.preparation!,
-                        style: context.text.bodyMedium?.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                  const SizedBox(height: 8),
+                  detailsColumn,
+                ],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  QuantityChip(
+                    quantity: ingredient.quantity,
+                    emphasis: ingredient.anchor
+                        ? QuantityEmphasis.strong
+                        : QuantityEmphasis.normal,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: detailsColumn),
+                  if (ingredient.optional) ...[
+                    const SizedBox(width: 8),
+                    GgChip(label: l10n.labelOptional, tone: GgTone.neutral),
+                  ],
                 ],
               ),
-            ),
-            if (ingredient.optional) ...[
-              const SizedBox(width: 8),
-              GgChip(label: l10n.labelOptional, tone: GgTone.neutral),
-            ],
-          ],
-        ),
       ),
     );
 
@@ -118,6 +140,7 @@ class IngredientRow extends StatelessWidget {
       label: semanticsLabel,
       button: onTap != null,
       container: true,
+      excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         child: onTap != null

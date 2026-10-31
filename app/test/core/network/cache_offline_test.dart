@@ -20,7 +20,9 @@ void main() {
       cacheOptions = createHttpCacheOptions(store: httpCacheStore.store);
 
       dio = Dio(BaseOptions(baseUrl: 'https://api.gastrogit.com'));
-      dio.interceptors.add(HttpCachePolicyInterceptor(defaultOptions: cacheOptions));
+      dio.interceptors.add(
+        HttpCachePolicyInterceptor(defaultOptions: cacheOptions),
+      );
       dio.interceptors.add(DioCacheInterceptor(options: cacheOptions));
       dio.interceptors.add(ProblemDetailsInterceptor());
     });
@@ -29,95 +31,103 @@ void main() {
       await httpCacheStore.close();
     });
 
-    test('GET /api/v1/recipes/* caches response and serves cache when offline', () async {
-      var networkCallCount = 0;
-      var simulateOffline = false;
+    test(
+      'GET /api/v1/recipes/* caches response and serves cache when offline',
+      () async {
+        var networkCallCount = 0;
+        var simulateOffline = false;
 
-      dio.httpClientAdapter = _MockAdapter((options) {
-        if (simulateOffline) {
-          throw DioException.connectionError(
-            requestOptions: options,
-            reason: 'Offline',
+        dio.httpClientAdapter = _MockAdapter((options) {
+          if (simulateOffline) {
+            throw DioException.connectionError(
+              requestOptions: options,
+              reason: 'Offline',
+            );
+          }
+
+          networkCallCount++;
+          return ResponseBody.fromString(
+            jsonEncode({
+              'name': 'Carbonara Clásica',
+              'slug': 'carbonara-clasica',
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+              // standard HTTP date headers to satisfy cache validation
+              'date': [HttpDate.format(DateTime.now())],
+            },
           );
-        }
+        });
 
-        networkCallCount++;
-        return ResponseBody.fromString(
-          jsonEncode({
-            'name': 'Carbonara Clásica',
-            'slug': 'carbonara-clasica',
-          }),
-          200,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-            // standard HTTP date headers to satisfy cache validation
-            'date': [HttpDate.format(DateTime.now())],
-          },
+        // 1. Initial online fetch
+        final response1 = await dio.get<Map<String, dynamic>>(
+          '/api/v1/recipes/oscar/carbonara-clasica',
         );
-      });
+        expect(response1.statusCode, 200);
+        expect(response1.data?['slug'], 'carbonara-clasica');
+        expect(networkCallCount, 1);
 
-      // 1. Initial online fetch
-      final response1 = await dio.get<Map<String, dynamic>>(
-        '/api/v1/recipes/oscar/carbonara-clasica',
-      );
-      expect(response1.statusCode, 200);
-      expect(response1.data?['slug'], 'carbonara-clasica');
-      expect(networkCallCount, 1);
+        // 2. Go offline
+        simulateOffline = true;
 
-      // 2. Go offline
-      simulateOffline = true;
+        // 3. Subsequent fetch should return cached data seamlessly (ADR-018 §9)
+        final response2 = await dio.get<Map<String, dynamic>>(
+          '/api/v1/recipes/oscar/carbonara-clasica',
+        );
+        expect(response2.statusCode, 304);
+        expect(response2.data?['slug'], 'carbonara-clasica');
+        expect(response2.extra[CacheResponse.fromNetwork], isFalse);
 
-      // 3. Subsequent fetch should return cached data seamlessly (ADR-018 §9)
-      final response2 = await dio.get<Map<String, dynamic>>(
-        '/api/v1/recipes/oscar/carbonara-clasica',
-      );
-      expect(response2.statusCode, 304);
-      expect(response2.data?['slug'], 'carbonara-clasica');
-      expect(response2.extra[CacheResponse.fromNetwork], isFalse);
+        // 4. Clear cache
+        await httpCacheStore.clear();
 
-      // 4. Clear cache
-      await httpCacheStore.clear();
+        // 5. Offline fetch after clear must fail with NetworkFailure
+        try {
+          await dio.get<dynamic>('/api/v1/recipes/oscar/carbonara-clasica');
+          fail('Should throw NetworkFailure when offline and cache cleared');
+        } on DioException catch (e) {
+          expect(e.error, isA<NetworkFailure>());
+        }
+      },
+    );
 
-      // 5. Offline fetch after clear must fail with NetworkFailure
-      try {
-        await dio.get<dynamic>('/api/v1/recipes/oscar/carbonara-clasica');
-        fail('Should throw NetworkFailure when offline and cache cleared');
-      } on DioException catch (e) {
-        expect(e.error, isA<NetworkFailure>());
-      }
-    });
+    test(
+      'GET /api/v1/users/me is strictly noCache and fails when offline',
+      () async {
+        var simulateOffline = false;
 
-    test('GET /api/v1/users/me is strictly noCache and fails when offline', () async {
-      var simulateOffline = false;
-
-      dio.httpClientAdapter = _MockAdapter((options) {
-        if (simulateOffline) {
-          throw DioException.connectionError(
-            requestOptions: options,
-            reason: 'Offline',
+        dio.httpClientAdapter = _MockAdapter((options) {
+          if (simulateOffline) {
+            throw DioException.connectionError(
+              requestOptions: options,
+              reason: 'Offline',
+            );
+          }
+          return ResponseBody.fromString(
+            jsonEncode({'handle': 'oscar'}),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+              'date': [HttpDate.format(DateTime.now())],
+            },
           );
-        }
-        return ResponseBody.fromString(
-          jsonEncode({'handle': 'oscar'}),
-          200,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-            'date': [HttpDate.format(DateTime.now())],
-          },
+        });
+
+        final response1 = await dio.get<Map<String, dynamic>>(
+          '/api/v1/users/me',
         );
-      });
+        expect(response1.statusCode, 200);
 
-      final response1 = await dio.get<Map<String, dynamic>>('/api/v1/users/me');
-      expect(response1.statusCode, 200);
-
-      simulateOffline = true;
-      try {
-        await dio.get<dynamic>('/api/v1/users/me');
-        fail('Must not serve /users/me from cache');
-      } on DioException catch (e) {
-        expect(e.error, isA<NetworkFailure>());
-      }
-    });
+        simulateOffline = true;
+        try {
+          await dio.get<dynamic>('/api/v1/users/me');
+          fail('Must not serve /users/me from cache');
+        } on DioException catch (e) {
+          expect(e.error, isA<NetworkFailure>());
+        }
+      },
+    );
   });
 }
 

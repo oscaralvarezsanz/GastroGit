@@ -18,9 +18,9 @@ class AuthRepository {
     required TokenStorage tokenStorage,
     required HttpCacheStore cacheStore,
     this.isWeb = kIsWeb,
-  })  : _identityApi = identityApi,
-        _tokenStorage = tokenStorage,
-        _cacheStore = cacheStore;
+  }) : _identityApi = identityApi,
+       _tokenStorage = tokenStorage,
+       _cacheStore = cacheStore;
 
   final IdentityApi _identityApi;
   final TokenStorage _tokenStorage;
@@ -52,9 +52,7 @@ class AuthRepository {
           await _tokenStorage.writeRefreshToken(data.refreshToken);
         }
 
-        return AuthState.authenticated(
-          user: data.user.toDomain(),
-        );
+        return AuthState.authenticated(user: data.user.toDomain());
       } catch (_) {
         await _tokenStorage.clear();
         return const AuthState.guest();
@@ -70,9 +68,7 @@ class AuthRepository {
         }
 
         _tokenStorage.setAccessToken(data.accessToken);
-        return AuthState.authenticated(
-          user: data.user.toDomain(),
-        );
+        return AuthState.authenticated(user: data.user.toDomain());
       } catch (_) {
         await _tokenStorage.clear();
         return const AuthState.guest();
@@ -137,7 +133,8 @@ class AuthRepository {
       }
 
       await _identityApi.logout(
-        refreshRequest: storedRefreshToken != null && storedRefreshToken.isNotEmpty
+        refreshRequest:
+            storedRefreshToken != null && storedRefreshToken.isNotEmpty
             ? RefreshRequest(refreshToken: storedRefreshToken)
             : null,
       );

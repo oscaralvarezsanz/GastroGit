@@ -21,7 +21,8 @@ void main() {
             children: [
               for (final tone in GgTone.values) ...[
                 GgBanner(
-                  message: '${tone.name.toUpperCase()} notification message banner',
+                  message:
+                      '${tone.name.toUpperCase()} notification message banner',
                   tone: tone,
                   onDismiss: () {},
                 ),
@@ -48,7 +49,10 @@ void main() {
                     children: [
                       const Text(
                         'Discard Recipe Changes?',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       const Text(

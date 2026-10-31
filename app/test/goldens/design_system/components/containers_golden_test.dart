@@ -22,10 +22,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                GgCard(
-                  child: const Text('Default Flat Card'),
-                  onTap: () {},
-                ),
+                GgCard(child: const Text('Default Flat Card'), onTap: () {}),
                 const SizedBox(height: 12),
                 const GgCard(
                   selected: true,

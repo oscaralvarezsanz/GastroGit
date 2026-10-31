@@ -553,5 +553,104 @@
   "settingsAccountDeletedSuccess": "Your account has been deleted.",
   "@settingsAccountDeletedSuccess": {
     "description": "Confirmation snackbar when account is deleted"
+  },
+  "unitGramSpelled": "{count, plural, one{{count} gram} other{{count} grams}}",
+  "@unitGramSpelled": {
+    "description": "Spelled out grams unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitKilogramSpelled": "{count, plural, one{{count} kilogram} other{{count} kilograms}}",
+  "@unitKilogramSpelled": {
+    "description": "Spelled out kilograms unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitMilligramSpelled": "{count, plural, one{{count} milligram} other{{count} milligrams}}",
+  "@unitMilligramSpelled": {
+    "description": "Spelled out milligrams unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitMilliliterSpelled": "{count, plural, one{{count} milliliter} other{{count} milliliters}}",
+  "@unitMilliliterSpelled": {
+    "description": "Spelled out milliliters unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitCentiliterSpelled": "{count, plural, one{{count} centiliter} other{{count} centiliters}}",
+  "@unitCentiliterSpelled": {
+    "description": "Spelled out centiliters unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitDeciliterSpelled": "{count, plural, one{{count} deciliter} other{{count} deciliters}}",
+  "@unitDeciliterSpelled": {
+    "description": "Spelled out deciliters unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitLiterSpelled": "{count, plural, one{{count} liter} other{{count} liters}}",
+  "@unitLiterSpelled": {
+    "description": "Spelled out liters unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTeaspoonSpelled": "{count, plural, one{{count} teaspoon} other{{count} teaspoons}}",
+  "@unitTeaspoonSpelled": {
+    "description": "Spelled out teaspoons unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitTablespoonSpelled": "{count, plural, one{{count} tablespoon} other{{count} tablespoons}}",
+  "@unitTablespoonSpelled": {
+    "description": "Spelled out tablespoons unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPieceSpelled": "{count, plural, one{{count} piece} other{{count} pieces}}",
+  "@unitPieceSpelled": {
+    "description": "Spelled out piece unit for accessibility",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "semanticsStepNumber": "Step {number}",
+  "@semanticsStepNumber": {
+    "description": "Accessibility label for step number",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

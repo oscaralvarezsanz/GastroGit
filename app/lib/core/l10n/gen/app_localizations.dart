@@ -823,6 +823,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account has been deleted.'**
   String get settingsAccountDeletedSuccess;
+
+  /// Spelled out grams unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gram} other{{count} grams}}'**
+  String unitGramSpelled(num count);
+
+  /// Spelled out kilograms unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} kilogram} other{{count} kilograms}}'**
+  String unitKilogramSpelled(num count);
+
+  /// Spelled out milligrams unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} milligram} other{{count} milligrams}}'**
+  String unitMilligramSpelled(num count);
+
+  /// Spelled out milliliters unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} milliliter} other{{count} milliliters}}'**
+  String unitMilliliterSpelled(num count);
+
+  /// Spelled out centiliters unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} centiliter} other{{count} centiliters}}'**
+  String unitCentiliterSpelled(num count);
+
+  /// Spelled out deciliters unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} deciliter} other{{count} deciliters}}'**
+  String unitDeciliterSpelled(num count);
+
+  /// Spelled out liters unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} liter} other{{count} liters}}'**
+  String unitLiterSpelled(num count);
+
+  /// Spelled out teaspoons unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} teaspoon} other{{count} teaspoons}}'**
+  String unitTeaspoonSpelled(num count);
+
+  /// Spelled out tablespoons unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tablespoon} other{{count} tablespoons}}'**
+  String unitTablespoonSpelled(num count);
+
+  /// Spelled out piece unit for accessibility
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} piece} other{{count} pieces}}'**
+  String unitPieceSpelled(num count);
+
+  /// Accessibility label for step number
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String semanticsStepNumber(int number);
 }
 
 class _AppLocalizationsDelegate

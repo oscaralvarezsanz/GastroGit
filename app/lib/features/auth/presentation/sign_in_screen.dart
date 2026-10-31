@@ -85,10 +85,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     });
 
     try {
-      await ref.read(authControllerProvider.notifier).signIn(
-            handle: handle,
-            password: password,
-          );
+      await ref
+          .read(authControllerProvider.notifier)
+          .signIn(handle: handle, password: password);
 
       if (!mounted) return;
 
@@ -122,7 +121,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       if (error is RateLimitedFailure) {
         final seconds = error.retryAfter?.inSeconds ?? 10;
         _startCountdown(seconds);
-      } else if (error is UnauthenticatedFailure || dioErr.response?.statusCode == 401) {
+      } else if (error is UnauthenticatedFailure ||
+          dioErr.response?.statusCode == 401) {
         setState(() {
           _bannerError = l10n.errorInvalidCredentials;
           _bannerTone = GgTone.error;
@@ -163,9 +163,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         : AppRoutes.signUp;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.authSignInTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.authSignInTitle)),
       body: SafeArea(
         child: Column(
           children: [
@@ -252,8 +250,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         const SizedBox(height: GastroSpacing.xlValue),
 
                         // Link to Sign Up
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               l10n.authNoAccount,
@@ -263,7 +262,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             ),
                             const SizedBox(width: 4),
                             TextButton(
-                              onPressed: () => context.pushReplacement(signUpRoute),
+                              onPressed: () =>
+                                  context.pushReplacement(signUpRoute),
                               child: Text(
                                 l10n.authSignUpLink,
                                 style: TextStyle(

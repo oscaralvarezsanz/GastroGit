@@ -60,10 +60,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
     // Client-side validation
     final handleValidation = HandleValidator.validate(rawHandle);
-    final displayNameValidation = HandleValidator.validateDisplayName(rawDisplayName);
+    final displayNameValidation = HandleValidator.validateDisplayName(
+      rawDisplayName,
+    );
     final passwordValidation = HandleValidator.validatePassword(rawPassword);
 
-    if (handleValidation != null || displayNameValidation != null || passwordValidation != null) {
+    if (handleValidation != null ||
+        displayNameValidation != null ||
+        passwordValidation != null) {
       setState(() {
         _handleError = handleValidation;
         _displayNameError = displayNameValidation;
@@ -81,9 +85,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
 
     try {
-      await ref.read(authControllerProvider.notifier).signUp(
+      await ref
+          .read(authControllerProvider.notifier)
+          .signUp(
             handle: rawHandle,
-            displayName: rawDisplayName.trim().isNotEmpty ? rawDisplayName.trim() : null,
+            displayName: rawDisplayName.trim().isNotEmpty
+                ? rawDisplayName.trim()
+                : null,
             password: rawPassword,
           );
 
@@ -112,7 +120,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         _handleError = findError('handle');
         _displayNameError = findError('displayName');
         _passwordError = findError('password');
-        if (_handleError == null && _displayNameError == null && _passwordError == null) {
+        if (_handleError == null &&
+            _displayNameError == null &&
+            _passwordError == null) {
           _bannerError = v.detail ?? l10n.errorValidation;
           _bannerTone = GgTone.error;
         }
@@ -129,13 +139,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           _handleError = l10n.errorHandleTaken;
         });
       } else if (error is ValidationFailure) {
-        String? findError(String field) =>
-            error.fieldErrors.where((f) => f.field == field).firstOrNull?.message;
+        String? findError(String field) => error.fieldErrors
+            .where((f) => f.field == field)
+            .firstOrNull
+            ?.message;
         setState(() {
           _handleError = findError('handle');
           _displayNameError = findError('displayName');
           _passwordError = findError('password');
-          if (_handleError == null && _displayNameError == null && _passwordError == null) {
+          if (_handleError == null &&
+              _displayNameError == null &&
+              _passwordError == null) {
             _bannerError = error.detail ?? l10n.errorValidation;
             _bannerTone = GgTone.error;
           }
@@ -175,9 +189,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         : AppRoutes.signIn;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.authSignUpTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.authSignUpTitle)),
       body: SafeArea(
         child: Column(
           children: [
@@ -275,8 +287,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         const SizedBox(height: GastroSpacing.xlValue),
 
                         // Link to Sign In
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               l10n.authHaveAccount,
@@ -286,7 +299,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             ),
                             const SizedBox(width: 4),
                             TextButton(
-                              onPressed: () => context.pushReplacement(signInRoute),
+                              onPressed: () =>
+                                  context.pushReplacement(signInRoute),
                               child: Text(
                                 l10n.authSignInLink,
                                 style: TextStyle(

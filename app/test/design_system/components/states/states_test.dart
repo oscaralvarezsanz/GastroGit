@@ -11,24 +11,21 @@ void main() {
   group('GgLoadingIndicator', () {
     testWidgets('exposes liveRegion semantics with label', (tester) async {
       await tester.pumpGastro(
-        const GgLoadingIndicator(
-          label: 'Fetching recipes...',
-        ),
+        const GgLoadingIndicator(label: 'Fetching recipes...'),
         settle: false,
       );
 
       expect(
         tester.getSemantics(find.byType(GgLoadingIndicator)),
-        matchesSemantics(
-          label: 'Fetching recipes...',
-          isLiveRegion: true,
-        ),
+        matchesSemantics(label: 'Fetching recipes...', isLiveRegion: true),
       );
     });
   });
 
   group('GgSkeleton', () {
-    testWidgets('when disableAnimations is true, no ticker is active', (tester) async {
+    testWidgets('when disableAnimations is true, no ticker is active', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         const MediaQuery(
           data: MediaQueryData(disableAnimations: true),
@@ -46,7 +43,9 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
-    testWidgets('GgSkeletonList wraps items with single Loading semantics', (tester) async {
+    testWidgets('GgSkeletonList wraps items with single Loading semantics', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         GgSkeletonList(
           count: 3,
@@ -74,14 +73,19 @@ void main() {
       );
 
       expect(find.text('No Recipes Yet'), findsOneWidget);
-      expect(find.text('Create your first recipe to get started.'), findsOneWidget);
+      expect(
+        find.text('Create your first recipe to get started.'),
+        findsOneWidget,
+      );
       expect(find.text('Create Recipe'), findsOneWidget);
 
       await tester.tap(find.text('Create Recipe'));
       expect(actionFired, isTrue);
     });
 
-    testWidgets('illustration hides when available height < 360 px', (tester) async {
+    testWidgets('illustration hides when available height < 360 px', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         const Center(
           child: SizedBox(
@@ -118,7 +122,9 @@ void main() {
       expect(retried, isTrue);
     });
 
-    testWidgets('compact variant renders inline row with retry button', (tester) async {
+    testWidgets('compact variant renders inline row with retry button', (
+      tester,
+    ) async {
       var retried = false;
       await tester.pumpGastro(
         GgErrorState(

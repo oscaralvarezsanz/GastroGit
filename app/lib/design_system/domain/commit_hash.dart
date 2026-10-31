@@ -44,6 +44,7 @@ class CommitHash extends StatelessWidget {
       label: l10n.semanticsCommitHash(spacedHash),
       hint: copyable ? l10n.semanticsDoubleTapToCopy : null,
       button: copyable,
+      excludeSemantics: true,
       child: copyable
           ? InkWell(
               onTap: () async {

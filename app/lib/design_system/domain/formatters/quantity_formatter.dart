@@ -55,6 +55,49 @@ abstract final class QuantityFormatter {
     return formatter.format(amount);
   }
 
+  /// Formats [quantity] into spelled out string suitable for screen readers.
+  /// E.g. "320 grams" / "320 gramos", "1 slice" / "2 slices".
+  static String formatSpelledOut(
+    QuantityView quantity,
+    AppLocalizations l10n,
+    Locale locale,
+  ) {
+    final code = quantity.unitCode.toLowerCase().trim();
+
+    if (code == 'to_taste') {
+      return l10n.unitToTaste;
+    }
+
+    final amount = quantity.amount;
+    final num count = (amount != null && amount == amount.truncateToDouble())
+        ? amount.toInt()
+        : (amount ?? 1);
+
+    final spelled = switch (code) {
+      'g' => l10n.unitGramSpelled(count),
+      'kg' => l10n.unitKilogramSpelled(count),
+      'mg' => l10n.unitMilligramSpelled(count),
+      'ml' => l10n.unitMilliliterSpelled(count),
+      'cl' => l10n.unitCentiliterSpelled(count),
+      'dl' => l10n.unitDeciliterSpelled(count),
+      'l' => l10n.unitLiterSpelled(count),
+      'tsp' => l10n.unitTeaspoonSpelled(count),
+      'tbsp' => l10n.unitTablespoonSpelled(count),
+      'cup' => l10n.unitCup(count),
+      'pc' => l10n.unitPieceSpelled(count),
+      'clove' => l10n.unitClove(count),
+      'slice' => l10n.unitSlice(count),
+      'pinch' => l10n.unitPinch(count),
+      _ => null,
+    };
+
+    if (spelled != null) {
+      return spelled;
+    }
+
+    return format(quantity, l10n, locale);
+  }
+
   static String? _metricSymbol(String code, AppLocalizations l10n) {
     return switch (code) {
       'g' => l10n.unitG,

@@ -35,18 +35,13 @@ class TwoPaneLayout extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: primaryWidth,
-          child: primary,
-        ),
+        SizedBox(width: primaryWidth, child: primary),
         VerticalDivider(
           width: 1,
           thickness: 1,
           color: theme.colorScheme.outlineVariant,
         ),
-        Expanded(
-          child: secondary ?? emptySecondary ?? const SizedBox.shrink(),
-        ),
+        Expanded(child: secondary ?? emptySecondary ?? const SizedBox.shrink()),
       ],
     );
   }

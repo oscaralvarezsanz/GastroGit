@@ -21,9 +21,7 @@ class RecipeHistoryPlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('History'),
-      ),
+      appBar: AppBar(title: const Text('History')),
       body: MaxWidthBox(
         child: Padding(
           padding: const EdgeInsets.all(GastroSpacing.lgValue),

@@ -17,41 +17,41 @@ extension AppFailureViewExt on AppFailure {
 
     return switch (this) {
       NotFoundFailure(:final detail) => GgErrorState(
-          title: l10n.errorNotFound,
-          message: detail ?? l10n.errorNotFound,
-          illustration: GgIllustrationType.notFound,
-          onRetry: onRetry,
-          onBack: onBack,
-          compact: compact,
-        ),
+        title: l10n.errorNotFound,
+        message: detail ?? l10n.errorNotFound,
+        illustration: GgIllustrationType.notFound,
+        onRetry: onRetry,
+        onBack: onBack,
+        compact: compact,
+      ),
       NetworkFailure(:final detail) => GgErrorState(
-          title: l10n.errorNetwork,
-          message: detail ?? l10n.errorNetwork,
-          illustration: GgIllustrationType.offline,
-          onRetry: onRetry,
-          onBack: onBack,
-          compact: compact,
-        ),
+        title: l10n.errorNetwork,
+        message: detail ?? l10n.errorNetwork,
+        illustration: GgIllustrationType.offline,
+        onRetry: onRetry,
+        onBack: onBack,
+        compact: compact,
+      ),
       ValidationFailure(:final fieldErrors, :final detail) => GgErrorState(
-          title: l10n.errorValidation,
-          message: fieldErrors.isNotEmpty
-              ? fieldErrors
+        title: l10n.errorValidation,
+        message: fieldErrors.isNotEmpty
+            ? fieldErrors
                   .map((e) => '${_capitalize(e.field)}: ${e.message}')
                   .join('\n')
-              : (detail ?? l10n.errorValidation),
-          illustration: GgIllustrationType.error,
-          onRetry: onRetry,
-          onBack: onBack,
-          compact: compact,
-        ),
+            : (detail ?? l10n.errorValidation),
+        illustration: GgIllustrationType.error,
+        onRetry: onRetry,
+        onBack: onBack,
+        compact: compact,
+      ),
       _ => GgErrorState(
-          title: l10n.errorGeneric,
-          message: detail ?? message(l10n),
-          illustration: GgIllustrationType.error,
-          onRetry: onRetry,
-          onBack: onBack,
-          compact: compact,
-        ),
+        title: l10n.errorGeneric,
+        message: detail ?? message(l10n),
+        illustration: GgIllustrationType.error,
+        onRetry: onRetry,
+        onBack: onBack,
+        compact: compact,
+      ),
     };
   }
 

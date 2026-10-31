@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Provides the active [ConnectivityController].
 final connectivityControllerProvider =
     StateNotifierProvider<ConnectivityController, bool>((ref) {
-  return ConnectivityController();
-});
+      return ConnectivityController();
+    });
 
 /// Provides whether the application is currently offline (ADR-018 §9).
 final isOfflineProvider = Provider<bool>((ref) {
@@ -22,14 +22,15 @@ class ConnectivityController extends StateNotifier<bool> {
   ConnectivityController({
     Connectivity? connectivity,
     bool initialOffline = false,
-  })  : _connectivity = connectivity ?? Connectivity(),
-        super(initialOffline) {
+  }) : _connectivity = connectivity ?? Connectivity(),
+       super(initialOffline) {
     _init();
   }
 
   void _init() {
     _subscription = _connectivity.onConnectivityChanged.listen((results) {
-      final isNone = results.isEmpty ||
+      final isNone =
+          results.isEmpty ||
           (results.length == 1 && results.first == ConnectivityResult.none);
       if (isNone) {
         state = true;

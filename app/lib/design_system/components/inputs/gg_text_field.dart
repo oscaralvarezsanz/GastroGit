@@ -148,22 +148,31 @@ class _GgTextFieldState extends State<GgTextField> {
             prefixIcon: widget.prefixIcon,
             suffixIcon: suffix,
             filled: true,
-            fillColor: widget.enabled ? cs.surface : cs.surfaceContainerHighest.withValues(alpha: 0.38),
+            fillColor: widget.enabled
+                ? cs.surface
+                : cs.surfaceContainerHighest.withValues(alpha: 0.38),
             contentPadding: EdgeInsets.symmetric(
               horizontal: spacing.md,
               vertical: spacing.sm,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(radius.sm),
-              borderSide: BorderSide(color: hasError ? cs.error : cs.outlineVariant),
+              borderSide: BorderSide(
+                color: hasError ? cs.error : cs.outlineVariant,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(radius.sm),
-              borderSide: BorderSide(color: hasError ? cs.error : cs.outlineVariant),
+              borderSide: BorderSide(
+                color: hasError ? cs.error : cs.outlineVariant,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(radius.sm),
-              borderSide: BorderSide(color: hasError ? cs.error : cs.primary, width: 2),
+              borderSide: BorderSide(
+                color: hasError ? cs.error : cs.primary,
+                width: 2,
+              ),
             ),
           ),
         ),
@@ -171,11 +180,7 @@ class _GgTextFieldState extends State<GgTextField> {
           SizedBox(height: spacing.xxs),
           Row(
             children: [
-              Icon(
-                Icons.error_outline_rounded,
-                size: 16,
-                color: cs.error,
-              ),
+              Icon(Icons.error_outline_rounded, size: 16, color: cs.error),
               SizedBox(width: spacing.xxs),
               Expanded(
                 child: Text(

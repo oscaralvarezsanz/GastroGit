@@ -13,6 +13,7 @@ extension GastroTesterX on WidgetTester {
     Locale? locale,
     double? textScale,
     Size? size,
+    bool disableAnimations = false,
     List<Override> overrides = const [],
     bool settle = true,
   }) async {
@@ -39,6 +40,7 @@ extension GastroTesterX on WidgetTester {
             data: MediaQueryData(
               size: size ?? const Size(800, 600),
               textScaler: TextScaler.linear(textScale ?? 1.0),
+              disableAnimations: disableAnimations,
             ),
             child: Material(
               color: effectiveTheme.scaffoldBackgroundColor,

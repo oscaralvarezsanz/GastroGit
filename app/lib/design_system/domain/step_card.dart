@@ -37,6 +37,21 @@ class StepCard extends StatelessWidget {
           )
         : context.colors.surface;
 
+    final stepNumberAnnouncement = l10n.semanticsStepNumber(step.number);
+    final durationAnnouncement = hasDuration
+        ? DurationFormatter.format(step.durationSeconds!, l10n)
+        : null;
+    final tempAnnouncement = hasTemperature
+        ? _formatTemperature(step.temperature!)
+        : null;
+    final semanticsParts = <String>[
+      stepNumberAnnouncement,
+      step.instruction,
+      ?durationAnnouncement,
+      ?tempAnnouncement,
+    ];
+    final semanticsLabel = semanticsParts.join(', ');
+
     final content = Container(
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -133,9 +148,11 @@ class StepCard extends StatelessWidget {
     );
 
     return Semantics(
+      label: semanticsLabel,
       button: onTap != null,
       selected: selected,
       container: true,
+      excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         child: onTap != null

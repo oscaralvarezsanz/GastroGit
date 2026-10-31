@@ -63,49 +63,79 @@ void main() {
 
   group('AuthRepository.signIn', () {
     test('stores access token and refresh token on mobile', () async {
-      when(() => mockIdentityApi.login(loginRequest: any(named: 'loginRequest')))
-          .thenAnswer((_) async => Response(
-                data: testAuthResponse,
-                statusCode: 200,
-                requestOptions: RequestOptions(path: '/api/v1/auth/login'),
-              ));
+      when(
+        () => mockIdentityApi.login(loginRequest: any(named: 'loginRequest')),
+      ).thenAnswer(
+        (_) async => Response(
+          data: testAuthResponse,
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/auth/login'),
+        ),
+      );
       when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
-      when(() => mockTokenStorage.writeRefreshToken(any())).thenAnswer((_) async {});
+      when(
+        () => mockTokenStorage.writeRefreshToken(any()),
+      ).thenAnswer((_) async {});
 
-      final user = await repositoryMobile.signIn(handle: '  Oscar  ', password: 'password123');
+      final user = await repositoryMobile.signIn(
+        handle: '  Oscar  ',
+        password: 'password123',
+      );
 
       expect(user.handle, 'oscar');
-      verify(() => mockTokenStorage.setAccessToken('jwt-access-token-123')).called(1);
-      verify(() => mockTokenStorage.writeRefreshToken('raw-refresh-token-456')).called(1);
+      verify(
+        () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
+      ).called(1);
+      verify(
+        () => mockTokenStorage.writeRefreshToken('raw-refresh-token-456'),
+      ).called(1);
     });
 
-    test('stores access token but does not persist refresh token on web', () async {
-      when(() => mockIdentityApi.login(loginRequest: any(named: 'loginRequest')))
-          .thenAnswer((_) async => Response(
-                data: testAuthResponse,
-                statusCode: 200,
-                requestOptions: RequestOptions(path: '/api/v1/auth/login'),
-              ));
-      when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
+    test(
+      'stores access token but does not persist refresh token on web',
+      () async {
+        when(
+          () => mockIdentityApi.login(loginRequest: any(named: 'loginRequest')),
+        ).thenAnswer(
+          (_) async => Response(
+            data: testAuthResponse,
+            statusCode: 200,
+            requestOptions: RequestOptions(path: '/api/v1/auth/login'),
+          ),
+        );
+        when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
 
-      final user = await repositoryWeb.signIn(handle: 'oscar', password: 'password123');
+        final user = await repositoryWeb.signIn(
+          handle: 'oscar',
+          password: 'password123',
+        );
 
-      expect(user.handle, 'oscar');
-      verify(() => mockTokenStorage.setAccessToken('jwt-access-token-123')).called(1);
-      verifyNever(() => mockTokenStorage.writeRefreshToken(any()));
-    });
+        expect(user.handle, 'oscar');
+        verify(
+          () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
+        ).called(1);
+        verifyNever(() => mockTokenStorage.writeRefreshToken(any()));
+      },
+    );
   });
 
   group('AuthRepository.signUp', () {
     test('registers user and updates token storage', () async {
-      when(() => mockIdentityApi.register(registerRequest: any(named: 'registerRequest')))
-          .thenAnswer((_) async => Response(
-                data: testAuthResponse,
-                statusCode: 201,
-                requestOptions: RequestOptions(path: '/api/v1/auth/register'),
-              ));
+      when(
+        () => mockIdentityApi.register(
+          registerRequest: any(named: 'registerRequest'),
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          data: testAuthResponse,
+          statusCode: 201,
+          requestOptions: RequestOptions(path: '/api/v1/auth/register'),
+        ),
+      );
       when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
-      when(() => mockTokenStorage.writeRefreshToken(any())).thenAnswer((_) async {});
+      when(
+        () => mockTokenStorage.writeRefreshToken(any()),
+      ).thenAnswer((_) async {});
 
       final user = await repositoryMobile.signUp(
         handle: 'oscar',
@@ -114,41 +144,56 @@ void main() {
       );
 
       expect(user.handle, 'oscar');
-      verify(() => mockTokenStorage.setAccessToken('jwt-access-token-123')).called(1);
-      verify(() => mockTokenStorage.writeRefreshToken('raw-refresh-token-456')).called(1);
+      verify(
+        () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
+      ).called(1);
+      verify(
+        () => mockTokenStorage.writeRefreshToken('raw-refresh-token-456'),
+      ).called(1);
     });
   });
 
   group('AuthRepository.signOut', () {
-    test('clears token storage and HTTP cache even if server logout fails', () async {
-      when(() => mockTokenStorage.readRefreshToken()).thenAnswer((_) async => 'stored-token');
-      when(() => mockIdentityApi.logout(refreshRequest: any(named: 'refreshRequest')))
-          .thenThrow(DioException(
+    test(
+      'clears token storage and HTTP cache even if server logout fails',
+      () async {
+        when(
+          () => mockTokenStorage.readRefreshToken(),
+        ).thenAnswer((_) async => 'stored-token');
+        when(
+          () => mockIdentityApi.logout(
+            refreshRequest: any(named: 'refreshRequest'),
+          ),
+        ).thenThrow(
+          DioException(
             requestOptions: RequestOptions(path: '/api/v1/auth/logout'),
             type: DioExceptionType.badResponse,
             response: Response(
               statusCode: 500,
               requestOptions: RequestOptions(path: '/api/v1/auth/logout'),
             ),
-          ));
-      when(() => mockTokenStorage.clear()).thenAnswer((_) async {});
-      when(() => mockHttpCacheStore.clear()).thenAnswer((_) async {});
+          ),
+        );
+        when(() => mockTokenStorage.clear()).thenAnswer((_) async {});
+        when(() => mockHttpCacheStore.clear()).thenAnswer((_) async {});
 
-      await repositoryMobile.signOut();
+        await repositoryMobile.signOut();
 
-      verify(() => mockTokenStorage.clear()).called(1);
-      verify(() => mockHttpCacheStore.clear()).called(1);
-    });
+        verify(() => mockTokenStorage.clear()).called(1);
+        verify(() => mockHttpCacheStore.clear()).called(1);
+      },
+    );
   });
 
   group('AuthRepository.deleteAccount', () {
     test('calls deleteCurrentUser, then clears storage and cache', () async {
-      when(() => mockIdentityApi.deleteCurrentUser())
-          .thenAnswer((_) async => Response(
-                data: null,
-                statusCode: 204,
-                requestOptions: RequestOptions(path: '/api/v1/users/me'),
-              ));
+      when(() => mockIdentityApi.deleteCurrentUser()).thenAnswer(
+        (_) async => Response(
+          data: null,
+          statusCode: 204,
+          requestOptions: RequestOptions(path: '/api/v1/users/me'),
+        ),
+      );
       when(() => mockTokenStorage.clear()).thenAnswer((_) async {});
       when(() => mockHttpCacheStore.clear()).thenAnswer((_) async {});
 
@@ -161,43 +206,71 @@ void main() {
   });
 
   group('AuthRepository.restoreSession', () {
-    test('mobile returns guest immediately when refresh token is null', () async {
-      when(() => mockTokenStorage.readRefreshToken()).thenAnswer((_) async => null);
+    test(
+      'mobile returns guest immediately when refresh token is null',
+      () async {
+        when(
+          () => mockTokenStorage.readRefreshToken(),
+        ).thenAnswer((_) async => null);
 
-      final state = await repositoryMobile.restoreSession();
+        final state = await repositoryMobile.restoreSession();
 
-      expect(state, const AuthState.guest());
-      verifyNever(() => mockIdentityApi.refreshAccessToken(refreshRequest: any(named: 'refreshRequest')));
-    });
+        expect(state, const AuthState.guest());
+        verifyNever(
+          () => mockIdentityApi.refreshAccessToken(
+            refreshRequest: any(named: 'refreshRequest'),
+          ),
+        );
+      },
+    );
 
-    test('mobile refreshes token when refresh token exists and transitions to authenticated', () async {
-      when(() => mockTokenStorage.readRefreshToken()).thenAnswer((_) async => 'valid-refresh-token');
-      when(() => mockIdentityApi.refreshAccessToken(refreshRequest: any(named: 'refreshRequest')))
-          .thenAnswer((_) async => Response(
-                data: testAuthResponse,
-                statusCode: 200,
-                requestOptions: RequestOptions(path: '/api/v1/auth/refresh'),
-              ));
-      when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
-      when(() => mockTokenStorage.writeRefreshToken(any())).thenAnswer((_) async {});
+    test(
+      'mobile refreshes token when refresh token exists and transitions to authenticated',
+      () async {
+        when(
+          () => mockTokenStorage.readRefreshToken(),
+        ).thenAnswer((_) async => 'valid-refresh-token');
+        when(
+          () => mockIdentityApi.refreshAccessToken(
+            refreshRequest: any(named: 'refreshRequest'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            data: testAuthResponse,
+            statusCode: 200,
+            requestOptions: RequestOptions(path: '/api/v1/auth/refresh'),
+          ),
+        );
+        when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
+        when(
+          () => mockTokenStorage.writeRefreshToken(any()),
+        ).thenAnswer((_) async {});
 
-      final state = await repositoryMobile.restoreSession();
+        final state = await repositoryMobile.restoreSession();
 
-      expect(state.isAuthenticated, isTrue);
-      expect(state.currentUserHandle, 'oscar');
-      verify(() => mockTokenStorage.setAccessToken('jwt-access-token-123')).called(1);
-    });
+        expect(state.isAuthenticated, isTrue);
+        expect(state.currentUserHandle, 'oscar');
+        verify(
+          () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
+        ).called(1);
+      },
+    );
 
     test('web always attempts refresh and returns guest on 401', () async {
-      when(() => mockIdentityApi.refreshAccessToken(refreshRequest: any(named: 'refreshRequest')))
-          .thenThrow(DioException(
+      when(
+        () => mockIdentityApi.refreshAccessToken(
+          refreshRequest: any(named: 'refreshRequest'),
+        ),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/api/v1/auth/refresh'),
+          type: DioExceptionType.badResponse,
+          response: Response(
+            statusCode: 401,
             requestOptions: RequestOptions(path: '/api/v1/auth/refresh'),
-            type: DioExceptionType.badResponse,
-            response: Response(
-              statusCode: 401,
-              requestOptions: RequestOptions(path: '/api/v1/auth/refresh'),
-            ),
-          ));
+          ),
+        ),
+      );
       when(() => mockTokenStorage.clear()).thenAnswer((_) async {});
 
       final state = await repositoryWeb.restoreSession();

@@ -20,9 +20,7 @@ class CommitDetailPlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Commit'),
-      ),
+      appBar: AppBar(title: const Text('Commit')),
       body: MaxWidthBox(
         child: Padding(
           padding: const EdgeInsets.all(GastroSpacing.lgValue),

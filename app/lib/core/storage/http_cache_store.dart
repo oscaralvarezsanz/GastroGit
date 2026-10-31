@@ -15,8 +15,7 @@ class HttpCacheStore {
   factory HttpCacheStore.hive(
     String directory, {
     String hiveBoxName = 'dio_cache',
-  }) =>
-      HttpCacheStore._(HiveCacheStore(directory, hiveBoxName: hiveBoxName));
+  }) => HttpCacheStore._(HiveCacheStore(directory, hiveBoxName: hiveBoxName));
 
   /// Initializes the appropriate persistent or in-memory cache store based on platform.
   static Future<HttpCacheStore> initialize({
@@ -28,8 +27,8 @@ class HttpCacheStore {
     }
 
     try {
-      final cacheDir = directory ??
-          (await getApplicationDocumentsDirectory()).path;
+      final cacheDir =
+          directory ?? (await getApplicationDocumentsDirectory()).path;
       return HttpCacheStore.hive(cacheDir);
     } catch (_) {
       // Fallback to in-memory store if directory lookup fails (e.g. headless tests)
@@ -39,10 +38,7 @@ class HttpCacheStore {
 
   /// Wipes all cached responses from storage (on sign-out or account deletion).
   Future<void> clear() async {
-    await store.clean(
-      priorityOrBelow: CachePriority.high,
-      staleOnly: false,
-    );
+    await store.clean(priorityOrBelow: CachePriority.high, staleOnly: false);
   }
 
   /// Closes underlying storage handles.

@@ -8,13 +8,13 @@ class ProblemDetailsInterceptor extends Interceptor {
   final void Function()? onNetworkFailure;
   final void Function()? onNetworkSuccess;
 
-  ProblemDetailsInterceptor({
-    this.onNetworkFailure,
-    this.onNetworkSuccess,
-  });
+  ProblemDetailsInterceptor({this.onNetworkFailure, this.onNetworkSuccess});
 
   @override
-  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
     if (response.statusCode != null &&
         response.statusCode! >= 200 &&
         response.statusCode! < 300) {
@@ -108,9 +108,6 @@ class ProblemDetailsInterceptor extends Interceptor {
       );
     }
 
-    return AppFailure.fromErrorCode(
-      null,
-      detail: err.message,
-    );
+    return AppFailure.fromErrorCode(null, detail: err.message);
   }
 }

@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/theme_context_ext.dart';
 
 /// Icon button visual variant (ADR-017 §7).
-enum GgIconButtonVariant {
-  standard,
-  filled,
-  tonal,
-  outlined,
-}
+enum GgIconButtonVariant { standard, filled, tonal, outlined }
 
 /// Brand icon button component with guaranteed >= 48x48 dp hit target and mandatory semantic label.
 class GgIconButton extends StatelessWidget {

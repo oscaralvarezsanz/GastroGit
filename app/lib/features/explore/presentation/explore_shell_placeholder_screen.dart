@@ -13,27 +13,24 @@ class ExploreShellPlaceholderScreen extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appName),
-      ),
-      body: MaxWidthBox(
-        child: Padding(
-          padding: const EdgeInsets.all(GastroSpacing.lgValue),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.navExplore,
-                style: theme.textTheme.headlineMedium,
-              ),
-              const SizedBox(height: GastroSpacing.smValue),
-              Text(
-                l10n.appTagline,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+      appBar: AppBar(title: Text(l10n.appName)),
+      body: SingleChildScrollView(
+        child: MaxWidthBox(
+          child: Padding(
+            padding: const EdgeInsets.all(GastroSpacing.lgValue),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.navExplore, style: theme.textTheme.headlineMedium),
+                const SizedBox(height: GastroSpacing.smValue),
+                Text(
+                  l10n.appTagline,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

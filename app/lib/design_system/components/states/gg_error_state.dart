@@ -22,9 +22,9 @@ class GgErrorState extends StatelessWidget {
     this.title = 'Error',
     super.key,
     this.onRetry,
-  })  : illustration = GgIllustrationType.error,
-        compact = true,
-        onBack = null;
+  }) : illustration = GgIllustrationType.error,
+       compact = true,
+       onBack = null;
 
   /// Primary error title.
   final String title;
@@ -60,11 +60,7 @@ class GgErrorState extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              color: cs.error,
-              size: 24,
-            ),
+            Icon(Icons.error_outline_rounded, color: cs.error, size: 24),
             SizedBox(width: spacing.md),
             Expanded(
               child: Column(
@@ -112,61 +108,57 @@ class GgErrorState extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                if (showIllustration) ...[
-                  GgIllustration(
-                    type: illustration,
-                    width: 200,
-                    height: 200,
-                  ),
-                  SizedBox(height: spacing.lg),
-                ],
-                Text(
-                  title,
-                  style: context.text.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: cs.error,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: spacing.sm),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Text(
-                    message,
-                    style: context.text.bodyLarge?.copyWith(
-                      color: cs.onSurfaceVariant,
+                  if (showIllustration) ...[
+                    GgIllustration(type: illustration, width: 200, height: 200),
+                    SizedBox(height: spacing.lg),
+                  ],
+                  Text(
+                    title,
+                    style: context.text.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: cs.error,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                ),
-                if (onRetry != null || onBack != null) ...[
-                  SizedBox(height: spacing.xl),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (onBack != null)
-                        GgButton(
-                          label: l10n.actionBack,
-                          variant: GgButtonVariant.ghost,
-                          onPressed: onBack,
-                        ),
-                      if (onBack != null && onRetry != null)
-                        SizedBox(width: spacing.md),
-                      if (onRetry != null)
-                        GgButton(
-                          label: l10n.actionRetry,
-                          onPressed: onRetry,
-                          variant: GgButtonVariant.secondary,
-                        ),
-                    ],
+                  SizedBox(height: spacing.sm),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Text(
+                      message,
+                      style: context.text.bodyLarge?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
+                  if (onRetry != null || onBack != null) ...[
+                    SizedBox(height: spacing.xl),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (onBack != null)
+                          GgButton(
+                            label: l10n.actionBack,
+                            variant: GgButtonVariant.ghost,
+                            onPressed: onBack,
+                          ),
+                        if (onBack != null && onRetry != null)
+                          SizedBox(width: spacing.md),
+                        if (onRetry != null)
+                          GgButton(
+                            label: l10n.actionRetry,
+                            onPressed: onRetry,
+                            variant: GgButtonVariant.secondary,
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
     );
   }
 }

@@ -62,64 +62,69 @@ void main() {
   }
 
   group('AdaptiveScaffold Responsive Breakpoints', () {
-    testWidgets('renders NavigationBar and no NavigationRail on compact (390x844)', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'renders NavigationBar and no NavigationRail on compact (390x844)',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(
-        buildTestScaffold(size: const Size(390, 844)),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildTestScaffold(size: const Size(390, 844)));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
-      expect(find.text('Test Body Content'), findsOneWidget);
-    });
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+        expect(find.text('Test Body Content'), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders collapsed NavigationRail and no NavigationBar on medium (800x1024)', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(800, 1024));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'renders collapsed NavigationRail and no NavigationBar on medium (800x1024)',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1024));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(
-        buildTestScaffold(size: const Size(800, 1024)),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildTestScaffold(size: const Size(800, 1024)));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationBar), findsNothing);
-      expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(NavigationRail), findsOneWidget);
 
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.extended, isFalse);
-    });
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isFalse);
+      },
+    );
 
-    testWidgets('renders extended NavigationRail with wordmark and symbol on expanded (1280x800)', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'renders extended NavigationRail with wordmark and symbol on expanded (1280x800)',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1280, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(
-        buildTestScaffold(size: const Size(1280, 800)),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildTestScaffold(size: const Size(1280, 800)));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationBar), findsNothing);
-      expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(NavigationRail), findsOneWidget);
 
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.extended, isTrue);
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isTrue);
 
-      // Verify wordmark and symbol SVG widgets are present in the extended rail header
-      final svgFinders = find.byType(SvgPicture);
-      expect(svgFinders, findsWidgets);
+        // Verify wordmark and symbol SVG widgets are present in the extended rail header
+        final svgFinders = find.byType(SvgPicture);
+        expect(svgFinders, findsWidgets);
 
-      final wordmarkSvg = svgFinders.evaluate().any((element) {
-        final svg = element.widget as SvgPicture;
-        final bytesLoader = svg.bytesLoader;
-        return bytesLoader.toString().contains(BrandAssets.wordmarkLight);
-      });
-      expect(wordmarkSvg, isTrue);
-    });
+        final wordmarkSvg = svgFinders.evaluate().any((element) {
+          final svg = element.widget as SvgPicture;
+          final bytesLoader = svg.bytesLoader;
+          return bytesLoader.toString().contains(BrandAssets.wordmarkLight);
+        });
+        expect(wordmarkSvg, isTrue);
+      },
+    );
 
-    testWidgets('Alt+1, Alt+2, Alt+3 switch tabs via keyboard shortcuts', (tester) async {
+    testWidgets('Alt+1, Alt+2, Alt+3 switch tabs via keyboard shortcuts', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(1280, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 

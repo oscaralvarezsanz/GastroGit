@@ -11,10 +11,7 @@ import 'package:gastrogit/design_system/tokens/gastro_motion.dart';
 class OfflineBannerHost extends ConsumerWidget {
   final Widget child;
 
-  const OfflineBannerHost({
-    required this.child,
-    super.key,
-  });
+  const OfflineBannerHost({required this.child, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

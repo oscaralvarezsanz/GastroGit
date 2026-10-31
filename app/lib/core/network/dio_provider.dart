@@ -43,7 +43,9 @@ Dio refreshDio(Ref ref) {
       receiveTimeout: const Duration(seconds: 15),
     ),
   );
-  dio.httpClientAdapter = createPlatformHttpClientAdapter(withCredentials: true);
+  dio.httpClientAdapter = createPlatformHttpClientAdapter(
+    withCredentials: true,
+  );
   return dio;
 }
 
@@ -63,7 +65,9 @@ Dio dio(Ref ref) {
     ),
   );
 
-  client.httpClientAdapter = createPlatformHttpClientAdapter(withCredentials: true);
+  client.httpClientAdapter = createPlatformHttpClientAdapter(
+    withCredentials: true,
+  );
 
   final cacheOptions = createHttpCacheOptions(store: cacheStore.store);
 
@@ -86,10 +90,14 @@ Dio dio(Ref ref) {
     DioCacheInterceptor(options: cacheOptions),
     ProblemDetailsInterceptor(
       onNetworkFailure: () {
-        ref.read(connectivityControllerProvider.notifier).reportNetworkFailure();
+        ref
+            .read(connectivityControllerProvider.notifier)
+            .reportNetworkFailure();
       },
       onNetworkSuccess: () {
-        ref.read(connectivityControllerProvider.notifier).reportNetworkSuccess();
+        ref
+            .read(connectivityControllerProvider.notifier)
+            .reportNetworkSuccess();
       },
     ),
     RetryInterceptor(dio: client),

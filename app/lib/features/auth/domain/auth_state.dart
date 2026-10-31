@@ -10,9 +10,8 @@ sealed class AuthState with _$AuthState {
 
   const factory AuthState.initializing() = AuthInitializing;
   const factory AuthState.guest() = AuthGuest;
-  const factory AuthState.authenticated({
-    required AuthenticatedUser user,
-  }) = AuthAuthenticated;
+  const factory AuthState.authenticated({required AuthenticatedUser user}) =
+      AuthAuthenticated;
 
   bool get isAuthenticated => this is AuthAuthenticated;
   bool get isGuest => this is AuthGuest;
@@ -20,22 +19,22 @@ sealed class AuthState with _$AuthState {
 
   /// Returns the current authenticated chef handle, or null for guests / initializing.
   String? get currentUserHandle => switch (this) {
-        AuthAuthenticated(:final user) => user.handle,
-        _ => null,
-      };
+    AuthAuthenticated(:final user) => user.handle,
+    _ => null,
+  };
 
   /// Backwards-compatible accessor for handle.
   String? get handle => currentUserHandle;
 
   /// Backwards-compatible accessor for displayName.
   String? get displayName => switch (this) {
-        AuthAuthenticated(:final user) => user.displayName,
-        _ => null,
-      };
+    AuthAuthenticated(:final user) => user.displayName,
+    _ => null,
+  };
 
   /// Backwards-compatible accessor for email.
   String? get email => switch (this) {
-        AuthAuthenticated(:final user) => user.email,
-        _ => null,
-      };
+    AuthAuthenticated(:final user) => user.email,
+    _ => null,
+  };
 }

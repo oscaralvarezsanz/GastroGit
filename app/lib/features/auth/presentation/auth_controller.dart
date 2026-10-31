@@ -38,10 +38,9 @@ class AuthController extends Notifier<AuthState> {
     required String handle,
     required String password,
   }) async {
-    final user = await ref.read(authRepositoryProvider).signIn(
-          handle: handle,
-          password: password,
-        );
+    final user = await ref
+        .read(authRepositoryProvider)
+        .signIn(handle: handle, password: password);
     state = AuthState.authenticated(user: user);
   }
 
@@ -51,11 +50,9 @@ class AuthController extends Notifier<AuthState> {
     String? displayName,
     required String password,
   }) async {
-    final user = await ref.read(authRepositoryProvider).signUp(
-          handle: handle,
-          displayName: displayName,
-          password: password,
-        );
+    final user = await ref
+        .read(authRepositoryProvider)
+        .signUp(handle: handle, displayName: displayName, password: password);
     state = AuthState.authenticated(user: user);
   }
 
@@ -90,7 +87,8 @@ class AuthController extends Notifier<AuthState> {
     AuthenticatedUser? user,
   }) {
     state = AuthState.authenticated(
-      user: user ??
+      user:
+          user ??
           AuthenticatedUser(
             id: 'user-$handle',
             handle: handle,
@@ -108,5 +106,6 @@ class AuthController extends Notifier<AuthState> {
 }
 
 /// Provides the current [AuthState] and [AuthController].
-final authControllerProvider =
-    NotifierProvider<AuthController, AuthState>(AuthController.new);
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);
