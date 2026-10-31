@@ -244,5 +244,80 @@
   "actionBack": "Volver",
   "@actionBack": {
     "description": "Back button action label"
+  },
+  "labelAnchorIngredient": "Ingrediente ancla",
+  "@labelAnchorIngredient": {
+    "description": "Label for anchor ingredient"
+  },
+  "labelOptional": "opcional",
+  "@labelOptional": {
+    "description": "Label indicating an optional ingredient or field"
+  },
+  "labelDefault": "por defecto",
+  "@labelDefault": {
+    "description": "Label indicating a default branch"
+  },
+  "deletedChef": "Chef eliminado",
+  "@deletedChef": {
+    "description": "Fallback label when a recipe author is deleted"
+  },
+  "visibilityPublic": "Público",
+  "@visibilityPublic": {
+    "description": "Badge label for public recipes"
+  },
+  "visibilityPrivate": "Privado",
+  "@visibilityPrivate": {
+    "description": "Badge label for private recipes"
+  },
+  "relativeTimeJustNow": "ahora mismo",
+  "@relativeTimeJustNow": {
+    "description": "Relative time indicator for less than one minute ago"
+  },
+  "relativeTimeMinutesAgo": "hace {minutes} min",
+  "@relativeTimeMinutesAgo": {
+    "description": "Relative time indicator in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeHoursAgo": "{hours, plural, one{hace 1 h} other{hace {hours} h}}",
+  "@relativeTimeHoursAgo": {
+    "description": "Relative time indicator in hours",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeYesterday": "ayer",
+  "@relativeTimeYesterday": {
+    "description": "Relative time indicator for yesterday"
+  },
+  "unitSeconds": "s",
+  "@unitSeconds": {
+    "description": "Seconds unit symbol"
+  },
+  "unitMinutes": "min",
+  "@unitMinutes": {
+    "description": "Minutes unit symbol"
+  },
+  "unitHours": "h",
+  "@unitHours": {
+    "description": "Hours unit symbol"
+  },
+  "semanticsDoubleTapToCopy": "toca dos veces para copiar",
+  "@semanticsDoubleTapToCopy": {
+    "description": "Accessibility hint for copyable text"
+  },
+  "semanticsCommitHash": "commit {spacedHash}",
+  "@semanticsCommitHash": {
+    "description": "Accessibility announcement for commit hash characters",
+    "placeholders": {
+      "spacedHash": {
+        "type": "String"
+      }
+    }
   }
 }

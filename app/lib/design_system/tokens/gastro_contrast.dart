@@ -24,3 +24,14 @@ double contrastRatio(Color foreground, Color background) {
   final darker = math.min(l1, l2);
   return (lighter + 0.05) / (darker + 0.05);
 }
+
+/// Returns an accessible foreground color (defaulting to white or black) that
+/// satisfies WCAG AA contrast (>= 4.5:1) against [background].
+Color accessibleForegroundFor(
+  Color background, {
+  Color lightColor = const Color(0xFFFFFFFF),
+  Color darkColor = const Color(0xFF000000),
+}) {
+  final lightRatio = contrastRatio(lightColor, background);
+  return lightRatio >= 4.5 ? lightColor : darkColor;
+}

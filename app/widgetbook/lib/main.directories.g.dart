@@ -10,6 +10,8 @@
 // **************************************************************************
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:gastrogit_widgetbook/domain/domain_use_cases.dart'
+    as _gastrogit_widgetbook_domain_domain_use_cases;
 import 'package:gastrogit_widgetbook/foundations/avatar_use_case.dart'
     as _gastrogit_widgetbook_foundations_avatar_use_case;
 import 'package:gastrogit_widgetbook/foundations/button_use_case.dart'
@@ -47,6 +49,101 @@ import 'package:gastrogit_widgetbook/tokens/typography_use_case.dart'
 import 'package:widgetbook/widgetbook.dart' as _widgetbook;
 
 final directories = <_widgetbook.WidgetbookNode>[
+  _widgetbook.WidgetbookCategory(
+    name: 'Domain',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'BranchPill',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'BranchPill',
+            builder:
+                _gastrogit_widgetbook_domain_domain_use_cases.branchPillUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'CarbonaraCompositeView',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Carbonara',
+            builder: _gastrogit_widgetbook_domain_domain_use_cases
+                .carbonaraShowcaseUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'ChefChip',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'ChefChip',
+            builder:
+                _gastrogit_widgetbook_domain_domain_use_cases.chefChipUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'CommitHash',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'CommitHash',
+            builder:
+                _gastrogit_widgetbook_domain_domain_use_cases.commitHashUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'IngredientRow',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'IngredientRow',
+            builder: _gastrogit_widgetbook_domain_domain_use_cases
+                .ingredientRowUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'QuantityChip',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'QuantityChip',
+            builder: _gastrogit_widgetbook_domain_domain_use_cases
+                .quantityChipUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'RecipeAddress',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'RecipeAddress',
+            builder: _gastrogit_widgetbook_domain_domain_use_cases
+                .recipeAddressUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'StepCard',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'StepCard',
+            builder:
+                _gastrogit_widgetbook_domain_domain_use_cases.stepCardUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'VisibilityBadge',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'VisibilityBadge',
+            builder: _gastrogit_widgetbook_domain_domain_use_cases
+                .visibilityBadgeUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
   _widgetbook.WidgetbookCategory(
     name: 'Foundations',
     children: [
