@@ -19,7 +19,7 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   void _showPolicyDialog(BuildContext context, String title, String body) {
-    showGgDialog(
+    showGgDialog<void>(
       context: context,
       title: title,
       content: Text(
@@ -36,7 +36,7 @@ class SettingsScreen extends ConsumerWidget {
 
   void _confirmSignOut(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    showGgDialog(
+    showGgDialog<void>(
       context: context,
       title: l10n.settingsSignOutConfirmTitle,
       content: Text(

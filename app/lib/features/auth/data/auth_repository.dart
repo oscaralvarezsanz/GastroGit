@@ -53,7 +53,7 @@ class AuthRepository {
         }
 
         return AuthState.authenticated(
-          user: AuthenticatedUser.fromProfile(data.user),
+          user: data.user.toDomain(),
         );
       } catch (_) {
         await _tokenStorage.clear();
@@ -71,7 +71,7 @@ class AuthRepository {
 
         _tokenStorage.setAccessToken(data.accessToken);
         return AuthState.authenticated(
-          user: AuthenticatedUser.fromProfile(data.user),
+          user: data.user.toDomain(),
         );
       } catch (_) {
         await _tokenStorage.clear();
@@ -99,7 +99,7 @@ class AuthRepository {
       await _tokenStorage.writeRefreshToken(data.refreshToken);
     }
 
-    return AuthenticatedUser.fromProfile(data.user);
+    return data.user.toDomain();
   }
 
   /// Registers a new chef account.
@@ -125,7 +125,7 @@ class AuthRepository {
       await _tokenStorage.writeRefreshToken(data.refreshToken);
     }
 
-    return AuthenticatedUser.fromProfile(data.user);
+    return data.user.toDomain();
   }
 
   /// Revokes refresh token (best-effort) and clears local credentials and HTTP cache.
@@ -170,4 +170,16 @@ AuthRepository authRepository(Ref ref) {
     cacheStore: cacheStore,
     isWeb: kIsWeb,
   );
+}
+
+extension on UserProfileResponse {
+  AuthenticatedUser toDomain() {
+    return AuthenticatedUser(
+      id: id,
+      handle: handle,
+      displayName: displayName.isNotEmpty ? displayName : null,
+      email: email,
+      createdAt: createdAt,
+    );
+  }
 }

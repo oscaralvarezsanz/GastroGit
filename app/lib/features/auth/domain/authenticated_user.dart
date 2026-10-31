@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:gastrogit_api/gastrogit_api.dart';
 
 part 'authenticated_user.freezed.dart';
 part 'authenticated_user.g.dart';
@@ -14,16 +13,6 @@ class AuthenticatedUser with _$AuthenticatedUser {
     String? email,
     required DateTime createdAt,
   }) = _AuthenticatedUser;
-
-  factory AuthenticatedUser.fromProfile(UserProfileResponse profile) {
-    return AuthenticatedUser(
-      id: profile.id,
-      handle: profile.handle,
-      displayName: profile.displayName.isNotEmpty ? profile.displayName : null,
-      email: profile.email,
-      createdAt: profile.createdAt,
-    );
-  }
 
   factory AuthenticatedUser.fromJson(Map<String, dynamic> json) =>
       _$AuthenticatedUserFromJson(json);

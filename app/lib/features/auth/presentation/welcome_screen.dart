@@ -17,7 +17,7 @@ class WelcomeScreen extends StatelessWidget {
   final String? from;
 
   void _showPolicyDialog(BuildContext context, String title, String body) {
-    showGgDialog(
+    showGgDialog<void>(
       context: context,
       title: title,
       content: Text(

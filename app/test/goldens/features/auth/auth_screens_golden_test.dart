@@ -60,33 +60,33 @@ void main() {
         authControllerProvider.overrideWith(() => _GoldenAuthController(const AuthState.guest())),
       ],
       [
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Welcome Screen',
-          child: const SizedBox(
+          child: SizedBox(
             width: 400,
             height: 700,
             child: WelcomeScreen(),
           ),
         ),
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Sign In Screen',
-          child: const SizedBox(
+          child: SizedBox(
             width: 400,
             height: 700,
             child: SignInScreen(),
           ),
         ),
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Sign Up Screen',
-          child: const SizedBox(
+          child: SizedBox(
             width: 400,
             height: 750,
             child: SignUpScreen(),
           ),
         ),
-        GoldenScenario(
+        const GoldenScenario(
           name: 'Settings Screen (Guest)',
-          child: const SizedBox(
+          child: SizedBox(
             width: 400,
             height: 800,
             child: SettingsScreen(),
