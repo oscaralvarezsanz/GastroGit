@@ -29,19 +29,27 @@ void main() {
   );
 
   group('RecipeCard', () {
-    testWidgets('renders dish title, address, description, chef chip and relative time', (tester) async {
-      await tester.pumpGastro(
-        RecipeCard(recipe: testRecipe),
-      );
+    testWidgets(
+      'renders dish title, address, description, chef chip and relative time',
+      (tester) async {
+        await tester.pumpGastro(RecipeCard(recipe: testRecipe));
 
-      expect(find.text('Carbonara Clásica'), findsOneWidget);
-      expect(find.byType(RecipeAddress), findsOneWidget);
-      expect(find.text('Auténtica carbonara romana con guanciale y pecorino romano.'), findsOneWidget);
-      expect(find.byType(ChefChip), findsOneWidget);
-      expect(find.byType(VisibilityBadge), findsNothing);
-    });
+        expect(find.text('Carbonara Clásica'), findsOneWidget);
+        expect(find.byType(RecipeAddress), findsOneWidget);
+        expect(
+          find.text(
+            'Auténtica carbonara romana con guanciale y pecorino romano.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(ChefChip), findsOneWidget);
+        expect(find.byType(VisibilityBadge), findsNothing);
+      },
+    );
 
-    testWidgets('shows VisibilityBadge when showVisibility is true', (tester) async {
+    testWidgets('shows VisibilityBadge when showVisibility is true', (
+      tester,
+    ) async {
       await tester.pumpGastro(
         RecipeCard(recipe: testRecipe, showVisibility: true),
       );
@@ -50,54 +58,54 @@ void main() {
       expect(find.text('Public'), findsOneWidget);
     });
 
-    testWidgets('shows private VisibilityBadge for private recipe when showVisibility is true', (tester) async {
-      await tester.pumpGastro(
-        RecipeCard(recipe: privateRecipe, showVisibility: true),
-      );
+    testWidgets(
+      'shows private VisibilityBadge for private recipe when showVisibility is true',
+      (tester) async {
+        await tester.pumpGastro(
+          RecipeCard(recipe: privateRecipe, showVisibility: true),
+        );
 
-      expect(find.byType(VisibilityBadge), findsOneWidget);
-      expect(find.text('Private'), findsOneWidget);
-      expect(find.text('Secreto Familiar'), findsOneWidget);
-    });
+        expect(find.byType(VisibilityBadge), findsOneWidget);
+        expect(find.text('Private'), findsOneWidget);
+        expect(find.text('Secreto Familiar'), findsOneWidget);
+      },
+    );
 
     testWidgets('fires onTap when card body is tapped', (tester) async {
       var cardTapped = false;
       await tester.pumpGastro(
-        RecipeCard(
-          recipe: testRecipe,
-          onTap: () => cardTapped = true,
-        ),
+        RecipeCard(recipe: testRecipe, onTap: () => cardTapped = true),
       );
 
       await tester.tap(find.text('Carbonara Clásica'));
       expect(cardTapped, isTrue);
     });
 
-    testWidgets('fires onOwnerTap when owner handle in RecipeAddress is tapped', (tester) async {
-      var ownerTapped = false;
-      await tester.pumpGastro(
-        RecipeCard(
-          recipe: testRecipe,
-          onOwnerTap: () => ownerTapped = true,
-        ),
-      );
+    testWidgets(
+      'fires onOwnerTap when owner handle in RecipeAddress is tapped',
+      (tester) async {
+        var ownerTapped = false;
+        await tester.pumpGastro(
+          RecipeCard(recipe: testRecipe, onOwnerTap: () => ownerTapped = true),
+        );
 
-      await tester.tap(find.text('oscar').first);
-      expect(ownerTapped, isTrue);
-    });
+        await tester.tap(find.text('oscar').first);
+        expect(ownerTapped, isTrue);
+      },
+    );
 
-    testWidgets('survives TextScaler.linear(2.0) on 375x667 viewport without overflow', (tester) async {
-      await tester.pumpGastro(
-        RecipeCard(
-          recipe: testRecipe,
-          showVisibility: true,
-        ),
-        size: const Size(375, 667),
-        textScale: 2.0,
-      );
+    testWidgets(
+      'survives TextScaler.linear(2.0) on 375x667 viewport without overflow',
+      (tester) async {
+        await tester.pumpGastro(
+          RecipeCard(recipe: testRecipe, showVisibility: true),
+          size: const Size(375, 667),
+          textScale: 2.0,
+        );
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Carbonara Clásica'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Carbonara Clásica'), findsOneWidget);
+      },
+    );
   });
 }

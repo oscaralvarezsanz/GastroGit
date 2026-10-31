@@ -50,9 +50,7 @@ void main() {
   setUp(() {
     mockRepo = MockExploreRepository();
     container = ProviderContainer(
-      overrides: [
-        exploreRepositoryProvider.overrideWithValue(mockRepo),
-      ],
+      overrides: [exploreRepositoryProvider.overrideWithValue(mockRepo)],
     );
   });
 
@@ -62,12 +60,20 @@ void main() {
 
   group('ExploreController', () {
     test('initial build loads first page with empty query', () async {
-      when(() => mockRepo.exploreRecipes(query: any(named: 'query'), cursor: any(named: 'cursor')))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1, recipe2],
-                nextCursor: 'cursor_p2',
-                hasMore: true,
-              )));
+      when(
+        () => mockRepo.exploreRecipes(
+          query: any(named: 'query'),
+          cursor: any(named: 'cursor'),
+        ),
+      ).thenAnswer(
+        (_) async => Ok(
+          CursorPage(
+            items: [recipe1, recipe2],
+            nextCursor: 'cursor_p2',
+            hasMore: true,
+          ),
+        ),
+      );
 
       final state = await container.read(exploreControllerProvider.future);
 
@@ -80,115 +86,152 @@ void main() {
       verify(() => mockRepo.exploreRecipes(query: null)).called(1);
     });
 
-    test('setQuery resets pagination and loads dishes matching query', () async {
-      when(() => mockRepo.exploreRecipes(query: any(named: 'query'), cursor: any(named: 'cursor')))
-          .thenAnswer((_) async => Ok(const CursorPage(items: [], nextCursor: null, hasMore: false)));
+    test(
+      'setQuery resets pagination and loads dishes matching query',
+      () async {
+        when(
+          () => mockRepo.exploreRecipes(
+            query: any(named: 'query'),
+            cursor: any(named: 'cursor'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const Ok(CursorPage(items: [], nextCursor: null, hasMore: false)),
+        );
 
-      await container.read(exploreControllerProvider.future);
+        await container.read(exploreControllerProvider.future);
 
-      when(() => mockRepo.exploreRecipes(query: 'carbonara', cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1],
-                nextCursor: null,
-                hasMore: false,
-              )));
+        when(
+          () => mockRepo.exploreRecipes(query: 'carbonara', cursor: null),
+        ).thenAnswer(
+          (_) async => Ok(
+            CursorPage(items: [recipe1], nextCursor: null, hasMore: false),
+          ),
+        );
 
-      await container.read(exploreControllerProvider.notifier).setQuery('carbonara');
-      final state = container.read(exploreControllerProvider).value!;
+        await container
+            .read(exploreControllerProvider.notifier)
+            .setQuery('carbonara');
+        final state = container.read(exploreControllerProvider).value!;
 
-      expect(state.query, 'carbonara');
-      expect(state.items, [recipe1]);
-      expect(state.hasMore, isFalse);
-      verify(() => mockRepo.exploreRecipes(query: 'carbonara', cursor: null)).called(1);
-    });
+        expect(state.query, 'carbonara');
+        expect(state.items, [recipe1]);
+        expect(state.hasMore, isFalse);
+        verify(
+          () => mockRepo.exploreRecipes(query: 'carbonara', cursor: null),
+        ).called(1);
+      },
+    );
 
     test('refresh reloads current query from page 1', () async {
-      when(() => mockRepo.exploreRecipes(query: any(named: 'query'), cursor: any(named: 'cursor')))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1],
-                nextCursor: null,
-                hasMore: false,
-              )));
+      when(
+        () => mockRepo.exploreRecipes(
+          query: any(named: 'query'),
+          cursor: any(named: 'cursor'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            Ok(CursorPage(items: [recipe1], nextCursor: null, hasMore: false)),
+      );
 
       await container.read(exploreControllerProvider.future);
 
-      when(() => mockRepo.exploreRecipes(query: null, cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1, recipe2],
-                nextCursor: null,
-                hasMore: false,
-              )));
+      when(() => mockRepo.exploreRecipes(query: null, cursor: null)).thenAnswer(
+        (_) async => Ok(
+          CursorPage(
+            items: [recipe1, recipe2],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
 
       await container.read(exploreControllerProvider.notifier).refresh();
       final state = container.read(exploreControllerProvider).value!;
 
       expect(state.items, [recipe1, recipe2]);
-      verify(() => mockRepo.exploreRecipes(query: null, cursor: null)).called(2);
+      verify(
+        () => mockRepo.exploreRecipes(query: null, cursor: null),
+      ).called(2);
     });
 
-    test('loadNextPage appends items and updates nextCursor when hasMore is true', () async {
-      when(() => mockRepo.exploreRecipes(query: null, cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1],
-                nextCursor: 'cursor_2',
-                hasMore: true,
-              )));
+    test(
+      'loadNextPage appends items and updates nextCursor when hasMore is true',
+      () async {
+        when(
+          () => mockRepo.exploreRecipes(query: null, cursor: null),
+        ).thenAnswer(
+          (_) async => Ok(
+            CursorPage(items: [recipe1], nextCursor: 'cursor_2', hasMore: true),
+          ),
+        );
 
-      await container.read(exploreControllerProvider.future);
+        await container.read(exploreControllerProvider.future);
 
-      when(() => mockRepo.exploreRecipes(query: null, cursor: 'cursor_2'))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe2, recipe3],
-                nextCursor: null,
-                hasMore: false,
-              )));
+        when(
+          () => mockRepo.exploreRecipes(query: null, cursor: 'cursor_2'),
+        ).thenAnswer(
+          (_) async => Ok(
+            CursorPage(
+              items: [recipe2, recipe3],
+              nextCursor: null,
+              hasMore: false,
+            ),
+          ),
+        );
 
-      await container.read(exploreControllerProvider.notifier).loadNextPage();
-      final state = container.read(exploreControllerProvider).value!;
+        await container.read(exploreControllerProvider.notifier).loadNextPage();
+        final state = container.read(exploreControllerProvider).value!;
 
-      expect(state.items, [recipe1, recipe2, recipe3]);
-      expect(state.nextCursor, isNull);
-      expect(state.hasMore, isFalse);
-      expect(state.isLoadingMore, isFalse);
-    });
+        expect(state.items, [recipe1, recipe2, recipe3]);
+        expect(state.nextCursor, isNull);
+        expect(state.hasMore, isFalse);
+        expect(state.isLoadingMore, isFalse);
+      },
+    );
 
     test('loadNextPage is no-op if hasMore is false', () async {
-      when(() => mockRepo.exploreRecipes(query: null, cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1],
-                nextCursor: null,
-                hasMore: false,
-              )));
+      when(() => mockRepo.exploreRecipes(query: null, cursor: null)).thenAnswer(
+        (_) async =>
+            Ok(CursorPage(items: [recipe1], nextCursor: null, hasMore: false)),
+      );
 
       await container.read(exploreControllerProvider.future);
-      verify(() => mockRepo.exploreRecipes(query: null, cursor: null)).called(1);
+      verify(
+        () => mockRepo.exploreRecipes(query: null, cursor: null),
+      ).called(1);
 
       await container.read(exploreControllerProvider.notifier).loadNextPage();
 
       verifyNoMoreInteractions(mockRepo);
     });
 
-    test('loadNextPage handles failure by preserving existing items and setting loadMoreFailure', () async {
-      when(() => mockRepo.exploreRecipes(query: null, cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipe1],
-                nextCursor: 'cursor_2',
-                hasMore: true,
-              )));
+    test(
+      'loadNextPage handles failure by preserving existing items and setting loadMoreFailure',
+      () async {
+        when(
+          () => mockRepo.exploreRecipes(query: null, cursor: null),
+        ).thenAnswer(
+          (_) async => Ok(
+            CursorPage(items: [recipe1], nextCursor: 'cursor_2', hasMore: true),
+          ),
+        );
 
-      await container.read(exploreControllerProvider.future);
+        await container.read(exploreControllerProvider.future);
 
-      when(() => mockRepo.exploreRecipes(query: null, cursor: 'cursor_2'))
-          .thenAnswer((_) async => const Err(NetworkFailure('Connection lost')));
+        when(
+          () => mockRepo.exploreRecipes(query: null, cursor: 'cursor_2'),
+        ).thenAnswer((_) async => const Err(NetworkFailure('Connection lost')));
 
-      await container.read(exploreControllerProvider.notifier).loadNextPage();
-      final state = container.read(exploreControllerProvider).value!;
+        await container.read(exploreControllerProvider.notifier).loadNextPage();
+        final state = container.read(exploreControllerProvider).value!;
 
-      expect(state.items, [recipe1]);
-      expect(state.nextCursor, 'cursor_2');
-      expect(state.hasMore, isTrue);
-      expect(state.isLoadingMore, isFalse);
-      expect(state.loadMoreFailure, isA<NetworkFailure>());
-    });
+        expect(state.items, [recipe1]);
+        expect(state.nextCursor, 'cursor_2');
+        expect(state.hasMore, isTrue);
+        expect(state.isLoadingMore, isFalse);
+        expect(state.loadMoreFailure, isA<NetworkFailure>());
+      },
+    );
   });
 }

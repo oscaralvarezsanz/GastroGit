@@ -97,10 +97,7 @@ class ExploreController extends _$ExploreController {
       },
       err: (failure) {
         state = AsyncValue.data(
-          current.copyWith(
-            isLoadingMore: false,
-            loadMoreFailure: failure,
-          ),
+          current.copyWith(isLoadingMore: false, loadMoreFailure: failure),
         );
       },
     );

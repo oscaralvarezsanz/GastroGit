@@ -57,9 +57,7 @@ class MyRecipesController extends _$MyRecipesController {
         nextCursor: page.nextCursor,
         hasMore: page.hasMore,
         filter:
-            filter ??
-            state.asData?.value.filter ??
-            RecipeVisibilityFilter.all,
+            filter ?? state.asData?.value.filter ?? RecipeVisibilityFilter.all,
       ),
       err: (failure) => throw failure,
     );
@@ -107,10 +105,7 @@ class MyRecipesController extends _$MyRecipesController {
       },
       err: (failure) {
         state = AsyncValue.data(
-          current.copyWith(
-            isLoadingMore: false,
-            loadMoreFailure: failure,
-          ),
+          current.copyWith(isLoadingMore: false, loadMoreFailure: failure),
         );
       },
     );

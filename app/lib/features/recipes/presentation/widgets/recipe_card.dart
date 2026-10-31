@@ -106,10 +106,7 @@ class RecipeCard extends StatelessWidget {
               runSpacing: GastroSpacing.xsValue,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ChefChip(
-                  handle: recipe.ownerHandle,
-                  onTap: onOwnerTap,
-                ),
+                ChefChip(handle: recipe.ownerHandle, onTap: onOwnerTap),
                 Text(
                   RelativeTimeFormatter.format(
                     recipe.createdAt,

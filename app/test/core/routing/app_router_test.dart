@@ -19,9 +19,15 @@ import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/guest_prompt_view.dart';
-import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
+import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/features/explore/data/explore_repository.dart';
+import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
+import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
@@ -34,6 +40,35 @@ class _TestAuthController extends AuthController {
 
   @override
   AuthState build() => _initialState;
+}
+
+class _FakeExploreRepository implements ExploreRepository {
+  @override
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> exploreRecipes({
+    String? query,
+    String? cursor,
+    int? limit,
+  }) async {
+    return const Ok(CursorPage(items: [], nextCursor: null, hasMore: false));
+  }
+}
+
+class _FakeRecipesRepository implements RecipesRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #listMyRecipes) {
+      return Future.value(
+        const Ok<CursorPage<RecipeSummary>, AppFailure>(
+          CursorPage<RecipeSummary>(
+            items: [],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
+    }
+    return super.noSuchMethod(invocation);
+  }
 }
 
 late SharedPreferences _prefs;
@@ -54,6 +89,8 @@ Widget createRouterTestApp({
       isOfflineProvider.overrideWith((ref) => false),
       sharedPreferencesProvider.overrideWithValue(_prefs),
       authControllerProvider.overrideWith(() => _TestAuthController(authState)),
+      exploreRepositoryProvider.overrideWithValue(_FakeExploreRepository()),
+      recipesRepositoryProvider.overrideWithValue(_FakeRecipesRepository()),
     ],
     child: Consumer(
       builder: (context, ref, _) {
@@ -86,7 +123,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AdaptiveScaffold), findsOneWidget);
-      expect(find.byType(ExploreShellPlaceholderScreen), findsOneWidget);
+      expect(find.byType(ExploreScreen), findsOneWidget);
     });
 
     testWidgets(
@@ -180,7 +217,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(ExploreShellPlaceholderScreen), findsOneWidget);
+      expect(find.byType(ExploreScreen), findsOneWidget);
     });
 
     testWidgets(
@@ -272,7 +309,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(MyRecipesPlaceholderScreen), findsOneWidget);
+        expect(find.byType(MyRecipesScreen), findsOneWidget);
         expect(find.byType(GuestPromptView), findsOneWidget);
 
         final signInButton = find.text('Sign in');
@@ -300,7 +337,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(MyRecipesPlaceholderScreen), findsOneWidget);
+        expect(find.byType(MyRecipesScreen), findsOneWidget);
         expect(find.byType(GuestPromptView), findsNothing);
       },
     );

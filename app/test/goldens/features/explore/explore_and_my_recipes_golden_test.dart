@@ -20,7 +20,6 @@ import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
-import 'package:gastrogit/features/recipes/presentation/controllers/my_recipes_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:logging/logging.dart';
 import '../../../helpers/golden_scenarios.dart';
@@ -67,11 +66,13 @@ class _PopulatedExploreRepository implements ExploreRepository {
     String? cursor,
     int? limit,
   }) async {
-    return Ok(CursorPage(
-      items: [_goldenRecipe1, _goldenRecipe2],
-      nextCursor: null,
-      hasMore: false,
-    ));
+    return Ok(
+      CursorPage(
+        items: [_goldenRecipe1, _goldenRecipe2],
+        nextCursor: null,
+        hasMore: false,
+      ),
+    );
   }
 }
 
@@ -91,11 +92,15 @@ class _PopulatedRecipesRepository implements RecipesRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #listMyRecipes) {
-      return Future.value(Ok(CursorPage(
-        items: [_goldenRecipe1, _goldenRecipe2],
-        nextCursor: null,
-        hasMore: false,
-      )));
+      return Future.value(
+        Ok<CursorPage<RecipeSummary>, AppFailure>(
+          CursorPage(
+            items: [_goldenRecipe1, _goldenRecipe2],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
     }
     return super.noSuchMethod(invocation);
   }
@@ -105,11 +110,15 @@ class _EmptyRecipesRepository implements RecipesRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #listMyRecipes) {
-      return Future.value(const Ok(CursorPage<RecipeSummary>(
-        items: [],
-        nextCursor: null,
-        hasMore: false,
-      )));
+      return Future.value(
+        const Ok<CursorPage<RecipeSummary>, AppFailure>(
+          CursorPage<RecipeSummary>(
+            items: [],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
     }
     return super.noSuchMethod(invocation);
   }

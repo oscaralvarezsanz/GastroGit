@@ -40,11 +40,13 @@ class _FakeExploreRepository implements ExploreRepository {
     String? cursor,
     int? limit,
   }) async {
-    return Ok(CursorPage(
-      items: [_sampleRecipe, _samplePrivateRecipe],
-      nextCursor: null,
-      hasMore: false,
-    ));
+    return Ok(
+      CursorPage(
+        items: [_sampleRecipe, _samplePrivateRecipe],
+        nextCursor: null,
+        hasMore: false,
+      ),
+    );
   }
 }
 
@@ -52,11 +54,15 @@ class _FakeRecipesRepository implements RecipesRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #listMyRecipes) {
-      return Future.value(Ok(CursorPage(
-        items: [_sampleRecipe, _samplePrivateRecipe],
-        nextCursor: null,
-        hasMore: false,
-      )));
+      return Future.value(
+        Ok(
+          CursorPage(
+            items: [_sampleRecipe, _samplePrivateRecipe],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
     }
     return super.noSuchMethod(invocation);
   }

@@ -158,19 +158,19 @@ class MyRecipesScreen extends ConsumerWidget {
                             GgChip(
                               label:
                                   '${l10n.filterPublic} (${state.publicCount})',
-                              selected: state.filter ==
+                              selected:
+                                  state.filter ==
                                   RecipeVisibilityFilter.publicOnly,
                               onSelected: (_) => ref
                                   .read(myRecipesControllerProvider.notifier)
-                                  .setFilter(
-                                    RecipeVisibilityFilter.publicOnly,
-                                  ),
+                                  .setFilter(RecipeVisibilityFilter.publicOnly),
                             ),
                             const SizedBox(width: GastroSpacing.smValue),
                             GgChip(
                               label:
                                   '${l10n.filterPrivate} (${state.privateCount})',
-                              selected: state.filter ==
+                              selected:
+                                  state.filter ==
                                   RecipeVisibilityFilter.privateOnly,
                               onSelected: (_) => ref
                                   .read(myRecipesControllerProvider.notifier)

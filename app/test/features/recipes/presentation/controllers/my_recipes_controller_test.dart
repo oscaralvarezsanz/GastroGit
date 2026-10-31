@@ -50,9 +50,7 @@ void main() {
   setUp(() {
     mockRepo = MockRecipesRepository();
     container = ProviderContainer(
-      overrides: [
-        recipesRepositoryProvider.overrideWithValue(mockRepo),
-      ],
+      overrides: [recipesRepositoryProvider.overrideWithValue(mockRepo)],
     );
   });
 
@@ -62,12 +60,17 @@ void main() {
 
   group('MyRecipesController', () {
     test('initial build loads first page of user recipes', () async {
-      when(() => mockRepo.listMyRecipes(cursor: any(named: 'cursor')))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipePublic1, recipePrivate1],
-                nextCursor: 'cursor_2',
-                hasMore: true,
-              )));
+      when(
+        () => mockRepo.listMyRecipes(cursor: any(named: 'cursor')),
+      ).thenAnswer(
+        (_) async => Ok(
+          CursorPage(
+            items: [recipePublic1, recipePrivate1],
+            nextCursor: 'cursor_2',
+            hasMore: true,
+          ),
+        ),
+      );
 
       final state = await container.read(myRecipesControllerProvider.future);
 
@@ -82,52 +85,68 @@ void main() {
       verify(() => mockRepo.listMyRecipes(cursor: null)).called(1);
     });
 
-    test('setFilter updates visibility filter and partitions filteredItems', () async {
-      when(() => mockRepo.listMyRecipes(cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipePublic1, recipePrivate1],
-                nextCursor: null,
-                hasMore: false,
-              )));
+    test(
+      'setFilter updates visibility filter and partitions filteredItems',
+      () async {
+        when(() => mockRepo.listMyRecipes(cursor: null)).thenAnswer(
+          (_) async => Ok(
+            CursorPage(
+              items: [recipePublic1, recipePrivate1],
+              nextCursor: null,
+              hasMore: false,
+            ),
+          ),
+        );
 
-      await container.read(myRecipesControllerProvider.future);
+        await container.read(myRecipesControllerProvider.future);
 
-      // Filter to Public only
-      container.read(myRecipesControllerProvider.notifier).setFilter(RecipeVisibilityFilter.publicOnly);
-      var state = container.read(myRecipesControllerProvider).value!;
-      expect(state.filter, RecipeVisibilityFilter.publicOnly);
-      expect(state.filteredItems, [recipePublic1]);
+        // Filter to Public only
+        container
+            .read(myRecipesControllerProvider.notifier)
+            .setFilter(RecipeVisibilityFilter.publicOnly);
+        var state = container.read(myRecipesControllerProvider).value!;
+        expect(state.filter, RecipeVisibilityFilter.publicOnly);
+        expect(state.filteredItems, [recipePublic1]);
 
-      // Filter to Private only
-      container.read(myRecipesControllerProvider.notifier).setFilter(RecipeVisibilityFilter.privateOnly);
-      state = container.read(myRecipesControllerProvider).value!;
-      expect(state.filter, RecipeVisibilityFilter.privateOnly);
-      expect(state.filteredItems, [recipePrivate1]);
+        // Filter to Private only
+        container
+            .read(myRecipesControllerProvider.notifier)
+            .setFilter(RecipeVisibilityFilter.privateOnly);
+        state = container.read(myRecipesControllerProvider).value!;
+        expect(state.filter, RecipeVisibilityFilter.privateOnly);
+        expect(state.filteredItems, [recipePrivate1]);
 
-      // Filter back to All
-      container.read(myRecipesControllerProvider.notifier).setFilter(RecipeVisibilityFilter.all);
-      state = container.read(myRecipesControllerProvider).value!;
-      expect(state.filter, RecipeVisibilityFilter.all);
-      expect(state.filteredItems, [recipePublic1, recipePrivate1]);
-    });
+        // Filter back to All
+        container
+            .read(myRecipesControllerProvider.notifier)
+            .setFilter(RecipeVisibilityFilter.all);
+        state = container.read(myRecipesControllerProvider).value!;
+        expect(state.filter, RecipeVisibilityFilter.all);
+        expect(state.filteredItems, [recipePublic1, recipePrivate1]);
+      },
+    );
 
     test('refresh reloads page 1 while preserving active filter', () async {
-      when(() => mockRepo.listMyRecipes(cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipePublic1],
-                nextCursor: null,
-                hasMore: false,
-              )));
+      when(() => mockRepo.listMyRecipes(cursor: null)).thenAnswer(
+        (_) async => Ok(
+          CursorPage(items: [recipePublic1], nextCursor: null, hasMore: false),
+        ),
+      );
 
       await container.read(myRecipesControllerProvider.future);
-      container.read(myRecipesControllerProvider.notifier).setFilter(RecipeVisibilityFilter.privateOnly);
+      container
+          .read(myRecipesControllerProvider.notifier)
+          .setFilter(RecipeVisibilityFilter.privateOnly);
 
-      when(() => mockRepo.listMyRecipes(cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipePublic1, recipePrivate1],
-                nextCursor: null,
-                hasMore: false,
-              )));
+      when(() => mockRepo.listMyRecipes(cursor: null)).thenAnswer(
+        (_) async => Ok(
+          CursorPage(
+            items: [recipePublic1, recipePrivate1],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
 
       await container.read(myRecipesControllerProvider.notifier).refresh();
       final state = container.read(myRecipesControllerProvider).value!;
@@ -139,18 +158,22 @@ void main() {
     });
 
     test('loadNextPage appends items and handles error gracefully', () async {
-      when(() => mockRepo.listMyRecipes(cursor: null))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipePublic1],
-                nextCursor: 'cursor_2',
-                hasMore: true,
-              )));
+      when(() => mockRepo.listMyRecipes(cursor: null)).thenAnswer(
+        (_) async => Ok(
+          CursorPage(
+            items: [recipePublic1],
+            nextCursor: 'cursor_2',
+            hasMore: true,
+          ),
+        ),
+      );
 
       await container.read(myRecipesControllerProvider.future);
 
       // Failure on page 2
-      when(() => mockRepo.listMyRecipes(cursor: 'cursor_2'))
-          .thenAnswer((_) async => const Err(NetworkFailure('Failed page 2')));
+      when(
+        () => mockRepo.listMyRecipes(cursor: 'cursor_2'),
+      ).thenAnswer((_) async => const Err(NetworkFailure('Failed page 2')));
 
       await container.read(myRecipesControllerProvider.notifier).loadNextPage();
       var state = container.read(myRecipesControllerProvider).value!;
@@ -161,12 +184,11 @@ void main() {
       expect(state.loadMoreFailure, isA<NetworkFailure>());
 
       // Retry page 2 success
-      when(() => mockRepo.listMyRecipes(cursor: 'cursor_2'))
-          .thenAnswer((_) async => Ok(CursorPage(
-                items: [recipePublic2],
-                nextCursor: null,
-                hasMore: false,
-              )));
+      when(() => mockRepo.listMyRecipes(cursor: 'cursor_2')).thenAnswer(
+        (_) async => Ok(
+          CursorPage(items: [recipePublic2], nextCursor: null, hasMore: false),
+        ),
+      );
 
       await container.read(myRecipesControllerProvider.notifier).loadNextPage();
       state = container.read(myRecipesControllerProvider).value!;
