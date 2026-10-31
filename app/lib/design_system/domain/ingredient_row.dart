@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import '../../core/l10n/gen/app_localizations.dart';
+import '../components/containers/gg_chip.dart';
+import '../components/gg_tone.dart';
+import '../theme/theme_context_ext.dart';
+import 'formatters/quantity_formatter.dart';
+import 'models/ingredient_view.dart';
+import 'quantity_chip.dart';
+
+/// GastroGit row widget displaying a single recipe ingredient (ADR-007, ADR-017 §8).
+class IngredientRow extends StatelessWidget {
+  const IngredientRow({
+    super.key,
+    required this.ingredient,
+    this.dense = false,
+    this.onTap,
+  });
+
+  final IngredientView ingredient;
+  final bool dense;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final quantityText = QuantityFormatter.format(
+      ingredient.quantity,
+      l10n,
+      locale,
+    );
+
+    // Build accessibility semantics label
+    final parts = <String>[
+      quantityText,
+      ingredient.name,
+      if (ingredient.preparation != null &&
+          ingredient.preparation!.trim().isNotEmpty)
+        ingredient.preparation!.trim(),
+      if (ingredient.anchor) l10n.labelAnchorIngredient,
+      if (ingredient.optional) l10n.labelOptional,
+    ];
+    final semanticsLabel = parts.join(', ');
+
+    final verticalPadding = dense ? 6.0 : 10.0;
+
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: verticalPadding),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            QuantityChip(
+              quantity: ingredient.quantity,
+              emphasis: ingredient.anchor
+                  ? QuantityEmphasis.strong
+                  : QuantityEmphasis.normal,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          ingredient.name,
+                          style: context.text.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: context.colors.onSurface,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (ingredient.anchor) ...[
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.anchor_rounded,
+                          size: 16,
+                          color: context.colors.tertiary,
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (ingredient.preparation != null &&
+                      ingredient.preparation!.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        ingredient.preparation!,
+                        style: context.text.bodyMedium?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (ingredient.optional) ...[
+              const SizedBox(width: 8),
+              GgChip(
+                label: l10n.labelOptional,
+                tone: GgTone.neutral,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    return Semantics(
+      label: semanticsLabel,
+      button: onTap != null,
+      container: true,
+      child: Material(
+        color: Colors.transparent,
+        child: onTap != null
+            ? InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                child: content,
+              )
+            : content,
+      ),
+    );
+  }
+}
