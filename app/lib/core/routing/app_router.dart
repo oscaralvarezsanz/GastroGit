@@ -1,0 +1,242 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
+import 'package:gastrogit/core/routing/not_found_screen.dart';
+import 'package:gastrogit/core/routing/router_refresh_notifier.dart';
+import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
+import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
+
+part 'app_router.g.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'rootNav');
+
+/// Provides the centralized application [GoRouter] instance configured with responsive shell,
+/// deep links, auth state redirects, and reserved handle validations (ADR-014, ADR-018).
+@Riverpod(keepAlive: true)
+GoRouter appRouter(Ref ref) {
+  return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: AppRoutes.explore,
+    refreshListenable: RouterRefreshNotifier(ref),
+    redirect: (context, state) {
+      final authState = ref.read(authControllerProvider);
+      final path = state.uri.path;
+
+      // Root redirects to /explore
+      if (path == AppRoutes.root || path.isEmpty) {
+        return AppRoutes.explore;
+      }
+
+      // Guest entry screens (welcome, sign-in, sign-up) redirect authenticated users to destination or /explore
+      if (authState.isAuthenticated) {
+        if (path == AppRoutes.welcome ||
+            path == AppRoutes.signIn ||
+            path == AppRoutes.signUp) {
+          final from = state.uri.queryParameters['from'];
+          if (from != null &&
+              from.isNotEmpty &&
+              from != AppRoutes.signIn &&
+              from != AppRoutes.signUp &&
+              from != AppRoutes.welcome) {
+            return from;
+          }
+          return AppRoutes.explore;
+        }
+      } else if (authState.isGuest) {
+        // Protected actions (e.g. account deletion) redirect unauthenticated guests to sign-in
+        if (path == AppRoutes.deleteAccount) {
+          return AppRoutes.signInWithFrom(state.uri.toString());
+        }
+      }
+
+      return null;
+    },
+    routes: [
+      // Static guest entry & auth screens (declared before :owner parameterised routes)
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Welcome'),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Sign In'),
+      ),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Sign Up'),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Settings'),
+      ),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (context, state) => const _StaticPlaceholderScreen(title: 'Delete Account'),
+      ),
+
+      // Adaptive responsive shell with 3 indexed branches: Explore, My Recipes, Profile
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          final l10n = context.l10n;
+          return AdaptiveScaffold(
+            currentIndex: navigationShell.currentIndex,
+            onDestinationSelected: (index) {
+              navigationShell.goBranch(
+                index,
+                initialLocation: index == navigationShell.currentIndex,
+              );
+            },
+            destinations: [
+              AdaptiveScaffoldDestination(
+                label: l10n.navExplore,
+                icon: const Icon(Icons.explore_outlined),
+                selectedIcon: const Icon(Icons.explore),
+              ),
+              AdaptiveScaffoldDestination(
+                label: l10n.navMyRecipes,
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
+              ),
+              AdaptiveScaffoldDestination(
+                label: l10n.navProfile,
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+              ),
+            ],
+            body: navigationShell,
+          );
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                builder: (context, state) => const ExploreShellPlaceholderScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.myRecipes,
+                builder: (context, state) => const MyRecipesPlaceholderScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfilePlaceholderScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // Parameterized deep link routes (commits, branches, history, default branch)
+      GoRoute(
+        path: AppRoutes.commitPattern,
+        builder: (context, state) {
+          final owner = state.pathParameters['owner'] ?? '';
+          final slug = state.pathParameters['slug'] ?? '';
+          final hash = state.pathParameters['hash'] ?? '';
+
+          if (AppRoutes.isReservedHandle(owner) || !AppRoutes.isValidCommitHash(hash)) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+
+          return CommitDetailPlaceholderScreen(
+            owner: owner,
+            slug: slug,
+            hash: hash,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.recipeBranchPattern,
+        builder: (context, state) {
+          final owner = state.pathParameters['owner'] ?? '';
+          final slug = state.pathParameters['slug'] ?? '';
+          final rawBranch = state.pathParameters['branch'] ?? '';
+
+          if (AppRoutes.isReservedHandle(owner)) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+
+          final decodedBranch = Uri.decodeComponent(rawBranch);
+          return RecipeDetailPlaceholderScreen(
+            owner: owner,
+            slug: slug,
+            branch: decodedBranch,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.historyPattern,
+        builder: (context, state) {
+          final owner = state.pathParameters['owner'] ?? '';
+          final slug = state.pathParameters['slug'] ?? '';
+          final rawBranch = state.uri.queryParameters['branch'];
+
+          if (AppRoutes.isReservedHandle(owner)) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+
+          final decodedBranch =
+              rawBranch != null ? Uri.decodeComponent(rawBranch) : null;
+          return RecipeHistoryPlaceholderScreen(
+            owner: owner,
+            slug: slug,
+            branch: decodedBranch,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.recipePattern,
+        builder: (context, state) {
+          final owner = state.pathParameters['owner'] ?? '';
+          final slug = state.pathParameters['slug'] ?? '';
+
+          if (AppRoutes.isReservedHandle(owner)) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+
+          return RecipeDetailPlaceholderScreen(
+            owner: owner,
+            slug: slug,
+          );
+        },
+      ),
+    ],
+    errorBuilder: (context, state) => NotFoundScreen(path: state.uri.toString()),
+  );
+}
+
+class _StaticPlaceholderScreen extends StatelessWidget {
+  const _StaticPlaceholderScreen({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+      ),
+    );
+  }
+}

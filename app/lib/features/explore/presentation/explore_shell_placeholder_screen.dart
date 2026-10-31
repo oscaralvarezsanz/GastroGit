@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 
@@ -9,9 +10,11 @@ class ExploreShellPlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explore'),
+        title: Text(l10n.appName),
       ),
       body: MaxWidthBox(
         child: Padding(
@@ -20,12 +23,12 @@ class ExploreShellPlaceholderScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Explore Recipes',
+                l10n.navExplore,
                 style: theme.textTheme.headlineMedium,
               ),
               const SizedBox(height: GastroSpacing.smValue),
               Text(
-                'Browse recipes shared by the community across git branches and commit histories.',
+                l10n.appTagline,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
