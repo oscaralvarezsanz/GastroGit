@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/network/connectivity/offline_banner_host.dart';
 import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/widgets/env_ribbon.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
@@ -31,7 +32,11 @@ class GastroGitApp extends ConsumerWidget {
         return const Locale('en');
       },
       builder: (context, child) {
-        return EnvRibbon(child: child ?? const SizedBox.shrink());
+        return EnvRibbon(
+          child: OfflineBannerHost(
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
       },
       home: const _AppShellHome(),
     );

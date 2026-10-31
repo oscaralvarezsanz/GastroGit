@@ -80,7 +80,7 @@ void main() {
 
       // 5. Offline fetch after clear must fail with NetworkFailure
       try {
-        await dio.get('/api/v1/recipes/oscar/carbonara-clasica');
+        await dio.get<dynamic>('/api/v1/recipes/oscar/carbonara-clasica');
         fail('Should throw NetworkFailure when offline and cache cleared');
       } on DioException catch (e) {
         expect(e.error, isA<NetworkFailure>());
@@ -112,7 +112,7 @@ void main() {
 
       simulateOffline = true;
       try {
-        await dio.get('/api/v1/users/me');
+        await dio.get<dynamic>('/api/v1/users/me');
         fail('Must not serve /users/me from cache');
       } on DioException catch (e) {
         expect(e.error, isA<NetworkFailure>());

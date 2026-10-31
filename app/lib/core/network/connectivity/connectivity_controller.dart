@@ -5,9 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Provides the active [ConnectivityController].
 final connectivityControllerProvider =
     StateNotifierProvider<ConnectivityController, bool>((ref) {
-  final controller = ConnectivityController();
-  ref.onDispose(controller.dispose);
-  return controller;
+  return ConnectivityController();
 });
 
 /// Provides whether the application is currently offline (ADR-018 §9).

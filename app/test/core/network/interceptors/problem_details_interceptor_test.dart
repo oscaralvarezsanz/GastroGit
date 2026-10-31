@@ -32,7 +32,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<NetworkFailure>());
@@ -50,7 +50,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<NetworkFailure>());
@@ -80,7 +80,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<ValidationFailure>());
@@ -112,7 +112,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<UnauthenticatedFailure>());
@@ -136,7 +136,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<TokenCompromisedFailure>());
@@ -159,7 +159,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<ForbiddenFailure>());
@@ -182,7 +182,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<NotFoundFailure>());
@@ -205,7 +205,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<NonFastForwardFailure>());
@@ -228,7 +228,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<ConflictFailure>());
@@ -252,7 +252,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<RateLimitedFailure>());
@@ -273,7 +273,7 @@ void main() {
       });
 
       try {
-        await dio.get('/test');
+        await dio.get<dynamic>('/test');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<UnknownFailure>());

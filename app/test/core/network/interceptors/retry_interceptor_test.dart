@@ -31,7 +31,7 @@ void main() {
         ),
       );
 
-      final response = await dio.get('/api/v1/recipes');
+      final response = await dio.get<dynamic>('/api/v1/recipes');
       expect(response.statusCode, 200);
       expect(attempts, 3);
     });
@@ -52,7 +52,7 @@ void main() {
       );
 
       try {
-        await dio.get('/api/v1/recipes');
+        await dio.get<dynamic>('/api/v1/recipes');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.response?.statusCode, 503);
@@ -76,7 +76,7 @@ void main() {
       );
 
       try {
-        await dio.post('/api/v1/recipes', data: {'name': 'Pasta'});
+        await dio.post<dynamic>('/api/v1/recipes', data: {'name': 'Pasta'});
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.response?.statusCode, 503);
@@ -100,7 +100,7 @@ void main() {
       );
 
       try {
-        await dio.get('/api/v1/recipes');
+        await dio.get<dynamic>('/api/v1/recipes');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.response?.statusCode, 400);

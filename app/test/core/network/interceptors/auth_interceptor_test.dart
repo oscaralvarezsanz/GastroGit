@@ -79,7 +79,7 @@ void main() {
         );
       });
 
-      await appDio.get('/api/v1/recipes');
+      await appDio.get<dynamic>('/api/v1/recipes');
       expect(capturedAuthHeader, 'Bearer initial_access_jwt');
     });
 
@@ -96,9 +96,9 @@ void main() {
         );
       });
 
-      await appDio.post('/api/v1/auth/login');
-      await appDio.post('/api/v1/auth/register');
-      await appDio.post('/api/v1/auth/refresh');
+      await appDio.post<dynamic>('/api/v1/auth/login');
+      await appDio.post<dynamic>('/api/v1/auth/register');
+      await appDio.post<dynamic>('/api/v1/auth/refresh');
 
       expect(capturedHeaders['/api/v1/auth/login'], isNull);
       expect(capturedHeaders['/api/v1/auth/register'], isNull);
@@ -107,7 +107,6 @@ void main() {
 
     test('3 concurrent requests receiving 401 trigger exactly 1 refresh call and then all succeed', () async {
       var refreshCallCount = 0;
-      var recipeRequestsCount = 0;
 
       final adapter = _MockAdapter((options) {
         if (options.path.contains('/api/v1/auth/refresh')) {
@@ -124,7 +123,6 @@ void main() {
           );
         }
 
-        recipeRequestsCount++;
         final authHeader = options.headers['Authorization'] as String?;
         if (authHeader == 'Bearer initial_access_jwt') {
           return ResponseBody.fromString(
@@ -159,9 +157,9 @@ void main() {
 
       // Fire 3 concurrent requests
       final results = await Future.wait([
-        appDio.get('/api/v1/recipes/1'),
-        appDio.get('/api/v1/recipes/2'),
-        appDio.get('/api/v1/recipes/3'),
+        appDio.get<dynamic>('/api/v1/recipes/1'),
+        appDio.get<dynamic>('/api/v1/recipes/2'),
+        appDio.get<dynamic>('/api/v1/recipes/3'),
       ]);
 
       expect(refreshCallCount, 1, reason: 'Only 1 refresh call must be made');
@@ -196,7 +194,7 @@ void main() {
       });
 
       try {
-        await appDio.get('/api/v1/recipes/1');
+        await appDio.get<dynamic>('/api/v1/recipes/1');
         fail('Should throw');
       } on DioException catch (e) {
         expect(e.error, isA<TokenCompromisedFailure>());
@@ -237,9 +235,9 @@ void main() {
       });
 
       try {
-        await appDio.get('/api/v1/recipes/1');
+        await appDio.get<dynamic>('/api/v1/recipes/1');
         fail('Should throw');
-      } on DioException catch (e) {
+      } on DioException catch (_) {
         expect(tokenStorage.clearCallCount, 1);
         expect(sessionExpiredCalled, isTrue);
       }
