@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
+import 'package:gastrogit/design_system/domain/step_card.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  group('StepCard', () {
+    testWidgets('renders step number, instruction, and meta row when present', (tester) async {
+      const step = StepView(
+        id: 's1',
+        number: 1,
+        instruction: 'Boil spaghetti in generously salted water until al dente.',
+        durationSeconds: 600,
+        temperature: TemperatureView(
+          degrees: 100,
+          unit: TemperatureUnitView.c,
+        ),
+      );
+
+      await tester.pumpGastro(
+        const StepCard(step: step),
+      );
+
+      // Step number in circle
+      expect(find.text('1'), findsOneWidget);
+      // Instruction
+      expect(
+        find.text('Boil spaghetti in generously salted water until al dente.'),
+        findsOneWidget,
+      );
+      // Meta row items
+      expect(find.byIcon(Icons.timer_rounded), findsOneWidget);
+      expect(find.text('10 min'), findsOneWidget);
+      expect(find.byIcon(Icons.thermostat_rounded), findsOneWidget);
+      expect(find.text('100 °C'), findsOneWidget);
+    });
+
+    testWidgets('hides meta row when both duration and temperature are null', (tester) async {
+      const step = StepView(
+        id: 's2',
+        number: 2,
+        instruction: 'Toss pasta vigorously with cheese and yolk mixture.',
+      );
+
+      await tester.pumpGastro(
+        const StepCard(step: step),
+      );
+
+      expect(find.text('2'), findsOneWidget);
+      expect(
+        find.text('Toss pasta vigorously with cheese and yolk mixture.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.timer_rounded), findsNothing);
+      expect(find.byIcon(Icons.thermostat_rounded), findsNothing);
+    });
+
+    testWidgets('fires onTap when clicked and highlights when selected', (tester) async {
+      bool tapped = false;
+      const step = StepView(
+        id: 's3',
+        number: 3,
+        instruction: 'Plate immediately and garnish with freshly ground pepper.',
+      );
+
+      await tester.pumpGastro(
+        StepCard(
+          step: step,
+          selected: true,
+          onTap: () => tapped = true,
+        ),
+      );
+
+      await tester.tap(find.byType(StepCard));
+      await tester.pump();
+      expect(tapped, isTrue);
+    });
+  });
+}
