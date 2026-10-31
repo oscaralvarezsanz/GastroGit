@@ -487,6 +487,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'commit {spacedHash}'**
   String semanticsCommitHash(String spacedHash);
+
+  /// Welcome screen title
+  ///
+  /// In en, this message translates to:
+  /// **'GastroGit'**
+  String get authWelcomeTitle;
+
+  /// Welcome screen pitch
+  ///
+  /// In en, this message translates to:
+  /// **'Version your recipes like code.'**
+  String get authWelcomePitch;
+
+  /// Create account button label
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authCreateAccount;
+
+  /// Sign in button label
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInCTA;
+
+  /// Browse as guest button label
+  ///
+  /// In en, this message translates to:
+  /// **'Browse as guest'**
+  String get authBrowseAsGuest;
+
+  /// Privacy policy link label
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicy;
+
+  /// Terms of service link label
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get authTermsOfService;
+
+  /// Sign in screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInTitle;
+
+  /// Sign in screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, chef.'**
+  String get authSignInSubtitle;
+
+  /// Prompt for users without an account
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get authNoAccount;
+
+  /// Link to sign up screen
+  ///
+  /// In en, this message translates to:
+  /// **'Create one'**
+  String get authSignUpLink;
+
+  /// Error banner message when credentials do not match
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect handle or password.'**
+  String get errorInvalidCredentials;
+
+  /// Rate limited countdown message
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait {seconds}s.'**
+  String errorRateLimitedCountdown(int seconds);
+
+  /// Sign up screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSignUpTitle;
+
+  /// Sign up screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Join the decentralized culinary network.'**
+  String get authSignUpSubtitle;
+
+  /// Prompt for users who already have an account
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHaveAccount;
+
+  /// Link to sign in screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInLink;
+
+  /// Chef handle field label
+  ///
+  /// In en, this message translates to:
+  /// **'Handle'**
+  String get authHandleLabel;
+
+  /// Chef handle field hint
+  ///
+  /// In en, this message translates to:
+  /// **'chef-handle'**
+  String get authHandleHint;
+
+  /// Chef handle field helper text
+  ///
+  /// In en, this message translates to:
+  /// **'3–30 lowercase letters, numbers or hyphens'**
+  String get authHandleHelper;
+
+  /// Display name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get authDisplayNameLabel;
+
+  /// Display name field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Chef Mario'**
+  String get authDisplayNameHint;
+
+  /// Display name field helper text
+  ///
+  /// In en, this message translates to:
+  /// **'How you appear to others (optional)'**
+  String get authDisplayNameHelper;
+
+  /// Password field label
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// Password field helper text
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordHelper;
+
+  /// Error message when chosen handle already exists
+  ///
+  /// In en, this message translates to:
+  /// **'That handle is already taken'**
+  String get errorHandleTaken;
+
+  /// Guest auth sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Account required'**
+  String get requireAuthTitle;
+
+  /// Guest auth sheet pitch
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to unlock forks, branches, and versioned recipes.'**
+  String get requireAuthPitch;
+
+  /// Settings screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Settings appearance section header
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// System theme option
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsThemeSystem;
+
+  /// Light theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Dark theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Settings language section header
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// System language option
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsLangSystem;
+
+  /// English language option
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLangEn;
+
+  /// Spanish language option
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get settingsLangEs;
+
+  /// Settings about and legal section header
+  ///
+  /// In en, this message translates to:
+  /// **'About & Legal'**
+  String get settingsAboutLegal;
+
+  /// Open source licenses option
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get settingsLicenses;
+
+  /// Application version label
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsAppVersion;
+
+  /// Settings account section header
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// Sign out button label
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get settingsSignOut;
+
+  /// Sign out confirmation dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get settingsSignOutConfirmTitle;
+
+  /// Sign out confirmation dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out of GastroGit?'**
+  String get settingsSignOutConfirmMessage;
+
+  /// Delete account row label
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccount;
+
+  /// Settings guest status label
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get settingsGuestNotSignedIn;
+
+  /// Settings guest sign-in prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your chef profile and recipes.'**
+  String get settingsGuestSignInPrompt;
+
+  /// Delete account screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccountTitle;
+
+  /// Delete account warning banner
+  ///
+  /// In en, this message translates to:
+  /// **'This action is permanent and cannot be undone.'**
+  String get settingsDeleteAccountWarning;
+
+  /// Delete account consequence 1
+  ///
+  /// In en, this message translates to:
+  /// **'Your account profile and login credentials will be permanently erased.'**
+  String get settingsDeleteAccountConsequence1;
+
+  /// Delete account consequence 2
+  ///
+  /// In en, this message translates to:
+  /// **'All recipes, branches, and commits you created will be deleted.'**
+  String get settingsDeleteAccountConsequence2;
+
+  /// Delete account consequence 3
+  ///
+  /// In en, this message translates to:
+  /// **'Any commits you contributed to other chefs\' recipes will be anonymized as \'Deleted chef\'.'**
+  String get settingsDeleteAccountConsequence3;
+
+  /// Delete account consequence 4
+  ///
+  /// In en, this message translates to:
+  /// **'All active sessions will be terminated immediately.'**
+  String get settingsDeleteAccountConsequence4;
+
+  /// Instruction for confirming account deletion with handle
+  ///
+  /// In en, this message translates to:
+  /// **'Type @{handle} to confirm'**
+  String settingsDeleteAccountTypeInstruction(String handle);
+
+  /// Destructive delete account button label
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete account'**
+  String get settingsDeleteAccountConfirmButton;
+
+  /// Confirmation snackbar when account is deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get settingsAccountDeletedSuccess;
 }
 
 class _AppLocalizationsDelegate
