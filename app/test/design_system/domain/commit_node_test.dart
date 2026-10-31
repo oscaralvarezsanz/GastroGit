@@ -17,12 +17,11 @@ void main() {
       createdAt: testDate,
     );
 
-    testWidgets('renders message, author, commit hash, and relative time', (tester) async {
+    testWidgets('renders message, author, commit hash, and relative time', (
+      tester,
+    ) async {
       await tester.pumpGastro(
-        CommitNode(
-          commit: commit,
-          laneColor: const Color(0xFFB8321C),
-        ),
+        CommitNode(commit: commit, laneColor: const Color(0xFFB8321C)),
       );
 
       expect(find.text('feat: add carbonara recipe'), findsOneWidget);

@@ -47,7 +47,10 @@ class IngredientRow extends StatelessWidget {
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: verticalPadding),
+        padding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: verticalPadding,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -104,10 +107,7 @@ class IngredientRow extends StatelessWidget {
             ),
             if (ingredient.optional) ...[
               const SizedBox(width: 8),
-              GgChip(
-                label: l10n.labelOptional,
-                tone: GgTone.neutral,
-              ),
+              GgChip(label: l10n.labelOptional, tone: GgTone.neutral),
             ],
           ],
         ),

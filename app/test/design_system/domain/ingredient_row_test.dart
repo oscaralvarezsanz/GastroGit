@@ -16,16 +16,16 @@ void main() {
         preparation: 'cut into strips',
       );
 
-      await tester.pumpGastro(
-        const IngredientRow(ingredient: ingredient),
-      );
+      await tester.pumpGastro(const IngredientRow(ingredient: ingredient));
 
       expect(find.text('150\u00A0g'), findsOneWidget);
       expect(find.text('Guanciale'), findsOneWidget);
       expect(find.text('cut into strips'), findsOneWidget);
     });
 
-    testWidgets('anchor ingredient shows anchor icon and semantics label', (tester) async {
+    testWidgets('anchor ingredient shows anchor icon and semantics label', (
+      tester,
+    ) async {
       const ingredient = IngredientView(
         slug: 'spaghetti',
         name: 'Spaghetti',
@@ -33,20 +33,22 @@ void main() {
         anchor: true,
       );
 
-      await tester.pumpGastro(
-        const IngredientRow(ingredient: ingredient),
-      );
+      await tester.pumpGastro(const IngredientRow(ingredient: ingredient));
 
       expect(find.byIcon(Icons.anchor_rounded), findsOneWidget);
 
       // Verify semantics contains "Anchor ingredient"
       expect(
-        find.bySemanticsLabel(RegExp('Anchor ingredient', caseSensitive: false)),
+        find.bySemanticsLabel(
+          RegExp('Anchor ingredient', caseSensitive: false),
+        ),
         findsOneWidget,
       );
     });
 
-    testWidgets('optional ingredient shows GgChip with optional text', (tester) async {
+    testWidgets('optional ingredient shows GgChip with optional text', (
+      tester,
+    ) async {
       const ingredient = IngredientView(
         slug: 'grana-padano',
         name: 'Grana Padano',
@@ -54,15 +56,15 @@ void main() {
         optional: true,
       );
 
-      await tester.pumpGastro(
-        const IngredientRow(ingredient: ingredient),
-      );
+      await tester.pumpGastro(const IngredientRow(ingredient: ingredient));
 
       expect(find.byType(GgChip), findsOneWidget);
       expect(find.text('optional'), findsOneWidget);
     });
 
-    testWidgets('fires onTap when clicked and has min height 48', (tester) async {
+    testWidgets('fires onTap when clicked and has min height 48', (
+      tester,
+    ) async {
       bool tapped = false;
       const ingredient = IngredientView(
         slug: 'pecorino',
@@ -71,13 +73,11 @@ void main() {
       );
 
       await tester.pumpGastro(
-        IngredientRow(
-          ingredient: ingredient,
-          onTap: () => tapped = true,
-        ),
+        IngredientRow(ingredient: ingredient, onTap: () => tapped = true),
       );
 
-      final renderBox = tester.renderObject(find.byType(IngredientRow)) as RenderBox;
+      final renderBox =
+          tester.renderObject(find.byType(IngredientRow)) as RenderBox;
       expect(renderBox.size.height, greaterThanOrEqualTo(48.0));
 
       await tester.tap(find.byType(IngredientRow));

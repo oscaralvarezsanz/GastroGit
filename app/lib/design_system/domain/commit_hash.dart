@@ -29,10 +29,7 @@ class CommitHash extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colors.surfaceContainer,
         borderRadius: BorderRadius.circular(context.tokens.radius.sm),
-        border: Border.all(
-          color: context.colors.outlineVariant,
-          width: 0.5,
-        ),
+        border: Border.all(color: context.colors.outlineVariant, width: 0.5),
       ),
       child: Text(
         visibleText,

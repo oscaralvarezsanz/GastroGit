@@ -9,22 +9,19 @@ void main() {
     testWidgets('renders formatted quantity with min width 56', (tester) async {
       const quantity = QuantityView(amount: 320, unitCode: 'g');
 
-      await tester.pumpGastro(
-        const QuantityChip(quantity: quantity),
-      );
+      await tester.pumpGastro(const QuantityChip(quantity: quantity));
 
       expect(find.text('320\u00A0g'), findsOneWidget);
 
-      final renderBox = tester.renderObject(find.byType(QuantityChip)) as RenderBox;
+      final renderBox =
+          tester.renderObject(find.byType(QuantityChip)) as RenderBox;
       expect(renderBox.size.width, greaterThanOrEqualTo(56.0));
     });
 
     testWidgets('to_taste renders in italic font style', (tester) async {
       const quantity = QuantityView(unitCode: 'to_taste');
 
-      await tester.pumpGastro(
-        const QuantityChip(quantity: quantity),
-      );
+      await tester.pumpGastro(const QuantityChip(quantity: quantity));
 
       expect(find.text('to taste'), findsOneWidget);
 

@@ -5,12 +5,7 @@ import '../theme/theme_context_ext.dart';
 
 /// GastroGit chip displaying recipe chef avatar and display name/handle (ADR-014, ADR-017 §8).
 class ChefChip extends StatelessWidget {
-  const ChefChip({
-    super.key,
-    this.handle,
-    this.displayName,
-    this.onTap,
-  });
+  const ChefChip({super.key, this.handle, this.displayName, this.onTap});
 
   final String? handle;
   final String? displayName;
@@ -24,8 +19,8 @@ class ChefChip extends StatelessWidget {
     final nameText = isDeleted
         ? l10n.deletedChef
         : (displayName?.trim().isNotEmpty == true
-            ? displayName!.trim()
-            : '@${handle!.trim()}');
+              ? displayName!.trim()
+              : '@${handle!.trim()}');
 
     final content = Row(
       mainAxisSize: MainAxisSize.min,
@@ -63,7 +58,10 @@ class ChefChip extends StatelessWidget {
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(context.tokens.radius.pill),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   child: content,
                 ),
               )

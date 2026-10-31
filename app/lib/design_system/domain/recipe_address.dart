@@ -51,9 +51,7 @@ class RecipeAddress extends StatelessWidget {
         Flexible(
           child: Text(
             '/$slug',
-            style: baseStyle.copyWith(
-              color: context.colors.onSurfaceVariant,
-            ),
+            style: baseStyle.copyWith(color: context.colors.onSurfaceVariant),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

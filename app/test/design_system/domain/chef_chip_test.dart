@@ -7,28 +7,25 @@ void main() {
   group('ChefChip', () {
     testWidgets('renders avatar and display name', (tester) async {
       await tester.pumpGastro(
-        const ChefChip(
-          handle: 'oscar',
-          displayName: 'Oscar Álvarez',
-        ),
+        const ChefChip(handle: 'oscar', displayName: 'Oscar Álvarez'),
       );
 
       expect(find.byType(GgAvatar), findsOneWidget);
       expect(find.text('Oscar Álvarez'), findsOneWidget);
     });
 
-    testWidgets('renders @handle when displayName is not provided', (tester) async {
-      await tester.pumpGastro(
-        const ChefChip(handle: 'oscar'),
-      );
+    testWidgets('renders @handle when displayName is not provided', (
+      tester,
+    ) async {
+      await tester.pumpGastro(const ChefChip(handle: 'oscar'));
 
       expect(find.text('@oscar'), findsOneWidget);
     });
 
-    testWidgets('renders "Deleted chef" when author handle is null', (tester) async {
-      await tester.pumpGastro(
-        const ChefChip(),
-      );
+    testWidgets('renders "Deleted chef" when author handle is null', (
+      tester,
+    ) async {
+      await tester.pumpGastro(const ChefChip());
 
       expect(find.text('Deleted chef'), findsOneWidget);
     });
@@ -37,10 +34,7 @@ void main() {
       bool tapped = false;
 
       await tester.pumpGastro(
-        ChefChip(
-          handle: 'mario',
-          onTap: () => tapped = true,
-        ),
+        ChefChip(handle: 'mario', onTap: () => tapped = true),
       );
 
       await tester.tap(find.byType(ChefChip));

@@ -31,7 +31,9 @@ class QuantityChip extends StatelessWidget {
         : context.colors.surfaceContainer;
     final textColor = isStrong
         ? context.colors.onPrimaryContainer
-        : (isTaste ? context.colors.onSurfaceVariant : context.colors.onSurface);
+        : (isTaste
+              ? context.colors.onSurfaceVariant
+              : context.colors.onSurface);
 
     final textStyle = context.tokens.tabular.copyWith(
       color: textColor,

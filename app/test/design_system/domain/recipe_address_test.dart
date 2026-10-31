@@ -7,10 +7,7 @@ void main() {
   group('RecipeAddress', () {
     testWidgets('renders owner and slug in monospace', (tester) async {
       await tester.pumpGastro(
-        const RecipeAddress(
-          ownerHandle: 'oscar',
-          slug: 'carbonara-clasica',
-        ),
+        const RecipeAddress(ownerHandle: 'oscar', slug: 'carbonara-clasica'),
       );
 
       expect(find.text('oscar/carbonara-clasica'), findsOneWidget);
@@ -41,7 +38,8 @@ void main() {
           width: 200,
           child: RecipeAddress(
             ownerHandle: 'oscar',
-            slug: 'super-long-traditional-italian-carbonara-recipe-with-pecorino',
+            slug:
+                'super-long-traditional-italian-carbonara-recipe-with-pecorino',
           ),
         ),
       );

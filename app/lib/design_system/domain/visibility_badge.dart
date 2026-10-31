@@ -4,10 +4,7 @@ import '../theme/theme_context_ext.dart';
 
 /// GastroGit badge indicating whether a recipe repository is public or private (ADR-017 §8).
 class VisibilityBadge extends StatelessWidget {
-  const VisibilityBadge({
-    super.key,
-    required this.isPublic,
-  });
+  const VisibilityBadge({super.key, required this.isPublic});
 
   final bool isPublic;
 
@@ -33,11 +30,7 @@ class VisibilityBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            iconData,
-            size: 14,
-            color: foregroundColor,
-          ),
+          Icon(iconData, size: 14, color: foregroundColor),
           const SizedBox(width: 4),
           Text(
             label,

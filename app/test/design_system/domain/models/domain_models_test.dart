@@ -41,20 +41,13 @@ void main() {
       expect(ing.anchor, isFalse);
       expect(ing.preparation, isNull);
 
-      final modified = ing.copyWith(
-        anchor: true,
-        preparation: 'al dente',
-      );
+      final modified = ing.copyWith(anchor: true, preparation: 'al dente');
       expect(modified.anchor, isTrue);
       expect(modified.preparation, equals('al dente'));
     });
 
     test('StepView initializes with defaults and optional meta', () {
-      const step = StepView(
-        id: 'step-1',
-        number: 1,
-        instruction: 'Boil pasta',
-      );
+      const step = StepView(id: 'step-1', number: 1, instruction: 'Boil pasta');
 
       expect(step.durationSeconds, isNull);
       expect(step.temperature, isNull);

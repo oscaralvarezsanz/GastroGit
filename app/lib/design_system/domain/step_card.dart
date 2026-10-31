@@ -41,10 +41,7 @@ class StepCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(context.tokens.radius.md),
-        border: Border.all(
-          color: borderColor,
-          width: borderWidth,
-        ),
+        border: Border.all(color: borderColor, width: borderWidth),
       ),
       padding: const EdgeInsets.all(16),
       child: Row(

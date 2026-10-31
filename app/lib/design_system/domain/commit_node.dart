@@ -170,10 +170,7 @@ class CommitNode extends StatelessWidget {
           child: Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: laneColor,
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: laneColor),
           ),
         ),
       );
@@ -206,10 +203,7 @@ class CommitNode extends StatelessWidget {
     return Container(
       width: 16,
       height: 16,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: laneColor,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: laneColor),
     );
   }
 }

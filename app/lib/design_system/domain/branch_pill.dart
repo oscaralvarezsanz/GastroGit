@@ -23,7 +23,8 @@ class BranchPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lanes = context.tokens.lanes;
-    final normalizedIndex = (branch.laneIndex % lanes.length + lanes.length) % lanes.length;
+    final normalizedIndex =
+        (branch.laneIndex % lanes.length + lanes.length) % lanes.length;
     final laneColor = lanes[normalizedIndex];
 
     final unselectedBg = Color.alphaBlend(
@@ -35,8 +36,7 @@ class BranchPill extends StatelessWidget {
     // Resolve accessible high-contrast foreground color
     final Color fgColor;
     if (selected) {
-      final whiteRatio = contrastRatio(Colors.white, laneColor);
-      fgColor = whiteRatio >= 4.5 ? Colors.white : Colors.black;
+      fgColor = accessibleForegroundFor(laneColor);
     } else {
       final laneRatio = contrastRatio(laneColor, unselectedBg);
       fgColor = laneRatio >= 4.5 ? laneColor : context.colors.onSurface;
@@ -47,10 +47,7 @@ class BranchPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(context.tokens.radius.pill),
-        border: Border.all(
-          color: laneColor,
-          width: 2.0,
-        ),
+        border: Border.all(color: laneColor, width: 2.0),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
