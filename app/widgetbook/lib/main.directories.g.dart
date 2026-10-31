@@ -32,6 +32,10 @@ import 'package:gastrogit_widgetbook/foundations/search_field_use_case.dart'
     as _gastrogit_widgetbook_foundations_search_field_use_case;
 import 'package:gastrogit_widgetbook/foundations/text_field_use_case.dart'
     as _gastrogit_widgetbook_foundations_text_field_use_case;
+import 'package:gastrogit_widgetbook/layout/adaptive_scaffold_use_case.dart'
+    as _gastrogit_widgetbook_layout_adaptive_scaffold_use_case;
+import 'package:gastrogit_widgetbook/layout/two_pane_layout_use_case.dart'
+    as _gastrogit_widgetbook_layout_two_pane_layout_use_case;
 import 'package:gastrogit_widgetbook/states/states_use_case.dart'
     as _gastrogit_widgetbook_states_states_use_case;
 import 'package:gastrogit_widgetbook/tokens/color_palette_use_case.dart'
@@ -244,6 +248,31 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Text Field',
             builder: _gastrogit_widgetbook_foundations_text_field_use_case
                 .textFieldUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookCategory(
+    name: 'Layout',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'AdaptiveScaffold',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'AdaptiveScaffold',
+            builder: _gastrogit_widgetbook_layout_adaptive_scaffold_use_case
+                .adaptiveScaffoldUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'TwoPaneLayout',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'TwoPaneLayout',
+            builder: _gastrogit_widgetbook_layout_two_pane_layout_use_case
+                .twoPaneLayoutUseCase,
           ),
         ],
       ),
