@@ -1,0 +1,225 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
+import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
+import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
+import 'package:gastrogit/features/recipes/domain/services/culinary_snapshot_comparator.dart';
+
+void main() {
+  group('CulinarySnapshotComparator (ADR-019 §2)', () {
+    const meta = CookingMetadataView(
+      servings: 4,
+      prepTimeMinutes: 10,
+      cookTimeMinutes: 15,
+      difficulty: 'medium',
+    );
+
+    test('detects quantity increase, ingredient removal, and addition', () {
+      const base = RecipeSnapshotView(
+        metadata: meta,
+        ingredients: [
+          IngredientView(
+            slug: 'guanciale',
+            name: 'Guanciale',
+            quantity: QuantityView(amount: 100, unitCode: 'g'),
+          ),
+          IngredientView(
+            slug: 'whole-egg',
+            name: 'Whole egg',
+            quantity: QuantityView(amount: 1, unitCode: 'unit'),
+          ),
+          IngredientView(
+            slug: 'egg-yolk',
+            name: 'Egg yolk',
+            quantity: QuantityView(amount: 3, unitCode: 'unit'),
+          ),
+        ],
+        steps: [],
+      );
+
+      const target = RecipeSnapshotView(
+        metadata: meta,
+        ingredients: [
+          IngredientView(
+            slug: 'guanciale',
+            name: 'Guanciale',
+            quantity: QuantityView(amount: 150, unitCode: 'g'),
+          ),
+          IngredientView(
+            slug: 'egg-yolk',
+            name: 'Egg yolk',
+            quantity: QuantityView(amount: 4, unitCode: 'unit'),
+          ),
+        ],
+        steps: [],
+      );
+
+      final diff = CulinarySnapshotComparator.compare(base, target);
+
+      expect(diff.hasChanges, isTrue);
+
+      final guancialeShift = diff.ingredientShifts.firstWhere(
+        (s) => s.before?.slug == 'guanciale',
+      );
+      expect(guancialeShift.kind, equals(IngredientShiftKind.increased));
+      expect(guancialeShift.deltaPercent, equals(50.0));
+      expect(guancialeShift.symbol, equals('+'));
+
+      final yolkShift = diff.ingredientShifts.firstWhere(
+        (s) => s.before?.slug == 'egg-yolk',
+      );
+      expect(yolkShift.kind, equals(IngredientShiftKind.increased));
+      expect(yolkShift.deltaPercent, closeTo(33.33, 0.1));
+
+      final wholeEggShift = diff.ingredientShifts.firstWhere(
+        (s) => s.before?.slug == 'whole-egg',
+      );
+      expect(wholeEggShift.kind, equals(IngredientShiftKind.removed));
+      expect(wholeEggShift.symbol, equals('−'));
+    });
+
+    test(
+      'detects blend/swap when an ingredient is reduced and new one added in same dimension',
+      () {
+        const base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [
+            IngredientView(
+              slug: 'pecorino-romano',
+              name: 'Pecorino Romano',
+              quantity: QuantityView(amount: 50, unitCode: 'g'),
+            ),
+          ],
+          steps: [],
+        );
+
+        const target = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [
+            IngredientView(
+              slug: 'pecorino-romano',
+              name: 'Pecorino Romano',
+              quantity: QuantityView(amount: 30, unitCode: 'g'),
+            ),
+            IngredientView(
+              slug: 'grana-padano',
+              name: 'Grana Padano',
+              quantity: QuantityView(amount: 20, unitCode: 'g'),
+            ),
+          ],
+          steps: [],
+        );
+
+        final diff = CulinarySnapshotComparator.compare(base, target);
+
+        expect(diff.ingredientShifts.length, equals(1));
+        final shift = diff.ingredientShifts.first;
+        expect(shift.kind, equals(IngredientShiftKind.blended));
+        expect(shift.symbol, equals('⇄'));
+        expect(shift.reducedFrom?.slug, equals('pecorino-romano'));
+        expect(shift.reducedTo?.quantity.amount, equals(30));
+        expect(shift.added?.slug, equals('grana-padano'));
+      },
+    );
+
+    test(
+      'detects temperature, timing, order, and instruction deltas on matched step',
+      () {
+        const step1 = StepView(
+          id: 'step-crisp',
+          number: 1,
+          instruction: 'Crisp guanciale at high heat',
+          durationSeconds: 60,
+          temperature: TemperatureView(
+            degrees: 180,
+            unit: TemperatureUnitView.c,
+          ),
+        );
+
+        const base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [],
+          steps: [step1],
+        );
+
+        const modifiedStep1 = StepView(
+          id: 'step-crisp',
+          number: 2,
+          instruction: 'Crisp guanciale slowly at low heat',
+          durationSeconds: 180,
+          temperature: TemperatureView(
+            degrees: 160,
+            unit: TemperatureUnitView.c,
+          ),
+        );
+
+        const target = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [],
+          steps: [modifiedStep1],
+        );
+
+        final diff = CulinarySnapshotComparator.compare(base, target);
+
+        expect(diff.techniqueDeltas.length, equals(1));
+        final delta = diff.techniqueDeltas.first;
+        expect(delta.stepId, equals('step-crisp'));
+        expect(delta.badges.length, equals(4));
+
+        final tempDelta = delta.badges.whereType<TempDelta>().first;
+        expect(tempDelta.from?.degrees, equals(180));
+        expect(tempDelta.to?.degrees, equals(160));
+        expect(tempDelta.symbol, equals('🌡'));
+
+        final timingDelta = delta.badges.whereType<TimingDelta>().first;
+        expect(timingDelta.fromSeconds, equals(60));
+        expect(timingDelta.toSeconds, equals(180));
+        expect(timingDelta.symbol, equals('⏱'));
+
+        final orderDelta = delta.badges.whereType<OrderDelta>().first;
+        expect(orderDelta.fromNumber, equals(1));
+        expect(orderDelta.toNumber, equals(2));
+        expect(orderDelta.symbol, equals('↕'));
+
+        final instructionDelta = delta.badges
+            .whereType<InstructionDelta>()
+            .first;
+        expect(instructionDelta.symbol, equals('✎'));
+      },
+    );
+
+    test(
+      'returns hasChanges == false when snapshots have identical content or cosmetic reordering',
+      () {
+        const ing1 = IngredientView(
+          slug: 'spaghetti',
+          name: 'Spaghetti',
+          quantity: QuantityView(amount: 320, unitCode: 'g'),
+        );
+        const ing2 = IngredientView(
+          slug: 'guanciale',
+          name: 'Guanciale',
+          quantity: QuantityView(amount: 150, unitCode: 'g'),
+        );
+
+        const base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [ing1, ing2],
+          steps: [StepView(id: 's1', number: 1, instruction: 'Step 1')],
+        );
+
+        // Cosmetic ingredient reordering
+        const target = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [ing2, ing1],
+          steps: [StepView(id: 's1', number: 1, instruction: 'Step 1')],
+        );
+
+        final diff = CulinarySnapshotComparator.compare(base, target);
+        expect(diff.hasChanges, isFalse);
+      },
+    );
+  });
+}
