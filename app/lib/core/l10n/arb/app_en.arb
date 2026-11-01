@@ -1231,5 +1231,72 @@
   "recipeEditorValidationPipeForbidden": "Character '|' is not allowed in instructions or notes",
   "@recipeEditorValidationPipeForbidden": {
     "description": "Validation error when pipe character is present"
+  },
+  "historyTitle": "Recipe Timeline",
+  "@historyTitle": {
+    "description": "Title for recipe commit history timeline screen"
+  },
+  "filterAllVariants": "All variants",
+  "@filterAllVariants": {
+    "description": "Chip label to show all variants in history timeline"
+  },
+  "filterMainLineOnly": "Main line only",
+  "@filterMainLineOnly": {
+    "description": "Chip label to filter to first parent commits only"
+  },
+  "actionBranchFromHere": "Branch from here",
+  "@actionBranchFromHere": {
+    "description": "Action tooltip/label to create a variant from a specific commit"
+  },
+  "historyEmptyTitle": "No iterations yet",
+  "@historyEmptyTitle": {
+    "description": "Title when recipe has no commits in history"
+  },
+  "historyEmptyMessage": "Commits to this recipe will appear along the timeline.",
+  "@historyEmptyMessage": {
+    "description": "Message when recipe has no commits in history"
+  },
+  "tastingNotePrefix": "Why: {note}",
+  "@tastingNotePrefix": {
+    "description": "Prefix for tasting note preview",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineCommitSemantics": "Iteration {headline}, by {author}, {time}",
+  "@timelineCommitSemantics": {
+    "description": "Accessibility semantics for commit row",
+    "placeholders": {
+      "headline": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineMergeCommitSemantics": "Merge iteration {headline}, by {author}, {time}",
+  "@timelineMergeCommitSemantics": {
+    "description": "Accessibility semantics for merge commit row",
+    "placeholders": {
+      "headline": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineSelectCommitPrompt": "Select an iteration to inspect its culinary changes and snapshot.",
+  "@timelineSelectCommitPrompt": {
+    "description": "Empty placeholder in right pane of history screen on expanded viewport"
   }
 }

@@ -137,4 +137,4 @@ flutter test --exclude-tags golden
 flutter test --tags golden
 ```
 
-- [ ] `/oscar/carbonara-clasica/history` renders the multi-lane commit graph smoothly on iOS, Android, and Web.
+- [x] `/oscar/carbonara-clasica/history` renders the multi-lane commit graph smoothly on iOS, Android, and Web.

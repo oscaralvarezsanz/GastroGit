@@ -4,6 +4,7 @@ import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
+import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_models.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
@@ -47,13 +48,30 @@ extension RecipeDetailResponseMapper on RecipeDetailResponse {
         createdAt: createdAt,
       ),
       defaultBranchName: defaultBranchName,
-      headCommit: headCommit.toDomain(authorHandle: ownerHandle),
+      headCommit: headCommit.toCommitView(authorHandle: ownerHandle),
     );
   }
 }
 
 extension CommitSummaryResponseMapper on CommitSummaryResponse {
-  CommitView toDomain({String? authorHandle}) {
+  CommitSummaryItem toDomain({String? authorHandle}) {
+    final parsed = TastingNoteMessageCodec.parse(message);
+    return CommitSummaryItem(
+      id: id,
+      hash: commitHash,
+      message: message,
+      headline: parsed.headline.isNotEmpty ? parsed.headline : message,
+      tastingNote: parsed.tastingNote,
+      authorId: authorId,
+      authorHandle: authorHandle,
+      parentId: parentId,
+      mergeParentId: mergeParentId,
+      createdAt: createdAt,
+      isMerge: mergeParentId != null,
+    );
+  }
+
+  CommitView toCommitView({String? authorHandle}) {
     return CommitView(
       hash: commitHash,
       message: message,
@@ -220,7 +238,12 @@ extension RecipeSnapshotViewMapper on RecipeSnapshotView {
 
 extension BranchResponseMapper on BranchResponse {
   BranchView toDomain({bool isDefault = false, int laneIndex = 0}) {
-    return BranchView(name: name, isDefault: isDefault, laneIndex: laneIndex);
+    return BranchView(
+      name: name,
+      isDefault: isDefault,
+      laneIndex: laneIndex,
+      headCommitId: headCommitId,
+    );
   }
 }
 

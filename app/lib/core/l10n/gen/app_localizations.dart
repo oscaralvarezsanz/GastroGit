@@ -1633,6 +1633,70 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Character \'|\' is not allowed in instructions or notes'**
   String get recipeEditorValidationPipeForbidden;
+
+  /// Title for recipe commit history timeline screen
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Timeline'**
+  String get historyTitle;
+
+  /// Chip label to show all variants in history timeline
+  ///
+  /// In en, this message translates to:
+  /// **'All variants'**
+  String get filterAllVariants;
+
+  /// Chip label to filter to first parent commits only
+  ///
+  /// In en, this message translates to:
+  /// **'Main line only'**
+  String get filterMainLineOnly;
+
+  /// Action tooltip/label to create a variant from a specific commit
+  ///
+  /// In en, this message translates to:
+  /// **'Branch from here'**
+  String get actionBranchFromHere;
+
+  /// Title when recipe has no commits in history
+  ///
+  /// In en, this message translates to:
+  /// **'No iterations yet'**
+  String get historyEmptyTitle;
+
+  /// Message when recipe has no commits in history
+  ///
+  /// In en, this message translates to:
+  /// **'Commits to this recipe will appear along the timeline.'**
+  String get historyEmptyMessage;
+
+  /// Prefix for tasting note preview
+  ///
+  /// In en, this message translates to:
+  /// **'Why: {note}'**
+  String tastingNotePrefix(String note);
+
+  /// Accessibility semantics for commit row
+  ///
+  /// In en, this message translates to:
+  /// **'Iteration {headline}, by {author}, {time}'**
+  String timelineCommitSemantics(String headline, String author, String time);
+
+  /// Accessibility semantics for merge commit row
+  ///
+  /// In en, this message translates to:
+  /// **'Merge iteration {headline}, by {author}, {time}'**
+  String timelineMergeCommitSemantics(
+    String headline,
+    String author,
+    String time,
+  );
+
+  /// Empty placeholder in right pane of history screen on expanded viewport
+  ///
+  /// In en, this message translates to:
+  /// **'Select an iteration to inspect its culinary changes and snapshot.'**
+  String get timelineSelectCommitPrompt;
 }
 
 class _AppLocalizationsDelegate

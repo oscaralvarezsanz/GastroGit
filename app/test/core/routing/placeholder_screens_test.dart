@@ -15,7 +15,6 @@ import 'package:gastrogit/features/profile/presentation/profile_placeholder_scre
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 
 class _TestAuthController extends AuthController {
   _TestAuthController(this._initialState);
@@ -163,24 +162,6 @@ void main() {
 
       expect(find.byType(CommitHash), findsOneWidget);
       expect(find.textContaining('oscar'), findsOneWidget);
-      expect(find.textContaining('carbonara-clasica'), findsOneWidget);
-    });
-
-    testWidgets('RecipeHistoryPlaceholderScreen renders history placeholder', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const RecipeHistoryPlaceholderScreen(
-            owner: 'oscar',
-            slug: 'carbonara-clasica',
-            branch: 'main',
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('History'), findsOneWidget);
       expect(find.textContaining('carbonara-clasica'), findsOneWidget);
     });
 
