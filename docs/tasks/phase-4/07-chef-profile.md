@@ -103,4 +103,4 @@ flutter test --exclude-tags golden
 flutter test --tags golden
 ```
 
-- [ ] Tapping `@oscar` on any recipe card or commit opens `/users/oscar`, and `/profile` displays the signed-in chef's profile and recipes.
+- [x] Tapping `@oscar` on any recipe card or commit opens `/users/oscar`, and `/profile` displays the signed-in chef's profile and recipes.
