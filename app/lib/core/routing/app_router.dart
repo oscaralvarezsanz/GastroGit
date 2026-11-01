@@ -14,7 +14,7 @@ import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
-import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
+import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
 import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
@@ -178,7 +178,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfilePlaceholderScreen(),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
