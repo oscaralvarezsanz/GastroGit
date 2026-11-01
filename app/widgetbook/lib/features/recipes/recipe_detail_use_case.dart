@@ -27,7 +27,8 @@ final _sampleSummary = RecipeSummary(
   ownerHandle: 'oscar',
   name: 'Carbonara Clásica',
   slug: 'carbonara-clasica',
-  description: 'Auténtica carbonara romana con guanciale crujiente y pecorino romano.',
+  description:
+      'Auténtica carbonara romana con guanciale crujiente y pecorino romano.',
   isPublic: true,
   createdAt: DateTime(2026, 10, 20),
 );
@@ -66,7 +67,8 @@ final _sampleCommitDetail = CommitDetail(
   recipeId: 'rec-1',
   authorId: 'u1',
   hash: 'a3f8a80',
-  rawMessage: 'feat: add guanciale and calibrate pecorino balance\n\nGuanciale renders richer fat; pecorino crust is superior.',
+  rawMessage:
+      'feat: add guanciale and calibrate pecorino balance\n\nGuanciale renders richer fat; pecorino crust is superior.',
   headline: 'feat: add guanciale and calibrate pecorino balance',
   tastingNote: 'Guanciale renders richer fat; pecorino crust is superior.',
   snapshot: _sampleSnapshot,
@@ -117,10 +119,7 @@ class _TestAuthController extends AuthController {
   path: '[Features]/Recipes',
 )
 Widget recipeDetailScreenUseCase(BuildContext context) {
-  final isOwner = context.knobs.boolean(
-    label: 'Is Owner',
-    initialValue: true,
-  );
+  final isOwner = context.knobs.boolean(label: 'Is Owner', initialValue: true);
 
   final authState = isOwner
       ? AuthState.authenticated(
@@ -139,10 +138,7 @@ Widget recipeDetailScreenUseCase(BuildContext context) {
       commitsRepositoryProvider.overrideWithValue(_FakeCommitsRepo()),
       authControllerProvider.overrideWith(() => _TestAuthController(authState)),
     ],
-    child: const RecipeDetailScreen(
-      owner: 'oscar',
-      slug: 'carbonara-clasica',
-    ),
+    child: const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
   );
 }
 

@@ -3,11 +3,7 @@ import 'package:gastrogit/design_system/components/containers/gg_avatar.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(
-  name: 'Avatar',
-  type: GgAvatar,
-  path: '[Foundations]',
-)
+@widgetbook.UseCase(name: 'Avatar', type: GgAvatar, path: '[Foundations]')
 Widget avatarUseCase(BuildContext context) {
   final name = context.knobs.string(
     label: 'Name',
@@ -29,11 +25,7 @@ Widget avatarUseCase(BuildContext context) {
   return Center(
     child: Padding(
       padding: const EdgeInsets.all(24),
-      child: GgAvatar(
-        name: name,
-        seed: seed,
-        size: size,
-      ),
+      child: GgAvatar(name: name, seed: seed, size: size),
     ),
   );
 }

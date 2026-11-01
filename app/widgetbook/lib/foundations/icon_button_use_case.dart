@@ -16,10 +16,7 @@ Widget iconButtonUseCase(BuildContext context) {
     labelBuilder: (v) => v.name,
   );
 
-  final isEnabled = context.knobs.boolean(
-    label: 'Enabled',
-    initialValue: true,
-  );
+  final isEnabled = context.knobs.boolean(label: 'Enabled', initialValue: true);
 
   final semanticLabel = context.knobs.string(
     label: 'Semantic Label',

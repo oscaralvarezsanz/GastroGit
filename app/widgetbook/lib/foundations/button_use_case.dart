@@ -3,16 +3,9 @@ import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(
-  name: 'Button',
-  type: GgButton,
-  path: '[Foundations]',
-)
+@widgetbook.UseCase(name: 'Button', type: GgButton, path: '[Foundations]')
 Widget buttonUseCase(BuildContext context) {
-  final label = context.knobs.string(
-    label: 'Label',
-    initialValue: 'Continue',
-  );
+  final label = context.knobs.string(label: 'Label', initialValue: 'Continue');
 
   final variant = context.knobs.list(
     label: 'Variant',
@@ -28,10 +21,7 @@ Widget buttonUseCase(BuildContext context) {
     labelBuilder: (s) => s.name,
   );
 
-  final isEnabled = context.knobs.boolean(
-    label: 'Enabled',
-    initialValue: true,
-  );
+  final isEnabled = context.knobs.boolean(label: 'Enabled', initialValue: true);
 
   final isLoading = context.knobs.boolean(
     label: 'Loading',
@@ -62,8 +52,12 @@ Widget buttonUseCase(BuildContext context) {
         size: size,
         isLoading: isLoading,
         expand: expand,
-        icon: showIcon ? const Icon(Icons.arrow_forward_rounded, size: 20) : null,
-        trailingIcon: showTrailingIcon ? const Icon(Icons.check_rounded, size: 20) : null,
+        icon: showIcon
+            ? const Icon(Icons.arrow_forward_rounded, size: 20)
+            : null,
+        trailingIcon: showTrailingIcon
+            ? const Icon(Icons.check_rounded, size: 20)
+            : null,
         onPressed: isEnabled ? () {} : null,
       ),
     ),

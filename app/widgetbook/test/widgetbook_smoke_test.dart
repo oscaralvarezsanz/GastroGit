@@ -52,7 +52,8 @@ void main() {
     expect(
       foundationsCount,
       greaterThanOrEqualTo(10),
-      reason: 'Foundations must have at least 10 use cases (got $foundationsCount)',
+      reason:
+          'Foundations must have at least 10 use cases (got $foundationsCount)',
     );
 
     final statesCategory = directories

@@ -57,7 +57,9 @@ Widget settingsUseCase(BuildContext context) {
 
   return ProviderScope(
     overrides: [
-      preferencesControllerProvider.overrideWith(() => _FakePreferencesController()),
+      preferencesControllerProvider.overrideWith(
+        () => _FakePreferencesController(),
+      ),
       authControllerProvider.overrideWith(() => _FakeAuthController(authState)),
     ],
     child: const SettingsScreen(),

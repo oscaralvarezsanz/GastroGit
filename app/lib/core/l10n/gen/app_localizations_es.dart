@@ -711,4 +711,101 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get labelOriginalVariant => 'Original';
+
+  @override
+  String get recipeVariantsTitle => 'Variantes de la receta';
+
+  @override
+  String get recipeVariantsSubtitle =>
+      'Cambia entre la receta original y variantes experimentales.';
+
+  @override
+  String get labelExperimentalVariant => 'Variante experimental';
+
+  @override
+  String get actionStartNewVariant => 'Crear nueva variante';
+
+  @override
+  String deleteVariantLabel(String name) {
+    return 'Eliminar variante $name';
+  }
+
+  @override
+  String get deleteVariantDialogTitle => '¿Eliminar variante?';
+
+  @override
+  String deleteVariantDialogMessage(String name) {
+    return '¿Seguro que deseas eliminar la variante \"$name\"? Esta acción no se puede deshacer.';
+  }
+
+  @override
+  String get deleteVariantConfirmButton => 'Eliminar variante';
+
+  @override
+  String get createVariantTitle => 'Crear nueva variante';
+
+  @override
+  String createVariantBranchingFrom(String hash, String branch) {
+    return 'Derivando de la iteración $hash ($branch)';
+  }
+
+  @override
+  String get createVariantExperimentPrompt => '¿Con qué estás experimentando?';
+
+  @override
+  String get createVariantExperimentHint => 'ej. Más pimienta negra';
+
+  @override
+  String get createVariantBranchIdLabel => 'ID de la rama';
+
+  @override
+  String get createVariantEditId => 'Editar ID de rama';
+
+  @override
+  String get createVariantSubmitButton => 'Crear variante';
+
+  @override
+  String createVariantSuccessMessage(String name) {
+    return 'Variante \"$name\" creada';
+  }
+
+  @override
+  String get createVariantConflictError =>
+      'Ya existe una variante con este nombre';
+
+  @override
+  String deleteVariantSuccessMessage(String name) {
+    return 'Variante \"$name\" eliminada';
+  }
+
+  @override
+  String get presetSpicier => '🌶 Más picante';
+
+  @override
+  String get presetPlantBased => '🌱 Basada en plantas';
+
+  @override
+  String get presetQuickWeeknight => '⚡ Rápida entre semana';
+
+  @override
+  String get presetExtraRich => '🧀 Extra cremosa';
+
+  @override
+  String get presetMilder => '🧂 Menos sal / suave';
+
+  @override
+  String get validationBranchEmpty =>
+      'El nombre de la rama no puede estar vacío';
+
+  @override
+  String get validationBranchTooLong =>
+      'El nombre de la rama no puede superar 50 caracteres';
+
+  @override
+  String get validationBranchReservedHead =>
+      'El nombre de la rama no puede ser \'HEAD\'';
+
+  @override
+  String get validationBranchInvalidFormat =>
+      'Formato de rama inválido. Usa letras minúsculas, números y guiones.';
 }

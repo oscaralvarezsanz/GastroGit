@@ -27,11 +27,7 @@ Widget feedbackUseCase(BuildContext context) {
   return Scaffold(
     body: Column(
       children: [
-        GgBanner(
-          message: message,
-          tone: tone,
-          onDismiss: () {},
-        ),
+        GgBanner(message: message, tone: tone, onDismiss: () {}),
         const Spacer(),
         Center(
           child: GgButton(

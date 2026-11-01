@@ -94,14 +94,17 @@ abstract final class BranchSlugGenerator {
     r'^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$',
   );
 
-  /// Derives a valid `exp/<slug>` branch name from an experiment title or preset chip.
-  static String fromExperimentTitle(String title) {
-    // Strip leading "exp/" or "exp-" if user already entered it
+  /// Derives a valid `<prefix>/<slug>` branch name from an experiment title or preset chip.
+  static String fromExperimentTitle(String title, {String prefix = 'exp'}) {
+    // Strip leading prefix if user already entered it (e.g. "exp/" or "exp-")
     var cleanTitle = title.trim();
-    if (cleanTitle.toLowerCase().startsWith('exp/')) {
-      cleanTitle = cleanTitle.substring(4);
-    } else if (cleanTitle.toLowerCase().startsWith('exp-')) {
-      cleanTitle = cleanTitle.substring(4);
+    final pLower = prefix.toLowerCase();
+    if (pLower.isNotEmpty) {
+      if (cleanTitle.toLowerCase().startsWith('$pLower/')) {
+        cleanTitle = cleanTitle.substring(pLower.length + 1);
+      } else if (cleanTitle.toLowerCase().startsWith('$pLower-')) {
+        cleanTitle = cleanTitle.substring(pLower.length + 1);
+      }
     }
 
     final stripped = _removeDiacriticsAndLigatures(cleanTitle);
@@ -113,15 +116,16 @@ abstract final class BranchSlugGenerator {
       slugPart = 'experiment';
     }
 
-    // Must fit within maxLength (50 chars), accounting for "exp/" (4 chars)
-    const maxSlugPartLength = maxLength - 4;
+    // Must fit within maxLength (50 chars), accounting for prefix + "/"
+    final prefixLength = prefix.isNotEmpty ? prefix.length + 1 : 0;
+    final maxSlugPartLength = maxLength - prefixLength;
     if (slugPart.length > maxSlugPartLength) {
       slugPart = slugPart
           .substring(0, maxSlugPartLength)
           .replaceAll(RegExp(r'-+$'), '');
     }
 
-    return 'exp/$slugPart';
+    return prefix.isNotEmpty ? '$prefix/$slugPart' : slugPart;
   }
 
   /// Verifies if [branchName] satisfies ADR-012 naming invariants.

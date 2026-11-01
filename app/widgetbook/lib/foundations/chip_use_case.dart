@@ -4,11 +4,7 @@ import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(
-  name: 'Chip',
-  type: GgChip,
-  path: '[Foundations]',
-)
+@widgetbook.UseCase(name: 'Chip', type: GgChip, path: '[Foundations]')
 Widget chipUseCase(BuildContext context) {
   final label = context.knobs.string(
     label: 'Label',

@@ -19,9 +19,7 @@ Widget searchFieldUseCase(BuildContext context) {
       padding: const EdgeInsets.all(24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
-        child: GgSearchField(
-          hint: hint,
-        ),
+        child: GgSearchField(hint: hint),
       ),
     ),
   );
