@@ -1047,4 +1047,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get timelineSelectCommitPrompt =>
       'Select an iteration to inspect its culinary changes and snapshot.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profilePublicTitle => 'Chef Profile';
+
+  @override
+  String profileCookingSince(String date) {
+    return 'Cooking on GastroGit since $date';
+  }
+
+  @override
+  String profileCopyHandleSuccess(String handle) {
+    return 'Copied @$handle to clipboard';
+  }
+
+  @override
+  String get profileCopyHandleTooltip => 'Copy chef handle';
+
+  @override
+  String profileFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String profileFilterPublic(int count) {
+    return 'Public ($count)';
+  }
+
+  @override
+  String profileFilterPrivate(int count) {
+    return 'Private ($count)';
+  }
+
+  @override
+  String get profileEmptyRecipesTitle => 'No public recipes yet';
+
+  @override
+  String get profileEmptyRecipesMessage =>
+      'This chef hasn\'t published any recipes yet.';
+
+  @override
+  String get profileMyRecipesEmptyTitle => 'No recipes yet';
+
+  @override
+  String get profileMyRecipesEmptyMessage =>
+      'Start your culinary journey by creating your first recipe.';
+
+  @override
+  String get profileGuestTitle => 'Your Cook Profile';
+
+  @override
+  String get profileGuestDescription =>
+      'Sign in to see your recipe repositories, starred dishes, and culinary contributions.';
+
+  @override
+  String get profileNotFoundTitle => 'Chef not found';
+
+  @override
+  String profileNotFoundMessage(String handle) {
+    return 'The chef @$handle does not exist or may have been deleted.';
+  }
+
+  @override
+  String get profileRecipesSection => 'Recipes';
 }

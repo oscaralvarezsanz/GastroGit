@@ -1298,5 +1298,103 @@
   "timelineSelectCommitPrompt": "Select an iteration to inspect its culinary changes and snapshot.",
   "@timelineSelectCommitPrompt": {
     "description": "Empty placeholder in right pane of history screen on expanded viewport"
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Header title for profile screen"
+  },
+  "profilePublicTitle": "Chef Profile",
+  "@profilePublicTitle": {
+    "description": "Header title for public chef profile screen"
+  },
+  "profileCookingSince": "Cooking on GastroGit since {date}",
+  "@profileCookingSince": {
+    "description": "Joined date label in chef profile header",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCopyHandleSuccess": "Copied @{handle} to clipboard",
+  "@profileCopyHandleSuccess": {
+    "description": "Snackbar message when chef handle is copied",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCopyHandleTooltip": "Copy chef handle",
+  "@profileCopyHandleTooltip": {
+    "description": "Tooltip for copying chef handle"
+  },
+  "profileFilterAll": "All ({count})",
+  "@profileFilterAll": {
+    "description": "Filter chip for all recipes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFilterPublic": "Public ({count})",
+  "@profileFilterPublic": {
+    "description": "Filter chip for public recipes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFilterPrivate": "Private ({count})",
+  "@profileFilterPrivate": {
+    "description": "Filter chip for private recipes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileEmptyRecipesTitle": "No public recipes yet",
+  "@profileEmptyRecipesTitle": {
+    "description": "Empty state title when public chef has no recipes"
+  },
+  "profileEmptyRecipesMessage": "This chef hasn't published any recipes yet.",
+  "@profileEmptyRecipesMessage": {
+    "description": "Empty state description when public chef has no recipes"
+  },
+  "profileMyRecipesEmptyTitle": "No recipes yet",
+  "@profileMyRecipesEmptyTitle": {
+    "description": "Empty state title when authenticated chef has no recipes on profile"
+  },
+  "profileMyRecipesEmptyMessage": "Start your culinary journey by creating your first recipe.",
+  "@profileMyRecipesEmptyMessage": {
+    "description": "Empty state description when authenticated chef has no recipes on profile"
+  },
+  "profileGuestTitle": "Your Cook Profile",
+  "@profileGuestTitle": {
+    "description": "Title on guest profile prompt"
+  },
+  "profileGuestDescription": "Sign in to see your recipe repositories, starred dishes, and culinary contributions.",
+  "@profileGuestDescription": {
+    "description": "Description on guest profile prompt"
+  },
+  "profileNotFoundTitle": "Chef not found",
+  "@profileNotFoundTitle": {
+    "description": "Title when chef profile does not exist"
+  },
+  "profileNotFoundMessage": "The chef @{handle} does not exist or may have been deleted.",
+  "@profileNotFoundMessage": {
+    "description": "Message when chef profile does not exist",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRecipesSection": "Recipes",
+  "@profileRecipesSection": {
+    "description": "Section header for recipes on chef profile"
   }
 }
