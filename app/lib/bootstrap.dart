@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/app.dart';
 import 'package:gastrogit/core/config/app_environment.dart';
@@ -41,7 +41,39 @@ Future<void> bootstrap() async {
   registerFontLicenses();
 
   // Read environment defines and fail fast if invalid
-  final env = AppEnvironment.fromDefines();
+  final AppEnvironment env;
+  try {
+    env = AppEnvironment.fromDefines();
+  } catch (error) {
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: SelectableText(
+                  'Configuration Error:\n\n'
+                  '$error\n\n'
+                  'Please launch the app with:\n'
+                  'flutter run --dart-define-from-file=env/local.json',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.5,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
 
   // Initialize structured logging
   AppLogger.init(env.logLevel);
