@@ -163,10 +163,12 @@ class RecipeDetailScreen extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: GastroSpacing.mdValue),
-              Row(
+              Wrap(
+                spacing: GastroSpacing.smValue,
+                runSpacing: GastroSpacing.xsValue,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ChefChip(handle: owner),
-                  const SizedBox(width: GastroSpacing.smValue),
                   VisibilityBadge(isPublic: state.recipe.summary.isPublic),
                 ],
               ),

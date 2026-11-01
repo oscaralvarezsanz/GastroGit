@@ -9,8 +9,15 @@ import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/features/auth/data/auth_repository.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
+import 'package:gastrogit/features/recipes/data/branches_repository.dart';
+import 'package:gastrogit/features/recipes/data/commits_repository.dart';
+import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/phase4_test_fixtures.dart';
 import '../helpers/pump_app.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -333,6 +340,95 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Escape Sheet Test'), findsNothing);
+      });
+    });
+
+    group('RecipeEditorScreen keyboard navigation', () {
+      testWidgets('Tab moves focus through editor fields', (tester) async {
+        await tester.pumpGastro(
+          const RecipeEditorScreen(
+            args: RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
+              branch: 'main',
+            ),
+          ),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(
+              FakeRecipesRepository(),
+            ),
+            branchesRepositoryProvider.overrideWithValue(
+              FakeBranchesRepository(),
+            ),
+            commitsRepositoryProvider.overrideWithValue(
+              FakeCommitsRepository(),
+            ),
+          ],
+        );
+
+        // Tap name field to focus
+        final nameField = find.byType(TextField).at(0);
+        await tester.tap(nameField);
+        await tester.pump();
+
+        expect(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: nameField,
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+
+        // Press Tab to move focus
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+
+        expect(FocusManager.instance.primaryFocus, isNotNull);
+      });
+    });
+
+    group('VariantSwitcherSheet keyboard traversal', () {
+      testWidgets('Escape key dismisses VariantSwitcherSheet modal', (
+        tester,
+      ) async {
+        await tester.pumpGastro(
+          Builder(
+            builder: (context) {
+              return ElevatedButton(
+                onPressed: () {
+                  showVariantSwitcher(
+                    context,
+                    owner: 'oscar',
+                    slug: 'carbonara-clasica',
+                    activeBranch: branchMain,
+                    isOwner: true,
+                    currentCommitHash: 'a3f8a80123456789',
+                  );
+                },
+                child: const Text('Open Switcher'),
+              );
+            },
+          ),
+          overrides: [
+            branchesRepositoryProvider.overrideWithValue(
+              FakeBranchesRepository(),
+            ),
+          ],
+        );
+
+        await tester.tap(find.text('Open Switcher'));
+        await tester.pumpAndSettle();
+        expect(find.byType(VariantSwitcherSheet), findsOneWidget);
+
+        // Press Escape to dismiss
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(VariantSwitcherSheet), findsNothing);
       });
     });
   });

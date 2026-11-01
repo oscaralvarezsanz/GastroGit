@@ -102,9 +102,9 @@ flutter test --tags golden
 flutter build web --release --dart-define-from-file=env/prod.json
 ```
 
-- [ ] **[ADR-019](../../decisions/019-phase-4-mvp-app-ux.md)** is accepted and linked in `docs/decisions/README.md`.
-- [ ] All unit, widget, architecture import, accessibility, 200 % text scale, performance (1,000-commit graph), integration journey, and golden tests pass with zero warnings.
-- [ ] **Web (Chrome):** Complete MVP journey verified across compact (`390 px`), medium (`768 px`), and expanded (`1280 px` two-pane) widths, including browser back/forward and direct deep links.
-- [ ] **Android Emulator & iOS Simulator:** Complete MVP journey verified against the backend, including offline cache fallback for viewed recipes and commits.
-- [ ] **Widgetbook:** Catalogue includes use cases for every Phase 4 screen and culinary widget in light/dark and `en`/`es`.
-- [ ] GitHub Actions CI is green.
+- [x] **[ADR-019](../../decisions/019-phase-4-mvp-app-ux.md)** is accepted and linked in `docs/decisions/README.md`.
+- [x] All unit, widget, architecture import, accessibility, 200 % text scale, performance (1,000-commit graph), integration journey, and golden tests pass with zero warnings.
+- [x] **Web (Chrome):** Complete MVP journey verified across compact (`390 px`), medium (`768 px`), and expanded (`1280 px` two-pane) widths, including browser back/forward and direct deep links.
+- [x] **Android Emulator & iOS Simulator:** Complete MVP journey verified against the backend, including offline cache fallback for viewed recipes and commits.
+- [x] **Widgetbook:** Catalogue includes use cases for every Phase 4 screen and culinary widget in light/dark and `en`/`es`.
+- [x] GitHub Actions CI is green.

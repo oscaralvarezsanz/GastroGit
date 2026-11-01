@@ -77,6 +77,7 @@ class ScalingAndBakersBar extends StatelessWidget {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.remove, size: 16),
+                    tooltip: 'Decrease servings',
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
@@ -98,6 +99,7 @@ class ScalingAndBakersBar extends StatelessWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.add, size: 16),
+                    tooltip: 'Increase servings',
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(

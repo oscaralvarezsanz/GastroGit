@@ -377,8 +377,10 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         const SizedBox(height: GastroSpacing.xlValue),
 
         // Ingredients Section
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: GastroSpacing.xsValue,
           children: [
             Text(
               l10n.recipeEditorIngredientsSection,
@@ -416,8 +418,10 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         const SizedBox(height: GastroSpacing.xlValue),
 
         // Steps Section
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: GastroSpacing.xsValue,
           children: [
             Text(
               l10n.recipeEditorStepsSection,

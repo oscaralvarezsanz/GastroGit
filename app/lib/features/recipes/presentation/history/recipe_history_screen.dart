@@ -143,7 +143,10 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
                 ),
               ),
             ),
-            child: Row(
+            child: Wrap(
+              spacing: GastroSpacing.smValue,
+              runSpacing: GastroSpacing.xsValue,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 // Variant switcher pill
                 if (state.activeBranch != null) ...[
@@ -163,7 +166,6 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
                         _openVariantSwitcher(context, state, isOwner),
                   ),
                 ],
-                const SizedBox(width: GastroSpacing.smValue),
 
                 // Main line only toggle chip
                 FilterChip(

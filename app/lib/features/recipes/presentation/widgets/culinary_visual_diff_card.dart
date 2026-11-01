@@ -359,24 +359,30 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
                     size: 20,
                   ),
                   const SizedBox(width: GastroSpacing.smValue),
-                  Text(
-                    l10n.labelWhatChangedTitle,
-                    style: context.text.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: context.colors.onSurface,
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: GastroSpacing.xsValue,
+                      children: [
+                        Text(
+                          l10n.labelWhatChangedTitle,
+                          style: context.text.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: context.colors.onSurface,
+                          ),
+                        ),
+                        if (widget.parentShortHash != null)
+                          Text(
+                            '(vs ${widget.parentShortHash})',
+                            style: context.tokens.mono.copyWith(
+                              fontSize: 12,
+                              color: context.colors.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  if (widget.parentShortHash != null) ...[
-                    const SizedBox(width: GastroSpacing.xsValue),
-                    Text(
-                      '(vs ${widget.parentShortHash})',
-                      style: context.tokens.mono.copyWith(
-                        fontSize: 12,
-                        color: context.colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
+                  const SizedBox(width: GastroSpacing.xsValue),
                   Icon(
                     _expanded ? Icons.expand_less : Icons.expand_more,
                     color: context.colors.onSurfaceVariant,

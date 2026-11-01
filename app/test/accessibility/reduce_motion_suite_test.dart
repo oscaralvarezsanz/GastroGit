@@ -6,6 +6,18 @@ import 'package:gastrogit/design_system/components/states/gg_loading_indicator.d
 import 'package:gastrogit/design_system/components/states/gg_skeleton.dart';
 import 'package:gastrogit/design_system/tokens/gastro_motion.dart';
 
+import 'package:gastrogit/features/auth/domain/auth_state.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/explore/data/explore_repository.dart';
+import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/recipes/data/branches_repository.dart';
+import 'package:gastrogit/features/recipes/data/commits_repository.dart';
+import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
+import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
+
+import '../helpers/phase4_test_fixtures.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
@@ -169,6 +181,115 @@ void main() {
 
           expect(find.text('Sheet Title'), findsOneWidget);
           expect(find.text('Sheet body message.'), findsOneWidget);
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
+    });
+
+    group('Phase 4 screens with reduce motion', () {
+      testWidgets(
+        'ExploreScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const ExploreScreen(),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              exploreRepositoryProvider.overrideWithValue(
+                FakeExploreRepository(),
+              ),
+            ],
+          );
+
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
+
+      testWidgets(
+        'RecipeDetailScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              authControllerProvider.overrideWith(
+                () => FixedAuthController(
+                  AuthState.authenticated(user: testChefOscar),
+                ),
+              ),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
+            ],
+          );
+
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
+
+      testWidgets(
+        'RecipeHistoryScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const RecipeHistoryScreen(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
+            ),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+            ],
+          );
+
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
+
+      testWidgets(
+        'showVariantSwitcher has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            Builder(
+              builder: (context) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  showVariantSwitcher(
+                    context,
+                    owner: 'oscar',
+                    slug: 'carbonara-clasica',
+                    activeBranch: branchMain,
+                    isOwner: true,
+                    currentCommitHash: 'a3f8a80123456789',
+                  );
+                });
+                return const SizedBox();
+              },
+            ),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+            ],
+          );
+
+          await tester.pump();
           expect(tester.hasRunningAnimations, isFalse);
         },
       );
