@@ -9,7 +9,7 @@ part of 'commit_detail_controller.dart';
 // **************************************************************************
 
 String _$commitDetailControllerHash() =>
-    r'a7c92dc0fe4242bd35ad6ac65ef444a7746c840c';
+    r'2ffc9bd6dc1ea28a9dbf064bb1f1848cca8ff3cd';
 
 /// Copied from Dart SDK
 class _SystemHash {

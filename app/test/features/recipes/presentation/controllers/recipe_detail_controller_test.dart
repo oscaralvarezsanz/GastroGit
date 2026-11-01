@@ -18,7 +18,9 @@ import 'package:gastrogit/features/recipes/presentation/controllers/recipe_detai
 import 'package:mocktail/mocktail.dart';
 
 class MockRecipesRepository extends Mock implements RecipesRepository {}
+
 class MockBranchesRepository extends Mock implements BranchesRepository {}
+
 class MockCommitsRepository extends Mock implements CommitsRepository {}
 
 void main() {
@@ -51,15 +53,9 @@ void main() {
       headCommit: headCommitView,
     );
 
-    const mainBranch = BranchView(
-      name: 'main',
-      isDefault: true,
-    );
+    const mainBranch = BranchView(name: 'main', isDefault: true);
 
-    const expBranch = BranchView(
-      name: 'exp/more-pepper',
-      isDefault: false,
-    );
+    const expBranch = BranchView(name: 'exp/more-pepper', isDefault: false);
 
     const snapshot = RecipeSnapshotView(
       ingredients: [
@@ -75,9 +71,7 @@ void main() {
           quantity: QuantityView(amount: 150, unitCode: 'g'),
         ),
       ],
-      steps: [
-        StepView(id: 's1', number: 1, instruction: 'Crisp @guanciale'),
-      ],
+      steps: [StepView(id: 's1', number: 1, instruction: 'Crisp @guanciale')],
       metadata: CookingMetadataView(servings: 4, difficulty: 'medium'),
     );
 
@@ -97,85 +91,97 @@ void main() {
       mockBranchesRepo = MockBranchesRepository();
       mockCommitsRepo = MockCommitsRepository();
 
-      when(() => mockRecipesRepo.getRecipe(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-          )).thenAnswer((_) async => Ok(recipeDetail));
+      when(
+        () => mockRecipesRepo.getRecipe(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+        ),
+      ).thenAnswer((_) async => Ok(recipeDetail));
 
-      when(() => mockBranchesRepo.listBranches(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-          )).thenAnswer((_) async => const Ok([mainBranch, expBranch]));
+      when(
+        () => mockBranchesRepo.listBranches(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+        ),
+      ).thenAnswer((_) async => const Ok([mainBranch, expBranch]));
 
-      when(() => mockCommitsRepo.getCommit(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-            commitHash: 'a1b2c3d',
-          )).thenAnswer((_) async => Ok(commitDetail));
+      when(
+        () => mockCommitsRepo.getCommit(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+          commitHash: 'a1b2c3d',
+        ),
+      ).thenAnswer((_) async => Ok(commitDetail));
     });
 
-    test('build loads recipe, default branch, head commit, and sets initial scaling', () async {
-      final container = ProviderContainer(
-        overrides: [
-          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
-          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'build loads recipe, default branch, head commit, and sets initial scaling',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final state = await container.read(
-        recipeDetailControllerProvider('oscar', 'carbonara-clasica').future,
-      );
+        final state = await container.read(
+          recipeDetailControllerProvider('oscar', 'carbonara-clasica').future,
+        );
 
-      expect(state.recipe.summary.name, 'Carbonara Clásica');
-      expect(state.activeBranch.name, 'main');
-      expect(state.headCommit.hash, 'a1b2c3d');
-      expect(state.multiplier, 1.0);
-      expect(state.servings, 4);
-      expect(state.isBakersPercentageActive, isFalse);
-      expect(state.hasMassAnchor, isTrue);
-    });
+        expect(state.recipe.summary.name, 'Carbonara Clásica');
+        expect(state.activeBranch.name, 'main');
+        expect(state.headCommit.hash, 'a1b2c3d');
+        expect(state.multiplier, 1.0);
+        expect(state.servings, 4);
+        expect(state.isBakersPercentageActive, isFalse);
+        expect(state.hasMassAnchor, isTrue);
+      },
+    );
 
-    test('scaling and bakers percentage updates local state correctly', () async {
-      final container = ProviderContainer(
-        overrides: [
-          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
-          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'scaling and bakers percentage updates local state correctly',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final controller = container.read(
-        recipeDetailControllerProvider('oscar', 'carbonara-clasica').notifier,
-      );
-      await container.read(
-        recipeDetailControllerProvider('oscar', 'carbonara-clasica').future,
-      );
+        final controller = container.read(
+          recipeDetailControllerProvider('oscar', 'carbonara-clasica').notifier,
+        );
+        await container.read(
+          recipeDetailControllerProvider('oscar', 'carbonara-clasica').future,
+        );
 
-      controller.setMultiplier(2.0);
-      var state = container.read(
-        recipeDetailControllerProvider('oscar', 'carbonara-clasica'),
-      ).value!;
-      expect(state.multiplier, 2.0);
-      expect(state.servings, 8);
-      expect(state.scaledSnapshot.ingredients.first.quantity.amount, 640.0);
+        controller.setMultiplier(2.0);
+        var state = container
+            .read(recipeDetailControllerProvider('oscar', 'carbonara-clasica'))
+            .value!;
+        expect(state.multiplier, 2.0);
+        expect(state.servings, 8);
+        expect(state.scaledSnapshot.ingredients.first.quantity.amount, 640.0);
 
-      controller.toggleBakersPercentage();
-      state = container.read(
-        recipeDetailControllerProvider('oscar', 'carbonara-clasica'),
-      ).value!;
-      expect(state.isBakersPercentageActive, isTrue);
-      expect(state.bakersPercentages['spaghetti'], 100.0);
-      expect(state.bakersPercentages['guanciale'], 46.88);
+        controller.toggleBakersPercentage();
+        state = container
+            .read(recipeDetailControllerProvider('oscar', 'carbonara-clasica'))
+            .value!;
+        expect(state.isBakersPercentageActive, isTrue);
+        expect(state.bakersPercentages['spaghetti'], 100.0);
+        expect(state.bakersPercentages['guanciale'], 46.88);
 
-      controller.resetScaling();
-      state = container.read(
-        recipeDetailControllerProvider('oscar', 'carbonara-clasica'),
-      ).value!;
-      expect(state.multiplier, 1.0);
-      expect(state.servings, 4);
-    });
+        controller.resetScaling();
+        state = container
+            .read(recipeDetailControllerProvider('oscar', 'carbonara-clasica'))
+            .value!;
+        expect(state.multiplier, 1.0);
+        expect(state.servings, 4);
+      },
+    );
   });
 }

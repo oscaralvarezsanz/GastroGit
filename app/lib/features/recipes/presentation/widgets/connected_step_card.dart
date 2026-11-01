@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/design_system/domain/formatters/duration_formatter.dart';
 import 'package:gastrogit/design_system/domain/formatters/quantity_formatter.dart';
@@ -50,7 +49,7 @@ class ConnectedStepCard extends StatelessWidget {
           if (resolved != null) {
             final formattedQty = QuantityFormatter.format(
               resolved.quantity,
-              AppLocalizations.of(context),
+              l10n,
               locale,
             );
             spans.add(
@@ -62,13 +61,22 @@ class ConnectedStepCard extends StatelessWidget {
                     onTap: onIngredientTap != null
                         ? () => onIngredientTap!(resolved)
                         : null,
-                    borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                    borderRadius: BorderRadius.circular(
+                      context.tokens.radius.sm,
+                    ),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: context.colors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(context.tokens.radius.sm),
-                        border: Border.all(color: context.colors.outlineVariant),
+                        borderRadius: BorderRadius.circular(
+                          context.tokens.radius.sm,
+                        ),
+                        border: Border.all(
+                          color: context.colors.outlineVariant,
+                        ),
                       ),
                       child: Text(
                         '@${resolved.name} · $formattedQty',
@@ -89,10 +97,15 @@ class ConnectedStepCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2.0),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: context.colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                      borderRadius: BorderRadius.circular(
+                        context.tokens.radius.sm,
+                      ),
                     ),
                     child: Text(
                       '@${token.slug}',
@@ -108,7 +121,7 @@ class ConnectedStepCard extends StatelessWidget {
         case TimerToken():
           final formattedDuration = DurationFormatter.format(
             token.durationSeconds,
-            AppLocalizations.of(context),
+            l10n,
           );
           spans.add(
             WidgetSpan(
@@ -116,10 +129,15 @@ class ConnectedStepCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: context.colors.secondaryContainer,
-                    borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                    borderRadius: BorderRadius.circular(
+                      context.tokens.radius.sm,
+                    ),
                   ),
                   child: Text(
                     '⏱ $formattedDuration',
@@ -140,10 +158,15 @@ class ConnectedStepCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: context.colors.tertiaryContainer,
-                    borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                    borderRadius: BorderRadius.circular(
+                      context.tokens.radius.sm,
+                    ),
                   ),
                   child: Text(
                     '🌡 ${token.temperature.degrees}°$unitStr',
@@ -192,11 +215,7 @@ class ConnectedStepCard extends StatelessWidget {
           const SizedBox(width: GastroSpacing.mdValue),
 
           // Instruction body with inline interactive widgets
-          Expanded(
-            child: Text.rich(
-              TextSpan(children: spans),
-            ),
-          ),
+          Expanded(child: Text.rich(TextSpan(children: spans))),
         ],
       ),
     );

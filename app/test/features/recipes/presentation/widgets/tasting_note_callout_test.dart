@@ -6,13 +6,14 @@ import '../../../../helpers/pump_app.dart';
 
 void main() {
   group('TastingNoteCallout', () {
-    testWidgets('renders tasting note title and content with editorial styling', (tester) async {
-      const note = 'Increased pecorino ratio for a sharper bite and reduced black pepper by 20%.';
+    testWidgets('renders tasting note title and content with editorial styling', (
+      tester,
+    ) async {
+      const note =
+          'Increased pecorino ratio for a sharper bite and reduced black pepper by 20%.';
 
       await tester.pumpGastro(
-        const Scaffold(
-          body: TastingNoteCallout(tastingNote: note),
-        ),
+        const Scaffold(body: TastingNoteCallout(tastingNote: note)),
       );
       await tester.pumpAndSettle();
 

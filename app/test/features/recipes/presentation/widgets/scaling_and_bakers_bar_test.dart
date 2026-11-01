@@ -6,10 +6,11 @@ import '../../../../helpers/pump_app.dart';
 
 void main() {
   group('ScalingAndBakersBar', () {
-    testWidgets('renders multiplier chips, servings, and triggers callbacks', (tester) async {
+    testWidgets('renders multiplier chips, servings, and triggers callbacks', (
+      tester,
+    ) async {
       double? selectedMultiplier;
       int? changedServings;
-      bool resetTapped = false;
       bool bakersToggled = false;
 
       await tester.pumpGastro(
@@ -22,7 +23,7 @@ void main() {
             isBakersPercentageActive: false,
             onMultiplierSelected: (m) => selectedMultiplier = m,
             onServingsChanged: (s) => changedServings = s,
-            onResetScaling: () => resetTapped = true,
+            onResetScaling: () {},
             onToggleBakersPercentage: () => bakersToggled = true,
           ),
         ),
@@ -60,34 +61,37 @@ void main() {
       expect(changedServings, 3);
     });
 
-    testWidgets('shows scaled preview badge and reset button when multiplier is not 1.0', (tester) async {
-      bool resetTapped = false;
+    testWidgets(
+      'shows scaled preview badge and reset button when multiplier is not 1.0',
+      (tester) async {
+        bool resetTapped = false;
 
-      await tester.pumpGastro(
-        Scaffold(
-          body: ScalingAndBakersBar(
-            currentMultiplier: 2.0,
-            currentServings: 8,
-            baseServings: 4,
-            hasMassAnchor: false,
-            isBakersPercentageActive: false,
-            onMultiplierSelected: (_) {},
-            onServingsChanged: (_) {},
-            onResetScaling: () => resetTapped = true,
-            onToggleBakersPercentage: () {},
+        await tester.pumpGastro(
+          Scaffold(
+            body: ScalingAndBakersBar(
+              currentMultiplier: 2.0,
+              currentServings: 8,
+              baseServings: 4,
+              hasMassAnchor: false,
+              isBakersPercentageActive: false,
+              onMultiplierSelected: (_) {},
+              onServingsChanged: (_) {},
+              onResetScaling: () => resetTapped = true,
+              onToggleBakersPercentage: () {},
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Scaled preview (2×)'), findsOneWidget);
-      expect(find.text('Reset to 1×'), findsOneWidget);
-      // When hasMassAnchor is false, Baker's % is hidden
-      expect(find.text("Baker's %"), findsNothing);
+        expect(find.text('Scaled preview (2×)'), findsOneWidget);
+        expect(find.text('Reset to 1×'), findsOneWidget);
+        // When hasMassAnchor is false, Baker's % is hidden
+        expect(find.text("Baker's %"), findsNothing);
 
-      await tester.tap(find.text('Reset to 1×'));
-      await tester.pump();
-      expect(resetTapped, isTrue);
-    });
+        await tester.tap(find.text('Reset to 1×'));
+        await tester.pump();
+        expect(resetTapped, isTrue);
+      },
+    );
   });
 }

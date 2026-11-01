@@ -7,7 +7,9 @@ import '../../../../helpers/pump_app.dart';
 
 void main() {
   group('CookingMetadataBar', () {
-    testWidgets('renders servings, times, difficulty, and notes', (tester) async {
+    testWidgets('renders servings, times, difficulty, and notes', (
+      tester,
+    ) async {
       const metadata = CookingMetadataView(
         servings: 4,
         prepTimeMinutes: 15,
@@ -17,9 +19,7 @@ void main() {
       );
 
       await tester.pumpGastro(
-        const Scaffold(
-          body: CookingMetadataBar(metadata: metadata),
-        ),
+        const Scaffold(body: CookingMetadataBar(metadata: metadata)),
       );
       await tester.pumpAndSettle();
 
@@ -33,15 +33,10 @@ void main() {
     });
 
     testWidgets('omits optional times and notes when null', (tester) async {
-      const metadata = CookingMetadataView(
-        servings: 2,
-        difficulty: 'easy',
-      );
+      const metadata = CookingMetadataView(servings: 2, difficulty: 'easy');
 
       await tester.pumpGastro(
-        const Scaffold(
-          body: CookingMetadataBar(metadata: metadata),
-        ),
+        const Scaffold(body: CookingMetadataBar(metadata: metadata)),
       );
       await tester.pumpAndSettle();
 

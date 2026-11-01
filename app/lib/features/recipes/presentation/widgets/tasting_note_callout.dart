@@ -5,10 +5,7 @@ import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 
 /// Warm editorial callout widget for displaying a Chef's Tasting Note (ADR-019 §3).
 class TastingNoteCallout extends StatelessWidget {
-  const TastingNoteCallout({
-    required this.tastingNote,
-    super.key,
-  });
+  const TastingNoteCallout({required this.tastingNote, super.key});
 
   final String tastingNote;
 
@@ -39,11 +36,7 @@ class TastingNoteCallout extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.format_quote_rounded,
-                size: 20,
-                color: saffronColor,
-              ),
+              Icon(Icons.format_quote_rounded, size: 20, color: saffronColor),
               const SizedBox(width: GastroSpacing.xsValue),
               Text(
                 l10n.labelTastingNoteTitle,

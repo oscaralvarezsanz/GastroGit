@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
-import 'package:gastrogit/design_system/domain/ingredient_row.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
@@ -39,11 +37,7 @@ void main() {
         ),
       ],
       steps: [
-        StepView(
-          id: 's1',
-          number: 1,
-          instruction: 'Fry @bacon until crisp',
-        ),
+        StepView(id: 's1', number: 1, instruction: 'Fry @bacon until crisp'),
       ],
       metadata: CookingMetadataView(
         servings: 4,
@@ -58,7 +52,8 @@ void main() {
       recipeId: 'rec-1',
       authorId: 'u1',
       hash: 'root1234567',
-      rawMessage: 'feat: initial carbonara draft\n\nFirst draft with standard supermarket bacon.',
+      rawMessage:
+          'feat: initial carbonara draft\n\nFirst draft with standard supermarket bacon.',
       headline: 'feat: initial carbonara draft',
       tastingNote: 'First draft with standard supermarket bacon.',
       snapshot: rootSnapshot,
@@ -101,7 +96,8 @@ void main() {
       authorId: 'u1',
       parentId: 'root1234567',
       hash: 'child4567890',
-      rawMessage: 'refactor: switch bacon to cured guanciale\n\nGuanciale renders richer fat; pecorino crust is superior.',
+      rawMessage:
+          'refactor: switch bacon to cured guanciale\n\nGuanciale renders richer fat; pecorino crust is superior.',
       headline: 'refactor: switch bacon to cured guanciale',
       tastingNote: 'Guanciale renders richer fat; pecorino crust is superior.',
       snapshot: childSnapshot,
@@ -112,94 +108,120 @@ void main() {
       mockCommitsRepo = MockCommitsRepository();
     });
 
-    testWidgets('renders root commit: no diff card, initial creation callout, snapshot preview', (tester) async {
-      when(() => mockCommitsRepo.getCommit(
+    testWidgets(
+      'renders root commit: no diff card, initial creation callout, snapshot preview',
+      (tester) async {
+        when(
+          () => mockCommitsRepo.getCommit(
             ownerHandle: 'oscar',
             recipeSlug: 'carbonara',
             commitHash: 'root1234567',
-          )).thenAnswer((_) async => Ok(rootCommitDetail));
+          ),
+        ).thenAnswer((_) async => Ok(rootCommitDetail));
 
-      await tester.pumpGastro(
-        const CommitDetailScreen(
-          owner: 'oscar',
-          slug: 'carbonara',
-          hash: 'root1234567',
-        ),
-        size: const Size(1200, 900),
-        overrides: [
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-        ],
-      );
+        await tester.pumpGastro(
+          const CommitDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara',
+            hash: 'root1234567',
+          ),
+          size: const Size(1200, 900),
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
 
-      // Check header info
-      expect(find.text('oscar/carbonara'), findsWidgets);
-      expect(find.text('feat: initial carbonara draft'), findsOneWidget);
-      expect(find.text('@oscar'), findsOneWidget);
-      expect(find.text('#root123'), findsOneWidget);
+        // Check header info
+        expect(find.text('oscar/carbonara'), findsWidgets);
+        expect(find.text('feat: initial carbonara draft'), findsOneWidget);
+        expect(find.text('@oscar'), findsOneWidget);
+        expect(find.text('#root123'), findsOneWidget);
 
-      // Tasting notes
-      expect(find.byType(TastingNoteCallout), findsOneWidget);
-      expect(find.text('First draft with standard supermarket bacon.'), findsOneWidget);
+        // Tasting notes
+        expect(find.byType(TastingNoteCallout), findsOneWidget);
+        expect(
+          find.text('First draft with standard supermarket bacon.'),
+          findsOneWidget,
+        );
 
-      // Diff card should NOT be present for root commit
-      expect(find.byType(CulinaryVisualDiffCard), findsNothing);
-      expect(find.textContaining('Initial recipe creation'), findsOneWidget);
+        // Diff card should NOT be present for root commit
+        expect(find.byType(CulinaryVisualDiffCard), findsNothing);
+        expect(find.textContaining('Initial recipe creation'), findsOneWidget);
 
-      // Snapshot preview
-      expect(find.text('Spaghetti'), findsOneWidget);
-      expect(find.text('Bacon'), findsOneWidget);
-      expect(find.byType(ConnectedStepCard), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (w) => w is RichText && w.text.toPlainText().contains('Fry'),
-        ),
-        findsOneWidget,
-      );
-    });
+        // Snapshot preview
+        expect(find.text('Spaghetti'), findsOneWidget);
+        expect(find.text('Bacon'), findsOneWidget);
+        expect(find.byType(ConnectedStepCard), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is RichText && w.text.toPlainText().contains('Fry'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('renders child commit with CulinaryVisualDiffCard and snapshot', (tester) async {
-      when(() => mockCommitsRepo.getCommit(
+    testWidgets(
+      'renders child commit with CulinaryVisualDiffCard and snapshot',
+      (tester) async {
+        when(
+          () => mockCommitsRepo.getCommit(
             ownerHandle: 'oscar',
             recipeSlug: 'carbonara',
             commitHash: 'child4567890',
-          )).thenAnswer((_) async => Ok(childCommitDetail));
+          ),
+        ).thenAnswer((_) async => Ok(childCommitDetail));
 
-      when(() => mockCommitsRepo.getCommit(
+        when(
+          () => mockCommitsRepo.getCommit(
             ownerHandle: 'oscar',
             recipeSlug: 'carbonara',
             commitHash: 'root1234567',
-          )).thenAnswer((_) async => Ok(rootCommitDetail));
+          ),
+        ).thenAnswer((_) async => Ok(rootCommitDetail));
 
-      await tester.pumpGastro(
-        const CommitDetailScreen(
-          owner: 'oscar',
-          slug: 'carbonara',
-          hash: 'child4567890',
-        ),
-        size: const Size(1200, 900),
-        overrides: [
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-        ],
-      );
+        await tester.pumpGastro(
+          const CommitDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara',
+            hash: 'child4567890',
+          ),
+          size: const Size(1200, 900),
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
 
-      // Diff card should be present
-      expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
-      expect(find.text('Guanciale'), findsWidgets); // in diff card and snapshot
-      expect(find.textContaining('Bacon'), findsOneWidget); // in diff card swap: Bacon -> Guanciale
+        // Diff card should be present
+        expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
+        expect(
+          find.text('Guanciale'),
+          findsWidgets,
+        ); // in diff card and snapshot
+        expect(
+          find.textContaining('Bacon'),
+          findsOneWidget,
+        ); // in diff card swap: Bacon -> Guanciale
 
-      // Tasting note
-      expect(find.byType(TastingNoteCallout), findsOneWidget);
-      expect(find.text('Guanciale renders richer fat; pecorino crust is superior.'), findsOneWidget);
+        // Tasting note
+        expect(find.byType(TastingNoteCallout), findsOneWidget);
+        expect(
+          find.text(
+            'Guanciale renders richer fat; pecorino crust is superior.',
+          ),
+          findsOneWidget,
+        );
 
-      // Interactive scaling & Baker's % in historical snapshot
-      expect(find.text('150\u00A0g'), findsOneWidget);
-      await tester.tap(find.text('2×'));
-      await tester.pumpAndSettle();
-      expect(find.text('300\u00A0g'), findsOneWidget);
+        // Interactive scaling & Baker's % in historical snapshot
+        expect(find.text('150\u00A0g'), findsOneWidget);
+        await tester.tap(find.text('2×'));
+        await tester.pumpAndSettle();
+        expect(find.text('300\u00A0g'), findsOneWidget);
 
-      await tester.tap(find.text("Baker's %"));
-      await tester.pumpAndSettle();
-      expect(find.text('100%'), findsOneWidget); // Spaghetti 320g anchor
-    });
+        await tester.tap(find.text("Baker's %"));
+        await tester.pumpAndSettle();
+        expect(find.text('100%'), findsOneWidget); // Spaghetti 320g anchor
+      },
+    );
   });
 }

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
@@ -29,12 +28,14 @@ class CommitDetailState with _$CommitDetailState {
       DisplayScalingService.scaleByMultiplier(commit.snapshot, multiplier);
 
   Map<String, double> get bakersPercentages => isBakersPercentageActive
-      ? DisplayScalingService.computeBakersPercentages(commit.snapshot.ingredients)
+      ? DisplayScalingService.computeBakersPercentages(
+          commit.snapshot.ingredients,
+        )
       : const {};
 
-  bool get hasMassAnchor =>
-      DisplayScalingService.computeBakersPercentages(commit.snapshot.ingredients)
-          .isNotEmpty;
+  bool get hasMassAnchor => DisplayScalingService.computeBakersPercentages(
+    commit.snapshot.ingredients,
+  ).isNotEmpty;
 }
 
 /// Controller managing historical CommitDetail, parent commit diffing, and snapshot scaling.
@@ -92,10 +93,7 @@ class CommitDetailController extends _$CommitDetailController {
         .round()
         .clamp(1, 9999);
     state = AsyncData(
-      current.copyWith(
-        multiplier: multiplier,
-        servings: newServings,
-      ),
+      current.copyWith(multiplier: multiplier, servings: newServings),
     );
   }
 

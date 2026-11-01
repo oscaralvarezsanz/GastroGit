@@ -29,61 +29,69 @@ void main() {
       durationSeconds: 540,
     );
 
-    testWidgets('renders ingredient mentions, timers, and temperatures as inline pills', (tester) async {
-      IngredientView? tappedIngredient;
+    testWidgets(
+      'renders ingredient mentions, timers, and temperatures as inline pills',
+      (tester) async {
+        IngredientView? tappedIngredient;
 
-      await tester.pumpGastro(
-        Scaffold(
-          body: ConnectedStepCard(
-            step: step,
-            currentIngredients: const [spaghetti1x, guanciale],
-            onIngredientTap: (ing) => tappedIngredient = ing,
+        await tester.pumpGastro(
+          Scaffold(
+            body: ConnectedStepCard(
+              step: step,
+              currentIngredients: const [spaghetti1x, guanciale],
+              onIngredientTap: (ing) => tappedIngredient = ing,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Should render step number 1
-      expect(find.text('1'), findsOneWidget);
+        // Should render step number 1
+        expect(find.text('1'), findsOneWidget);
 
-      // Spaghetti mention with quantity
-      expect(find.textContaining('@Spaghetti · 320'), findsOneWidget);
-      // Guanciale mention with quantity
-      expect(find.textContaining('@Guanciale · 150'), findsOneWidget);
-      // Timer pill
-      expect(find.textContaining('⏱ 9 m'), findsOneWidget);
-      // Temperature pill
-      expect(find.textContaining('🌡 100°C'), findsOneWidget);
+        // Spaghetti mention with quantity
+        expect(find.textContaining('@Spaghetti · 320'), findsOneWidget);
+        // Guanciale mention with quantity
+        expect(find.textContaining('@Guanciale · 150'), findsOneWidget);
+        // Timer pill
+        expect(find.textContaining('⏱ 9 m'), findsOneWidget);
+        // Temperature pill
+        expect(find.textContaining('🌡 100°C'), findsOneWidget);
 
-      // Tapping ingredient pill triggers callback
-      await tester.tap(find.textContaining('@Spaghetti'));
-      await tester.pump();
-      expect(tappedIngredient, equals(spaghetti1x));
-    });
+        // Tapping ingredient pill triggers callback
+        await tester.tap(find.textContaining('@Spaghetti'));
+        await tester.pump();
+        expect(tappedIngredient, equals(spaghetti1x));
+      },
+    );
 
-    testWidgets('updates inline mention quantities when ingredients list scales from 1x to 2x', (tester) async {
-      const spaghetti2x = IngredientView(
-        slug: 'spaghetti',
-        name: 'Spaghetti',
-        quantity: QuantityView(amount: 640, unitCode: 'g'),
-        anchor: true,
-      );
+    testWidgets(
+      'updates inline mention quantities when ingredients list scales from 1x to 2x',
+      (tester) async {
+        const spaghetti2x = IngredientView(
+          slug: 'spaghetti',
+          name: 'Spaghetti',
+          quantity: QuantityView(amount: 640, unitCode: 'g'),
+          anchor: true,
+        );
 
-      await tester.pumpGastro(
-        const Scaffold(
-          body: ConnectedStepCard(
-            step: step,
-            currentIngredients: [spaghetti2x, guanciale],
+        await tester.pumpGastro(
+          const Scaffold(
+            body: ConnectedStepCard(
+              step: step,
+              currentIngredients: [spaghetti2x, guanciale],
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Spaghetti quantity is now doubled to 640
-      expect(find.textContaining('@Spaghetti · 640'), findsOneWidget);
-    });
+        // Spaghetti quantity is now doubled to 640
+        expect(find.textContaining('@Spaghetti · 640'), findsOneWidget);
+      },
+    );
 
-    testWidgets('handles unresolved ingredient mentions gracefully', (tester) async {
+    testWidgets('handles unresolved ingredient mentions gracefully', (
+      tester,
+    ) async {
       const unresolvedStep = StepView(
         id: 'step-2',
         number: 2,

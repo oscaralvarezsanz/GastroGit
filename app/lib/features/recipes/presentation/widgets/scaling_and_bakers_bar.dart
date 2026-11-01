@@ -79,7 +79,10 @@ class ScalingAndBakersBar extends StatelessWidget {
                     icon: const Icon(Icons.remove, size: 16),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                     onPressed: currentServings > 1
                         ? () => onServingsChanged(currentServings - 1)
                         : null,
@@ -97,7 +100,10 @@ class ScalingAndBakersBar extends StatelessWidget {
                     icon: const Icon(Icons.add, size: 16),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                     onPressed: () => onServingsChanged(currentServings + 1),
                   ),
                 ],
@@ -140,7 +146,10 @@ class ScalingAndBakersBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(context.tokens.radius.sm),
                 onTap: onResetScaling,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   child: Text(
                     l10n.actionResetScaling,
                     style: context.text.labelSmall?.copyWith(

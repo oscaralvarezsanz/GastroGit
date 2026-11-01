@@ -34,7 +34,11 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
     return '${temp.degrees}°${temp.unit.name.toUpperCase()}';
   }
 
-  Widget _buildShiftRow(BuildContext context, IngredientShift shift, Locale locale) {
+  Widget _buildShiftRow(
+    BuildContext context,
+    IngredientShift shift,
+    Locale locale,
+  ) {
     final l10n = AppLocalizations.of(context);
     final Color borderColor;
     final Color bgColor;
@@ -46,44 +50,94 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
         borderColor = context.colors.tertiary;
         bgColor = context.colors.tertiaryContainer;
         fgColor = context.colors.onTertiaryContainer;
-        final fromQty = QuantityFormatter.format(shift.before!.quantity, l10n, locale);
-        final toQty = QuantityFormatter.format(shift.after!.quantity, l10n, locale);
-        label = '⇄ ${shift.before!.name} $fromQty → ${shift.after!.name} $toQty';
+        final fromQty = QuantityFormatter.format(
+          shift.before!.quantity,
+          l10n,
+          locale,
+        );
+        final toQty = QuantityFormatter.format(
+          shift.after!.quantity,
+          l10n,
+          locale,
+        );
+        label =
+            '⇄ ${shift.before!.name} $fromQty → ${shift.after!.name} $toQty';
       case IngredientShiftKind.blended:
         borderColor = context.colors.tertiary;
         bgColor = context.colors.tertiaryContainer;
         fgColor = context.colors.onTertiaryContainer;
-        final fromQty = QuantityFormatter.format(shift.reducedFrom!.quantity, l10n, locale);
-        final toQty = QuantityFormatter.format(shift.reducedTo!.quantity, l10n, locale);
-        final addedQty = QuantityFormatter.format(shift.added!.quantity, l10n, locale);
-        label = '⇄ ${shift.reducedFrom!.name} $fromQty → ${shift.reducedTo!.name} $toQty + ${shift.added!.name} $addedQty';
+        final fromQty = QuantityFormatter.format(
+          shift.reducedFrom!.quantity,
+          l10n,
+          locale,
+        );
+        final toQty = QuantityFormatter.format(
+          shift.reducedTo!.quantity,
+          l10n,
+          locale,
+        );
+        final addedQty = QuantityFormatter.format(
+          shift.added!.quantity,
+          l10n,
+          locale,
+        );
+        label =
+            '⇄ ${shift.reducedFrom!.name} $fromQty → ${shift.reducedTo!.name} $toQty + ${shift.added!.name} $addedQty';
       case IngredientShiftKind.increased:
         borderColor = context.colors.secondary;
         bgColor = context.colors.secondaryContainer;
         fgColor = context.colors.onSecondaryContainer;
-        final beforeQty = QuantityFormatter.format(shift.before!.quantity, l10n, locale);
-        final afterQty = QuantityFormatter.format(shift.after!.quantity, l10n, locale);
-        final percentText = shift.deltaPercent != null ? ' (+${shift.deltaPercent!.toInt()}%)' : '';
+        final beforeQty = QuantityFormatter.format(
+          shift.before!.quantity,
+          l10n,
+          locale,
+        );
+        final afterQty = QuantityFormatter.format(
+          shift.after!.quantity,
+          l10n,
+          locale,
+        );
+        final percentText = shift.deltaPercent != null
+            ? ' (+${shift.deltaPercent!.toInt()}%)'
+            : '';
         label = '+ ${shift.after!.name} · $beforeQty → $afterQty$percentText';
       case IngredientShiftKind.decreased:
         borderColor = context.colors.error;
         bgColor = context.colors.errorContainer;
         fgColor = context.colors.onErrorContainer;
-        final beforeQty = QuantityFormatter.format(shift.before!.quantity, l10n, locale);
-        final afterQty = QuantityFormatter.format(shift.after!.quantity, l10n, locale);
-        final percentText = shift.deltaPercent != null ? ' (${shift.deltaPercent!.toInt()}%)' : '';
+        final beforeQty = QuantityFormatter.format(
+          shift.before!.quantity,
+          l10n,
+          locale,
+        );
+        final afterQty = QuantityFormatter.format(
+          shift.after!.quantity,
+          l10n,
+          locale,
+        );
+        final percentText = shift.deltaPercent != null
+            ? ' (${shift.deltaPercent!.toInt()}%)'
+            : '';
         label = '− ${shift.after!.name} · $beforeQty → $afterQty$percentText';
       case IngredientShiftKind.added:
         borderColor = context.colors.secondary;
         bgColor = context.colors.secondaryContainer;
         fgColor = context.colors.onSecondaryContainer;
-        final afterQty = QuantityFormatter.format(shift.after!.quantity, l10n, locale);
+        final afterQty = QuantityFormatter.format(
+          shift.after!.quantity,
+          l10n,
+          locale,
+        );
         label = '+ ${shift.after!.name} · $afterQty';
       case IngredientShiftKind.removed:
         borderColor = context.colors.error;
         bgColor = context.colors.errorContainer;
         fgColor = context.colors.onErrorContainer;
-        final beforeQty = QuantityFormatter.format(shift.before!.quantity, l10n, locale);
+        final beforeQty = QuantityFormatter.format(
+          shift.before!.quantity,
+          l10n,
+          locale,
+        );
         label = '− ${shift.before!.name} · $beforeQty';
       case IngredientShiftKind.noteChanged:
         borderColor = context.colors.outline;
@@ -135,8 +189,12 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
             ),
           );
         case TimingDelta():
-          final fromStr = badge.fromSeconds != null ? DurationFormatter.format(badge.fromSeconds!, l10n) : '?';
-          final toStr = badge.toSeconds != null ? DurationFormatter.format(badge.toSeconds!, l10n) : '?';
+          final fromStr = badge.fromSeconds != null
+              ? DurationFormatter.format(badge.fromSeconds!, l10n)
+              : '?';
+          final toStr = badge.toSeconds != null
+              ? DurationFormatter.format(badge.toSeconds!, l10n)
+              : '?';
           badges.add(
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -226,7 +284,10 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
       );
     }
 
-    final stepNum = delta.stepNumber ?? delta.addedStep?.number ?? delta.removedStep?.number;
+    final stepNum =
+        delta.stepNumber ??
+        delta.addedStep?.number ??
+        delta.removedStep?.number;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: GastroSpacing.smValue),
@@ -284,7 +345,9 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
         children: [
           // Header row with toggle
           InkWell(
-            borderRadius: BorderRadius.vertical(top: context.tokens.radius.mdRadius),
+            borderRadius: BorderRadius.vertical(
+              top: context.tokens.radius.mdRadius,
+            ),
             onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
               padding: const EdgeInsets.all(GastroSpacing.mdValue),
@@ -378,10 +441,15 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
                       runSpacing: GastroSpacing.xsValue,
                       children: diff.metadataDeltas.map((meta) {
                         return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: context.colors.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                            borderRadius: BorderRadius.circular(
+                              context.tokens.radius.sm,
+                            ),
                           ),
                           child: Text(
                             '${meta.field}: ${meta.from} → ${meta.to}',

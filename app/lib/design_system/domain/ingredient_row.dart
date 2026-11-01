@@ -139,7 +139,7 @@ class IngredientRow extends StatelessWidget {
                             ? QuantityEmphasis.strong
                             : QuantityEmphasis.normal,
                       ),
-                      if (bakersBadge != null) bakersBadge,
+                      ?bakersBadge,
                       if (ingredient.optional)
                         GgChip(label: l10n.labelOptional, tone: GgTone.neutral),
                     ],
@@ -154,8 +154,8 @@ class IngredientRow extends StatelessWidget {
                   QuantityChip(
                     quantity: ingredient.quantity,
                     emphasis: ingredient.anchor
-                            ? QuantityEmphasis.strong
-                            : QuantityEmphasis.normal,
+                        ? QuantityEmphasis.strong
+                        : QuantityEmphasis.normal,
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: detailsColumn),

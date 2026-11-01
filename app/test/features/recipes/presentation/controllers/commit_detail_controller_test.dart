@@ -25,9 +25,7 @@ void main() {
           quantity: QuantityView(amount: 100, unitCode: 'g'),
         ),
       ],
-      steps: [
-        StepView(id: 's1', number: 1, instruction: 'Crisp guanciale'),
-      ],
+      steps: [StepView(id: 's1', number: 1, instruction: 'Crisp guanciale')],
       metadata: CookingMetadataView(servings: 2, difficulty: 'medium'),
     );
 
@@ -39,9 +37,7 @@ void main() {
           quantity: QuantityView(amount: 150, unitCode: 'g'),
         ),
       ],
-      steps: [
-        StepView(id: 's1', number: 1, instruction: 'Crisp guanciale'),
-      ],
+      steps: [StepView(id: 's1', number: 1, instruction: 'Crisp guanciale')],
       metadata: CookingMetadataView(servings: 2, difficulty: 'medium'),
     );
 
@@ -71,58 +67,78 @@ void main() {
     setUp(() {
       mockCommitsRepo = MockCommitsRepository();
 
-      when(() => mockCommitsRepo.getCommit(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-            commitHash: '1111111',
-          )).thenAnswer((_) async => Ok(childCommit));
+      when(
+        () => mockCommitsRepo.getCommit(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+          commitHash: '1111111',
+        ),
+      ).thenAnswer((_) async => Ok(childCommit));
 
-      when(() => mockCommitsRepo.getCommit(
+      when(
+        () => mockCommitsRepo.getCommit(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+          commitHash: '0000000',
+        ),
+      ).thenAnswer((_) async => Ok(parentCommit));
+    });
+
+    test(
+      'loads commit, parent commit, and computes diff when parentId is present',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final state = await container.read(
+          commitDetailControllerProvider(
+            'oscar',
+            'carbonara-clasica',
+            '1111111',
+          ).future,
+        );
+
+        expect(state.commit.hash, '1111111');
+        expect(state.parentCommit?.hash, '0000000');
+        expect(state.diff, isNotNull);
+        expect(state.diff!.ingredientShifts, hasLength(1));
+      },
+    );
+
+    test(
+      'omits parent commit and diff when parentId is null (root commit)',
+      () async {
+        when(
+          () => mockCommitsRepo.getCommit(
             ownerHandle: 'oscar',
             recipeSlug: 'carbonara-clasica',
             commitHash: '0000000',
-          )).thenAnswer((_) async => Ok(parentCommit));
-    });
+          ),
+        ).thenAnswer((_) async => Ok(parentCommit));
 
-    test('loads commit, parent commit, and computes diff when parentId is present', () async {
-      final container = ProviderContainer(
-        overrides: [
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final state = await container.read(
-        commitDetailControllerProvider('oscar', 'carbonara-clasica', '1111111').future,
-      );
+        final state = await container.read(
+          commitDetailControllerProvider(
+            'oscar',
+            'carbonara-clasica',
+            '0000000',
+          ).future,
+        );
 
-      expect(state.commit.hash, '1111111');
-      expect(state.parentCommit?.hash, '0000000');
-      expect(state.diff, isNotNull);
-      expect(state.diff!.ingredientShifts, hasLength(1));
-    });
-
-    test('omits parent commit and diff when parentId is null (root commit)', () async {
-      when(() => mockCommitsRepo.getCommit(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-            commitHash: '0000000',
-          )).thenAnswer((_) async => Ok(parentCommit));
-
-      final container = ProviderContainer(
-        overrides: [
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final state = await container.read(
-        commitDetailControllerProvider('oscar', 'carbonara-clasica', '0000000').future,
-      );
-
-      expect(state.commit.hash, '0000000');
-      expect(state.parentCommit, isNull);
-      expect(state.diff, isNull);
-    });
+        expect(state.commit.hash, '0000000');
+        expect(state.parentCommit, isNull);
+        expect(state.diff, isNull);
+      },
+    );
   });
 }

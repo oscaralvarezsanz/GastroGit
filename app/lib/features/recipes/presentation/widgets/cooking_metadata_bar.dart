@@ -8,10 +8,7 @@ import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.d
 
 /// Renders cooking metadata (servings, prep/cook/total time, difficulty, notes).
 class CookingMetadataBar extends StatelessWidget {
-  const CookingMetadataBar({
-    required this.metadata,
-    super.key,
-  });
+  const CookingMetadataBar({required this.metadata, super.key});
 
   final CookingMetadataView metadata;
 
@@ -36,8 +33,12 @@ class CookingMetadataBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final totalMinutes = (metadata.prepTimeMinutes ?? 0) + (metadata.cookTimeMinutes ?? 0);
-    final hasTotal = (metadata.prepTimeMinutes != null || metadata.cookTimeMinutes != null) && totalMinutes > 0;
+    final totalMinutes =
+        (metadata.prepTimeMinutes ?? 0) + (metadata.cookTimeMinutes ?? 0);
+    final hasTotal =
+        (metadata.prepTimeMinutes != null ||
+            metadata.cookTimeMinutes != null) &&
+        totalMinutes > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

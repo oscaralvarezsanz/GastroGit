@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
@@ -24,7 +22,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/pump_app.dart';
 
 class MockRecipesRepository extends Mock implements RecipesRepository {}
+
 class MockBranchesRepository extends Mock implements BranchesRepository {}
+
 class MockCommitsRepository extends Mock implements CommitsRepository {}
 
 class _TestAuthController extends AuthController {
@@ -47,7 +47,8 @@ void main() {
       ownerHandle: 'oscar',
       name: 'Carbonara Clásica',
       slug: 'carbonara-clasica',
-      description: 'Auténtica carbonara romana con guanciale y pecorino romano.',
+      description:
+          'Auténtica carbonara romana con guanciale y pecorino romano.',
       isPublic: true,
       createdAt: DateTime.utc(2026, 10, 20),
     );
@@ -65,10 +66,7 @@ void main() {
       headCommit: headCommitView,
     );
 
-    const mainBranch = BranchView(
-      name: 'main',
-      isDefault: true,
-    );
+    const mainBranch = BranchView(name: 'main', isDefault: true);
 
     const snapshot = RecipeSnapshotView(
       ingredients: [
@@ -125,107 +123,120 @@ void main() {
       mockBranchesRepo = MockBranchesRepository();
       mockCommitsRepo = MockCommitsRepository();
 
-      when(() => mockRecipesRepo.getRecipe(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-          )).thenAnswer((_) async => Ok(recipeDetail));
+      when(
+        () => mockRecipesRepo.getRecipe(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+        ),
+      ).thenAnswer((_) async => Ok(recipeDetail));
 
-      when(() => mockBranchesRepo.listBranches(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-          )).thenAnswer((_) async => const Ok([mainBranch]));
+      when(
+        () => mockBranchesRepo.listBranches(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+        ),
+      ).thenAnswer((_) async => const Ok([mainBranch]));
 
-      when(() => mockCommitsRepo.getCommit(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara-clasica',
-            commitHash: 'a1b2c3d',
-          )).thenAnswer((_) async => Ok(commitDetail));
+      when(
+        () => mockCommitsRepo.getCommit(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara-clasica',
+          commitHash: 'a1b2c3d',
+        ),
+      ).thenAnswer((_) async => Ok(commitDetail));
     });
 
-    testWidgets('renders Carbonara header, metadata, ingredients, tasting note, and owner actions', (tester) async {
+    testWidgets(
+      'renders Carbonara header, metadata, ingredients, tasting note, and owner actions',
+      (tester) async {
+        await tester.pumpGastro(
+          const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () =>
+                  _TestAuthController(AuthState.authenticated(user: ownerUser)),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        // Title & Address (appears in AppBar and in body header)
+        expect(find.text('Carbonara Clásica'), findsOneWidget);
+        expect(find.text('oscar/carbonara-clasica'), findsNWidgets(2));
+
+        // Branch pill
+        expect(find.text('main'), findsOneWidget);
+        expect(find.text('Original'), findsOneWidget);
+
+        // Tasting note callout
+        expect(find.text('Crisped to golden perfection.'), findsOneWidget);
+
+        // Ingredients
+        expect(find.text('Spaghetti'), findsOneWidget);
+        expect(find.text('Guanciale'), findsOneWidget);
+
+        // Connected step
+        expect(find.text('1'), findsOneWidget);
+
+        // Owner sees Edit Dish button
+        expect(find.text('Edit Dish'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'scaling 2x doubles amounts and bakers % toggle shows percentages',
+      (tester) async {
+        await tester.pumpGastro(
+          const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () =>
+                  _TestAuthController(AuthState.authenticated(user: ownerUser)),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        // Tap 2x
+        await tester.tap(find.text('2×'));
+        await tester.pumpAndSettle();
+
+        // Multiplier updated
+        expect(find.text('Scaled preview (2×)'), findsOneWidget);
+        expect(find.text('640\u00A0g'), findsOneWidget);
+
+        // Reset to 1x
+        await tester.tap(find.text('Reset to 1×'));
+        await tester.pumpAndSettle();
+        expect(find.text('320\u00A0g'), findsOneWidget);
+
+        // Tap Baker's %
+        await tester.tap(find.text("Baker's %"));
+        await tester.pumpAndSettle();
+
+        expect(find.text('100%'), findsOneWidget);
+        expect(find.text('46.88%'), findsOneWidget);
+      },
+    );
+
+    testWidgets('guest or non-owner does not see Edit Dish or owner actions', (
+      tester,
+    ) async {
       await tester.pumpGastro(
-        const RecipeDetailScreen(
-          owner: 'oscar',
-          slug: 'carbonara-clasica',
-        ),
+        const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
         overrides: [
           recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
           branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
           commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-          authControllerProvider.overrideWith(() => _TestAuthController(AuthState.authenticated(user: ownerUser))),
-        ],
-      );
-      await tester.pumpAndSettle();
-
-      // Title & Address (appears in AppBar and in body header)
-      expect(find.text('Carbonara Clásica'), findsOneWidget);
-      expect(find.text('oscar/carbonara-clasica'), findsNWidgets(2));
-
-      // Branch pill
-      expect(find.text('main'), findsOneWidget);
-      expect(find.text('Original'), findsOneWidget);
-
-      // Tasting note callout
-      expect(find.text('Crisped to golden perfection.'), findsOneWidget);
-
-      // Ingredients
-      expect(find.text('Spaghetti'), findsOneWidget);
-      expect(find.text('Guanciale'), findsOneWidget);
-
-      // Connected step
-      expect(find.text('1'), findsOneWidget);
-
-      // Owner sees Edit Dish button
-      expect(find.text('Edit Dish'), findsOneWidget);
-    });
-
-    testWidgets('scaling 2x doubles amounts and bakers % toggle shows percentages', (tester) async {
-      await tester.pumpGastro(
-        const RecipeDetailScreen(
-          owner: 'oscar',
-          slug: 'carbonara-clasica',
-        ),
-        overrides: [
-          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
-          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-          authControllerProvider.overrideWith(() => _TestAuthController(AuthState.authenticated(user: ownerUser))),
-        ],
-      );
-      await tester.pumpAndSettle();
-
-      // Tap 2x
-      await tester.tap(find.text('2×'));
-      await tester.pumpAndSettle();
-
-      // Multiplier updated
-      expect(find.text('Scaled preview (2×)'), findsOneWidget);
-      expect(find.text('640\u00A0g'), findsOneWidget);
-
-      // Reset to 1x
-      await tester.tap(find.text('Reset to 1×'));
-      await tester.pumpAndSettle();
-      expect(find.text('320\u00A0g'), findsOneWidget);
-
-      // Tap Baker's %
-      await tester.tap(find.text("Baker's %"));
-      await tester.pumpAndSettle();
-
-      expect(find.text('100%'), findsOneWidget);
-      expect(find.text('46.88%'), findsOneWidget);
-    });
-
-    testWidgets('guest or non-owner does not see Edit Dish or owner actions', (tester) async {
-      await tester.pumpGastro(
-        const RecipeDetailScreen(
-          owner: 'oscar',
-          slug: 'carbonara-clasica',
-        ),
-        overrides: [
-          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
-          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
-          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-          authControllerProvider.overrideWith(() => _TestAuthController(const AuthState.guest())),
+          authControllerProvider.overrideWith(
+            () => _TestAuthController(const AuthState.guest()),
+          ),
         ],
       );
       await tester.pumpAndSettle();

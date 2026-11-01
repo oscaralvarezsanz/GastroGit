@@ -181,11 +181,7 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return CommitDetailScreen(
-            owner: owner,
-            slug: slug,
-            hash: hash,
-          );
+          return CommitDetailScreen(owner: owner, slug: slug, hash: hash);
         },
       ),
       GoRoute(

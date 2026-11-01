@@ -85,7 +85,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('renders Baker\'s percentage badge when provided', (tester) async {
+    testWidgets('renders Baker\'s percentage badge when provided', (
+      tester,
+    ) async {
       const ingredient = IngredientView(
         slug: 'spaghetti',
         name: 'Spaghetti',
@@ -94,10 +96,7 @@ void main() {
       );
 
       await tester.pumpGastro(
-        const IngredientRow(
-          ingredient: ingredient,
-          bakersPercentage: 100.0,
-        ),
+        const IngredientRow(ingredient: ingredient, bakersPercentage: 100.0),
       );
 
       expect(find.text('100%'), findsOneWidget);
@@ -109,10 +108,7 @@ void main() {
       );
 
       await tester.pumpGastro(
-        const IngredientRow(
-          ingredient: guanciale,
-          bakersPercentage: 46.9,
-        ),
+        const IngredientRow(ingredient: guanciale, bakersPercentage: 46.9),
       );
 
       expect(find.text('46.9%'), findsOneWidget);

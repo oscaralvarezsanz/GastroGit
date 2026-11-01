@@ -34,12 +34,14 @@ class RecipeDetailState with _$RecipeDetailState {
       DisplayScalingService.scaleByMultiplier(headCommit.snapshot, multiplier);
 
   Map<String, double> get bakersPercentages => isBakersPercentageActive
-      ? DisplayScalingService.computeBakersPercentages(headCommit.snapshot.ingredients)
+      ? DisplayScalingService.computeBakersPercentages(
+          headCommit.snapshot.ingredients,
+        )
       : const {};
 
-  bool get hasMassAnchor =>
-      DisplayScalingService.computeBakersPercentages(headCommit.snapshot.ingredients)
-          .isNotEmpty;
+  bool get hasMassAnchor => DisplayScalingService.computeBakersPercentages(
+    headCommit.snapshot.ingredients,
+  ).isNotEmpty;
 }
 
 /// Controller managing RecipeDetail, active branch head commit, display scaling and mutations.
@@ -86,7 +88,9 @@ class RecipeDetailController extends _$RecipeDetailController {
             orElse: () => branches.first,
           );
 
-    final commitHash = activeBranch.isDefault ? recipe.headCommit.hash : activeBranch.name;
+    final commitHash = activeBranch.isDefault
+        ? recipe.headCommit.hash
+        : activeBranch.name;
     final commitRes = await commitsRepo.getCommit(
       ownerHandle: owner,
       recipeSlug: slug,
@@ -110,14 +114,12 @@ class RecipeDetailController extends _$RecipeDetailController {
   void setMultiplier(double multiplier) {
     final current = state.valueOrNull;
     if (current == null) return;
-    final newServings = (current.headCommit.snapshot.metadata.servings * multiplier)
-        .round()
-        .clamp(1, 9999);
+    final newServings =
+        (current.headCommit.snapshot.metadata.servings * multiplier)
+            .round()
+            .clamp(1, 9999);
     state = AsyncData(
-      current.copyWith(
-        multiplier: multiplier,
-        servings: newServings,
-      ),
+      current.copyWith(multiplier: multiplier, servings: newServings),
     );
   }
 
@@ -158,10 +160,14 @@ class RecipeDetailController extends _$RecipeDetailController {
   Future<void> switchBranch(String branchName) async {
     final current = state.valueOrNull;
     if (current == null) return;
-    final targetBranch = current.branches.firstWhere((b) => b.name == branchName);
+    final targetBranch = current.branches.firstWhere(
+      (b) => b.name == branchName,
+    );
     state = const AsyncLoading();
     try {
-      final commitHash = targetBranch.isDefault ? current.recipe.headCommit.hash : targetBranch.name;
+      final commitHash = targetBranch.isDefault
+          ? current.recipe.headCommit.hash
+          : targetBranch.name;
       final commitsRepo = ref.read(commitsRepositoryProvider);
       final commitRes = await commitsRepo.getCommit(
         ownerHandle: owner,
@@ -198,9 +204,9 @@ class RecipeDetailController extends _$RecipeDetailController {
     );
     return switch (res) {
       Ok(:final value) => () {
-          state = AsyncData(current.copyWith(recipe: value));
-          return true;
-        }(),
+        state = AsyncData(current.copyWith(recipe: value));
+        return true;
+      }(),
       Err() => false,
     };
   }

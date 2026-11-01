@@ -37,18 +37,19 @@ class CommitDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsync = ref.watch(commitDetailControllerProvider(owner, slug, hash));
-    final controller = ref.read(commitDetailControllerProvider(owner, slug, hash).notifier);
+    final stateAsync = ref.watch(
+      commitDetailControllerProvider(owner, slug, hash),
+    );
+    final controller = ref.read(
+      commitDetailControllerProvider(owner, slug, hash).notifier,
+    );
     final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
         title: InkWell(
           onTap: () => context.go('/$owner/$slug'),
-          child: RecipeAddress(
-            ownerHandle: owner,
-            slug: slug,
-          ),
+          child: RecipeAddress(ownerHandle: owner, slug: slug),
         ),
       ),
       body: stateAsync.when(
@@ -57,7 +58,8 @@ class CommitDetailScreen extends ConsumerWidget {
           child: GgErrorState(
             title: 'Error',
             message: error.toString(),
-            onRetry: () => ref.refresh(commitDetailControllerProvider(owner, slug, hash)),
+            onRetry: () =>
+                ref.refresh(commitDetailControllerProvider(owner, slug, hash)),
           ),
         ),
         data: (state) {
@@ -107,7 +109,8 @@ class CommitDetailScreen extends ConsumerWidget {
                       isBakersPercentageActive: state.isBakersPercentageActive,
                       onMultiplierSelected: controller.setMultiplier,
                       onServingsChanged: controller.setServings,
-                      onToggleBakersPercentage: controller.toggleBakersPercentage,
+                      onToggleBakersPercentage:
+                          controller.toggleBakersPercentage,
                       onResetScaling: () => controller.setMultiplier(1.0),
                     ),
                     const SizedBox(height: GastroSpacing.mdValue),
@@ -136,7 +139,9 @@ class CommitDetailScreen extends ConsumerWidget {
                     const SizedBox(height: GastroSpacing.smValue),
                     ...state.scaledSnapshot.steps.map(
                       (step) => Padding(
-                        padding: const EdgeInsets.only(bottom: GastroSpacing.smValue),
+                        padding: const EdgeInsets.only(
+                          bottom: GastroSpacing.smValue,
+                        ),
                         child: ConnectedStepCard(
                           step: step,
                           currentIngredients: state.scaledSnapshot.ingredients,
@@ -179,16 +184,17 @@ class CommitDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, CommitDetail commit, String shortHash) {
+  Widget _buildHeader(
+    BuildContext context,
+    CommitDetail commit,
+    String shortHash,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
           onTap: () => context.go('/$owner/$slug'),
-          child: RecipeAddress(
-            ownerHandle: owner,
-            slug: slug,
-          ),
+          child: RecipeAddress(ownerHandle: owner, slug: slug),
         ),
         const SizedBox(height: GastroSpacing.xsValue),
         Text(
@@ -219,7 +225,9 @@ class CommitDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: context.colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(context.tokens.radius.pill),
+                  borderRadius: BorderRadius.circular(
+                    context.tokens.radius.pill,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -275,11 +283,7 @@ class CommitDetailScreen extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.eco_outlined,
-            size: 20,
-            color: context.colors.secondary,
-          ),
+          Icon(Icons.eco_outlined, size: 20, color: context.colors.secondary),
           const SizedBox(width: GastroSpacing.smValue),
           Expanded(
             child: Column(

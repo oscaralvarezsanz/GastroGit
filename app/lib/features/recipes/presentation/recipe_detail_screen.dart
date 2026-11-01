@@ -17,7 +17,6 @@ import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
-import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/controllers/recipe_detail_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/connected_step_card.dart';
@@ -41,8 +40,12 @@ class RecipeDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsync = ref.watch(recipeDetailControllerProvider(owner, slug, branch));
-    final controller = ref.read(recipeDetailControllerProvider(owner, slug, branch).notifier);
+    final stateAsync = ref.watch(
+      recipeDetailControllerProvider(owner, slug, branch),
+    );
+    final controller = ref.read(
+      recipeDetailControllerProvider(owner, slug, branch).notifier,
+    );
     final authState = ref.watch(authControllerProvider);
     final isOwner = authState.currentUserHandle == owner;
     final l10n = context.l10n;
@@ -65,7 +68,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                     );
                   }
                 } else if (value == 'delete') {
-                  await showGgDialog(
+                  await showGgDialog<void>(
                     context: context,
                     title: l10n.deleteRecipeDialogTitle,
                     content: Text(l10n.deleteRecipeDialogMessage),
@@ -123,7 +126,9 @@ class RecipeDetailScreen extends ConsumerWidget {
           child: GgErrorState(
             title: l10n.errorGeneric,
             message: err.toString(),
-            onRetry: () => ref.refresh(recipeDetailControllerProvider(owner, slug, branch)),
+            onRetry: () => ref.refresh(
+              recipeDetailControllerProvider(owner, slug, branch),
+            ),
           ),
         ),
         data: (state) {
@@ -174,10 +179,15 @@ class RecipeDetailScreen extends ConsumerWidget {
                   BranchPill(branch: state.activeBranch),
                   if (state.activeBranch.isDefault)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: context.colors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(context.tokens.radius.pill),
+                        borderRadius: BorderRadius.circular(
+                          context.tokens.radius.pill,
+                        ),
                       ),
                       child: Text(
                         l10n.labelOriginalVariant,
@@ -327,9 +337,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                       children: [
                         headerWidget,
                         const SizedBox(height: GastroSpacing.mdValue),
-                        CookingMetadataBar(
-                          metadata: scaledSnapshot.metadata,
-                        ),
+                        CookingMetadataBar(metadata: scaledSnapshot.metadata),
                         const SizedBox(height: GastroSpacing.mdValue),
                         scalingBar,
                         const SizedBox(height: GastroSpacing.mdValue),

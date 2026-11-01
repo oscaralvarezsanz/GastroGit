@@ -9,7 +9,6 @@ import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/routing/app_router.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/core/routing/not_found_screen.dart';
-import 'package:gastrogit/design_system/domain/commit_hash.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
@@ -108,9 +107,9 @@ class _FakeBranchesRepository implements BranchesRepository {
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #listBranches) {
       return Future.value(
-        const Ok<List<BranchView>, AppFailure>(
-          [BranchView(name: 'main', isDefault: true)],
-        ),
+        const Ok<List<BranchView>, AppFailure>([
+          BranchView(name: 'main', isDefault: true),
+        ]),
       );
     }
     return super.noSuchMethod(invocation);
