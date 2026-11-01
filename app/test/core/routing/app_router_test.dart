@@ -36,6 +36,7 @@ import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.da
 import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:logging/logging.dart';
@@ -429,6 +430,101 @@ void main() {
 
         // Guest is redirected to /sign-in?from=%2Fsettings%2Fdelete-account
         expect(find.byType(SignInScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'guest visiting /recipes/new redirects to /sign-in?from=%2Frecipes%2Fnew',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.guest(),
+            initialRoute: AppRoutes.newRecipe,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SignInScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'authenticated user visiting /recipes/new renders RecipeEditorScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: AuthState.authenticated(
+              user: AuthenticatedUser(
+                id: 'test-1',
+                handle: 'oscar',
+                createdAt: DateTime(2026),
+              ),
+            ),
+            initialRoute: AppRoutes.newRecipe,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RecipeEditorScreen), findsOneWidget);
+        expect(find.text('New Recipe'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'guest visiting /oscar/carbonara-clasica/edit redirects to sign-in',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.guest(),
+            initialRoute: '/oscar/carbonara-clasica/edit',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SignInScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'authenticated user visiting /oscar/carbonara-clasica/edit renders RecipeEditorScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: AuthState.authenticated(
+              user: AuthenticatedUser(
+                id: 'test-1',
+                handle: 'oscar',
+                createdAt: DateTime(2026),
+              ),
+            ),
+            initialRoute: '/oscar/carbonara-clasica/edit?branch=exp%2Fpepper',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RecipeEditorScreen), findsOneWidget);
+        expect(find.text('Edit Recipe'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'reserved handle in /admin/carbonara-clasica/edit renders NotFoundScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: AuthState.authenticated(
+              user: AuthenticatedUser(
+                id: 'test-1',
+                handle: 'oscar',
+                createdAt: DateTime(2026),
+              ),
+            ),
+            initialRoute: '/admin/carbonara-clasica/edit',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(NotFoundScreen), findsOneWidget);
       },
     );
   });

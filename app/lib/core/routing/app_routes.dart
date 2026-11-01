@@ -15,12 +15,21 @@ abstract final class AppRoutes {
 
   // Route path patterns for GoRoute declaration
   static const String recipePattern = '/:owner/:slug';
+  static const String editRecipePattern = '/:owner/:slug/edit';
   static const String recipeBranchPattern = '/:owner/:slug/tree/:branch';
   static const String commitPattern = '/:owner/:slug/commits/:hash';
   static const String historyPattern = '/:owner/:slug/history';
 
   /// Builds a deep link to a recipe's default branch head.
   static String recipe(String owner, String slug) => '/$owner/$slug';
+
+  /// Builds a link to edit a recipe or record a new iteration, optionally on a specific [branch].
+  static String editRecipe(String owner, String slug, {String? branch}) {
+    if (branch == null || branch.isEmpty) {
+      return '/$owner/$slug/edit';
+    }
+    return '/$owner/$slug/edit?branch=${Uri.encodeComponent(branch)}';
+  }
 
   /// Builds a link to a chef profile by [handle].
   static String user(String handle) => '/users/$handle';

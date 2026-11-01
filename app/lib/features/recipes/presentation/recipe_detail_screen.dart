@@ -225,8 +225,13 @@ class RecipeDetailScreen extends ConsumerWidget {
                       label: l10n.actionEditDish,
                       icon: const Icon(Icons.edit_outlined, size: 16),
                       onPressed: () {
-                        final b = Uri.encodeComponent(state.activeBranch.name);
-                        context.push('/recipes/$owner/$slug/edit?branch=$b');
+                        context.push(
+                          AppRoutes.editRecipe(
+                            owner,
+                            slug,
+                            branch: state.activeBranch.name,
+                          ),
+                        );
                       },
                     ),
                 ],
