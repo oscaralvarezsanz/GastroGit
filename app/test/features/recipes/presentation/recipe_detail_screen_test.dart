@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
@@ -243,6 +244,33 @@ void main() {
 
       // Guest should NOT see Edit Dish
       expect(find.text('Edit Dish'), findsNothing);
+    });
+
+    testWidgets('tapping BranchPill opens variant switcher sheet', (
+      tester,
+    ) async {
+      await tester.pumpGastro(
+        const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+        overrides: [
+          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          authControllerProvider.overrideWith(
+            () => _TestAuthController(AuthState.authenticated(user: ownerUser)),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      // Tap BranchPill
+      final branchPill = find.byWidgetPredicate(
+        (w) => w is BranchPill && w.branch.name == 'main',
+      );
+      expect(branchPill, findsOneWidget);
+      await tester.tap(branchPill);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recipe Variants'), findsOneWidget);
     });
   });
 }

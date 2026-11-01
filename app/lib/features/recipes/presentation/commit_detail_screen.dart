@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
@@ -13,7 +14,10 @@ import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/auth/presentation/widgets/require_auth_sheet.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/controllers/commit_detail_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/connected_step_card.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/cooking_metadata_bar.dart';
@@ -44,6 +48,8 @@ class CommitDetailScreen extends ConsumerWidget {
       commitDetailControllerProvider(owner, slug, hash).notifier,
     );
     final l10n = context.l10n;
+    final authState = ref.watch(authControllerProvider);
+    final isOwner = authState.currentUserHandle == owner;
 
     return Scaffold(
       appBar: AppBar(
@@ -79,7 +85,7 @@ class CommitDetailScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Dual-layer header
-                    _buildHeader(context, commit, shortHash),
+                    _buildHeader(context, commit, shortHash, isOwner: isOwner),
                     if (commit.tastingNote != null &&
                         commit.tastingNote!.trim().isNotEmpty) ...[
                       const SizedBox(height: GastroSpacing.mdValue),
@@ -187,8 +193,10 @@ class CommitDetailScreen extends ConsumerWidget {
   Widget _buildHeader(
     BuildContext context,
     CommitDetail commit,
-    String shortHash,
-  ) {
+    String shortHash, {
+    required bool isOwner,
+  }) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -263,6 +271,26 @@ class CommitDetailScreen extends ConsumerWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+            ),
+            GgButton(
+              label: l10n.actionStartVariant,
+              variant: GgButtonVariant.secondary,
+              icon: const Icon(Icons.call_split_rounded, size: 16),
+              onPressed: () {
+                if (isOwner) {
+                  showCreateVariantSheet(
+                    context,
+                    owner: owner,
+                    slug: slug,
+                    sourceCommitId: commit.hash,
+                  );
+                } else {
+                  showRequireAuthSheet(
+                    context,
+                    returnUri: '/$owner/$slug/commits/${commit.hash}',
+                  );
+                }
+              },
             ),
           ],
         ),

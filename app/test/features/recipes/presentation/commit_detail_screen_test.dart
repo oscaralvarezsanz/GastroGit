@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/features/auth/domain/auth_state.dart';
+import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
@@ -17,6 +21,14 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/pump_app.dart';
 
 class MockCommitsRepository extends Mock implements CommitsRepository {}
+
+class _TestAuthController extends AuthController {
+  _TestAuthController(this._initialState);
+  final AuthState _initialState;
+
+  @override
+  AuthState build() => _initialState;
+}
 
 void main() {
   group('CommitDetailScreen', () {
@@ -221,6 +233,53 @@ void main() {
         await tester.tap(find.text("Baker's %"));
         await tester.pumpAndSettle();
         expect(find.text('100%'), findsOneWidget); // Spaghetti 320g anchor
+      },
+    );
+
+    testWidgets(
+      'tapping Start a Variant as owner opens CreateVariantSheet',
+      (tester) async {
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara',
+            commitHash: 'root1234567',
+          ),
+        ).thenAnswer((_) async => Ok(rootCommitDetail));
+
+        final ownerUser = AuthenticatedUser(
+          id: 'u1',
+          handle: 'oscar',
+          displayName: 'Oscar',
+          email: 'oscar@gastrogit.local',
+          createdAt: DateTime.utc(2026, 1, 1),
+        );
+
+        await tester.pumpGastro(
+          const CommitDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara',
+            hash: 'root1234567',
+          ),
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () =>
+                  _TestAuthController(AuthState.authenticated(user: ownerUser)),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        final startVariantBtn = find.widgetWithText(
+          GgButton,
+          'Start a Variant',
+        );
+        expect(startVariantBtn, findsOneWidget);
+        await tester.tap(startVariantBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Start a new Variant'), findsOneWidget);
       },
     );
   });

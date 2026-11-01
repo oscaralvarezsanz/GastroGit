@@ -9,6 +9,7 @@ import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
 import 'package:gastrogit/design_system/domain/ingredient_row.dart';
 import 'package:gastrogit/design_system/domain/recipe_address.dart';
@@ -176,7 +177,19 @@ class RecipeDetailScreen extends ConsumerWidget {
                 runSpacing: GastroSpacing.smValue,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  BranchPill(branch: state.activeBranch),
+                  BranchPill(
+                    branch: state.activeBranch,
+                    onTap: () {
+                      showVariantSwitcher(
+                        context,
+                        owner: owner,
+                        slug: slug,
+                        activeBranch: state.activeBranch,
+                        isOwner: isOwner,
+                        currentCommitHash: state.headCommit.hash,
+                      );
+                    },
+                  ),
                   if (state.activeBranch.isDefault)
                     Container(
                       padding: const EdgeInsets.symmetric(
