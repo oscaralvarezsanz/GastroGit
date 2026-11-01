@@ -1005,4 +1005,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recipeEditorValidationPipeForbidden =>
       'Character \'|\' is not allowed in instructions or notes';
+
+  @override
+  String get historyTitle => 'Recipe Timeline';
+
+  @override
+  String get filterAllVariants => 'All variants';
+
+  @override
+  String get filterMainLineOnly => 'Main line only';
+
+  @override
+  String get actionBranchFromHere => 'Branch from here';
+
+  @override
+  String get historyEmptyTitle => 'No iterations yet';
+
+  @override
+  String get historyEmptyMessage =>
+      'Commits to this recipe will appear along the timeline.';
+
+  @override
+  String tastingNotePrefix(String note) {
+    return 'Why: $note';
+  }
+
+  @override
+  String timelineCommitSemantics(String headline, String author, String time) {
+    return 'Iteration $headline, by $author, $time';
+  }
+
+  @override
+  String timelineMergeCommitSemantics(
+    String headline,
+    String author,
+    String time,
+  ) {
+    return 'Merge iteration $headline, by $author, $time';
+  }
+
+  @override
+  String get timelineSelectCommitPrompt =>
+      'Select an iteration to inspect its culinary changes and snapshot.';
 }

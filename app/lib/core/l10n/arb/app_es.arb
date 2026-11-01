@@ -598,5 +598,15 @@
   "recipeEditorValidationInvalidQuantity": "La cantidad debe ser mayor que cero",
   "recipeEditorValidationInvalidTime": "El tiempo total (prep + cocción) debe ser mayor que cero",
   "recipeEditorValidationInvalidServings": "Las porciones deben estar entre 1 y 100",
-  "recipeEditorValidationPipeForbidden": "El carácter '|' no está permitido en instrucciones ni notas"
+  "recipeEditorValidationPipeForbidden": "El carácter '|' no está permitido en instrucciones ni notas",
+  "historyTitle": "Evolución de la receta",
+  "filterAllVariants": "Todas las variantes",
+  "filterMainLineOnly": "Solo línea principal",
+  "actionBranchFromHere": "Crear variante desde aquí",
+  "historyEmptyTitle": "Aún no hay iteraciones",
+  "historyEmptyMessage": "Los commits de esta receta aparecerán a lo largo de la línea temporal.",
+  "tastingNotePrefix": "Por qué: {note}",
+  "timelineCommitSemantics": "Iteración {headline}, por {author}, {time}",
+  "timelineMergeCommitSemantics": "Iteración de fusión {headline}, por {author}, {time}",
+  "timelineSelectCommitPrompt": "Selecciona una iteración para inspeccionar sus cambios culinarios y snapshot."
 }
