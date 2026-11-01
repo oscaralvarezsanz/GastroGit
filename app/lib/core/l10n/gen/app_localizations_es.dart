@@ -608,4 +608,107 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loadMoreRetry => 'Pulsa para reintentar';
+
+  @override
+  String get actionEditDish => 'Editar plato';
+
+  @override
+  String get actionTimelineHistory => 'Historial';
+
+  @override
+  String get actionStartVariant => 'Crear variante';
+
+  @override
+  String get actionMakePublic => 'Hacer pública';
+
+  @override
+  String get actionMakePrivate => 'Hacer privada';
+
+  @override
+  String get actionDeleteRecipe => 'Eliminar receta';
+
+  @override
+  String get deleteRecipeDialogTitle => '¿Eliminar esta receta?';
+
+  @override
+  String get deleteRecipeDialogMessage =>
+      'Esta acción no se puede deshacer. Se eliminarán todas las variantes y confirmaciones permanentemente.';
+
+  @override
+  String get recipeDeletedMessage => 'Receta eliminada';
+
+  @override
+  String get recipeVisibilityUpdated => 'Visibilidad de la receta actualizada';
+
+  @override
+  String scaledPreviewBadge(String multiplier) {
+    return 'Vista escalada ($multiplier×)';
+  }
+
+  @override
+  String get actionResetScaling => 'Restablecer a 1×';
+
+  @override
+  String get labelBakersPercentage => '% Panadero';
+
+  @override
+  String get labelBakersAnchor => 'Base (100%)';
+
+  @override
+  String labelServingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count porciones',
+      one: '1 porción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelPrepTime(int minutes) {
+    return 'Prep: ${minutes}m';
+  }
+
+  @override
+  String labelCookTime(int minutes) {
+    return 'Cocción: ${minutes}m';
+  }
+
+  @override
+  String labelTotalTime(int minutes) {
+    return 'Total: ${minutes}m';
+  }
+
+  @override
+  String labelDifficulty(String difficulty) {
+    return 'Dificultad: $difficulty';
+  }
+
+  @override
+  String get labelChefHeadnote => 'Notas del chef';
+
+  @override
+  String get labelTastingNoteTitle => 'Nota de cata del chef';
+
+  @override
+  String get labelWhatChangedTitle => '¿Qué cambió?';
+
+  @override
+  String get sectionIngredients => 'Ingredientes';
+
+  @override
+  String get sectionMethod => 'Preparación';
+
+  @override
+  String get sectionIngredientShifts => 'Cambios de ingredientes';
+
+  @override
+  String get sectionTechniqueDeltas => 'Cambios de técnica';
+
+  @override
+  String get sectionMetadataDeltas => 'Detalles de la receta';
+
+  @override
+  String get labelOriginalVariant => 'Original';
 }

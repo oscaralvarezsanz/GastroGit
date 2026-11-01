@@ -15,9 +15,9 @@ import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
@@ -181,11 +181,7 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return CommitDetailPlaceholderScreen(
-            owner: owner,
-            slug: slug,
-            hash: hash,
-          );
+          return CommitDetailScreen(owner: owner, slug: slug, hash: hash);
         },
       ),
       GoRoute(
@@ -206,7 +202,7 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return RecipeDetailPlaceholderScreen(
+          return RecipeDetailScreen(
             owner: owner,
             slug: slug,
             branch: decodedBranch,
@@ -242,7 +238,7 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return RecipeDetailPlaceholderScreen(owner: owner, slug: slug);
+          return RecipeDetailScreen(owner: owner, slug: slug);
         },
       ),
     ],

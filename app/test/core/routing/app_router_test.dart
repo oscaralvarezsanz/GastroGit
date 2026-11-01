@@ -9,7 +9,6 @@ import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/routing/app_router.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/core/routing/not_found_screen.dart';
-import 'package:gastrogit/design_system/domain/commit_hash.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
@@ -26,9 +25,17 @@ import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
-import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
+import 'package:gastrogit/design_system/domain/models/branch_view.dart';
+import 'package:gastrogit/design_system/domain/models/commit_view.dart';
+import 'package:gastrogit/features/recipes/data/branches_repository.dart';
+import 'package:gastrogit/features/recipes/data/commits_repository.dart';
+import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
+import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_detail.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
+import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:logging/logging.dart';
@@ -67,6 +74,71 @@ class _FakeRecipesRepository implements RecipesRepository {
         ),
       );
     }
+    if (invocation.memberName == #getRecipe) {
+      return Future.value(
+        Ok<RecipeDetail, AppFailure>(
+          RecipeDetail(
+            summary: RecipeSummary(
+              id: 'rec-1',
+              ownerId: 'u1',
+              ownerHandle: 'oscar',
+              name: 'Carbonara Clásica',
+              slug: 'carbonara-clasica',
+              isPublic: true,
+              createdAt: DateTime(2026),
+            ),
+            defaultBranchName: 'main',
+            headCommit: CommitView(
+              hash: 'a3f8a80',
+              message: 'initial',
+              authorHandle: 'oscar',
+              createdAt: DateTime(2026),
+            ),
+          ),
+        ),
+      );
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
+
+class _FakeBranchesRepository implements BranchesRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #listBranches) {
+      return Future.value(
+        const Ok<List<BranchView>, AppFailure>([
+          BranchView(name: 'main', isDefault: true),
+        ]),
+      );
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
+
+class _FakeCommitsRepository implements CommitsRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #getCommit) {
+      return Future.value(
+        Ok<CommitDetail, AppFailure>(
+          CommitDetail(
+            id: 'c1',
+            recipeId: 'rec-1',
+            authorId: 'u1',
+            hash: 'a3f8a80',
+            rawMessage: 'initial commit',
+            headline: 'initial commit',
+            snapshot: const RecipeSnapshotView(
+              ingredients: [],
+              steps: [],
+              metadata: CookingMetadataView(servings: 4, difficulty: 'easy'),
+            ),
+            createdAt: DateTime(2026),
+          ),
+        ),
+      );
+    }
     return super.noSuchMethod(invocation);
   }
 }
@@ -91,6 +163,8 @@ Widget createRouterTestApp({
       authControllerProvider.overrideWith(() => _TestAuthController(authState)),
       exploreRepositoryProvider.overrideWithValue(_FakeExploreRepository()),
       recipesRepositoryProvider.overrideWithValue(_FakeRecipesRepository()),
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepository()),
+      commitsRepositoryProvider.overrideWithValue(_FakeCommitsRepository()),
     ],
     child: Consumer(
       builder: (context, ref, _) {
@@ -136,14 +210,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(CommitDetailPlaceholderScreen), findsOneWidget);
-        final commitScreen = tester.widget<CommitDetailPlaceholderScreen>(
-          find.byType(CommitDetailPlaceholderScreen),
+        expect(find.byType(CommitDetailScreen), findsOneWidget);
+        final commitScreen = tester.widget<CommitDetailScreen>(
+          find.byType(CommitDetailScreen),
         );
         expect(commitScreen.owner, 'oscar');
         expect(commitScreen.slug, 'carbonara-clasica');
         expect(commitScreen.hash, 'a3f8a80');
-        expect(find.byType(CommitHash), findsOneWidget);
+        expect(find.text('#a3f8a80'), findsOneWidget);
       },
     );
 
@@ -157,9 +231,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(RecipeDetailPlaceholderScreen), findsOneWidget);
-        final recipeScreen = tester.widget<RecipeDetailPlaceholderScreen>(
-          find.byType(RecipeDetailPlaceholderScreen),
+        expect(find.byType(RecipeDetailScreen), findsOneWidget);
+        final recipeScreen = tester.widget<RecipeDetailScreen>(
+          find.byType(RecipeDetailScreen),
         );
         expect(recipeScreen.owner, 'oscar');
         expect(recipeScreen.slug, 'carbonara-clasica');

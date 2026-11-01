@@ -696,5 +696,147 @@
   "loadMoreRetry": "Tap to retry",
   "@loadMoreRetry": {
     "description": "Retry label for compact error state"
+  },
+  "actionEditDish": "Edit Dish",
+  "@actionEditDish": {
+    "description": "Label for editing recipe or creating new iteration"
+  },
+  "actionTimelineHistory": "History",
+  "@actionTimelineHistory": {
+    "description": "Button to view commit history timeline"
+  },
+  "actionStartVariant": "Start a Variant",
+  "@actionStartVariant": {
+    "description": "Button to start a new branch variant from this commit"
+  },
+  "actionMakePublic": "Make Public",
+  "@actionMakePublic": {
+    "description": "Action to toggle recipe visibility to public"
+  },
+  "actionMakePrivate": "Make Private",
+  "@actionMakePrivate": {
+    "description": "Action to toggle recipe visibility to private"
+  },
+  "actionDeleteRecipe": "Delete recipe",
+  "@actionDeleteRecipe": {
+    "description": "Action to delete recipe"
+  },
+  "deleteRecipeDialogTitle": "Delete this recipe?",
+  "@deleteRecipeDialogTitle": {
+    "description": "Confirmation title for recipe deletion"
+  },
+  "deleteRecipeDialogMessage": "This action cannot be undone. All variants and commits will be deleted permanently.",
+  "@deleteRecipeDialogMessage": {
+    "description": "Confirmation message for recipe deletion"
+  },
+  "recipeDeletedMessage": "Recipe deleted",
+  "@recipeDeletedMessage": {
+    "description": "Feedback message after recipe is deleted"
+  },
+  "recipeVisibilityUpdated": "Recipe visibility updated",
+  "@recipeVisibilityUpdated": {
+    "description": "Feedback message after recipe visibility is toggled"
+  },
+  "scaledPreviewBadge": "Scaled preview ({multiplier}×)",
+  "@scaledPreviewBadge": {
+    "description": "Badge showing current scale multiplier preview",
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "actionResetScaling": "Reset to 1×",
+  "@actionResetScaling": {
+    "description": "Button to reset display scaling to original 1x"
+  },
+  "labelBakersPercentage": "Baker's %",
+  "@labelBakersPercentage": {
+    "description": "Toggle chip label for Baker's percentages"
+  },
+  "labelBakersAnchor": "Anchor (100%)",
+  "@labelBakersAnchor": {
+    "description": "Badge indicating anchor ingredient at 100%"
+  },
+  "labelServingsCount": "{count, plural, =1{1 serving} other{{count} servings}}",
+  "@labelServingsCount": {
+    "description": "Formatted servings count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelPrepTime": "Prep: {minutes}m",
+  "@labelPrepTime": {
+    "description": "Formatted prep time in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "labelCookTime": "Cook: {minutes}m",
+  "@labelCookTime": {
+    "description": "Formatted cook time in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "labelTotalTime": "Total: {minutes}m",
+  "@labelTotalTime": {
+    "description": "Formatted total time in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "labelDifficulty": "Difficulty: {difficulty}",
+  "@labelDifficulty": {
+    "description": "Formatted difficulty label",
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "labelChefHeadnote": "Chef's Notes",
+  "@labelChefHeadnote": {
+    "description": "Header for chef's notes/headnote"
+  },
+  "labelTastingNoteTitle": "Chef's Tasting Note",
+  "@labelTastingNoteTitle": {
+    "description": "Header for commit tasting note callout"
+  },
+  "labelWhatChangedTitle": "What changed?",
+  "@labelWhatChangedTitle": {
+    "description": "Headline for commit changes summary"
+  },
+  "sectionIngredients": "Ingredients",
+  "@sectionIngredients": {
+    "description": "Title for recipe ingredients section"
+  },
+  "sectionMethod": "Method",
+  "@sectionMethod": {
+    "description": "Title for recipe cooking steps / method section"
+  },
+  "sectionIngredientShifts": "Ingredient Shifts",
+  "@sectionIngredientShifts": {
+    "description": "Title for ingredient shifts section in visual diff"
+  },
+  "sectionTechniqueDeltas": "Technique Deltas",
+  "@sectionTechniqueDeltas": {
+    "description": "Title for technique deltas section in visual diff"
+  },
+  "sectionMetadataDeltas": "Recipe Details",
+  "@sectionMetadataDeltas": {
+    "description": "Title for metadata deltas section in visual diff"
+  },
+  "labelOriginalVariant": "Original",
+  "@labelOriginalVariant": {
+    "description": "Subtitle tag for default branch"
   }
 }

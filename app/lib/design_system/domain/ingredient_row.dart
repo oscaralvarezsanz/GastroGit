@@ -14,11 +14,13 @@ class IngredientRow extends StatelessWidget {
     required this.ingredient,
     this.dense = false,
     this.onTap,
+    this.bakersPercentage,
   });
 
   final IngredientView ingredient;
   final bool dense;
   final VoidCallback? onTap;
+  final double? bakersPercentage;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,35 @@ class IngredientRow extends StatelessWidget {
 
     final verticalPadding = dense ? 6.0 : 10.0;
     final isScaled = MediaQuery.textScalerOf(context).scale(1.0) >= 1.5;
+
+    final String? bakersText = bakersPercentage != null
+        ? '${bakersPercentage! % 1 == 0 ? bakersPercentage!.toInt() : bakersPercentage}%'
+        : null;
+
+    final Widget? bakersBadge = bakersText != null
+        ? Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: ingredient.anchor
+                  ? context.colors.tertiaryContainer
+                  : context.colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(context.tokens.radius.pill),
+              border: ingredient.anchor
+                  ? Border.all(color: context.colors.tertiary, width: 1.0)
+                  : null,
+            ),
+            child: Text(
+              bakersText,
+              style: context.tokens.mono.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: ingredient.anchor
+                    ? context.colors.onTertiaryContainer
+                    : context.colors.onSurfaceVariant,
+              ),
+            ),
+          )
+        : null;
 
     final detailsColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,6 +139,7 @@ class IngredientRow extends StatelessWidget {
                             ? QuantityEmphasis.strong
                             : QuantityEmphasis.normal,
                       ),
+                      ?bakersBadge,
                       if (ingredient.optional)
                         GgChip(label: l10n.labelOptional, tone: GgTone.neutral),
                     ],
@@ -127,6 +159,10 @@ class IngredientRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: detailsColumn),
+                  if (bakersBadge != null) ...[
+                    const SizedBox(width: 8),
+                    bakersBadge,
+                  ],
                   if (ingredient.optional) ...[
                     const SizedBox(width: 8),
                     GgChip(label: l10n.labelOptional, tone: GgTone.neutral),

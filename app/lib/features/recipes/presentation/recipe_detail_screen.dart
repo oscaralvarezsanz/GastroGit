@@ -1,0 +1,357 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
+import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
+import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
+import 'package:gastrogit/design_system/components/gg_tone.dart';
+import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
+import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
+import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
+import 'package:gastrogit/design_system/domain/branch_pill.dart';
+import 'package:gastrogit/design_system/domain/chef_chip.dart';
+import 'package:gastrogit/design_system/domain/ingredient_row.dart';
+import 'package:gastrogit/design_system/domain/recipe_address.dart';
+import 'package:gastrogit/design_system/domain/visibility_badge.dart';
+import 'package:gastrogit/design_system/layout/max_width_box.dart';
+import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
+import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
+import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/recipes/presentation/controllers/recipe_detail_controller.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/connected_step_card.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/cooking_metadata_bar.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/scaling_and_bakers_bar.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/tasting_note_callout.dart';
+import 'package:go_router/go_router.dart';
+
+/// Production screen for recipe detail routes (/:owner/:slug and /:owner/:slug/tree/:branch) (ADR-019).
+class RecipeDetailScreen extends ConsumerWidget {
+  const RecipeDetailScreen({
+    required this.owner,
+    required this.slug,
+    this.branch,
+    super.key,
+  });
+
+  final String owner;
+  final String slug;
+  final String? branch;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stateAsync = ref.watch(
+      recipeDetailControllerProvider(owner, slug, branch),
+    );
+    final controller = ref.read(
+      recipeDetailControllerProvider(owner, slug, branch).notifier,
+    );
+    final authState = ref.watch(authControllerProvider);
+    final isOwner = authState.currentUserHandle == owner;
+    final l10n = context.l10n;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: RecipeAddress(ownerHandle: owner, slug: slug),
+        actions: [
+          if (isOwner && stateAsync.valueOrNull != null)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (value) async {
+                if (value == 'visibility') {
+                  final ok = await controller.toggleVisibility();
+                  if (ok && context.mounted) {
+                    showGgSnackbar(
+                      context,
+                      message: l10n.recipeVisibilityUpdated,
+                      tone: GgTone.success,
+                    );
+                  }
+                } else if (value == 'delete') {
+                  await showGgDialog<void>(
+                    context: context,
+                    title: l10n.deleteRecipeDialogTitle,
+                    content: Text(l10n.deleteRecipeDialogMessage),
+                    destructive: true,
+                    primaryAction: GgButton(
+                      label: l10n.actionDelete,
+                      variant: GgButtonVariant.destructive,
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        final ok = await controller.deleteRecipe();
+                        if (ok && context.mounted) {
+                          showGgSnackbar(
+                            context,
+                            message: l10n.recipeDeletedMessage,
+                            tone: GgTone.neutral,
+                          );
+                          context.go(AppRoutes.myRecipes);
+                        }
+                      },
+                    ),
+                    secondaryAction: GgButton(
+                      label: l10n.actionCancel,
+                      variant: GgButtonVariant.ghost,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  );
+                }
+              },
+              itemBuilder: (context) {
+                final state = stateAsync.valueOrNull!;
+                return [
+                  PopupMenuItem(
+                    value: 'visibility',
+                    child: Text(
+                      state.recipe.summary.isPublic
+                          ? l10n.actionMakePrivate
+                          : l10n.actionMakePublic,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(
+                      l10n.actionDeleteRecipe,
+                      style: TextStyle(color: context.colors.error),
+                    ),
+                  ),
+                ];
+              },
+            ),
+        ],
+      ),
+      body: stateAsync.when(
+        loading: () => const Center(child: GgLoadingIndicator()),
+        error: (err, _) => Center(
+          child: GgErrorState(
+            title: l10n.errorGeneric,
+            message: err.toString(),
+            onRetry: () => ref.refresh(
+              recipeDetailControllerProvider(owner, slug, branch),
+            ),
+          ),
+        ),
+        data: (state) {
+          final isExpanded = MediaQuery.sizeOf(context).width >= 1024;
+          final scaledSnapshot = state.scaledSnapshot;
+
+          // Header widget
+          final headerWidget = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RecipeAddress(ownerHandle: owner, slug: slug),
+              const SizedBox(height: GastroSpacing.xsValue),
+              Text(
+                state.recipe.summary.name,
+                style: const TextStyle(
+                  fontFamily: GastroTypography.fontFamilyFraunces,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  height: 1.2,
+                ),
+              ),
+              if (state.recipe.summary.description != null &&
+                  state.recipe.summary.description!.isNotEmpty) ...[
+                const SizedBox(height: GastroSpacing.smValue),
+                Text(
+                  state.recipe.summary.description!,
+                  style: context.text.bodyLarge?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: GastroSpacing.mdValue),
+              Row(
+                children: [
+                  ChefChip(handle: owner),
+                  const SizedBox(width: GastroSpacing.smValue),
+                  VisibilityBadge(isPublic: state.recipe.summary.isPublic),
+                ],
+              ),
+              const SizedBox(height: GastroSpacing.mdValue),
+              // Variant / Branch bar
+              Wrap(
+                spacing: GastroSpacing.smValue,
+                runSpacing: GastroSpacing.smValue,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  BranchPill(branch: state.activeBranch),
+                  if (state.activeBranch.isDefault)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(
+                          context.tokens.radius.pill,
+                        ),
+                      ),
+                      child: Text(
+                        l10n.labelOriginalVariant,
+                        style: context.tokens.mono.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  GgButton(
+                    label: l10n.actionTimelineHistory,
+                    variant: GgButtonVariant.secondary,
+                    icon: const Icon(Icons.history_rounded, size: 16),
+                    onPressed: () {
+                      final b = Uri.encodeComponent(state.activeBranch.name);
+                      context.push('/$owner/$slug/history?branch=$b');
+                    },
+                  ),
+                  if (isOwner)
+                    GgButton(
+                      label: l10n.actionEditDish,
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      onPressed: () {
+                        final b = Uri.encodeComponent(state.activeBranch.name);
+                        context.push('/recipes/$owner/$slug/edit?branch=$b');
+                      },
+                    ),
+                ],
+              ),
+            ],
+          );
+
+          // Scaling & Baker's bar widget
+          final scalingBar = ScalingAndBakersBar(
+            currentMultiplier: state.multiplier,
+            currentServings: state.servings,
+            baseServings: state.headCommit.snapshot.metadata.servings,
+            hasMassAnchor: state.hasMassAnchor,
+            isBakersPercentageActive: state.isBakersPercentageActive,
+            onMultiplierSelected: controller.setMultiplier,
+            onServingsChanged: controller.setServings,
+            onResetScaling: controller.resetScaling,
+            onToggleBakersPercentage: controller.toggleBakersPercentage,
+          );
+
+          // Ingredients section widget
+          final ingredientsSection = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.sectionIngredients,
+                style: context.text.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: context.colors.onSurface,
+                ),
+              ),
+              const SizedBox(height: GastroSpacing.smValue),
+              ...scaledSnapshot.ingredients.map(
+                (ing) => IngredientRow(
+                  ingredient: ing,
+                  bakersPercentage: state.bakersPercentages[ing.slug],
+                ),
+              ),
+            ],
+          );
+
+          // Steps / Method section widget
+          final stepsSection = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.sectionMethod,
+                style: context.text.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: context.colors.onSurface,
+                ),
+              ),
+              const SizedBox(height: GastroSpacing.smValue),
+              ...scaledSnapshot.steps.map(
+                (step) => Padding(
+                  padding: const EdgeInsets.only(bottom: GastroSpacing.smValue),
+                  child: ConnectedStepCard(
+                    step: step,
+                    currentIngredients: scaledSnapshot.ingredients,
+                  ),
+                ),
+              ),
+            ],
+          );
+
+          // Tasting note widget if present
+          final tastingNoteWidget = state.headCommit.tastingNote != null
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: GastroSpacing.mdValue),
+                  child: TastingNoteCallout(
+                    tastingNote: state.headCommit.tastingNote!,
+                  ),
+                )
+              : const SizedBox.shrink();
+
+          return MaxWidthBox(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(GastroSpacing.mdValue),
+              child: isExpanded
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Left Pane: Sticky / Column Ingredients + Scaling
+                        SizedBox(
+                          width: 380,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              scalingBar,
+                              const SizedBox(height: GastroSpacing.mdValue),
+                              const Divider(),
+                              const SizedBox(height: GastroSpacing.mdValue),
+                              ingredientsSection,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: GastroSpacing.xlValue),
+                        // Right Pane: Header, Metadata, Tasting Note, Steps
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              headerWidget,
+                              const SizedBox(height: GastroSpacing.lgValue),
+                              CookingMetadataBar(
+                                metadata: scaledSnapshot.metadata,
+                              ),
+                              const SizedBox(height: GastroSpacing.mdValue),
+                              tastingNoteWidget,
+                              const SizedBox(height: GastroSpacing.mdValue),
+                              stepsSection,
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        headerWidget,
+                        const SizedBox(height: GastroSpacing.mdValue),
+                        CookingMetadataBar(metadata: scaledSnapshot.metadata),
+                        const SizedBox(height: GastroSpacing.mdValue),
+                        scalingBar,
+                        const SizedBox(height: GastroSpacing.mdValue),
+                        tastingNoteWidget,
+                        const SizedBox(height: GastroSpacing.mdValue),
+                        ingredientsSection,
+                        const SizedBox(height: GastroSpacing.lgValue),
+                        stepsSection,
+                      ],
+                    ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
