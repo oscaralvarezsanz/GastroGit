@@ -26,14 +26,12 @@ import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
-import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
-import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:mocktail/mocktail.dart';
@@ -305,38 +303,6 @@ void main() {
           handle.dispose();
         });
 
-        testWidgets('ExploreShellPlaceholderScreen meets guidelines', (
-          tester,
-        ) async {
-          final handle = tester.ensureSemantics();
-          await tester.pumpGastro(
-            const ExploreShellPlaceholderScreen(),
-            theme: themeData,
-          );
-
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          handle.dispose();
-        });
-
-        testWidgets('MyRecipesPlaceholderScreen meets guidelines', (
-          tester,
-        ) async {
-          final handle = tester.ensureSemantics();
-          await tester.pumpGastro(
-            const MyRecipesPlaceholderScreen(),
-            theme: themeData,
-            overrides: [
-              authControllerProvider.overrideWith(
-                () => _FixedAuthController(
-                  AuthState.authenticated(user: testUser),
-                ),
-              ),
-            ],
-          );
-
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          handle.dispose();
-        });
 
         testWidgets('ProfileScreen meets guidelines', (tester) async {
           final handle = tester.ensureSemantics();

@@ -22,14 +22,12 @@ import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
-import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
-import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:mocktail/mocktail.dart';
@@ -361,29 +359,6 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('ExploreShellPlaceholderScreen', (tester) async {
-        await tester.pumpGastro(
-          const ExploreShellPlaceholderScreen(),
-          size: compactSize,
-          textScale: textScale200,
-        );
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('MyRecipesPlaceholderScreen', (tester) async {
-        await tester.pumpGastro(
-          const MyRecipesPlaceholderScreen(),
-          size: compactSize,
-          textScale: textScale200,
-          overrides: [
-            authControllerProvider.overrideWith(
-              () =>
-                  _FixedAuthController(AuthState.authenticated(user: testUser)),
-            ),
-          ],
-        );
-        expect(tester.takeException(), isNull);
-      });
 
       testWidgets('ProfileScreen', (tester) async {
         await tester.pumpGastro(
