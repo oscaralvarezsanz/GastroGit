@@ -9,5 +9,6 @@ class BranchView with _$BranchView {
     required String name,
     @Default(false) bool isDefault,
     @Default(0) int laneIndex,
+    String? headCommitId,
   }) = _BranchView;
 }

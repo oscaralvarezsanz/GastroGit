@@ -238,7 +238,12 @@ extension RecipeSnapshotViewMapper on RecipeSnapshotView {
 
 extension BranchResponseMapper on BranchResponse {
   BranchView toDomain({bool isDefault = false, int laneIndex = 0}) {
-    return BranchView(name: name, isDefault: isDefault, laneIndex: laneIndex);
+    return BranchView(
+      name: name,
+      isDefault: isDefault,
+      laneIndex: laneIndex,
+      headCommitId: headCommitId,
+    );
   }
 }
 

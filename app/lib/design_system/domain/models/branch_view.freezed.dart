@@ -20,6 +20,7 @@ mixin _$BranchView {
   String get name => throw _privateConstructorUsedError;
   bool get isDefault => throw _privateConstructorUsedError;
   int get laneIndex => throw _privateConstructorUsedError;
+  String? get headCommitId => throw _privateConstructorUsedError;
 
   /// Create a copy of BranchView
   /// with the given fields replaced by the non-null parameter values.
@@ -35,7 +36,7 @@ abstract class $BranchViewCopyWith<$Res> {
     $Res Function(BranchView) then,
   ) = _$BranchViewCopyWithImpl<$Res, BranchView>;
   @useResult
-  $Res call({String name, bool isDefault, int laneIndex});
+  $Res call({String name, bool isDefault, int laneIndex, String? headCommitId});
 }
 
 /// @nodoc
@@ -56,6 +57,7 @@ class _$BranchViewCopyWithImpl<$Res, $Val extends BranchView>
     Object? name = null,
     Object? isDefault = null,
     Object? laneIndex = null,
+    Object? headCommitId = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -71,6 +73,10 @@ class _$BranchViewCopyWithImpl<$Res, $Val extends BranchView>
                 ? _value.laneIndex
                 : laneIndex // ignore: cast_nullable_to_non_nullable
                       as int,
+            headCommitId: freezed == headCommitId
+                ? _value.headCommitId
+                : headCommitId // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -86,7 +92,7 @@ abstract class _$$BranchViewImplCopyWith<$Res>
   ) = __$$BranchViewImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String name, bool isDefault, int laneIndex});
+  $Res call({String name, bool isDefault, int laneIndex, String? headCommitId});
 }
 
 /// @nodoc
@@ -106,6 +112,7 @@ class __$$BranchViewImplCopyWithImpl<$Res>
     Object? name = null,
     Object? isDefault = null,
     Object? laneIndex = null,
+    Object? headCommitId = freezed,
   }) {
     return _then(
       _$BranchViewImpl(
@@ -121,6 +128,10 @@ class __$$BranchViewImplCopyWithImpl<$Res>
             ? _value.laneIndex
             : laneIndex // ignore: cast_nullable_to_non_nullable
                   as int,
+        headCommitId: freezed == headCommitId
+            ? _value.headCommitId
+            : headCommitId // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -133,6 +144,7 @@ class _$BranchViewImpl implements _BranchView {
     required this.name,
     this.isDefault = false,
     this.laneIndex = 0,
+    this.headCommitId,
   });
 
   @override
@@ -143,10 +155,12 @@ class _$BranchViewImpl implements _BranchView {
   @override
   @JsonKey()
   final int laneIndex;
+  @override
+  final String? headCommitId;
 
   @override
   String toString() {
-    return 'BranchView(name: $name, isDefault: $isDefault, laneIndex: $laneIndex)';
+    return 'BranchView(name: $name, isDefault: $isDefault, laneIndex: $laneIndex, headCommitId: $headCommitId)';
   }
 
   @override
@@ -158,11 +172,14 @@ class _$BranchViewImpl implements _BranchView {
             (identical(other.isDefault, isDefault) ||
                 other.isDefault == isDefault) &&
             (identical(other.laneIndex, laneIndex) ||
-                other.laneIndex == laneIndex));
+                other.laneIndex == laneIndex) &&
+            (identical(other.headCommitId, headCommitId) ||
+                other.headCommitId == headCommitId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, isDefault, laneIndex);
+  int get hashCode =>
+      Object.hash(runtimeType, name, isDefault, laneIndex, headCommitId);
 
   /// Create a copy of BranchView
   /// with the given fields replaced by the non-null parameter values.
@@ -178,6 +195,7 @@ abstract class _BranchView implements BranchView {
     required final String name,
     final bool isDefault,
     final int laneIndex,
+    final String? headCommitId,
   }) = _$BranchViewImpl;
 
   @override
@@ -186,6 +204,8 @@ abstract class _BranchView implements BranchView {
   bool get isDefault;
   @override
   int get laneIndex;
+  @override
+  String? get headCommitId;
 
   /// Create a copy of BranchView
   /// with the given fields replaced by the non-null parameter values.
