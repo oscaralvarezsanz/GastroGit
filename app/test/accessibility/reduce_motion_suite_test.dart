@@ -187,81 +187,112 @@ void main() {
     });
 
     group('Phase 4 screens with reduce motion', () {
-      testWidgets('ExploreScreen has zero animations when disableAnimations is true', (tester) async {
-        await tester.pumpGastro(
-          const ExploreScreen(),
-          disableAnimations: true,
-          settle: false,
-          overrides: [
-            exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
-          ],
-        );
+      testWidgets(
+        'ExploreScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const ExploreScreen(),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              exploreRepositoryProvider.overrideWithValue(
+                FakeExploreRepository(),
+              ),
+            ],
+          );
 
-        await tester.pump();
-        expect(tester.hasRunningAnimations, isFalse);
-      });
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
 
-      testWidgets('RecipeDetailScreen has zero animations when disableAnimations is true', (tester) async {
-        await tester.pumpGastro(
-          const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
-          disableAnimations: true,
-          settle: false,
-          overrides: [
-            authControllerProvider.overrideWith(
-              () => FixedAuthController(AuthState.authenticated(user: testChefOscar)),
+      testWidgets(
+        'RecipeDetailScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              authControllerProvider.overrideWith(
+                () => FixedAuthController(
+                  AuthState.authenticated(user: testChefOscar),
+                ),
+              ),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
+            ],
+          );
+
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
+
+      testWidgets(
+        'RecipeHistoryScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const RecipeHistoryScreen(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
             ),
-            recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
-            branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-            commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
-          ],
-        );
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+            ],
+          );
 
-        await tester.pump();
-        expect(tester.hasRunningAnimations, isFalse);
-      });
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
 
-      testWidgets('RecipeHistoryScreen has zero animations when disableAnimations is true', (tester) async {
-        await tester.pumpGastro(
-          const RecipeHistoryScreen(owner: 'oscar', slug: 'carbonara-clasica'),
-          disableAnimations: true,
-          settle: false,
-          overrides: [
-            commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
-            branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-          ],
-        );
+      testWidgets(
+        'showVariantSwitcher has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            Builder(
+              builder: (context) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  showVariantSwitcher(
+                    context,
+                    owner: 'oscar',
+                    slug: 'carbonara-clasica',
+                    activeBranch: branchMain,
+                    isOwner: true,
+                    currentCommitHash: 'a3f8a80123456789',
+                  );
+                });
+                return const SizedBox();
+              },
+            ),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+            ],
+          );
 
-        await tester.pump();
-        expect(tester.hasRunningAnimations, isFalse);
-      });
-
-      testWidgets('showVariantSwitcher has zero animations when disableAnimations is true', (tester) async {
-        await tester.pumpGastro(
-          Builder(
-            builder: (context) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                showVariantSwitcher(
-                  context,
-                  owner: 'oscar',
-                  slug: 'carbonara-clasica',
-                  activeBranch: branchMain,
-                  isOwner: true,
-                  currentCommitHash: 'a3f8a80123456789',
-                );
-              });
-              return const SizedBox();
-            },
-          ),
-          disableAnimations: true,
-          settle: false,
-          overrides: [
-            branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-          ],
-        );
-
-        await tester.pump();
-        expect(tester.hasRunningAnimations, isFalse);
-      });
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
     });
   });
 }

@@ -69,16 +69,15 @@ Future<void> showVariantSwitcher(
       await showGeneralDialog<void>(
         context: context,
         barrierDismissible: true,
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierLabel: MaterialLocalizations.of(
+          context,
+        ).modalBarrierDismissLabel,
         transitionDuration: Duration.zero,
         pageBuilder: (ctx, anim, secAnim) => contentBuilder(ctx),
         transitionBuilder: (ctx, anim, secAnim, child) => child,
       );
     } else {
-      await showDialog<void>(
-        context: context,
-        builder: contentBuilder,
-      );
+      await showDialog<void>(context: context, builder: contentBuilder);
     }
   }
 }

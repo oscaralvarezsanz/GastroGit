@@ -282,10 +282,10 @@ void main() {
         testWidgets('ConnectedStepCard meets guidelines', (tester) async {
           final handle = tester.ensureSemantics();
           await tester.pumpGastro(
-            Scaffold(
+            const Scaffold(
               body: ConnectedStepCard(
                 step: step1,
-                currentIngredients: const [spaghettiIng, guancialeIng],
+                currentIngredients: [spaghettiIng, guancialeIng],
               ),
             ),
             theme: themeData,
@@ -300,11 +300,7 @@ void main() {
         testWidgets('CulinaryVisualDiffCard meets guidelines', (tester) async {
           final handle = tester.ensureSemantics();
           await tester.pumpGastro(
-            Scaffold(
-              body: CulinaryVisualDiffCard(
-                diff: sampleCulinaryDiff,
-              ),
-            ),
+            Scaffold(body: CulinaryVisualDiffCard(diff: sampleCulinaryDiff)),
             theme: themeData,
           );
 
@@ -358,7 +354,9 @@ void main() {
             const ExploreScreen(),
             theme: themeData,
             overrides: [
-              exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
+              exploreRepositoryProvider.overrideWithValue(
+                FakeExploreRepository(),
+              ),
             ],
           );
 
@@ -377,7 +375,9 @@ void main() {
                   AuthState.authenticated(user: testChefOscar),
                 ),
               ),
-              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
             ],
           );
 
@@ -396,9 +396,15 @@ void main() {
                   AuthState.authenticated(user: testChefOscar),
                 ),
               ),
-              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
             ],
           );
 
@@ -416,7 +422,9 @@ void main() {
             ),
             theme: themeData,
             overrides: [
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
             ],
           );
 
@@ -436,9 +444,15 @@ void main() {
             ),
             theme: themeData,
             overrides: [
-              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
             ],
           );
 
@@ -455,8 +469,12 @@ void main() {
             ),
             theme: themeData,
             overrides: [
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
             ],
           );
 
@@ -480,7 +498,9 @@ void main() {
             ),
             theme: themeData,
             overrides: [
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
             ],
           );
 
@@ -503,7 +523,9 @@ void main() {
             ),
             theme: themeData,
             overrides: [
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
             ],
           );
 
@@ -519,7 +541,9 @@ void main() {
             const PublicChefProfileScreen(handle: 'oscar'),
             theme: themeData,
             overrides: [
-              profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+              profileRepositoryProvider.overrideWithValue(
+                FakeProfileRepository(),
+              ),
             ],
           );
 

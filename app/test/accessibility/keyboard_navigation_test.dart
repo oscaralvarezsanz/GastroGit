@@ -354,9 +354,15 @@ void main() {
             ),
           ),
           overrides: [
-            recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
-            branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-            commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+            recipesRepositoryProvider.overrideWithValue(
+              FakeRecipesRepository(),
+            ),
+            branchesRepositoryProvider.overrideWithValue(
+              FakeBranchesRepository(),
+            ),
+            commitsRepositoryProvider.overrideWithValue(
+              FakeCommitsRepository(),
+            ),
           ],
         );
 
@@ -387,7 +393,9 @@ void main() {
     });
 
     group('VariantSwitcherSheet keyboard traversal', () {
-      testWidgets('Escape key dismisses VariantSwitcherSheet modal', (tester) async {
+      testWidgets('Escape key dismisses VariantSwitcherSheet modal', (
+        tester,
+      ) async {
         await tester.pumpGastro(
           Builder(
             builder: (context) {
@@ -407,7 +415,9 @@ void main() {
             },
           ),
           overrides: [
-            branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+            branchesRepositoryProvider.overrideWithValue(
+              FakeBranchesRepository(),
+            ),
           ],
         );
 

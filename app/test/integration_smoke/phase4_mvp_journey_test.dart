@@ -10,7 +10,6 @@ import 'package:gastrogit/core/routing/app_router.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
-import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
@@ -31,8 +30,6 @@ import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dar
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/editor/widgets/ingredient_editor_row.dart';
-import 'package:gastrogit/features/recipes/presentation/editor/widgets/tasting_note_commit_card.dart';
 import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/history/widgets/timeline_commit_row.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
@@ -73,7 +70,10 @@ void main() {
     ).thenAnswer((_) async => const AuthState.guest());
   });
 
-  Widget buildApp({String? initialRoute, List<Override> extraOverrides = const []}) {
+  Widget buildApp({
+    String? initialRoute,
+    List<Override> extraOverrides = const [],
+  }) {
     var initialNavigated = false;
 
     return ProviderScope(
@@ -198,7 +198,10 @@ void main() {
         expect(find.byType(VariantSwitcherSheet), findsOneWidget);
 
         // Tap "Start a new Variant"
-        final startVariantButton = find.widgetWithText(GgButton, 'Start a new Variant');
+        final startVariantButton = find.widgetWithText(
+          GgButton,
+          'Start a new Variant',
+        );
         expect(startVariantButton, findsOneWidget);
         await tester.tap(startVariantButton);
         await tester.pumpAndSettle();
@@ -212,7 +215,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Submit creation
-        final createVariantButton = find.widgetWithText(GgButton, 'Create Variant');
+        final createVariantButton = find.widgetWithText(
+          GgButton,
+          'Create Variant',
+        );
         expect(createVariantButton, findsOneWidget);
         await tester.tap(createVariantButton);
         await tester.pumpAndSettle();
@@ -295,7 +301,10 @@ void main() {
 
         expect(find.byType(RecipeHistoryScreen), findsOneWidget);
         expect(find.byType(TimelineCommitRow), findsOneWidget);
-        expect(find.textContaining('Traditional preparation without cream'), findsWidgets);
+        expect(
+          find.textContaining('Traditional preparation without cream'),
+          findsWidgets,
+        );
 
         // Tap commit row to inspect commit detail in TwoPaneLayout or direct route
         await tester.tap(find.byType(TimelineCommitRow).first);
@@ -305,9 +314,15 @@ void main() {
         expect(find.byType(TastingNoteCallout), findsWidgets);
 
         // Also test direct deep link to CommitDetailScreen
-        container.read(appRouterProvider).go(
-          AppRoutes.commit('oscar', 'carbonara-clasica', 'a3f8a80123456789abcdef0123456789abcdef01'),
-        );
+        container
+            .read(appRouterProvider)
+            .go(
+              AppRoutes.commit(
+                'oscar',
+                'carbonara-clasica',
+                'a3f8a80123456789abcdef0123456789abcdef01',
+              ),
+            );
         await tester.pumpAndSettle();
 
         expect(find.byType(CommitDetailScreen), findsOneWidget);

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
@@ -87,7 +86,8 @@ const step1 = StepView(
 const step2 = StepView(
   id: 'step-2',
   number: 2,
-  instruction: 'Boil @Spaghetti · 320 g in salted water for ⏱ 8 min until al dente.',
+  instruction:
+      'Boil @Spaghetti · 320 g in salted water for ⏱ 8 min until al dente.',
   durationSeconds: 480,
   temperature: TemperatureView(degrees: 100, unit: TemperatureUnitView.c),
 );
@@ -105,7 +105,8 @@ const carbonaraSnapshot = RecipeSnapshotView(
 
 final commitView1 = CommitView(
   hash: 'a3f8a80123456789abcdef0123456789abcdef01',
-  message: 'feat: authentic Roman carbonara\n\nTraditional preparation without cream',
+  message:
+      'feat: authentic Roman carbonara\n\nTraditional preparation without cream',
   authorHandle: 'oscar',
   createdAt: DateTime.utc(2026, 1, 1),
 );
@@ -121,7 +122,8 @@ final carbonaraCommitDetail = CommitDetail(
   recipeId: 'rec-1',
   authorId: 'usr-1',
   hash: 'a3f8a80123456789abcdef0123456789abcdef01',
-  rawMessage: 'feat: authentic Roman carbonara\n\nTraditional preparation without cream',
+  rawMessage:
+      'feat: authentic Roman carbonara\n\nTraditional preparation without cream',
   headline: 'feat: authentic Roman carbonara',
   tastingNote: 'Traditional preparation without cream',
   snapshot: carbonaraSnapshot,
@@ -129,7 +131,11 @@ final carbonaraCommitDetail = CommitDetail(
 );
 
 const branchMain = BranchView(name: 'main', isDefault: true, laneIndex: 0);
-const branchSpicier = BranchView(name: 'exp/spicier', isDefault: false, laneIndex: 1);
+const branchSpicier = BranchView(
+  name: 'exp/spicier',
+  isDefault: false,
+  laneIndex: 1,
+);
 
 final carbonaraHistoryPage = CommitHistoryPage(
   commits: [
@@ -151,7 +157,9 @@ final sampleCulinaryDiff = CulinaryVisualDiff(
   ingredientShifts: [
     IngredientShift.quantityChanged(
       before: guancialeIng,
-      after: guancialeIng.copyWith(quantity: const QuantityView(amount: 180, unitCode: 'g')),
+      after: guancialeIng.copyWith(
+        quantity: const QuantityView(amount: 180, unitCode: 'g'),
+      ),
       deltaPercent: 20.0,
     ),
   ],
@@ -180,7 +188,9 @@ class FakeExploreRepository implements ExploreRepository {
   }) async {
     final filtered = query == null || query.isEmpty
         ? items
-        : items.where((r) => r.name.toLowerCase().contains(query.toLowerCase())).toList();
+        : items
+              .where((r) => r.name.toLowerCase().contains(query.toLowerCase()))
+              .toList();
     return Ok(CursorPage(items: filtered, nextCursor: null, hasMore: false));
   }
 }
@@ -193,14 +203,16 @@ class FakeRecipesRepository implements RecipesRepository {
   Future<Result<CursorPage<RecipeSummary>, AppFailure>> listMyRecipes({
     String? cursor,
     int? limit,
-  }) async => Ok(CursorPage(items: myRecipes, nextCursor: null, hasMore: false));
+  }) async =>
+      Ok(CursorPage(items: myRecipes, nextCursor: null, hasMore: false));
 
   @override
   Future<Result<CursorPage<RecipeSummary>, AppFailure>> listUserRecipes({
     required String ownerHandle,
     String? cursor,
     int? limit,
-  }) async => Ok(CursorPage(items: myRecipes, nextCursor: null, hasMore: false));
+  }) async =>
+      Ok(CursorPage(items: myRecipes, nextCursor: null, hasMore: false));
 
   @override
   Future<Result<RecipeDetail, AppFailure>> getRecipe({
@@ -240,7 +252,11 @@ class FakeBranchesRepository implements BranchesRepository {
     String? sourceCommitId,
   }) async {
     final effectiveName = branchName ?? request?.name ?? 'unnamed';
-    final created = BranchView(name: effectiveName, isDefault: false, laneIndex: branches.length);
+    final created = BranchView(
+      name: effectiveName,
+      isDefault: false,
+      laneIndex: branches.length,
+    );
     branches.add(created);
     return Ok(created);
   }
@@ -270,14 +286,6 @@ class FakeCommitsRepository implements CommitsRepository {
   }) async => Ok(history);
 
   @override
-  Future<Result<CommitHistoryPage, AppFailure>> listHistory({
-    required String ownerHandle,
-    required String recipeSlug,
-    String? cursor,
-    int? limit,
-  }) async => Ok(history);
-
-  @override
   Future<Result<CommitDetail, AppFailure>> createCommit({
     required String ownerHandle,
     required String recipeSlug,
@@ -286,17 +294,6 @@ class FakeCommitsRepository implements CommitsRepository {
     String? message,
     RecipeSnapshotView? snapshot,
     String? branchName,
-  }) async => Ok(detail);
-
-  @override
-  Future<Result<CommitDetail, AppFailure>> recordIteration({
-    required String ownerHandle,
-    required String recipeSlug,
-    required String branchName,
-    required String expectedHeadHash,
-    required RecipeSnapshotView snapshot,
-    required String whatChanged,
-    String? whyOrTastingNote,
   }) async => Ok(detail);
 
   @override
@@ -315,7 +312,9 @@ class FakeProfileRepository implements ProfileRepository {
   );
 
   @override
-  Future<Result<ChefProfile, AppFailure>> getPublicProfile(String handle) async => Ok(
+  Future<Result<ChefProfile, AppFailure>> getPublicProfile(
+    String handle,
+  ) async => Ok(
     ChefProfile(
       id: 'usr-2',
       handle: handle,
@@ -328,14 +327,18 @@ class FakeProfileRepository implements ProfileRepository {
   Future<Result<CursorPage<RecipeSummary>, AppFailure>> listMyRecipes({
     String? cursor,
     int? limit,
-  }) async => Ok(CursorPage(items: [carbonaraSummary], nextCursor: null, hasMore: false));
+  }) async => Ok(
+    CursorPage(items: [carbonaraSummary], nextCursor: null, hasMore: false),
+  );
 
   @override
   Future<Result<CursorPage<RecipeSummary>, AppFailure>> listUserRecipes({
     required String ownerHandle,
     String? cursor,
     int? limit,
-  }) async => Ok(CursorPage(items: [carbonaraSummary], nextCursor: null, hasMore: false));
+  }) async => Ok(
+    CursorPage(items: [carbonaraSummary], nextCursor: null, hasMore: false),
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

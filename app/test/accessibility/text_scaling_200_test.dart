@@ -365,16 +365,14 @@ void main() {
         }
       });
 
-      testWidgets('CulinaryVisualDiffCard at 2.0x in en and es', (tester) async {
+      testWidgets('CulinaryVisualDiffCard at 2.0x in en and es', (
+        tester,
+      ) async {
         for (final loc in [const Locale('en'), const Locale('es')]) {
           await tester.pumpGastro(
             Scaffold(
               body: ListView(
-                children: [
-                  CulinaryVisualDiffCard(
-                    diff: sampleCulinaryDiff,
-                  ),
-                ],
+                children: [CulinaryVisualDiffCard(diff: sampleCulinaryDiff)],
               ),
             ),
             size: compactSize,
@@ -426,7 +424,9 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
+              exploreRepositoryProvider.overrideWithValue(
+                FakeExploreRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -444,7 +444,9 @@ void main() {
                   AuthState.authenticated(user: testChefOscar),
                 ),
               ),
-              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -462,9 +464,15 @@ void main() {
                   AuthState.authenticated(user: testChefOscar),
                 ),
               ),
-              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -481,7 +489,9 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -500,9 +510,15 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              recipesRepositoryProvider.overrideWithValue(
+                FakeRecipesRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -518,8 +534,12 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              commitsRepositoryProvider.overrideWithValue(
+                FakeCommitsRepository(),
+              ),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -542,7 +562,9 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -564,7 +586,9 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              branchesRepositoryProvider.overrideWithValue(
+                FakeBranchesRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
@@ -577,13 +601,14 @@ void main() {
             textScale: textScale200,
             locale: loc,
             overrides: [
-              profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+              profileRepositoryProvider.overrideWithValue(
+                FakeProfileRepository(),
+              ),
             ],
           );
           expect(tester.takeException(), isNull);
         });
       }
-
 
       testWidgets('ProfileScreen', (tester) async {
         await tester.pumpGastro(
