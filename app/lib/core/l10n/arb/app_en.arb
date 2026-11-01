@@ -974,5 +974,262 @@
   "validationBranchInvalidFormat": "Invalid branch format. Use lowercase alphanumeric and hyphens.",
   "@validationBranchInvalidFormat": {
     "description": "Validation error when branch name format is invalid"
+  },
+  "recipeEditorNewTitle": "New Recipe",
+  "@recipeEditorNewTitle": {
+    "description": "App bar title for creating a new recipe"
+  },
+  "recipeEditorEditTitle": "Edit Recipe",
+  "@recipeEditorEditTitle": {
+    "description": "App bar title for editing an existing recipe"
+  },
+  "recipeEditorNameLabel": "Recipe Name",
+  "@recipeEditorNameLabel": {
+    "description": "Field label for recipe name"
+  },
+  "recipeEditorNameHint": "e.g. Traditional Carbonara",
+  "@recipeEditorNameHint": {
+    "description": "Field hint for recipe name"
+  },
+  "recipeEditorDescLabel": "Description (optional)",
+  "@recipeEditorDescLabel": {
+    "description": "Field label for recipe description"
+  },
+  "recipeEditorDescHint": "A brief culinary story or context...",
+  "@recipeEditorDescHint": {
+    "description": "Field hint for recipe description"
+  },
+  "recipeEditorVisibilityLabel": "Visibility",
+  "@recipeEditorVisibilityLabel": {
+    "description": "Label for recipe visibility selector"
+  },
+  "recipeEditorVisibilityPublic": "Public — Visible to everyone",
+  "@recipeEditorVisibilityPublic": {
+    "description": "Radio option for public recipe visibility"
+  },
+  "recipeEditorVisibilityPrivate": "Private — Only you can see this",
+  "@recipeEditorVisibilityPrivate": {
+    "description": "Radio option for private recipe visibility"
+  },
+  "recipeEditorServingsLabel": "Servings",
+  "@recipeEditorServingsLabel": {
+    "description": "Label for servings field"
+  },
+  "recipeEditorPrepMinutesLabel": "Prep (min)",
+  "@recipeEditorPrepMinutesLabel": {
+    "description": "Label for prep time in minutes"
+  },
+  "recipeEditorCookMinutesLabel": "Cook (min)",
+  "@recipeEditorCookMinutesLabel": {
+    "description": "Label for cook time in minutes"
+  },
+  "recipeEditorDifficultyLabel": "Difficulty",
+  "@recipeEditorDifficultyLabel": {
+    "description": "Label for difficulty dropdown"
+  },
+  "recipeEditorIngredientsSection": "Ingredients",
+  "@recipeEditorIngredientsSection": {
+    "description": "Section header for recipe ingredients"
+  },
+  "recipeEditorAddIngredient": "Add ingredient",
+  "@recipeEditorAddIngredient": {
+    "description": "Button to add an ingredient row"
+  },
+  "recipeEditorStepsSection": "Cooking Steps",
+  "@recipeEditorStepsSection": {
+    "description": "Section header for cooking steps"
+  },
+  "recipeEditorAddStep": "Add step",
+  "@recipeEditorAddStep": {
+    "description": "Button to add a cooking step"
+  },
+  "recipeEditorIngredientNameHint": "Ingredient name",
+  "@recipeEditorIngredientNameHint": {
+    "description": "Hint for ingredient name field"
+  },
+  "recipeEditorAmountHint": "Amount",
+  "@recipeEditorAmountHint": {
+    "description": "Hint for ingredient amount field"
+  },
+  "recipeEditorPrepNoteHint": "Preparation (e.g. diced)",
+  "@recipeEditorPrepNoteHint": {
+    "description": "Hint for preparation notes"
+  },
+  "recipeEditorUnitMass": "Mass",
+  "@recipeEditorUnitMass": {
+    "description": "Group label for mass units"
+  },
+  "recipeEditorUnitVolume": "Volume",
+  "@recipeEditorUnitVolume": {
+    "description": "Group label for volume units"
+  },
+  "recipeEditorUnitCount": "Count",
+  "@recipeEditorUnitCount": {
+    "description": "Group label for count units"
+  },
+  "recipeEditorUnitUnmeasured": "Unmeasured",
+  "@recipeEditorUnitUnmeasured": {
+    "description": "Group label for unmeasured units"
+  },
+  "recipeEditorAnchorChip": "⚖️ Anchor",
+  "@recipeEditorAnchorChip": {
+    "description": "Toggle chip for anchor ingredient"
+  },
+  "recipeEditorOptionalChip": "Optional",
+  "@recipeEditorOptionalChip": {
+    "description": "Toggle chip for optional ingredient"
+  },
+  "recipeEditorStepNumber": "Step {number}",
+  "@recipeEditorStepNumber": {
+    "description": "Header for cooking step card",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeEditorStepInstructionHint": "Describe what to do... Use @ingredient to mention items",
+  "@recipeEditorStepInstructionHint": {
+    "description": "Hint for step instruction input"
+  },
+  "recipeEditorMoveUp": "Move step up",
+  "@recipeEditorMoveUp": {
+    "description": "Tooltip for moving step up"
+  },
+  "recipeEditorMoveDown": "Move step down",
+  "@recipeEditorMoveDown": {
+    "description": "Tooltip for moving step down"
+  },
+  "recipeEditorDeleteStep": "Delete step",
+  "@recipeEditorDeleteStep": {
+    "description": "Tooltip for deleting cooking step"
+  },
+  "recipeEditorDeleteIngredient": "Delete ingredient",
+  "@recipeEditorDeleteIngredient": {
+    "description": "Tooltip for deleting ingredient row"
+  },
+  "recipeEditorQuickInsertTimer": "+ ⏱ Timer",
+  "@recipeEditorQuickInsertTimer": {
+    "description": "Quick chip to insert timer"
+  },
+  "recipeEditorQuickInsertTemp": "+ 🌡 Temp",
+  "@recipeEditorQuickInsertTemp": {
+    "description": "Quick chip to insert temperature"
+  },
+  "recipeEditorCoverageAllUsed": "All ingredients mentioned in cooking steps",
+  "@recipeEditorCoverageAllUsed": {
+    "description": "Success message when all ingredients are used in steps"
+  },
+  "recipeEditorCoverageMissing": "⚠️ Not yet mentioned in any step: {ingredients}",
+  "@recipeEditorCoverageMissing": {
+    "description": "Warning message when ingredients are missing from steps",
+    "placeholders": {
+      "ingredients": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeEditorStagingSection": "Review & Commit",
+  "@recipeEditorStagingSection": {
+    "description": "Section header for staging area and commit composer"
+  },
+  "recipeEditorWhatChangedLabel": "What changed?",
+  "@recipeEditorWhatChangedLabel": {
+    "description": "Label for prompt 1 in commit composer"
+  },
+  "recipeEditorWhatChangedHint": "e.g. Dialed back the black pepper, added extra pasta water",
+  "@recipeEditorWhatChangedHint": {
+    "description": "Hint for prompt 1 in commit composer"
+  },
+  "recipeEditorTastingNoteLabel": "Why? / Tasting Note (optional)",
+  "@recipeEditorTastingNoteLabel": {
+    "description": "Label for prompt 2 in commit composer"
+  },
+  "recipeEditorTastingNoteHint": "e.g. Pepper overpowered the egg emulsion last time. Result was much creamier.",
+  "@recipeEditorTastingNoteHint": {
+    "description": "Hint for prompt 2 in commit composer"
+  },
+  "recipeEditorCharsRemaining": "{count} characters left",
+  "@recipeEditorCharsRemaining": {
+    "description": "Character counter for tasting note commit composer",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeEditorRecordIteration": "Record Iteration",
+  "@recipeEditorRecordIteration": {
+    "description": "CTA button to commit an iteration"
+  },
+  "recipeEditorCreateRecipe": "Create Recipe",
+  "@recipeEditorCreateRecipe": {
+    "description": "CTA button to create recipe"
+  },
+  "recipeEditorNoChangesHelper": "Make at least one change to the ingredients, steps, or metadata to record a new iteration.",
+  "@recipeEditorNoChangesHelper": {
+    "description": "Helper message when edit has no changes"
+  },
+  "recipeEditorConflictTitle": "Iteration Conflict",
+  "@recipeEditorConflictTitle": {
+    "description": "Title for 409 conflict recovery sheet"
+  },
+  "recipeEditorConflictSubtitle": "Someone pushed changes to this branch while you were editing. Your draft is completely safe.",
+  "@recipeEditorConflictSubtitle": {
+    "description": "Subtitle explaining non-fast-forward conflict"
+  },
+  "recipeEditorConflictSaveVariant": "Save as a new Variant (Recommended)",
+  "@recipeEditorConflictSaveVariant": {
+    "description": "Primary action in conflict sheet"
+  },
+  "recipeEditorConflictSaveVariantDesc": "Creates branch '{branch}' with your changes without overwriting the latest commits.",
+  "@recipeEditorConflictSaveVariantDesc": {
+    "description": "Explanation for saving variant on conflict",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeEditorConflictReviewLatest": "Review against latest version",
+  "@recipeEditorConflictReviewLatest": {
+    "description": "Secondary action in conflict sheet"
+  },
+  "recipeEditorConflictReviewLatestDesc": "Update base comparison to latest head and review changes before committing.",
+  "@recipeEditorConflictReviewLatestDesc": {
+    "description": "Explanation for reviewing latest version"
+  },
+  "recipeEditorValidationNoIngredients": "At least one ingredient is required",
+  "@recipeEditorValidationNoIngredients": {
+    "description": "Validation error when ingredient list is empty"
+  },
+  "recipeEditorValidationNoSteps": "At least one step is required",
+  "@recipeEditorValidationNoSteps": {
+    "description": "Validation error when step list is empty"
+  },
+  "recipeEditorValidationDuplicateIngredient": "Duplicate ingredient name: {name}",
+  "@recipeEditorValidationDuplicateIngredient": {
+    "description": "Validation error when ingredients have duplicate names",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeEditorValidationInvalidQuantity": "Quantity must be greater than zero",
+  "@recipeEditorValidationInvalidQuantity": {
+    "description": "Validation error for non-positive quantity"
+  },
+  "recipeEditorValidationInvalidTime": "Total time (prep + cook) must be greater than zero",
+  "@recipeEditorValidationInvalidTime": {
+    "description": "Validation error for total time zero or negative"
+  },
+  "recipeEditorValidationInvalidServings": "Servings must be between 1 and 100",
+  "@recipeEditorValidationInvalidServings": {
+    "description": "Validation error when servings is outside 1..100"
+  },
+  "recipeEditorValidationPipeForbidden": "Character '|' is not allowed in instructions or notes",
+  "@recipeEditorValidationPipeForbidden": {
+    "description": "Validation error when pipe character is present"
   }
 }

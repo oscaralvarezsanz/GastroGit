@@ -5,6 +5,7 @@ import 'package:gastrogit/core/network/dio_provider.dart';
 import 'package:gastrogit/features/recipes/data/mappers/recipe_dto_mapper.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_detail.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -19,12 +20,28 @@ class RecipesRepository {
   final RecipesApi _recipesApi;
 
   /// Creates a new recipe repository on the backend.
-  Future<Result<RecipeDetail, AppFailure>> createRecipe(
-    CreateRecipeRequest request,
-  ) {
+  Future<Result<RecipeDetail, AppFailure>> createRecipe({
+    CreateRecipeRequest? request,
+    String? name,
+    String? description,
+    bool? isPublic,
+    String? initialCommitMessage,
+    RecipeSnapshotView? initialSnapshot,
+  }) {
     return guardApiCall(() async {
+      final effectiveRequest =
+          request ??
+          CreateRecipeRequest(
+            name: name!,
+            description: description,
+            visibility: (isPublic ?? true)
+                ? RecipeVisibility.PUBLIC
+                : RecipeVisibility.PRIVATE,
+            initialCommitMessage: initialCommitMessage,
+            initialSnapshot: initialSnapshot!.toDto(),
+          );
       final response = await _recipesApi.createRecipe(
-        createRecipeRequest: request,
+        createRecipeRequest: effectiveRequest,
       );
       return response.data!.toDomain();
     });

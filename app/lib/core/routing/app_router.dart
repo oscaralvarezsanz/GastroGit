@@ -16,6 +16,8 @@ import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
@@ -38,6 +40,13 @@ String? _sanitizeFromRedirect(String? from) {
     return null;
   }
   return from;
+}
+
+bool _isEditRecipePath(String path) {
+  final segments = path.split('/').where((s) => s.isNotEmpty).toList();
+  return segments.length == 3 &&
+      segments[2] == 'edit' &&
+      !AppRoutes.isReservedHandle(segments[0]);
 }
 
 /// Provides the centralized application [GoRouter] instance configured with responsive shell,
@@ -72,8 +81,10 @@ GoRouter appRouter(Ref ref) {
           return sanitizedFrom ?? AppRoutes.explore;
         }
       } else {
-        // Protected actions (e.g. account deletion) redirect unauthenticated sessions (guest or initializing) to sign-in
-        if (path == AppRoutes.deleteAccount) {
+        // Protected actions (e.g. account deletion, creating/editing recipes) redirect unauthenticated sessions (guest or initializing) to sign-in
+        if (path == AppRoutes.deleteAccount ||
+            path == AppRoutes.newRecipe ||
+            _isEditRecipePath(path)) {
           return AppRoutes.signInWithFrom(state.uri.toString());
         }
       }
@@ -104,6 +115,11 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.deleteAccount,
         builder: (context, state) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.newRecipe,
+        builder: (context, state) =>
+            const RecipeEditorScreen(args: RecipeEditorArgs()),
       ),
 
       // Adaptive responsive shell with 3 indexed branches: Explore, My Recipes, Profile
@@ -225,6 +241,22 @@ GoRouter appRouter(Ref ref) {
             owner: owner,
             slug: slug,
             branch: branch,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.editRecipePattern,
+        builder: (context, state) {
+          final owner = state.pathParameters['owner'] ?? '';
+          final slug = state.pathParameters['slug'] ?? '';
+          final branch = state.uri.queryParameters['branch'];
+
+          if (AppRoutes.isReservedHandle(owner)) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+
+          return RecipeEditorScreen(
+            args: RecipeEditorArgs(owner: owner, slug: slug, branch: branch),
           );
         },
       ),

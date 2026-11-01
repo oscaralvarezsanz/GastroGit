@@ -93,7 +93,7 @@ void main() {
         ),
       );
 
-      final result = await repository.createRecipe(request);
+      final result = await repository.createRecipe(request: request);
 
       expect(result.isOk, isTrue);
       final recipe = (result as Ok<RecipeDetail, AppFailure>).value;
@@ -120,7 +120,7 @@ void main() {
         ).thenThrow(dioException);
 
         final result = await repository.createRecipe(
-          CreateRecipeRequest(
+          request: CreateRecipeRequest(
             name: '',
             visibility: RecipeVisibility.PUBLIC,
             initialSnapshot: RecipeSnapshot(

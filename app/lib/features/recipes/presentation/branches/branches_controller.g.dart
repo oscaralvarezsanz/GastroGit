@@ -9,7 +9,7 @@ part of 'branches_controller.dart';
 // **************************************************************************
 
 String _$branchesControllerHash() =>
-    r'fa9b4a0981b3693090c34b5c6f2543cba58304da';
+    r'056af35cc6fe2bd00e6d841a65e40476d59ff4a6';
 
 /// Copied from Dart SDK
 class _SystemHash {

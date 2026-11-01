@@ -1285,6 +1285,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid branch format. Use lowercase alphanumeric and hyphens.'**
   String get validationBranchInvalidFormat;
+
+  /// App bar title for creating a new recipe
+  ///
+  /// In en, this message translates to:
+  /// **'New Recipe'**
+  String get recipeEditorNewTitle;
+
+  /// App bar title for editing an existing recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Recipe'**
+  String get recipeEditorEditTitle;
+
+  /// Field label for recipe name
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Name'**
+  String get recipeEditorNameLabel;
+
+  /// Field hint for recipe name
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Traditional Carbonara'**
+  String get recipeEditorNameHint;
+
+  /// Field label for recipe description
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get recipeEditorDescLabel;
+
+  /// Field hint for recipe description
+  ///
+  /// In en, this message translates to:
+  /// **'A brief culinary story or context...'**
+  String get recipeEditorDescHint;
+
+  /// Label for recipe visibility selector
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get recipeEditorVisibilityLabel;
+
+  /// Radio option for public recipe visibility
+  ///
+  /// In en, this message translates to:
+  /// **'Public — Visible to everyone'**
+  String get recipeEditorVisibilityPublic;
+
+  /// Radio option for private recipe visibility
+  ///
+  /// In en, this message translates to:
+  /// **'Private — Only you can see this'**
+  String get recipeEditorVisibilityPrivate;
+
+  /// Label for servings field
+  ///
+  /// In en, this message translates to:
+  /// **'Servings'**
+  String get recipeEditorServingsLabel;
+
+  /// Label for prep time in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Prep (min)'**
+  String get recipeEditorPrepMinutesLabel;
+
+  /// Label for cook time in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Cook (min)'**
+  String get recipeEditorCookMinutesLabel;
+
+  /// Label for difficulty dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get recipeEditorDifficultyLabel;
+
+  /// Section header for recipe ingredients
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get recipeEditorIngredientsSection;
+
+  /// Button to add an ingredient row
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredient'**
+  String get recipeEditorAddIngredient;
+
+  /// Section header for cooking steps
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking Steps'**
+  String get recipeEditorStepsSection;
+
+  /// Button to add a cooking step
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get recipeEditorAddStep;
+
+  /// Hint for ingredient name field
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient name'**
+  String get recipeEditorIngredientNameHint;
+
+  /// Hint for ingredient amount field
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get recipeEditorAmountHint;
+
+  /// Hint for preparation notes
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation (e.g. diced)'**
+  String get recipeEditorPrepNoteHint;
+
+  /// Group label for mass units
+  ///
+  /// In en, this message translates to:
+  /// **'Mass'**
+  String get recipeEditorUnitMass;
+
+  /// Group label for volume units
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get recipeEditorUnitVolume;
+
+  /// Group label for count units
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get recipeEditorUnitCount;
+
+  /// Group label for unmeasured units
+  ///
+  /// In en, this message translates to:
+  /// **'Unmeasured'**
+  String get recipeEditorUnitUnmeasured;
+
+  /// Toggle chip for anchor ingredient
+  ///
+  /// In en, this message translates to:
+  /// **'⚖️ Anchor'**
+  String get recipeEditorAnchorChip;
+
+  /// Toggle chip for optional ingredient
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get recipeEditorOptionalChip;
+
+  /// Header for cooking step card
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String recipeEditorStepNumber(int number);
+
+  /// Hint for step instruction input
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what to do... Use @ingredient to mention items'**
+  String get recipeEditorStepInstructionHint;
+
+  /// Tooltip for moving step up
+  ///
+  /// In en, this message translates to:
+  /// **'Move step up'**
+  String get recipeEditorMoveUp;
+
+  /// Tooltip for moving step down
+  ///
+  /// In en, this message translates to:
+  /// **'Move step down'**
+  String get recipeEditorMoveDown;
+
+  /// Tooltip for deleting cooking step
+  ///
+  /// In en, this message translates to:
+  /// **'Delete step'**
+  String get recipeEditorDeleteStep;
+
+  /// Tooltip for deleting ingredient row
+  ///
+  /// In en, this message translates to:
+  /// **'Delete ingredient'**
+  String get recipeEditorDeleteIngredient;
+
+  /// Quick chip to insert timer
+  ///
+  /// In en, this message translates to:
+  /// **'+ ⏱ Timer'**
+  String get recipeEditorQuickInsertTimer;
+
+  /// Quick chip to insert temperature
+  ///
+  /// In en, this message translates to:
+  /// **'+ 🌡 Temp'**
+  String get recipeEditorQuickInsertTemp;
+
+  /// Success message when all ingredients are used in steps
+  ///
+  /// In en, this message translates to:
+  /// **'All ingredients mentioned in cooking steps'**
+  String get recipeEditorCoverageAllUsed;
+
+  /// Warning message when ingredients are missing from steps
+  ///
+  /// In en, this message translates to:
+  /// **'⚠️ Not yet mentioned in any step: {ingredients}'**
+  String recipeEditorCoverageMissing(String ingredients);
+
+  /// Section header for staging area and commit composer
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Commit'**
+  String get recipeEditorStagingSection;
+
+  /// Label for prompt 1 in commit composer
+  ///
+  /// In en, this message translates to:
+  /// **'What changed?'**
+  String get recipeEditorWhatChangedLabel;
+
+  /// Hint for prompt 1 in commit composer
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Dialed back the black pepper, added extra pasta water'**
+  String get recipeEditorWhatChangedHint;
+
+  /// Label for prompt 2 in commit composer
+  ///
+  /// In en, this message translates to:
+  /// **'Why? / Tasting Note (optional)'**
+  String get recipeEditorTastingNoteLabel;
+
+  /// Hint for prompt 2 in commit composer
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Pepper overpowered the egg emulsion last time. Result was much creamier.'**
+  String get recipeEditorTastingNoteHint;
+
+  /// Character counter for tasting note commit composer
+  ///
+  /// In en, this message translates to:
+  /// **'{count} characters left'**
+  String recipeEditorCharsRemaining(int count);
+
+  /// CTA button to commit an iteration
+  ///
+  /// In en, this message translates to:
+  /// **'Record Iteration'**
+  String get recipeEditorRecordIteration;
+
+  /// CTA button to create recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Create Recipe'**
+  String get recipeEditorCreateRecipe;
+
+  /// Helper message when edit has no changes
+  ///
+  /// In en, this message translates to:
+  /// **'Make at least one change to the ingredients, steps, or metadata to record a new iteration.'**
+  String get recipeEditorNoChangesHelper;
+
+  /// Title for 409 conflict recovery sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Iteration Conflict'**
+  String get recipeEditorConflictTitle;
+
+  /// Subtitle explaining non-fast-forward conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Someone pushed changes to this branch while you were editing. Your draft is completely safe.'**
+  String get recipeEditorConflictSubtitle;
+
+  /// Primary action in conflict sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a new Variant (Recommended)'**
+  String get recipeEditorConflictSaveVariant;
+
+  /// Explanation for saving variant on conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Creates branch \'{branch}\' with your changes without overwriting the latest commits.'**
+  String recipeEditorConflictSaveVariantDesc(String branch);
+
+  /// Secondary action in conflict sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Review against latest version'**
+  String get recipeEditorConflictReviewLatest;
+
+  /// Explanation for reviewing latest version
+  ///
+  /// In en, this message translates to:
+  /// **'Update base comparison to latest head and review changes before committing.'**
+  String get recipeEditorConflictReviewLatestDesc;
+
+  /// Validation error when ingredient list is empty
+  ///
+  /// In en, this message translates to:
+  /// **'At least one ingredient is required'**
+  String get recipeEditorValidationNoIngredients;
+
+  /// Validation error when step list is empty
+  ///
+  /// In en, this message translates to:
+  /// **'At least one step is required'**
+  String get recipeEditorValidationNoSteps;
+
+  /// Validation error when ingredients have duplicate names
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate ingredient name: {name}'**
+  String recipeEditorValidationDuplicateIngredient(String name);
+
+  /// Validation error for non-positive quantity
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be greater than zero'**
+  String get recipeEditorValidationInvalidQuantity;
+
+  /// Validation error for total time zero or negative
+  ///
+  /// In en, this message translates to:
+  /// **'Total time (prep + cook) must be greater than zero'**
+  String get recipeEditorValidationInvalidTime;
+
+  /// Validation error when servings is outside 1..100
+  ///
+  /// In en, this message translates to:
+  /// **'Servings must be between 1 and 100'**
+  String get recipeEditorValidationInvalidServings;
+
+  /// Validation error when pipe character is present
+  ///
+  /// In en, this message translates to:
+  /// **'Character \'|\' is not allowed in instructions or notes'**
+  String get recipeEditorValidationPipeForbidden;
 }
 
 class _AppLocalizationsDelegate

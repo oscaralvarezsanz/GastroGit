@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
+import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
+import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
+import 'package:gastrogit/design_system/domain/models/branch_view.dart';
+import 'package:gastrogit/design_system/domain/models/commit_view.dart';
+import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
+import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:gastrogit/features/recipes/data/branches_repository.dart';
+import 'package:gastrogit/features/recipes/data/commits_repository.dart';
+import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
+import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
+import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_detail.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/widgets/connected_step_editor_card.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/widgets/ingredient_editor_row.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/widgets/non_fast_forward_recovery_sheet.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/widgets/tasting_note_commit_card.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
+import 'package:gastrogit_api/gastrogit_api.dart';
+
+class _FakeRecipesRepo implements RecipesRepository {
+  late RecipeDetail recipeDetail;
+  CreateRecipeRequest? lastCreateRequest;
+
+  @override
+  Future<Result<RecipeDetail, AppFailure>> getRecipe({
+    required String ownerHandle,
+    required String recipeSlug,
+  }) async {
+    return Ok(recipeDetail);
+  }
+
+  @override
+  Future<Result<RecipeDetail, AppFailure>> createRecipe({
+    CreateRecipeRequest? request,
+    String? name,
+    String? description,
+    bool? isPublic,
+    String? initialCommitMessage,
+    RecipeSnapshotView? initialSnapshot,
+  }) async {
+    lastCreateRequest = request;
+    return Ok(recipeDetail);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeBranchesRepo implements BranchesRepository {
+  @override
+  Future<Result<List<BranchView>, AppFailure>> listBranches({
+    required String ownerHandle,
+    required String recipeSlug,
+  }) async {
+    return const Ok([BranchView(name: 'main', isDefault: true, laneIndex: 0)]);
+  }
+
+  @override
+  Future<Result<BranchView, AppFailure>> createBranch({
+    required String ownerHandle,
+    required String recipeSlug,
+    CreateBranchRequest? request,
+    String? branchName,
+    String? sourceCommitId,
+  }) async {
+    return Ok(
+      BranchView(
+        name: branchName ?? request?.name ?? 'exp/variant',
+        isDefault: false,
+        laneIndex: 1,
+      ),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeCommitsRepo implements CommitsRepository {
+  late CommitDetail commitDetail;
+  CreateCommitRequest? lastCommitRequest;
+  AppFailure? nextCommitError;
+
+  @override
+  Future<Result<CommitDetail, AppFailure>> getCommit({
+    required String ownerHandle,
+    required String recipeSlug,
+    required String commitHash,
+  }) async {
+    return Ok(commitDetail);
+  }
+
+  @override
+  Future<Result<CommitDetail, AppFailure>> createCommit({
+    required String ownerHandle,
+    required String recipeSlug,
+    CreateCommitRequest? request,
+    String? expectedHeadCommitId,
+    String? message,
+    RecipeSnapshotView? snapshot,
+    String? branchName,
+  }) async {
+    lastCommitRequest = request;
+    if (nextCommitError != null) {
+      return Err(nextCommitError!);
+    }
+    return Ok(commitDetail);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  const ing1 = IngredientView(
+    slug: 'guanciale',
+    name: 'Guanciale',
+    quantity: QuantityView(amount: 100, unitCode: 'g'),
+    anchor: true,
+  );
+
+  const step1 = StepView(
+    id: 's1',
+    number: 1,
+    instruction: 'Fry @guanciale in pan until crisp.',
+  );
+
+  const testSnapshot = RecipeSnapshotView(
+    metadata: CookingMetadataView(
+      servings: 4,
+      prepTimeMinutes: 10,
+      cookTimeMinutes: 20,
+      difficulty: 'medium',
+    ),
+    ingredients: [ing1],
+    steps: [step1],
+  );
+
+  final testCommit = CommitDetail(
+    id: 'c1',
+    recipeId: 'r1',
+    authorId: 'u1',
+    hash: 'deadbeef1234',
+    rawMessage: 'Initial recipe',
+    headline: 'Initial recipe',
+    snapshot: testSnapshot,
+    createdAt: DateTime.parse('2026-11-01T12:00:00Z'),
+  );
+
+  final testRecipe = RecipeDetail(
+    summary: RecipeSummary(
+      id: 'r1',
+      ownerId: 'u1',
+      ownerHandle: 'oscar',
+      name: 'Roman Carbonara',
+      slug: 'roman-carbonara',
+      isPublic: true,
+      defaultBranchId: 'b1',
+      createdAt: DateTime.parse('2026-11-01T12:00:00Z'),
+    ),
+    defaultBranchName: 'main',
+    headCommit: CommitView(
+      hash: 'deadbeef1234',
+      message: 'Initial recipe',
+      authorHandle: 'oscar',
+      createdAt: DateTime.parse('2026-11-01T12:00:00Z'),
+    ),
+  );
+
+  late _FakeRecipesRepo fakeRecipesRepo;
+  late _FakeBranchesRepo fakeBranchesRepo;
+  late _FakeCommitsRepo fakeCommitsRepo;
+
+  setUp(() {
+    fakeRecipesRepo = _FakeRecipesRepo()..recipeDetail = testRecipe;
+    fakeBranchesRepo = _FakeBranchesRepo();
+    fakeCommitsRepo = _FakeCommitsRepo()..commitDetail = testCommit;
+  });
+
+  Widget buildScreen({required RecipeEditorArgs args}) {
+    return ProviderScope(
+      overrides: [
+        recipesRepositoryProvider.overrideWithValue(fakeRecipesRepo),
+        branchesRepositoryProvider.overrideWithValue(fakeBranchesRepo),
+        commitsRepositoryProvider.overrideWithValue(fakeCommitsRepo),
+      ],
+      child: MaterialApp(
+        theme: GastroTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RecipeEditorScreen(args: args),
+      ),
+    );
+  }
+
+  group('RecipeEditorScreen', () {
+    testWidgets(
+      'renders Create Mode with name, ingredients, and Create Recipe button',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
+        await tester.pumpAndSettle();
+
+        expect(find.text('New Recipe'), findsOneWidget);
+        expect(find.text('Recipe Name'), findsOneWidget);
+        expect(find.widgetWithText(GgButton, 'Create Recipe'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders Edit Mode with loaded ingredients and Record Iteration button',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit Recipe'), findsOneWidget);
+        expect(find.text('Guanciale'), findsOneWidget);
+        expect(
+          find.widgetWithText(GgButton, 'Record Iteration'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('allows adding and removing ingredient rows', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IngredientEditorRow), findsNWidgets(1));
+
+      // Tap Add ingredient
+      await tester.tap(find.widgetWithText(GgButton, 'Add ingredient'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IngredientEditorRow), findsNWidgets(2));
+    });
+
+    testWidgets('allows adding step cards', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConnectedStepEditorCard), findsNWidgets(1));
+
+      // Tap Add step
+      await tester.tap(find.widgetWithText(GgButton, 'Add step'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConnectedStepEditorCard), findsNWidgets(2));
+    });
+
+    testWidgets('shows CulinaryVisualDiffCard in edit mode', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        buildScreen(
+          args: const RecipeEditorArgs(owner: 'oscar', slug: 'roman-carbonara'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Diff card is present in edit mode
+      expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
+
+      // Add another ingredient to introduce an ingredient shift
+      await tester.tap(find.widgetWithText(GgButton, 'Add ingredient'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
+    });
+
+    testWidgets('triggers NonFastForwardRecoverySheet on 409 conflict', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      fakeCommitsRepo.nextCommitError = const NonFastForwardFailure(
+        'Branch head moved',
+      );
+
+      await tester.pumpWidget(
+        buildScreen(
+          args: const RecipeEditorArgs(owner: 'oscar', slug: 'roman-carbonara'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Modify servings to introduce a change while keeping all invariants valid
+      final servingsField = find.widgetWithText(GgTextField, 'Servings');
+      final servingsInput = find.descendant(
+        of: servingsField,
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(servingsInput, '6');
+      await tester.pumpAndSettle();
+
+      // Enter what changed in TastingNoteCommitCard
+      final whatChangedTextField = find
+          .descendant(
+            of: find.byType(TastingNoteCommitCard),
+            matching: find.byType(TextField),
+          )
+          .first;
+      await tester.enterText(whatChangedTextField, 'Added pepper');
+      await tester.pumpAndSettle();
+
+      // Tap Record Iteration
+      final recordBtn = find.widgetWithText(GgButton, 'Record Iteration');
+      await tester.tap(recordBtn);
+      await tester.pumpAndSettle();
+
+      // NonFastForwardRecoverySheet must be shown
+      expect(find.byType(NonFastForwardRecoverySheet), findsOneWidget);
+      expect(find.text('Iteration Conflict'), findsOneWidget);
+    });
+  });
+}

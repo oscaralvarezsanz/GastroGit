@@ -5,6 +5,7 @@ import 'package:gastrogit/core/network/dio_provider.dart';
 import 'package:gastrogit/features/recipes/data/mappers/recipe_dto_mapper.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -21,21 +22,32 @@ class CommitsRepository {
   Future<Result<CommitDetail, AppFailure>> createCommit({
     required String ownerHandle,
     required String recipeSlug,
-    required CreateCommitRequest request,
+    CreateCommitRequest? request,
+    String? expectedHeadCommitId,
+    String? message,
+    RecipeSnapshotView? snapshot,
     String? branchName,
   }) {
     return guardApiCall(() async {
+      final effectiveRequest =
+          request ??
+          CreateCommitRequest(
+            expectedHeadCommitId: expectedHeadCommitId!,
+            message: message!,
+            snapshot: snapshot!.toDto(),
+            branchName: branchName,
+          );
       final response = branchName != null
           ? await _commitsApi.createCommitOnBranch(
               ownerHandle: ownerHandle,
               recipeSlug: recipeSlug,
               branchName: branchName,
-              createCommitRequest: request,
+              createCommitRequest: effectiveRequest,
             )
           : await _commitsApi.createCommit(
               ownerHandle: ownerHandle,
               recipeSlug: recipeSlug,
-              createCommitRequest: request,
+              createCommitRequest: effectiveRequest,
             );
       return response.data!.toDomain();
     });

@@ -5,10 +5,17 @@ import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-class _MockBranchesRepo extends Mock implements BranchesRepository {}
+class _FakeBranchesRepo implements BranchesRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #listBranches) {
+      return Future.value(const Ok(_sampleBranches));
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
 
 const _sampleBranches = [
   BranchView(name: 'main', isDefault: true, laneIndex: 0),
@@ -22,21 +29,15 @@ const _sampleBranches = [
   path: '[Features]/Recipes',
 )
 Widget variantSwitcherSheetOwnerUseCase(BuildContext context) {
-  final mockRepo = _MockBranchesRepo();
-  when(
-    () => mockRepo.listBranches(
-      ownerHandle: any(named: 'ownerHandle'),
-      recipeSlug: any(named: 'recipeSlug'),
-    ),
-  ).thenAnswer((_) async => const Ok(_sampleBranches));
-
   return ProviderScope(
-    overrides: [branchesRepositoryProvider.overrideWithValue(mockRepo)],
+    overrides: [
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo()),
+    ],
     child: Scaffold(
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
-          child: const VariantSwitcherSheet(
+          child: VariantSwitcherSheet(
             owner: 'oscar',
             slug: 'carbonara-clasica',
             activeBranch: _sampleBranches[0],
@@ -55,21 +56,15 @@ Widget variantSwitcherSheetOwnerUseCase(BuildContext context) {
   path: '[Features]/Recipes',
 )
 Widget variantSwitcherSheetGuestUseCase(BuildContext context) {
-  final mockRepo = _MockBranchesRepo();
-  when(
-    () => mockRepo.listBranches(
-      ownerHandle: any(named: 'ownerHandle'),
-      recipeSlug: any(named: 'recipeSlug'),
-    ),
-  ).thenAnswer((_) async => const Ok(_sampleBranches));
-
   return ProviderScope(
-    overrides: [branchesRepositoryProvider.overrideWithValue(mockRepo)],
+    overrides: [
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo()),
+    ],
     child: Scaffold(
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
-          child: const VariantSwitcherSheet(
+          child: VariantSwitcherSheet(
             owner: 'oscar',
             slug: 'carbonara-clasica',
             activeBranch: _sampleBranches[0],
@@ -88,16 +83,10 @@ Widget variantSwitcherSheetGuestUseCase(BuildContext context) {
   path: '[Features]/Recipes',
 )
 Widget createVariantSheetUseCase(BuildContext context) {
-  final mockRepo = _MockBranchesRepo();
-  when(
-    () => mockRepo.listBranches(
-      ownerHandle: any(named: 'ownerHandle'),
-      recipeSlug: any(named: 'recipeSlug'),
-    ),
-  ).thenAnswer((_) async => const Ok(_sampleBranches));
-
   return ProviderScope(
-    overrides: [branchesRepositoryProvider.overrideWithValue(mockRepo)],
+    overrides: [
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo()),
+    ],
     child: Scaffold(
       body: Center(
         child: ConstrainedBox(

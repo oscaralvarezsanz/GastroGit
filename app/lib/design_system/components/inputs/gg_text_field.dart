@@ -19,6 +19,8 @@ class GgTextField extends StatefulWidget {
     this.autofillHints,
     this.onSubmitted,
     this.maxLength,
+    this.maxLines = 1,
+    this.minLines,
     this.monospace = false,
     this.enabled = true,
     this.onChanged,
@@ -59,6 +61,12 @@ class GgTextField extends StatefulWidget {
 
   /// Maximum characters allowed.
   final int? maxLength;
+
+  /// Maximum lines for multiline input. Defaults to 1.
+  final int? maxLines;
+
+  /// Minimum lines for multiline input.
+  final int? minLines;
 
   /// Whether to format input text in monospace (`tokens.mono`).
   final bool monospace;
@@ -142,6 +150,8 @@ class _GgTextFieldState extends State<GgTextField> {
           onSubmitted: widget.onSubmitted,
           onChanged: widget.onChanged,
           maxLength: widget.maxLength,
+          maxLines: _obscured ? 1 : widget.maxLines,
+          minLines: widget.minLines,
           decoration: InputDecoration(
             hintText: widget.hint,
             helperText: hasError ? null : widget.helper,

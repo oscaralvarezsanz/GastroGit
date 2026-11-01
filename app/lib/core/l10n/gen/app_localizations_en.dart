@@ -807,4 +807,202 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get validationBranchInvalidFormat =>
       'Invalid branch format. Use lowercase alphanumeric and hyphens.';
+
+  @override
+  String get recipeEditorNewTitle => 'New Recipe';
+
+  @override
+  String get recipeEditorEditTitle => 'Edit Recipe';
+
+  @override
+  String get recipeEditorNameLabel => 'Recipe Name';
+
+  @override
+  String get recipeEditorNameHint => 'e.g. Traditional Carbonara';
+
+  @override
+  String get recipeEditorDescLabel => 'Description (optional)';
+
+  @override
+  String get recipeEditorDescHint => 'A brief culinary story or context...';
+
+  @override
+  String get recipeEditorVisibilityLabel => 'Visibility';
+
+  @override
+  String get recipeEditorVisibilityPublic => 'Public — Visible to everyone';
+
+  @override
+  String get recipeEditorVisibilityPrivate => 'Private — Only you can see this';
+
+  @override
+  String get recipeEditorServingsLabel => 'Servings';
+
+  @override
+  String get recipeEditorPrepMinutesLabel => 'Prep (min)';
+
+  @override
+  String get recipeEditorCookMinutesLabel => 'Cook (min)';
+
+  @override
+  String get recipeEditorDifficultyLabel => 'Difficulty';
+
+  @override
+  String get recipeEditorIngredientsSection => 'Ingredients';
+
+  @override
+  String get recipeEditorAddIngredient => 'Add ingredient';
+
+  @override
+  String get recipeEditorStepsSection => 'Cooking Steps';
+
+  @override
+  String get recipeEditorAddStep => 'Add step';
+
+  @override
+  String get recipeEditorIngredientNameHint => 'Ingredient name';
+
+  @override
+  String get recipeEditorAmountHint => 'Amount';
+
+  @override
+  String get recipeEditorPrepNoteHint => 'Preparation (e.g. diced)';
+
+  @override
+  String get recipeEditorUnitMass => 'Mass';
+
+  @override
+  String get recipeEditorUnitVolume => 'Volume';
+
+  @override
+  String get recipeEditorUnitCount => 'Count';
+
+  @override
+  String get recipeEditorUnitUnmeasured => 'Unmeasured';
+
+  @override
+  String get recipeEditorAnchorChip => '⚖️ Anchor';
+
+  @override
+  String get recipeEditorOptionalChip => 'Optional';
+
+  @override
+  String recipeEditorStepNumber(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get recipeEditorStepInstructionHint =>
+      'Describe what to do... Use @ingredient to mention items';
+
+  @override
+  String get recipeEditorMoveUp => 'Move step up';
+
+  @override
+  String get recipeEditorMoveDown => 'Move step down';
+
+  @override
+  String get recipeEditorDeleteStep => 'Delete step';
+
+  @override
+  String get recipeEditorDeleteIngredient => 'Delete ingredient';
+
+  @override
+  String get recipeEditorQuickInsertTimer => '+ ⏱ Timer';
+
+  @override
+  String get recipeEditorQuickInsertTemp => '+ 🌡 Temp';
+
+  @override
+  String get recipeEditorCoverageAllUsed =>
+      'All ingredients mentioned in cooking steps';
+
+  @override
+  String recipeEditorCoverageMissing(String ingredients) {
+    return '⚠️ Not yet mentioned in any step: $ingredients';
+  }
+
+  @override
+  String get recipeEditorStagingSection => 'Review & Commit';
+
+  @override
+  String get recipeEditorWhatChangedLabel => 'What changed?';
+
+  @override
+  String get recipeEditorWhatChangedHint =>
+      'e.g. Dialed back the black pepper, added extra pasta water';
+
+  @override
+  String get recipeEditorTastingNoteLabel => 'Why? / Tasting Note (optional)';
+
+  @override
+  String get recipeEditorTastingNoteHint =>
+      'e.g. Pepper overpowered the egg emulsion last time. Result was much creamier.';
+
+  @override
+  String recipeEditorCharsRemaining(int count) {
+    return '$count characters left';
+  }
+
+  @override
+  String get recipeEditorRecordIteration => 'Record Iteration';
+
+  @override
+  String get recipeEditorCreateRecipe => 'Create Recipe';
+
+  @override
+  String get recipeEditorNoChangesHelper =>
+      'Make at least one change to the ingredients, steps, or metadata to record a new iteration.';
+
+  @override
+  String get recipeEditorConflictTitle => 'Iteration Conflict';
+
+  @override
+  String get recipeEditorConflictSubtitle =>
+      'Someone pushed changes to this branch while you were editing. Your draft is completely safe.';
+
+  @override
+  String get recipeEditorConflictSaveVariant =>
+      'Save as a new Variant (Recommended)';
+
+  @override
+  String recipeEditorConflictSaveVariantDesc(String branch) {
+    return 'Creates branch \'$branch\' with your changes without overwriting the latest commits.';
+  }
+
+  @override
+  String get recipeEditorConflictReviewLatest =>
+      'Review against latest version';
+
+  @override
+  String get recipeEditorConflictReviewLatestDesc =>
+      'Update base comparison to latest head and review changes before committing.';
+
+  @override
+  String get recipeEditorValidationNoIngredients =>
+      'At least one ingredient is required';
+
+  @override
+  String get recipeEditorValidationNoSteps => 'At least one step is required';
+
+  @override
+  String recipeEditorValidationDuplicateIngredient(String name) {
+    return 'Duplicate ingredient name: $name';
+  }
+
+  @override
+  String get recipeEditorValidationInvalidQuantity =>
+      'Quantity must be greater than zero';
+
+  @override
+  String get recipeEditorValidationInvalidTime =>
+      'Total time (prep + cook) must be greater than zero';
+
+  @override
+  String get recipeEditorValidationInvalidServings =>
+      'Servings must be between 1 and 100';
+
+  @override
+  String get recipeEditorValidationPipeForbidden =>
+      'Character \'|\' is not allowed in instructions or notes';
 }
