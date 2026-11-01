@@ -31,11 +31,12 @@ class RecipeEditorState with _$RecipeEditorState {
   const RecipeEditorState._();
 
   /// Live visual culinary diff against the base commit snapshot.
-  CulinaryVisualDiff get diff =>
-      CulinarySnapshotComparator.compare(baseSnapshot, draftSnapshot);
+  CulinaryVisualDiff? get diff => baseSnapshot != null
+      ? CulinarySnapshotComparator.compare(baseSnapshot!, draftSnapshot)
+      : null;
 
   /// True if the working snapshot has culinary modifications vs base commit.
-  bool get hasChanges => isCreateMode ? true : diff.hasChanges;
+  bool get hasChanges => isCreateMode ? true : (diff?.hasChanges ?? false);
 
   /// Unreferenced ingredients across step instructions.
   List<IngredientView> get unusedIngredients =>
