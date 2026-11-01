@@ -47,10 +47,12 @@ class ChefProfileHeader extends StatelessWidget {
 
     final effectiveDisplayName =
         (profile.displayName != null && profile.displayName!.trim().isNotEmpty)
-            ? profile.displayName!.trim()
-            : profile.handle;
+        ? profile.displayName!.trim()
+        : profile.handle;
 
-    final joinedDateFormatted = DateFormat.yMMMM(locale).format(profile.createdAt);
+    final joinedDateFormatted = DateFormat.yMMMM(
+      locale,
+    ).format(profile.createdAt);
 
     return GgCard(
       child: Column(
@@ -96,22 +98,31 @@ class ChefProfileHeader extends StatelessWidget {
                       },
                       child: Tooltip(
                         message: l10n.profileCopyHandleTooltip,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '@${profile.handle}',
-                              style: GastroTypography.mono.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: 48.0,
+                            minWidth: 48.0,
+                          ),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '@${profile.handle}',
+                                  style: GastroTypography.mono.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(width: GastroSpacing.xsValue),
+                                Icon(
+                                  Icons.copy_rounded,
+                                  size: 14,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: GastroSpacing.xsValue),
-                            Icon(
-                              Icons.copy_rounded,
-                              size: 14,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),

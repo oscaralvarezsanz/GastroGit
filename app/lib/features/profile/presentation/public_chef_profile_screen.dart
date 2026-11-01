@@ -33,15 +33,14 @@ class PublicChefProfileScreen extends ConsumerWidget {
     }
 
     final authState = ref.watch(authControllerProvider);
-    final isOwnProfile = authState.isAuthenticated && authState.handle == handle;
+    final isOwnProfile =
+        authState.isAuthenticated && authState.handle == handle;
 
     final asyncProfile = ref.watch(chefProfileControllerProvider(handle));
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.profilePublicTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.profilePublicTitle)),
       body: asyncProfile.when(
         loading: () => _buildLoadingSkeleton(),
         error: (err, stack) => _buildError(context, ref, err),

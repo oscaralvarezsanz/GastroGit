@@ -4,7 +4,6 @@ import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
-import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/controllers/my_recipes_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -53,7 +52,6 @@ class ChefProfileController extends _$ChefProfileController {
 
   Future<ChefProfileState> _fetchInitial(String? handle) async {
     final profileRepo = ref.watch(profileRepositoryProvider);
-    final recipesRepo = ref.watch(recipesRepositoryProvider);
 
     if (handle == null) {
       final profileResult = await profileRepo.getMyProfile();
@@ -62,7 +60,7 @@ class ChefProfileController extends _$ChefProfileController {
         Err(:final error) => throw error,
       };
 
-      final recipesResult = await recipesRepo.listMyRecipes(cursor: null);
+      final recipesResult = await profileRepo.listMyRecipes(cursor: null);
       final recipesPage = switch (recipesResult) {
         Ok(:final value) => value,
         Err(:final error) => throw error,
@@ -81,7 +79,7 @@ class ChefProfileController extends _$ChefProfileController {
         Err(:final error) => throw error,
       };
 
-      final recipesResult = await recipesRepo.listUserRecipes(
+      final recipesResult = await profileRepo.listUserRecipes(
         ownerHandle: handle,
         cursor: null,
       );
@@ -125,10 +123,10 @@ class ChefProfileController extends _$ChefProfileController {
       current.copyWith(isLoadingMore: true, loadMoreFailure: null),
     );
 
-    final recipesRepo = ref.read(recipesRepositoryProvider);
+    final profileRepo = ref.read(profileRepositoryProvider);
     final result = handle == null
-        ? await recipesRepo.listMyRecipes(cursor: current.nextCursor)
-        : await recipesRepo.listUserRecipes(
+        ? await profileRepo.listMyRecipes(cursor: current.nextCursor)
+        : await profileRepo.listUserRecipes(
             ownerHandle: handle!,
             cursor: current.nextCursor,
           );

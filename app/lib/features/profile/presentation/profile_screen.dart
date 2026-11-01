@@ -184,8 +184,9 @@ class ProfileScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: GastroSpacing.smValue),
                               GgChip(
-                                label:
-                                    l10n.profileFilterPublic(state.publicCount),
+                                label: l10n.profileFilterPublic(
+                                  state.publicCount,
+                                ),
                                 selected:
                                     state.filter ==
                                     RecipeVisibilityFilter.publicOnly,

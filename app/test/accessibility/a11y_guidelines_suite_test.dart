@@ -17,6 +17,8 @@ import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
 import 'package:gastrogit/design_system/domain/step_card.dart';
 import 'package:gastrogit/design_system/domain/visibility_badge.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/features/auth/data/auth_repository.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
@@ -25,7 +27,12 @@ import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
-import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
+import 'package:gastrogit/features/profile/data/profile_repository.dart';
+import 'package:gastrogit/features/profile/domain/chef_profile.dart';
+import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
+import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
+import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
@@ -35,6 +42,68 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/pump_app.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _A11yProfileRepository implements ProfileRepository {
+  @override
+  Future<Result<ChefProfile, AppFailure>> getMyProfile() async => Ok(
+    ChefProfile(
+      id: 'usr-1',
+      handle: 'mario',
+      displayName: 'Chef Mario',
+      createdAt: DateTime(2026, 1, 1),
+    ),
+  );
+
+  @override
+  Future<Result<ChefProfile, AppFailure>> getPublicProfile(
+    String handle,
+  ) async => Ok(
+    ChefProfile(
+      id: 'usr-1',
+      handle: handle,
+      displayName: 'Chef $handle',
+      createdAt: DateTime(2026, 1, 1),
+    ),
+  );
+
+  @override
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> listMyRecipes({
+    String? cursor,
+    int? limit,
+  }) async => const Ok(
+    CursorPage<RecipeSummary>(items: [], nextCursor: null, hasMore: false),
+  );
+
+  @override
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> listUserRecipes({
+    required String ownerHandle,
+    String? cursor,
+    int? limit,
+  }) async => const Ok(
+    CursorPage<RecipeSummary>(items: [], nextCursor: null, hasMore: false),
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _A11yRecipesRepository implements RecipesRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #listMyRecipes) {
+      return Future.value(
+        const Ok<CursorPage<RecipeSummary>, AppFailure>(
+          CursorPage<RecipeSummary>(
+            items: [],
+            nextCursor: null,
+            hasMore: false,
+          ),
+        ),
+      );
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -269,18 +338,22 @@ void main() {
           handle.dispose();
         });
 
-        testWidgets('ProfilePlaceholderScreen meets guidelines', (
-          tester,
-        ) async {
+        testWidgets('ProfileScreen meets guidelines', (tester) async {
           final handle = tester.ensureSemantics();
           await tester.pumpGastro(
-            const ProfilePlaceholderScreen(),
+            const ProfileScreen(),
             theme: themeData,
             overrides: [
               authControllerProvider.overrideWith(
                 () => _FixedAuthController(
                   AuthState.authenticated(user: testUser),
                 ),
+              ),
+              profileRepositoryProvider.overrideWithValue(
+                _A11yProfileRepository(),
+              ),
+              recipesRepositoryProvider.overrideWithValue(
+                _A11yRecipesRepository(),
               ),
             ],
           );

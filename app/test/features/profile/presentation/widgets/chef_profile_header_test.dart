@@ -27,13 +27,12 @@ void main() {
   );
 
   group('ChefProfileHeader', () {
-    testWidgets('renders avatar, display name, handle, and joined date', (tester) async {
+    testWidgets('renders avatar, display name, handle, and joined date', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildTestApp(
-          ChefProfileHeader(
-            profile: testProfile,
-            isOwnProfile: false,
-          ),
+          ChefProfileHeader(profile: testProfile, isOwnProfile: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -46,14 +45,13 @@ void main() {
       expect(find.text('Settings'), findsNothing);
     });
 
-    testWidgets('falls back to handle when displayName is null', (tester) async {
+    testWidgets('falls back to handle when displayName is null', (
+      tester,
+    ) async {
       final noNameProfile = testProfile.copyWith(displayName: null);
       await tester.pumpWidget(
         _buildTestApp(
-          ChefProfileHeader(
-            profile: noNameProfile,
-            isOwnProfile: false,
-          ),
+          ChefProfileHeader(profile: noNameProfile, isOwnProfile: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -62,7 +60,9 @@ void main() {
       expect(find.text('@oscar'), findsOneWidget);
     });
 
-    testWidgets('shows action buttons when isOwnProfile is true', (tester) async {
+    testWidgets('shows action buttons when isOwnProfile is true', (
+      tester,
+    ) async {
       var newRecipeTapped = false;
       var settingsTapped = false;
 
@@ -89,32 +89,32 @@ void main() {
       expect(settingsTapped, isTrue);
     });
 
-    testWidgets('tapping handle copies @handle to clipboard and shows SnackBar', (tester) async {
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (MethodCall methodCall) async {
-          if (methodCall.method == 'Clipboard.setData') {
+    testWidgets(
+      'tapping handle copies @handle to clipboard and shows SnackBar',
+      (tester) async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (MethodCall methodCall) async {
+            if (methodCall.method == 'Clipboard.setData') {
+              return null;
+            }
             return null;
-          }
-          return null;
-        },
-      );
+          },
+        );
 
-      await tester.pumpWidget(
-        _buildTestApp(
-          ChefProfileHeader(
-            profile: testProfile,
-            isOwnProfile: false,
+        await tester.pumpWidget(
+          _buildTestApp(
+            ChefProfileHeader(profile: testProfile, isOwnProfile: false),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('@oscar'));
-      await tester.pump();
+        await tester.tap(find.text('@oscar'));
+        await tester.pump();
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Copied @oscar to clipboard'), findsOneWidget);
-    });
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text('Copied @oscar to clipboard'), findsOneWidget);
+      },
+    );
   });
 }

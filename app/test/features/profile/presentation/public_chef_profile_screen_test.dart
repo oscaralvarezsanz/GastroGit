@@ -17,7 +17,6 @@ import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
 import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_header.dart';
-import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/recipe_card.dart';
@@ -31,8 +30,9 @@ class _FakeAuthController extends AuthController {
 }
 
 class _FakeProfileRepository implements ProfileRepository {
-  _FakeProfileRepository({this.profileResult});
+  _FakeProfileRepository({this.profileResult, this.recipes = const []});
   final Result<ChefProfile, AppFailure>? profileResult;
+  final List<RecipeSummary> recipes;
 
   @override
   Future<Result<ChefProfile, AppFailure>> getMyProfile() async {
@@ -49,7 +49,9 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<Result<ChefProfile, AppFailure>> getPublicProfile(String handle) async {
+  Future<Result<ChefProfile, AppFailure>> getPublicProfile(
+    String handle,
+  ) async {
     return profileResult ??
         Ok(
           ChefProfile(
@@ -60,11 +62,14 @@ class _FakeProfileRepository implements ProfileRepository {
           ),
         );
   }
-}
 
-class _FakeRecipesRepository implements RecipesRepository {
-  _FakeRecipesRepository({this.recipes = const []});
-  final List<RecipeSummary> recipes;
+  @override
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> listMyRecipes({
+    String? cursor,
+    int? limit,
+  }) async {
+    return Ok(CursorPage(items: recipes, nextCursor: null, hasMore: false));
+  }
 
   @override
   Future<Result<CursorPage<RecipeSummary>, AppFailure>> listUserRecipes({
@@ -72,13 +77,7 @@ class _FakeRecipesRepository implements RecipesRepository {
     String? cursor,
     int? limit,
   }) async {
-    return Ok(
-      CursorPage(
-        items: recipes,
-        nextCursor: null,
-        hasMore: false,
-      ),
-    );
+    return Ok(CursorPage(items: recipes, nextCursor: null, hasMore: false));
   }
 
   @override
@@ -106,15 +105,18 @@ Widget _buildPublicProfileApp({
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const Scaffold(body: Text('Settings Screen')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('Settings Screen')),
       ),
       GoRoute(
         path: AppRoutes.newRecipe,
-        builder: (context, state) => const Scaffold(body: Text('New Recipe Screen')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('New Recipe Screen')),
       ),
       GoRoute(
         path: AppRoutes.recipePattern,
-        builder: (context, state) => const Scaffold(body: Text('Recipe Detail Screen')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('Recipe Detail Screen')),
       ),
     ],
   );
@@ -122,8 +124,9 @@ Widget _buildPublicProfileApp({
   return ProviderScope(
     overrides: [
       authControllerProvider.overrideWith(() => _FakeAuthController(authState)),
-      profileRepositoryProvider.overrideWithValue(_FakeProfileRepository(profileResult: profileResult)),
-      recipesRepositoryProvider.overrideWithValue(_FakeRecipesRepository(recipes: recipes)),
+      profileRepositoryProvider.overrideWithValue(
+        _FakeProfileRepository(profileResult: profileResult, recipes: recipes),
+      ),
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -159,78 +162,87 @@ void main() {
   ];
 
   group('PublicChefProfileScreen', () {
-    testWidgets('navigating to /users/oscar renders Oscar profile header and public recipes', (tester) async {
-      await tester.pumpWidget(
-        _buildPublicProfileApp(
+    testWidgets(
+      'navigating to /users/oscar renders Oscar profile header and public recipes',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildPublicProfileApp(handle: 'oscar', recipes: samplePublicRecipes),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ChefProfileHeader), findsOneWidget);
+        expect(find.text('Chef oscar'), findsOneWidget);
+        expect(find.byType(RecipeCard), findsNWidgets(2));
+        expect(find.text('Carbonara Clásica'), findsOneWidget);
+        expect(find.text('Cacio e Pepe'), findsOneWidget);
+        // Because guest, action buttons are hidden
+        expect(find.byType(GgButton), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'when authenticated as the same chef, action buttons are displayed',
+      (tester) async {
+        final user = AuthenticatedUser(
+          id: 'u2',
           handle: 'oscar',
-          recipes: samplePublicRecipes,
-        ),
-      );
-      await tester.pumpAndSettle();
+          displayName: 'Oscar',
+          createdAt: DateTime(2026, 1, 1),
+        );
 
-      expect(find.byType(ChefProfileHeader), findsOneWidget);
-      expect(find.text('Chef oscar'), findsOneWidget);
-      expect(find.byType(RecipeCard), findsNWidgets(2));
-      expect(find.text('Carbonara Clásica'), findsOneWidget);
-      expect(find.text('Cacio e Pepe'), findsOneWidget);
-      // Because guest, action buttons are hidden
-      expect(find.byType(GgButton), findsNothing);
-    });
+        await tester.pumpWidget(
+          _buildPublicProfileApp(
+            handle: 'oscar',
+            authState: AuthState.authenticated(user: user),
+            recipes: samplePublicRecipes,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-    testWidgets('when authenticated as the same chef, action buttons are displayed', (tester) async {
-      final user = AuthenticatedUser(
-        id: 'u2',
-        handle: 'oscar',
-        displayName: 'Oscar',
-        createdAt: DateTime(2026, 1, 1),
-      );
+        expect(find.byType(ChefProfileHeader), findsOneWidget);
+        expect(find.byType(GgButton), findsNWidgets(2));
+        expect(find.text('New recipe'), findsOneWidget);
+        expect(find.text('Settings'), findsOneWidget);
+      },
+    );
 
-      await tester.pumpWidget(
-        _buildPublicProfileApp(
-          handle: 'oscar',
-          authState: AuthState.authenticated(user: user),
-          recipes: samplePublicRecipes,
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'when chef has 0 recipes, shows empty state with no new recipe button for other visitors',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildPublicProfileApp(handle: 'mario', recipes: const []),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(ChefProfileHeader), findsOneWidget);
-      expect(find.byType(GgButton), findsNWidgets(2));
-      expect(find.text('New recipe'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
-    });
+        expect(find.byType(ChefProfileHeader), findsOneWidget);
+        expect(find.byType(GgEmptyState), findsOneWidget);
+        expect(find.text('No public recipes yet'), findsOneWidget);
+        expect(
+          find.text('This chef hasn\'t published any recipes yet.'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('when chef has 0 recipes, shows empty state with no new recipe button for other visitors', (tester) async {
-      await tester.pumpWidget(
-        _buildPublicProfileApp(
-          handle: 'mario',
-          recipes: const [],
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'when repository returns NotFoundFailure, renders NotFoundScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildPublicProfileApp(
+            handle: 'unknown-chef',
+            profileResult: const Err(NotFoundFailure('Chef does not exist')),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(ChefProfileHeader), findsOneWidget);
-      expect(find.byType(GgEmptyState), findsOneWidget);
-      expect(find.text('No public recipes yet'), findsOneWidget);
-      expect(find.text('This chef hasn\'t published any recipes yet.'), findsOneWidget);
-    });
+        expect(find.byType(NotFoundScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('when repository returns NotFoundFailure, renders NotFoundScreen', (tester) async {
-      await tester.pumpWidget(
-        _buildPublicProfileApp(
-          handle: 'unknown-chef',
-          profileResult: const Err(NotFoundFailure('Chef does not exist')),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(NotFoundScreen), findsOneWidget);
-    });
-
-    testWidgets('when handle is reserved, renders NotFoundScreen', (tester) async {
-      await tester.pumpWidget(
-        _buildPublicProfileApp(handle: 'admin'),
-      );
+    testWidgets('when handle is reserved, renders NotFoundScreen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildPublicProfileApp(handle: 'admin'));
       await tester.pumpAndSettle();
 
       expect(find.byType(NotFoundScreen), findsOneWidget);

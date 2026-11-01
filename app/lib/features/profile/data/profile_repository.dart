@@ -3,6 +3,8 @@ import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/core/network/dio_provider.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
+import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
+import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -10,10 +12,14 @@ part 'profile_repository.g.dart';
 
 /// Repository wrapping contract-first User Profile operations (ADR-014, ADR-018 §3).
 class ProfileRepository {
-  ProfileRepository({required IdentityApi identityApi})
-    : _identityApi = identityApi;
+  ProfileRepository({
+    required IdentityApi identityApi,
+    required RecipesApi recipesApi,
+  }) : _identityApi = identityApi,
+       _recipesApi = recipesApi;
 
   final IdentityApi _identityApi;
+  final RecipesApi _recipesApi;
 
   /// Fetches the profile of the currently authenticated chef.
   Future<Result<ChefProfile, AppFailure>> getMyProfile() {
@@ -44,11 +50,70 @@ class ProfileRepository {
       );
     });
   }
+
+  /// Lists recipes owned by the currently authenticated chef.
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> listMyRecipes({
+    String? cursor,
+    int? limit,
+  }) {
+    return guardApiCall(() async {
+      final response = await _recipesApi.listMyRecipes(
+        cursor: cursor,
+        limit: limit,
+      );
+      final data = response.data!;
+      return CursorPage<RecipeSummary>(
+        items: data.items.map((r) => r.toDomain()).toList(),
+        nextCursor: data.nextCursor,
+        hasMore: data.hasMore,
+      );
+    });
+  }
+
+  /// Lists recipes owned by a specific [ownerHandle].
+  Future<Result<CursorPage<RecipeSummary>, AppFailure>> listUserRecipes({
+    required String ownerHandle,
+    String? cursor,
+    int? limit,
+  }) {
+    return guardApiCall(() async {
+      final response = await _recipesApi.listUserRecipes(
+        ownerHandle: ownerHandle,
+        cursor: cursor,
+        limit: limit,
+      );
+      final data = response.data!;
+      return CursorPage<RecipeSummary>(
+        items: data.items.map((r) => r.toDomain()).toList(),
+        nextCursor: data.nextCursor,
+        hasMore: data.hasMore,
+      );
+    });
+  }
+}
+
+extension on RecipeSummaryResponse {
+  RecipeSummary toDomain() {
+    return RecipeSummary(
+      id: id,
+      ownerId: ownerId,
+      ownerHandle: ownerHandle,
+      name: name,
+      slug: slug,
+      description: description,
+      isPublic: visibility == RecipeVisibility.PUBLIC,
+      defaultBranchId: defaultBranchId,
+      createdAt: createdAt,
+    );
+  }
 }
 
 /// Provides the singleton [ProfileRepository] instance.
 @Riverpod(keepAlive: true)
 ProfileRepository profileRepository(Ref ref) {
   final api = ref.watch(gastroGitApiProvider);
-  return ProfileRepository(identityApi: api.getIdentityApi());
+  return ProfileRepository(
+    identityApi: api.getIdentityApi(),
+    recipesApi: api.getRecipesApi(),
+  );
 }

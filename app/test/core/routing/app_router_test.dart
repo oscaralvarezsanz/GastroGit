@@ -552,34 +552,32 @@ void main() {
       },
     );
 
-    testWidgets(
-      'navigating to /users/oscar renders PublicChefProfileScreen',
-      (tester) async {
-        await tester.pumpWidget(
-          createRouterTestApp(
-            authState: const AuthState.guest(),
-            initialRoute: AppRoutes.userProfile('oscar'),
-          ),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('navigating to /users/oscar renders PublicChefProfileScreen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          authState: const AuthState.guest(),
+          initialRoute: AppRoutes.userProfile('oscar'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byType(PublicChefProfileScreen), findsOneWidget);
-      },
-    );
+      expect(find.byType(PublicChefProfileScreen), findsOneWidget);
+    });
 
-    testWidgets(
-      'reserved handle in /users/admin renders NotFoundScreen',
-      (tester) async {
-        await tester.pumpWidget(
-          createRouterTestApp(
-            authState: const AuthState.guest(),
-            initialRoute: '/users/admin',
-          ),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('reserved handle in /users/admin renders NotFoundScreen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createRouterTestApp(
+          authState: const AuthState.guest(),
+          initialRoute: '/users/admin',
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byType(NotFoundScreen), findsOneWidget);
-      },
-    );
+      expect(find.byType(NotFoundScreen), findsOneWidget);
+    });
   });
 }

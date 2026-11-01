@@ -34,9 +34,7 @@ final _sampleBaseSnapshot = RecipeSnapshotView(
       quantity: QuantityView(amount: 100, unitCode: 'g'),
     ),
   ],
-  steps: const [
-    StepView(id: 's1', number: 1, instruction: 'Crisp guanciale'),
-  ],
+  steps: const [StepView(id: 's1', number: 1, instruction: 'Crisp guanciale')],
   metadata: const CookingMetadataView(servings: 2, difficulty: 'medium'),
 );
 
@@ -126,9 +124,24 @@ Widget recipeHistoryCarbonaraUseCase(BuildContext context) {
   final page = CommitHistoryPage(
     commits: [c4, c3, c2, c1],
     branches: const [
-      BranchView(name: 'main', isDefault: true, laneIndex: 0, headCommitId: 'c-2'),
-      BranchView(name: 'exp/more-pepper', isDefault: false, laneIndex: 1, headCommitId: 'c-3'),
-      BranchView(name: 'exp/grana-padano-40', isDefault: false, laneIndex: 2, headCommitId: 'c-4'),
+      BranchView(
+        name: 'main',
+        isDefault: true,
+        laneIndex: 0,
+        headCommitId: 'c-2',
+      ),
+      BranchView(
+        name: 'exp/more-pepper',
+        isDefault: false,
+        laneIndex: 1,
+        headCommitId: 'c-3',
+      ),
+      BranchView(
+        name: 'exp/grana-padano-40',
+        isDefault: false,
+        laneIndex: 2,
+        headCommitId: 'c-4',
+      ),
     ],
     hasMore: false,
   );
@@ -138,10 +151,7 @@ Widget recipeHistoryCarbonaraUseCase(BuildContext context) {
       commitsRepositoryProvider.overrideWithValue(_FakeCommitsRepo(page: page)),
       authControllerProvider.overrideWith(() => _TestAuthController(authState)),
     ],
-    child: const RecipeHistoryScreen(
-      owner: 'oscar',
-      slug: 'carbonara-clasica',
-    ),
+    child: const RecipeHistoryScreen(owner: 'oscar', slug: 'carbonara-clasica'),
   );
 }
 
@@ -192,8 +202,18 @@ Widget recipeHistoryDiamondMergeUseCase(BuildContext context) {
   final page = CommitHistoryPage(
     commits: [c4, c3, c2, c1],
     branches: const [
-      BranchView(name: 'main', isDefault: true, laneIndex: 0, headCommitId: 'c-4'),
-      BranchView(name: 'exp/tweak', isDefault: false, laneIndex: 1, headCommitId: 'c-3'),
+      BranchView(
+        name: 'main',
+        isDefault: true,
+        laneIndex: 0,
+        headCommitId: 'c-4',
+      ),
+      BranchView(
+        name: 'exp/tweak',
+        isDefault: false,
+        laneIndex: 1,
+        headCommitId: 'c-3',
+      ),
     ],
     hasMore: false,
   );
@@ -202,9 +222,6 @@ Widget recipeHistoryDiamondMergeUseCase(BuildContext context) {
     overrides: [
       commitsRepositoryProvider.overrideWithValue(_FakeCommitsRepo(page: page)),
     ],
-    child: const RecipeHistoryScreen(
-      owner: 'oscar',
-      slug: 'carbonara-clasica',
-    ),
+    child: const RecipeHistoryScreen(owner: 'oscar', slug: 'carbonara-clasica'),
   );
 }
