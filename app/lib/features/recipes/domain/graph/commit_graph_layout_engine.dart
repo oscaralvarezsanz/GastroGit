@@ -15,12 +15,15 @@ abstract class CommitGraphLayoutEngine {
     if (commits.isEmpty) return const [];
 
     final commitById = {for (final c in commits) c.id: c};
-    final commitByIndex = {for (var i = 0; i < commits.length; i++) commits[i].id: i};
+    final commitByIndex = {
+      for (var i = 0; i < commits.length; i++) commits[i].id: i,
+    };
 
     // 1. Identify default branch and assign lanes
     final defaultBranch = branches.firstWhere(
       (b) => b.isDefault || b.name == defaultBranchName,
-      orElse: () => const BranchView(name: 'main', isDefault: true, laneIndex: 0),
+      orElse: () =>
+          const BranchView(name: 'main', isDefault: true, laneIndex: 0),
     );
 
     final commitLaneMap = <String, int>{};
@@ -127,7 +130,8 @@ abstract class CommitGraphLayoutEngine {
         nodeType = GraphNodeType.root;
       } else if (commit.isMerge) {
         nodeType = GraphNodeType.merge;
-      } else if (branchHeads.contains(commit.id) || i == (laneMinRow[nodeLane] ?? i)) {
+      } else if (branchHeads.contains(commit.id) ||
+          i == (laneMinRow[nodeLane] ?? i)) {
         nodeType = GraphNodeType.head;
       } else {
         nodeType = GraphNodeType.normal;

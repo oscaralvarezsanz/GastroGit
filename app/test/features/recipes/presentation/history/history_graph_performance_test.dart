@@ -12,7 +12,6 @@ import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_engi
 import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_models.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
 import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/history/widgets/commit_graph_rail_painter.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockCommitsRepository extends Mock implements CommitsRepository {}
@@ -56,7 +55,8 @@ void main() {
           CommitSummaryItem(
             id: id,
             hash: hash,
-            message: 'Iteration $i — Why: Optimization and tasting iteration $i',
+            message:
+                'Iteration $i — Why: Optimization and tasting iteration $i',
             headline: 'Iteration $i',
             tastingNote: 'Optimization and tasting iteration $i',
             parentId: parentId,
@@ -75,10 +75,30 @@ void main() {
       syntheticCommits = commits.reversed.toList();
 
       syntheticBranches = const [
-        BranchView(name: 'main', isDefault: true, laneIndex: 0, headCommitId: 'c-999'),
-        BranchView(name: 'exp/spicy', isDefault: false, laneIndex: 1, headCommitId: 'c-975'),
-        BranchView(name: 'exp/vegan', isDefault: false, laneIndex: 2, headCommitId: 'c-950'),
-        BranchView(name: 'exp/fast', isDefault: false, laneIndex: 3, headCommitId: 'c-925'),
+        BranchView(
+          name: 'main',
+          isDefault: true,
+          laneIndex: 0,
+          headCommitId: 'c-999',
+        ),
+        BranchView(
+          name: 'exp/spicy',
+          isDefault: false,
+          laneIndex: 1,
+          headCommitId: 'c-975',
+        ),
+        BranchView(
+          name: 'exp/vegan',
+          isDefault: false,
+          laneIndex: 2,
+          headCommitId: 'c-950',
+        ),
+        BranchView(
+          name: 'exp/fast',
+          isDefault: false,
+          laneIndex: 3,
+          headCommitId: 'c-925',
+        ),
       ];
 
       when(
@@ -112,39 +132,46 @@ void main() {
       expect(stopwatch.elapsedMilliseconds, lessThan(50));
     });
 
-    testWidgets('pumps 1,000 commits in ListView.builder, flings 5,000px without overflow or frame exceptions', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-            authControllerProvider.overrideWith(() => _TestAuthController()),
-          ],
-          child: MaterialApp(
-            theme: GastroTheme.light(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const RecipeHistoryScreen(
-              owner: 'oscar',
-              slug: 'carbonara-clasica',
+    testWidgets(
+      'pumps 1,000 commits in ListView.builder, flings 5,000px without overflow or frame exceptions',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+              authControllerProvider.overrideWith(() => _TestAuthController()),
+            ],
+            child: MaterialApp(
+              theme: GastroTheme.light(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const RecipeHistoryScreen(
+                owner: 'oscar',
+                slug: 'carbonara-clasica',
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Verify initial window renders only a small subset of CustomPaint row painters (virtualization)
-      final initialPainters = tester.widgetList<CustomPaint>(find.byType(CustomPaint));
-      expect(initialPainters.length, lessThan(35));
+        // Verify initial window renders only a small subset of CustomPaint row painters (virtualization)
+        final initialPainters = tester.widgetList<CustomPaint>(
+          find.byType(CustomPaint),
+        );
+        expect(initialPainters.length, lessThan(35));
 
-      // Fast fling scroll by 5,000 px
-      await tester.fling(find.byType(ListView), const Offset(0, -5000), 2000);
-      await tester.pumpAndSettle();
+        // Fast fling scroll by 5,000 px
+        await tester.fling(find.byType(ListView), const Offset(0, -5000), 2000);
+        await tester.pumpAndSettle();
 
-      // Zero build exceptions, and row count still virtualized
-      final postFlingPainters = tester.widgetList<CustomPaint>(find.byType(CustomPaint));
-      expect(postFlingPainters.length, lessThan(35));
-      expect(tester.takeException(), isNull);
-    });
+        // Zero build exceptions, and row count still virtualized
+        final postFlingPainters = tester.widgetList<CustomPaint>(
+          find.byType(CustomPaint),
+        );
+        expect(postFlingPainters.length, lessThan(35));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

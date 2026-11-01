@@ -237,11 +237,7 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return RecipeHistoryScreen(
-            owner: owner,
-            slug: slug,
-            branch: branch,
-          );
+          return RecipeHistoryScreen(owner: owner, slug: slug, branch: branch);
         },
       ),
       GoRoute(

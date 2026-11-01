@@ -14,7 +14,9 @@ void main() {
   ];
 
   group('CommitGraphRailPainter', () {
-    testWidgets('paints pass-through vertical lane and normal commit node', (tester) async {
+    testWidgets('paints pass-through vertical lane and normal commit node', (
+      tester,
+    ) async {
       const rowLayout = GraphRowLayout(
         commitId: 'c-1',
         nodeLane: 0,
@@ -51,10 +53,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CustomPaint(
-              size: const Size(60, 56),
+              size: Size(60, 56),
               painter: CommitGraphRailPainter(
                 rowLayout: rowLayout,
                 lanes: sampleLanes,
@@ -68,7 +70,9 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
     });
 
-    testWidgets('paints head commit with outer ring and inner dot', (tester) async {
+    testWidgets('paints head commit with outer ring and inner dot', (
+      tester,
+    ) async {
       const rowLayout = GraphRowLayout(
         commitId: 'c-head',
         nodeLane: 1,
@@ -87,10 +91,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CustomPaint(
-              size: const Size(60, 56),
+              size: Size(60, 56),
               painter: CommitGraphRailPainter(
                 rowLayout: rowLayout,
                 lanes: sampleLanes,
@@ -130,10 +134,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CustomPaint(
-              size: const Size(60, 56),
+              size: Size(60, 56),
               painter: CommitGraphRailPainter(
                 rowLayout: rowLayout,
                 lanes: sampleLanes,
@@ -147,28 +151,31 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
     });
 
-    test('shouldRepaint returns false when rowLayout and colors are unchanged', () {
-      const rowLayout = GraphRowLayout(
-        commitId: 'c-1',
-        nodeLane: 0,
-        nodeColorIndex: 0,
-        nodeType: GraphNodeType.normal,
-        maxActiveLanes: 1,
-      );
+    test(
+      'shouldRepaint returns false when rowLayout and colors are unchanged',
+      () {
+        const rowLayout = GraphRowLayout(
+          commitId: 'c-1',
+          nodeLane: 0,
+          nodeColorIndex: 0,
+          nodeType: GraphNodeType.normal,
+          maxActiveLanes: 1,
+        );
 
-      final painter1 = CommitGraphRailPainter(
-        rowLayout: rowLayout,
-        lanes: sampleLanes,
-        nodeBackgroundColor: Colors.white,
-      );
+        const painter1 = CommitGraphRailPainter(
+          rowLayout: rowLayout,
+          lanes: sampleLanes,
+          nodeBackgroundColor: Colors.white,
+        );
 
-      final painter2 = CommitGraphRailPainter(
-        rowLayout: rowLayout,
-        lanes: sampleLanes,
-        nodeBackgroundColor: Colors.white,
-      );
+        const painter2 = CommitGraphRailPainter(
+          rowLayout: rowLayout,
+          lanes: sampleLanes,
+          nodeBackgroundColor: Colors.white,
+        );
 
-      expect(painter1.shouldRepaint(painter2), isFalse);
-    });
+        expect(painter1.shouldRepaint(painter2), isFalse);
+      },
+    );
   });
 }

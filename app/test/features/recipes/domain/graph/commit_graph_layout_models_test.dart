@@ -48,29 +48,33 @@ void main() {
       expect(row.outgoingEdges.length, equals(1));
     });
 
-    test('CommitSummaryResponse maps to CommitSummaryItem with tasting note parsing', () {
-      final now = DateTime.now();
-      final response = CommitSummaryResponse(
-        id: 'c-10',
-        recipeId: 'rec-1',
-        authorId: 'user-1',
-        commitHash: 'a1b2c3d4e5f6',
-        message: 'Increase Guanciale to 150g — Why: Sauce was too thin last time',
-        parentId: 'c-9',
-        mergeParentId: 'c-8',
-        createdAt: now,
-      );
+    test(
+      'CommitSummaryResponse maps to CommitSummaryItem with tasting note parsing',
+      () {
+        final now = DateTime.now();
+        final response = CommitSummaryResponse(
+          id: 'c-10',
+          recipeId: 'rec-1',
+          authorId: 'user-1',
+          commitHash: 'a1b2c3d4e5f6',
+          message:
+              'Increase Guanciale to 150g — Why: Sauce was too thin last time',
+          parentId: 'c-9',
+          mergeParentId: 'c-8',
+          createdAt: now,
+        );
 
-      final item = response.toDomain(authorHandle: 'chef_mario');
+        final item = response.toDomain(authorHandle: 'chef_mario');
 
-      expect(item.id, equals('c-10'));
-      expect(item.hash, equals('a1b2c3d4e5f6'));
-      expect(item.authorHandle, equals('chef_mario'));
-      expect(item.headline, equals('Increase Guanciale to 150g'));
-      expect(item.tastingNote, equals('Sauce was too thin last time'));
-      expect(item.parentId, equals('c-9'));
-      expect(item.mergeParentId, equals('c-8'));
-      expect(item.isMerge, isTrue);
-    });
+        expect(item.id, equals('c-10'));
+        expect(item.hash, equals('a1b2c3d4e5f6'));
+        expect(item.authorHandle, equals('chef_mario'));
+        expect(item.headline, equals('Increase Guanciale to 150g'));
+        expect(item.tastingNote, equals('Sauce was too thin last time'));
+        expect(item.parentId, equals('c-9'));
+        expect(item.mergeParentId, equals('c-8'));
+        expect(item.isMerge, isTrue);
+      },
+    );
   });
 }

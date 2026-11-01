@@ -41,32 +41,36 @@ class _GoldenAuthController extends AuthController {
   AuthState build() => _initialState;
 }
 
-final _sampleBaseSnapshot = RecipeSnapshotView(
-  ingredients: const [
+const _sampleBaseSnapshot = RecipeSnapshotView(
+  ingredients: [
     IngredientView(
       slug: 'guanciale',
       name: 'Guanciale',
       quantity: QuantityView(amount: 100, unitCode: 'g'),
     ),
   ],
-  steps: const [
+  steps: [
     StepView(id: 's1', number: 1, instruction: 'Crisp guanciale in skillet'),
   ],
-  metadata: const CookingMetadataView(servings: 2, difficulty: 'medium'),
+  metadata: CookingMetadataView(servings: 2, difficulty: 'medium'),
 );
 
-final _sampleModifiedSnapshot = RecipeSnapshotView(
-  ingredients: const [
+const _sampleModifiedSnapshot = RecipeSnapshotView(
+  ingredients: [
     IngredientView(
       slug: 'guanciale',
       name: 'Guanciale',
       quantity: QuantityView(amount: 150, unitCode: 'g'),
     ),
   ],
-  steps: const [
-    StepView(id: 's1', number: 1, instruction: 'Crisp guanciale gently in skillet'),
+  steps: [
+    StepView(
+      id: 's1',
+      number: 1,
+      instruction: 'Crisp guanciale gently in skillet',
+    ),
   ],
-  metadata: const CookingMetadataView(servings: 2, difficulty: 'medium'),
+  metadata: CookingMetadataView(servings: 2, difficulty: 'medium'),
 );
 
 final _sampleCommitDetailC1 = CommitDetail(
@@ -136,9 +140,24 @@ final _c4 = CommitSummaryItem(
 final _carbonaraHistoryPage = CommitHistoryPage(
   commits: [_c4, _c3, _c2, _c1],
   branches: const [
-    BranchView(name: 'main', isDefault: true, laneIndex: 0, headCommitId: 'c-2'),
-    BranchView(name: 'exp/more-pepper', isDefault: false, laneIndex: 1, headCommitId: 'c-3'),
-    BranchView(name: 'exp/grana-padano-40', isDefault: false, laneIndex: 2, headCommitId: 'c-4'),
+    BranchView(
+      name: 'main',
+      isDefault: true,
+      laneIndex: 0,
+      headCommitId: 'c-2',
+    ),
+    BranchView(
+      name: 'exp/more-pepper',
+      isDefault: false,
+      laneIndex: 1,
+      headCommitId: 'c-3',
+    ),
+    BranchView(
+      name: 'exp/grana-padano-40',
+      isDefault: false,
+      laneIndex: 2,
+      headCommitId: 'c-4',
+    ),
   ],
   hasMore: false,
 );
@@ -147,12 +166,16 @@ class _GoldenCommitsRepo implements CommitsRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #getRecipeHistory) {
-      return Future.value(Ok<CommitHistoryPage, AppFailure>(_carbonaraHistoryPage));
+      return Future.value(
+        Ok<CommitHistoryPage, AppFailure>(_carbonaraHistoryPage),
+      );
     }
     if (invocation.memberName == #getCommit) {
       final hash = invocation.namedArguments[const Symbol('commitHash')];
       if (hash == 'hash-c1' || hash == 'c-1') {
-        return Future.value(Ok<CommitDetail, AppFailure>(_sampleCommitDetailC1));
+        return Future.value(
+          Ok<CommitDetail, AppFailure>(_sampleCommitDetailC1),
+        );
       }
       return Future.value(Ok<CommitDetail, AppFailure>(_sampleCommitDetailC2));
     }

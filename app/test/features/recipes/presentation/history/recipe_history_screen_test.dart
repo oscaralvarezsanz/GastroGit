@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
-import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
-import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
@@ -20,7 +18,6 @@ import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
-import 'package:gastrogit/features/recipes/presentation/controllers/commit_detail_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/history/widgets/timeline_commit_row.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
@@ -32,32 +29,40 @@ void main() {
   group('RecipeHistoryScreen', () {
     late MockCommitsRepository mockCommitsRepo;
 
-    final baseSnapshot = RecipeSnapshotView(
-      ingredients: const [
+    const baseSnapshot = RecipeSnapshotView(
+      ingredients: [
         IngredientView(
           slug: 'guanciale',
           name: 'Guanciale',
           quantity: QuantityView(amount: 100, unitCode: 'g'),
         ),
       ],
-      steps: const [
-        StepView(id: 's1', number: 1, instruction: 'Crisp guanciale in skillet'),
+      steps: [
+        StepView(
+          id: 's1',
+          number: 1,
+          instruction: 'Crisp guanciale in skillet',
+        ),
       ],
-      metadata: const CookingMetadataView(servings: 2, difficulty: 'medium'),
+      metadata: CookingMetadataView(servings: 2, difficulty: 'medium'),
     );
 
-    final modifiedSnapshot = RecipeSnapshotView(
-      ingredients: const [
+    const modifiedSnapshot = RecipeSnapshotView(
+      ingredients: [
         IngredientView(
           slug: 'guanciale',
           name: 'Guanciale',
           quantity: QuantityView(amount: 150, unitCode: 'g'),
         ),
       ],
-      steps: const [
-        StepView(id: 's1', number: 1, instruction: 'Crisp guanciale gently in skillet'),
+      steps: [
+        StepView(
+          id: 's1',
+          number: 1,
+          instruction: 'Crisp guanciale gently in skillet',
+        ),
       ],
-      metadata: const CookingMetadataView(servings: 2, difficulty: 'medium'),
+      metadata: CookingMetadataView(servings: 2, difficulty: 'medium'),
     );
 
     final commitDetailC1 = CommitDetail(
@@ -115,8 +120,18 @@ void main() {
     );
 
     final branches = const [
-      BranchView(name: 'main', isDefault: true, laneIndex: 0, headCommitId: 'c-2'),
-      BranchView(name: 'exp/more-pepper', isDefault: false, laneIndex: 1, headCommitId: 'c-3'),
+      BranchView(
+        name: 'main',
+        isDefault: true,
+        laneIndex: 0,
+        headCommitId: 'c-2',
+      ),
+      BranchView(
+        name: 'exp/more-pepper',
+        isDefault: false,
+        laneIndex: 1,
+        headCommitId: 'c-3',
+      ),
     ];
 
     setUp(() {
@@ -165,10 +180,7 @@ void main() {
       ).thenAnswer((_) async => Ok(commitDetailC1));
     });
 
-    Widget buildSubject({
-      Size size = const Size(390, 844),
-      String? branch,
-    }) {
+    Widget buildSubject({Size size = const Size(390, 844), String? branch}) {
       return ProviderScope(
         overrides: [
           commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
@@ -196,7 +208,9 @@ void main() {
       );
     }
 
-    testWidgets('renders Carbonara commits, tasting notes, and branch pills', (tester) async {
+    testWidgets('renders Carbonara commits, tasting notes, and branch pills', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildSubject());
       await tester.pumpAndSettle();
 
@@ -223,21 +237,22 @@ void main() {
       expect(find.text('Authentic Carbonara'), findsOneWidget);
     });
 
-    testWidgets('on expanded viewport renders TwoPaneLayout with commit details and CulinaryVisualDiffCard', (tester) async {
-      await tester.pumpWidget(
-        buildSubject(size: const Size(1280, 800)),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'on expanded viewport renders TwoPaneLayout with commit details and CulinaryVisualDiffCard',
+      (tester) async {
+        await tester.pumpWidget(buildSubject(size: const Size(1280, 800)));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(TwoPaneLayout), findsOneWidget);
+        expect(find.byType(TwoPaneLayout), findsOneWidget);
 
-      // Select c2 which has parent c1
-      await tester.tap(find.text('Crisp guanciale to 150g'));
-      await tester.pumpAndSettle();
+        // Select c2 which has parent c1
+        await tester.tap(find.text('Crisp guanciale to 150g'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
-      expect(find.textContaining('Start a Variant'), findsOneWidget);
-    });
+        expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
+        expect(find.textContaining('Start a Variant'), findsOneWidget);
+      },
+    );
   });
 }
 

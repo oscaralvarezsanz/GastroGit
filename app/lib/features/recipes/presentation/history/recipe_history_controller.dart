@@ -1,11 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:gastrogit/core/errors/app_failure.dart';
-import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_engine.dart';
 import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_models.dart';
-import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'recipe_history_controller.freezed.dart';

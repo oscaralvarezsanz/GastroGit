@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
@@ -69,35 +68,38 @@ void main() {
       return container;
     }
 
-    test('initial build loads history, computes layout, and sets selectedCommitHash', () async {
-      when(
-        () => mockCommitsRepo.getRecipeHistory(
-          ownerHandle: 'oscar',
-          recipeSlug: 'carbonara',
-          branch: any(named: 'branch'),
-          cursor: any(named: 'cursor'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer(
-        (_) async => Ok(
-          CommitHistoryPage(
-            commits: [c2, c1],
-            branches: [mainBranch],
-            hasMore: false,
+    test(
+      'initial build loads history, computes layout, and sets selectedCommitHash',
+      () async {
+        when(
+          () => mockCommitsRepo.getRecipeHistory(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara',
+            branch: any(named: 'branch'),
+            cursor: any(named: 'cursor'),
+            limit: any(named: 'limit'),
           ),
-        ),
-      );
+        ).thenAnswer(
+          (_) async => Ok(
+            CommitHistoryPage(
+              commits: [c2, c1],
+              branches: [mainBranch],
+              hasMore: false,
+            ),
+          ),
+        );
 
-      final container = createContainer();
-      final state = await container.read(
-        recipeHistoryControllerProvider('oscar', 'carbonara').future,
-      );
+        final container = createContainer();
+        final state = await container.read(
+          recipeHistoryControllerProvider('oscar', 'carbonara').future,
+        );
 
-      expect(state.commits.length, equals(2));
-      expect(state.layouts.length, equals(2));
-      expect(state.selectedCommitHash, equals('h-2'));
-      expect(state.firstParentOnly, isFalse);
-    });
+        expect(state.commits.length, equals(2));
+        expect(state.layouts.length, equals(2));
+        expect(state.selectedCommitHash, equals('h-2'));
+        expect(state.firstParentOnly, isFalse);
+      },
+    );
 
     test('selectCommit updates selectedCommitHash', () async {
       when(
@@ -128,9 +130,9 @@ void main() {
       );
       notifier.selectCommit('h-1');
 
-      final updatedState = container.read(
-        recipeHistoryControllerProvider('oscar', 'carbonara'),
-      ).value!;
+      final updatedState = container
+          .read(recipeHistoryControllerProvider('oscar', 'carbonara'))
+          .value!;
       expect(updatedState.selectedCommitHash, equals('h-1'));
     });
 
@@ -181,48 +183,51 @@ void main() {
       );
       await notifier.filterByBranch('exp/tweak');
 
-      final state = container.read(
-        recipeHistoryControllerProvider('oscar', 'carbonara'),
-      ).value!;
+      final state = container
+          .read(recipeHistoryControllerProvider('oscar', 'carbonara'))
+          .value!;
       expect(state.activeBranch, equals('exp/tweak'));
       expect(state.commits.length, equals(2));
     });
 
-    test('toggleFirstParentOnly filters history linearly along parentId chain', () async {
-      when(
-        () => mockCommitsRepo.getRecipeHistory(
-          ownerHandle: 'oscar',
-          recipeSlug: 'carbonara',
-          branch: any(named: 'branch'),
-          cursor: any(named: 'cursor'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer(
-        (_) async => Ok(
-          CommitHistoryPage(
-            commits: [c3, c2, c1],
-            branches: [mainBranch, expBranch],
-            hasMore: false,
+    test(
+      'toggleFirstParentOnly filters history linearly along parentId chain',
+      () async {
+        when(
+          () => mockCommitsRepo.getRecipeHistory(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara',
+            branch: any(named: 'branch'),
+            cursor: any(named: 'cursor'),
+            limit: any(named: 'limit'),
           ),
-        ),
-      );
+        ).thenAnswer(
+          (_) async => Ok(
+            CommitHistoryPage(
+              commits: [c3, c2, c1],
+              branches: [mainBranch, expBranch],
+              hasMore: false,
+            ),
+          ),
+        );
 
-      final container = createContainer();
-      await container.read(
-        recipeHistoryControllerProvider('oscar', 'carbonara').future,
-      );
+        final container = createContainer();
+        await container.read(
+          recipeHistoryControllerProvider('oscar', 'carbonara').future,
+        );
 
-      final notifier = container.read(
-        recipeHistoryControllerProvider('oscar', 'carbonara').notifier,
-      );
-      await notifier.toggleFirstParentOnly();
+        final notifier = container.read(
+          recipeHistoryControllerProvider('oscar', 'carbonara').notifier,
+        );
+        await notifier.toggleFirstParentOnly();
 
-      final state = container.read(
-        recipeHistoryControllerProvider('oscar', 'carbonara'),
-      ).value!;
-      expect(state.firstParentOnly, isTrue);
-      // Main branch head is c2 -> parent c1
-      expect(state.commits.map((c) => c.id).toList(), equals(['c-2', 'c-1']));
-    });
+        final state = container
+            .read(recipeHistoryControllerProvider('oscar', 'carbonara'))
+            .value!;
+        expect(state.firstParentOnly, isTrue);
+        // Main branch head is c2 -> parent c1
+        expect(state.commits.map((c) => c.id).toList(), equals(['c-2', 'c-1']));
+      },
+    );
   });
 }

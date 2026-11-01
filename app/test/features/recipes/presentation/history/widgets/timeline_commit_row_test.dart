@@ -6,7 +6,6 @@ import 'package:gastrogit/design_system/domain/commit_hash.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_models.dart';
-import 'package:gastrogit/features/recipes/presentation/history/widgets/commit_graph_rail_painter.dart';
 import 'package:gastrogit/features/recipes/presentation/history/widgets/timeline_commit_row.dart';
 
 void main() {
@@ -61,17 +60,23 @@ void main() {
   }
 
   group('TimelineCommitRow', () {
-    testWidgets('renders headline, tasting note preview, author, hash, and branch pill', (tester) async {
-      await tester.pumpWidget(buildSubject());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'renders headline, tasting note preview, author, hash, and branch pill',
+      (tester) async {
+        await tester.pumpWidget(buildSubject());
+        await tester.pumpAndSettle();
 
-      expect(find.text('Increase Guanciale to 150g'), findsOneWidget);
-      expect(find.textContaining('Sauce was too thin last time'), findsOneWidget);
-      expect(find.textContaining('@chef_mario'), findsOneWidget);
-      expect(find.byType(CommitHash), findsOneWidget);
-      expect(find.byType(BranchPill), findsOneWidget);
-      expect(find.byType(CustomPaint), findsWidgets);
-    });
+        expect(find.text('Increase Guanciale to 150g'), findsOneWidget);
+        expect(
+          find.textContaining('Sauce was too thin last time'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('@chef_mario'), findsOneWidget);
+        expect(find.byType(CommitHash), findsOneWidget);
+        expect(find.byType(BranchPill), findsOneWidget);
+        expect(find.byType(CustomPaint), findsWidgets);
+      },
+    );
 
     testWidgets('triggers onTap callback when row is tapped', (tester) async {
       var tapped = false;
@@ -82,21 +87,28 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('displays branch from here button when isOwner is true and triggers callback', (tester) async {
-      var branched = false;
-      await tester.pumpWidget(
-        buildSubject(isOwner: true, onBranchFromHere: () => branched = true),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'displays branch from here button when isOwner is true and triggers callback',
+      (tester) async {
+        var branched = false;
+        await tester.pumpWidget(
+          buildSubject(isOwner: true, onBranchFromHere: () => branched = true),
+        );
+        await tester.pumpAndSettle();
 
-      final branchButton = find.byKey(const Key('timeline_row_branch_button'));
-      expect(branchButton, findsOneWidget);
+        final branchButton = find.byKey(
+          const Key('timeline_row_branch_button'),
+        );
+        expect(branchButton, findsOneWidget);
 
-      await tester.tap(branchButton);
-      expect(branched, isTrue);
-    });
+        await tester.tap(branchButton);
+        expect(branched, isTrue);
+      },
+    );
 
-    testWidgets('hides branch from here button when isOwner is false', (tester) async {
+    testWidgets('hides branch from here button when isOwner is false', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildSubject(isOwner: false));
       await tester.pumpAndSettle();
 
@@ -104,7 +116,9 @@ void main() {
       expect(branchButton, findsNothing);
     });
 
-    testWidgets('omits tasting note preview when tastingNote is null', (tester) async {
+    testWidgets('omits tasting note preview when tastingNote is null', (
+      tester,
+    ) async {
       final commitWithoutNote = CommitSummaryItem(
         id: 'c-2',
         hash: 'b2c3d4e5f6a1',

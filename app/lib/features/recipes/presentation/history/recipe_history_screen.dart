@@ -20,7 +20,6 @@ import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/require_auth_sheet.dart';
-import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/controllers/commit_detail_controller.dart';
@@ -43,7 +42,8 @@ class RecipeHistoryScreen extends ConsumerStatefulWidget {
   final String? branch;
 
   @override
-  ConsumerState<RecipeHistoryScreen> createState() => _RecipeHistoryScreenState();
+  ConsumerState<RecipeHistoryScreen> createState() =>
+      _RecipeHistoryScreenState();
 }
 
 class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
@@ -53,7 +53,12 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
     if (widget.branch != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref
-            .read(recipeHistoryControllerProvider(widget.owner, widget.slug).notifier)
+            .read(
+              recipeHistoryControllerProvider(
+                widget.owner,
+                widget.slug,
+              ).notifier,
+            )
             .filterByBranch(widget.branch);
       });
     }
@@ -195,7 +200,8 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
                   commit: commit,
                   rowLayout: rowLayout,
                   branchPills: branchPills,
-                  isSelected: isExpanded && commit.hash == state.selectedCommitHash,
+                  isSelected:
+                      isExpanded && commit.hash == state.selectedCommitHash,
                   isOwner: isOwner,
                   onTap: () {
                     if (isExpanded) {
@@ -314,7 +320,9 @@ class _CommitHistoryDetailPane extends ConsumerWidget {
             children: [
               // Headline
               Text(
-                commit.headline.isNotEmpty ? commit.headline : commit.rawMessage,
+                commit.headline.isNotEmpty
+                    ? commit.headline
+                    : commit.rawMessage,
                 style: context.text.headlineSmall?.copyWith(
                   fontFamily: GastroTypography.fontFamilyFraunces,
                   fontWeight: FontWeight.w600,

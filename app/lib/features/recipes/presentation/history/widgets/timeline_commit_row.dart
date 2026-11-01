@@ -169,9 +169,7 @@ class TimelineCommitRow extends StatelessWidget {
                                 color: context.colors.onSurfaceVariant,
                               ),
                             ),
-                            ...branchPills.map(
-                              (b) => BranchPill(branch: b),
-                            ),
+                            ...branchPills.map((b) => BranchPill(branch: b)),
                           ],
                         ),
                       ],
@@ -183,7 +181,9 @@ class TimelineCommitRow extends StatelessWidget {
                 if (isOwner && onBranchFromHere != null)
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.only(right: GastroSpacing.smValue),
+                      padding: const EdgeInsets.only(
+                        right: GastroSpacing.smValue,
+                      ),
                       child: IconButton(
                         key: const Key('timeline_row_branch_button'),
                         icon: SvgPicture.asset(
