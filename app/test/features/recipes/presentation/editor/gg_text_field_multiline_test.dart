@@ -14,11 +14,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(
-          body: GgTextField(
-            label: 'Instructions',
-            maxLines: 4,
-            minLines: 2,
-          ),
+          body: GgTextField(label: 'Instructions', maxLines: 4, minLines: 2),
         ),
       ),
     );

@@ -90,8 +90,7 @@ class _ConnectedStepEditorCardState extends State<ConnectedStepEditorCard> {
     if (selection.isValid && selection.start >= 0) {
       final before = text.substring(0, selection.start);
       final after = text.substring(selection.end);
-      final spaceBefore =
-          before.isNotEmpty && !before.endsWith(' ') ? ' ' : '';
+      final spaceBefore = before.isNotEmpty && !before.endsWith(' ') ? ' ' : '';
       final spaceAfter = after.isNotEmpty && !after.startsWith(' ') ? ' ' : '';
       final insertion = '$spaceBefore$token$spaceAfter';
       newText = '$before$insertion$after';
@@ -235,10 +234,7 @@ class _ConnectedStepEditorCardState extends State<ConnectedStepEditorCard> {
                     ),
                   if (widget.step.temperature != null)
                     Chip(
-                      avatar: const Icon(
-                        Icons.thermostat_outlined,
-                        size: 16,
-                      ),
+                      avatar: const Icon(Icons.thermostat_outlined, size: 16),
                       label: Text(
                         '${widget.step.temperature!.degrees}°${widget.step.temperature!.unit.name.toUpperCase()}',
                       ),

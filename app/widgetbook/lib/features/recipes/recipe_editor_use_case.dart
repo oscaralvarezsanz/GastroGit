@@ -116,9 +116,7 @@ Widget _wrapWithOverrides(Widget child) {
   path: '[Features]/Recipes/Editor',
 )
 Widget recipeEditorCreateUseCase(BuildContext context) {
-  return _wrapWithOverrides(
-    const RecipeEditorScreen(args: RecipeEditorArgs()),
-  );
+  return _wrapWithOverrides(const RecipeEditorScreen(args: RecipeEditorArgs()));
 }
 
 @widgetbook.UseCase(

@@ -32,7 +32,9 @@ void main() {
   }
 
   group('IngredientCoverageBar', () {
-    testWidgets('shows success message when all ingredients are used', (tester) async {
+    testWidgets('shows success message when all ingredients are used', (
+      tester,
+    ) async {
       const step = StepView(
         id: 's1',
         number: 1,
@@ -54,7 +56,9 @@ void main() {
       );
     });
 
-    testWidgets('shows warning hint when ingredients are unused in steps', (tester) async {
+    testWidgets('shows warning hint when ingredients are unused in steps', (
+      tester,
+    ) async {
       const step = StepView(
         id: 's1',
         number: 1,
@@ -70,65 +74,70 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('Not yet mentioned in any step'), findsOneWidget);
+      expect(
+        find.textContaining('Not yet mentioned in any step'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Pecorino Romano'), findsOneWidget);
     });
   });
 
   group('ConnectedStepEditorCard', () {
-    const step1 = StepView(
-      id: 'step-1',
-      number: 1,
-      instruction: 'Cut strips.',
+    const step1 = StepView(id: 'step-1', number: 1, instruction: 'Cut strips.');
+
+    testWidgets(
+      'tapping quick-insert chip + @guanciale inserts token into instruction',
+      (tester) async {
+        StepView? updated;
+        await tester.pumpWidget(
+          wrapWithTheme(
+            ConnectedStepEditorCard(
+              step: step1,
+              availableIngredients: const [guanciale, pecorino],
+              onChanged: (val) => updated = val,
+              onDelete: () {},
+              canMoveUp: false,
+              canMoveDown: true,
+            ),
+          ),
+        );
+
+        final chipFinder = find.text('+ @guanciale');
+        expect(chipFinder, findsOneWidget);
+
+        await tester.tap(chipFinder);
+        await tester.pump();
+
+        expect(updated, isNotNull);
+        expect(updated!.instruction, contains('@guanciale'));
+      },
     );
 
-    testWidgets('tapping quick-insert chip + @guanciale inserts token into instruction', (tester) async {
-      StepView? updated;
-      await tester.pumpWidget(
-        wrapWithTheme(
-          ConnectedStepEditorCard(
-            step: step1,
-            availableIngredients: const [guanciale, pecorino],
-            onChanged: (val) => updated = val,
-            onDelete: () {},
-            canMoveUp: false,
-            canMoveDown: true,
+    testWidgets(
+      'typing temperature and timer auto-populates structured fields',
+      (tester) async {
+        StepView? updated;
+        await tester.pumpWidget(
+          wrapWithTheme(
+            ConnectedStepEditorCard(
+              step: step1,
+              availableIngredients: const [guanciale],
+              onChanged: (val) => updated = val,
+              onDelete: () {},
+            ),
           ),
-        ),
-      );
+        );
 
-      final chipFinder = find.text('+ @guanciale');
-      expect(chipFinder, findsOneWidget);
+        final textField = find.byType(TextField);
+        await tester.enterText(textField, 'Bake at 200°C for [35 min]');
+        await tester.pump();
 
-      await tester.tap(chipFinder);
-      await tester.pump();
-
-      expect(updated, isNotNull);
-      expect(updated!.instruction, contains('@guanciale'));
-    });
-
-    testWidgets('typing temperature and timer auto-populates structured fields', (tester) async {
-      StepView? updated;
-      await tester.pumpWidget(
-        wrapWithTheme(
-          ConnectedStepEditorCard(
-            step: step1,
-            availableIngredients: const [guanciale],
-            onChanged: (val) => updated = val,
-            onDelete: () {},
-          ),
-        ),
-      );
-
-      final textField = find.byType(TextField);
-      await tester.enterText(textField, 'Bake at 200°C for [35 min]');
-      await tester.pump();
-
-      expect(updated, isNotNull);
-      expect(updated!.durationSeconds, 2100);
-      expect(updated!.temperature?.degrees, 200);
-      expect(updated!.temperature?.unit, TemperatureUnitView.c);
-    });
+        expect(updated, isNotNull);
+        expect(updated!.durationSeconds, 2100);
+        expect(updated!.temperature?.degrees, 200);
+        expect(updated!.temperature?.unit, TemperatureUnitView.c);
+      },
+    );
 
     testWidgets('delete button calls onDelete', (tester) async {
       var deleted = false;

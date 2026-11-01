@@ -38,7 +38,9 @@ void main() {
       optional: false,
     );
 
-    testWidgets('renders fields for amount, unit, name, prep and flags', (tester) async {
+    testWidgets('renders fields for amount, unit, name, prep and flags', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestWidget(
           ingredient: defaultIngredient,
@@ -54,7 +56,9 @@ void main() {
       expect(find.text('Optional'), findsOneWidget);
     });
 
-    testWidgets('shows duplicate slug warning when isDuplicateSlug is true', (tester) async {
+    testWidgets('shows duplicate slug warning when isDuplicateSlug is true', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestWidget(
           ingredient: defaultIngredient,
@@ -67,7 +71,9 @@ void main() {
       expect(find.textContaining('Duplicate'), findsOneWidget);
     });
 
-    testWidgets('changing unit to to_taste disables/clears amount field', (tester) async {
+    testWidgets('changing unit to to_taste disables/clears amount field', (
+      tester,
+    ) async {
       IngredientView? updated;
       await tester.pumpWidget(
         buildTestWidget(
@@ -99,7 +105,9 @@ void main() {
       expect(updated!.anchor, isFalse);
     });
 
-    testWidgets('toggling anchor on non-optional ingredient sets anchor true', (tester) async {
+    testWidgets('toggling anchor on non-optional ingredient sets anchor true', (
+      tester,
+    ) async {
       IngredientView? updated;
       const nonAnchor = IngredientView(
         slug: 'pecorino',
@@ -125,7 +133,9 @@ void main() {
       expect(updated!.optional, isFalse);
     });
 
-    testWidgets('anchor chip is disabled when ingredient is optional', (tester) async {
+    testWidgets('anchor chip is disabled when ingredient is optional', (
+      tester,
+    ) async {
       var changed = false;
       const optionalIngredient = IngredientView(
         slug: 'black-pepper',

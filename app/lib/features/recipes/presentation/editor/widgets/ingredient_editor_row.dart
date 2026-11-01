@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_icon_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
-import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
@@ -111,19 +110,12 @@ class _IngredientEditorRowState extends State<IngredientEditorRow> {
     } catch (_) {
       slug = trimmed.toLowerCase();
     }
-    widget.onChanged(
-      widget.ingredient.copyWith(
-        name: val,
-        slug: slug,
-      ),
-    );
+    widget.onChanged(widget.ingredient.copyWith(name: val, slug: slug));
   }
 
   void _onPrepChanged(String val) {
     widget.onChanged(
-      widget.ingredient.copyWith(
-        preparation: val.trim().isEmpty ? null : val,
-      ),
+      widget.ingredient.copyWith(preparation: val.trim().isEmpty ? null : val),
     );
   }
 
@@ -195,141 +187,141 @@ class _IngredientEditorRowState extends State<IngredientEditorRow> {
       child: GgCard(
         padding: const EdgeInsets.all(GastroSpacing.smValue),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Amount (hidden / disabled if to_taste)
-              if (!isTaste) ...[
-                SizedBox(
-                  width: 90,
-                  child: GgTextField(
-                    label: l10n.recipeEditorAmountHint,
-                    controller: _amountController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Amount (hidden / disabled if to_taste)
+                if (!isTaste) ...[
+                  SizedBox(
+                    width: 90,
+                    child: GgTextField(
+                      label: l10n.recipeEditorAmountHint,
+                      controller: _amountController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: _onAmountChanged,
                     ),
-                    onChanged: _onAmountChanged,
+                  ),
+                  const SizedBox(width: GastroSpacing.smValue),
+                ],
+                // Unit selector
+                Expanded(
+                  flex: isTaste ? 4 : 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Unit',
+                        style: context.text.labelLarge?.copyWith(
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: GastroSpacing.xsValue),
+                      Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: GastroSpacing.smValue,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.surface,
+                          borderRadius: BorderRadius.circular(
+                            context.tokens.radius.sm,
+                          ),
+                          border: Border.all(color: cs.outlineVariant),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: widget.ingredient.quantity.unitCode,
+                            isExpanded: true,
+                            icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                            onChanged: (val) {
+                              if (val != null) _onUnitChanged(val);
+                            },
+                            items: [
+                              for (final entry in kGroupedUnits.entries) ...[
+                                for (final u in entry.value)
+                                  DropdownMenuItem<String>(
+                                    key: ValueKey('unit_item_$u'),
+                                    value: u,
+                                    child: Text(
+                                      '${_getUnitLabel(context, u)} (${entry.key})',
+                                      style: context.text.bodyMedium,
+                                    ),
+                                  ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: GastroSpacing.smValue),
+                const SizedBox(width: GastroSpacing.xsValue),
+                // Delete button
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: GgIconButton(
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    tooltip: l10n.recipeEditorDeleteIngredient,
+                    semanticLabel: l10n.recipeEditorDeleteIngredient,
+                    onPressed: widget.onDelete,
+                  ),
+                ),
               ],
-              // Unit selector
-              Expanded(
-                flex: isTaste ? 4 : 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Unit',
-                      style: context.text.labelLarge?.copyWith(
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: GastroSpacing.xsValue),
-                    Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: GastroSpacing.smValue,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.surface,
-                        borderRadius: BorderRadius.circular(
-                          context.tokens.radius.sm,
-                        ),
-                        border: Border.all(color: cs.outlineVariant),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: widget.ingredient.quantity.unitCode,
-                          isExpanded: true,
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                          onChanged: (val) {
-                            if (val != null) _onUnitChanged(val);
-                          },
-                          items: [
-                            for (final entry in kGroupedUnits.entries) ...[
-                              for (final u in entry.value)
-                                DropdownMenuItem<String>(
-                                  key: ValueKey('unit_item_$u'),
-                                  value: u,
-                                  child: Text(
-                                    '${_getUnitLabel(context, u)} (${entry.key})',
-                                    style: context.text.bodyMedium,
-                                  ),
-                                ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+            ),
+            const SizedBox(height: GastroSpacing.smValue),
+            // Ingredient Name
+            GgTextField(
+              label: l10n.recipeEditorIngredientNameHint,
+              controller: _nameController,
+              hint: 'e.g. Pecorino Romano',
+              errorText: widget.isDuplicateSlug
+                  ? l10n.recipeEditorValidationDuplicateIngredient(
+                      widget.ingredient.name,
+                    )
+                  : null,
+              onChanged: _onNameChanged,
+            ),
+            const SizedBox(height: GastroSpacing.smValue),
+            // Preparation note
+            GgTextField(
+              label: l10n.recipeEditorPrepNoteHint,
+              controller: _prepController,
+              hint: 'e.g. finely grated',
+              onChanged: _onPrepChanged,
+            ),
+            const SizedBox(height: GastroSpacing.smValue),
+            // Flags: Anchor & Optional
+            Wrap(
+              spacing: GastroSpacing.smValue,
+              runSpacing: GastroSpacing.xsValue,
+              children: [
+                FilterChip(
+                  label: Text(l10n.recipeEditorAnchorChip),
+                  selected: widget.ingredient.anchor,
+                  onSelected: (!isTaste && !widget.ingredient.optional)
+                      ? (_) => _toggleAnchor()
+                      : null,
+                  selectedColor: cs.tertiaryContainer,
+                  checkmarkColor: cs.onTertiaryContainer,
                 ),
-              ),
-              const SizedBox(width: GastroSpacing.xsValue),
-              // Delete button
-              Padding(
-                padding: const EdgeInsets.only(top: 24),
-                child: GgIconButton(
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  tooltip: l10n.recipeEditorDeleteIngredient,
-                  semanticLabel: l10n.recipeEditorDeleteIngredient,
-                  onPressed: widget.onDelete,
+                FilterChip(
+                  label: Text(l10n.recipeEditorOptionalChip),
+                  selected: widget.ingredient.optional,
+                  onSelected: !widget.ingredient.anchor
+                      ? (_) => _toggleOptional()
+                      : null,
+                  selectedColor: cs.secondaryContainer,
+                  checkmarkColor: cs.onSecondaryContainer,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: GastroSpacing.smValue),
-          // Ingredient Name
-          GgTextField(
-            label: l10n.recipeEditorIngredientNameHint,
-            controller: _nameController,
-            hint: 'e.g. Pecorino Romano',
-            errorText: widget.isDuplicateSlug
-                ? l10n.recipeEditorValidationDuplicateIngredient(
-                    widget.ingredient.name,
-                  )
-                : null,
-            onChanged: _onNameChanged,
-          ),
-          const SizedBox(height: GastroSpacing.smValue),
-          // Preparation note
-          GgTextField(
-            label: l10n.recipeEditorPrepNoteHint,
-            controller: _prepController,
-            hint: 'e.g. finely grated',
-            onChanged: _onPrepChanged,
-          ),
-          const SizedBox(height: GastroSpacing.smValue),
-          // Flags: Anchor & Optional
-          Wrap(
-            spacing: GastroSpacing.smValue,
-            runSpacing: GastroSpacing.xsValue,
-            children: [
-              FilterChip(
-                label: Text(l10n.recipeEditorAnchorChip),
-                selected: widget.ingredient.anchor,
-                onSelected: (!isTaste && !widget.ingredient.optional)
-                    ? (_) => _toggleAnchor()
-                    : null,
-                selectedColor: cs.tertiaryContainer,
-                checkmarkColor: cs.onTertiaryContainer,
-              ),
-              FilterChip(
-                label: Text(l10n.recipeEditorOptionalChip),
-                selected: widget.ingredient.optional,
-                onSelected: !widget.ingredient.anchor
-                    ? (_) => _toggleOptional()
-                    : null,
-                selectedColor: cs.secondaryContainer,
-                checkmarkColor: cs.onSecondaryContainer,
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 }

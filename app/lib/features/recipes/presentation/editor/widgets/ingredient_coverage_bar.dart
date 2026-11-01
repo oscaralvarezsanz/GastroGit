@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
-import 'package:gastrogit/design_system/components/containers/gg_card.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';

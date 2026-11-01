@@ -42,9 +42,14 @@ class _FakeRecipesRepo implements RecipesRepository {
   }
 
   @override
-  Future<Result<RecipeDetail, AppFailure>> createRecipe(
-    CreateRecipeRequest request,
-  ) async {
+  Future<Result<RecipeDetail, AppFailure>> createRecipe({
+    CreateRecipeRequest? request,
+    String? name,
+    String? description,
+    bool? isPublic,
+    String? initialCommitMessage,
+    RecipeSnapshotView? initialSnapshot,
+  }) async {
     lastCreateRequest = request;
     return Ok(recipeDetail);
   }
@@ -59,9 +64,7 @@ class _FakeBranchesRepo implements BranchesRepository {
     required String ownerHandle,
     required String recipeSlug,
   }) async {
-    return const Ok([
-      BranchView(name: 'main', isDefault: true, laneIndex: 0),
-    ]);
+    return const Ok([BranchView(name: 'main', isDefault: true, laneIndex: 0)]);
   }
 
   @override
@@ -103,7 +106,10 @@ class _FakeCommitsRepo implements CommitsRepository {
   Future<Result<CommitDetail, AppFailure>> createCommit({
     required String ownerHandle,
     required String recipeSlug,
-    required CreateCommitRequest request,
+    CreateCommitRequest? request,
+    String? expectedHeadCommitId,
+    String? message,
+    RecipeSnapshotView? snapshot,
     String? branchName,
   }) async {
     lastCommitRequest = request;
@@ -200,35 +206,47 @@ void main() {
   }
 
   group('RecipeEditorScreen', () {
-    testWidgets('renders Create Mode with name, ingredients, and Create Recipe button', (tester) async {
-      tester.view.physicalSize = const Size(1200, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'renders Create Mode with name, ingredients, and Create Recipe button',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('New Recipe'), findsOneWidget);
-      expect(find.text('Recipe Name'), findsOneWidget);
-      expect(find.widgetWithText(GgButton, 'Create Recipe'), findsOneWidget);
-    });
+        expect(find.text('New Recipe'), findsOneWidget);
+        expect(find.text('Recipe Name'), findsOneWidget);
+        expect(find.widgetWithText(GgButton, 'Create Recipe'), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders Edit Mode with loaded ingredients and Record Iteration button', (tester) async {
-      tester.view.physicalSize = const Size(1200, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'renders Edit Mode with loaded ingredients and Record Iteration button',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        buildScreen(
-          args: const RecipeEditorArgs(owner: 'oscar', slug: 'roman-carbonara'),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Edit Recipe'), findsOneWidget);
-      expect(find.text('Guanciale'), findsOneWidget);
-      expect(find.widgetWithText(GgButton, 'Record Iteration'), findsOneWidget);
-    });
+        expect(find.text('Edit Recipe'), findsOneWidget);
+        expect(find.text('Guanciale'), findsOneWidget);
+        expect(
+          find.widgetWithText(GgButton, 'Record Iteration'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('allows adding and removing ingredient rows', (tester) async {
       tester.view.physicalSize = const Size(1200, 2400);
@@ -286,7 +304,9 @@ void main() {
       expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
     });
 
-    testWidgets('triggers NonFastForwardRecoverySheet on 409 conflict', (tester) async {
+    testWidgets('triggers NonFastForwardRecoverySheet on 409 conflict', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1200, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -312,10 +332,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Enter what changed in TastingNoteCommitCard
-      final whatChangedTextField = find.descendant(
-        of: find.byType(TastingNoteCommitCard),
-        matching: find.byType(TextField),
-      ).first;
+      final whatChangedTextField = find
+          .descendant(
+            of: find.byType(TastingNoteCommitCard),
+            matching: find.byType(TextField),
+          )
+          .first;
       await tester.enterText(whatChangedTextField, 'Added pepper');
       await tester.pumpAndSettle();
 

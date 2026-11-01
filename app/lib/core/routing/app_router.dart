@@ -256,11 +256,7 @@ GoRouter appRouter(Ref ref) {
           }
 
           return RecipeEditorScreen(
-            args: RecipeEditorArgs(
-              owner: owner,
-              slug: slug,
-              branch: branch,
-            ),
+            args: RecipeEditorArgs(owner: owner, slug: slug, branch: branch),
           );
         },
       ),

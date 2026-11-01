@@ -39,21 +39,26 @@ void main() {
   }
 
   group('TastingNoteCommitCard', () {
-    testWidgets('renders prompt 1 and prompt 2 fields with remaining char counter', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          whatChanged: 'Dialed back black pepper',
-          tastingNote: 'Was too spicy',
-        ),
-      );
+    testWidgets(
+      'renders prompt 1 and prompt 2 fields with remaining char counter',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestWidget(
+            whatChanged: 'Dialed back black pepper',
+            tastingNote: 'Was too spicy',
+          ),
+        );
 
-      expect(find.text('What changed?'), findsOneWidget);
-      expect(find.text('Why? / Tasting Note (optional)'), findsOneWidget);
-      expect(find.textContaining('characters left'), findsOneWidget);
-      expect(find.text('Record Iteration'), findsOneWidget);
-    });
+        expect(find.text('What changed?'), findsOneWidget);
+        expect(find.text('Why? / Tasting Note (optional)'), findsOneWidget);
+        expect(find.textContaining('characters left'), findsOneWidget);
+        expect(find.text('Record Iteration'), findsOneWidget);
+      },
+    );
 
-    testWidgets('shows no-changes helper when hasChanges is false in edit mode', (tester) async {
+    testWidgets('shows no-changes helper when hasChanges is false in edit mode', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestWidget(
           isCreateMode: false,
@@ -70,37 +75,40 @@ void main() {
       );
     });
 
-    testWidgets('shows Create Recipe button label in create mode', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(isCreateMode: true),
-      );
+    testWidgets('shows Create Recipe button label in create mode', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestWidget(isCreateMode: true));
 
       expect(find.text('Create Recipe'), findsOneWidget);
     });
 
-    testWidgets('typing invokes callbacks and tapping submit invokes onSubmit', (tester) async {
-      var submitted = false;
-      String? changedText;
+    testWidgets(
+      'typing invokes callbacks and tapping submit invokes onSubmit',
+      (tester) async {
+        var submitted = false;
+        String? changedText;
 
-      await tester.pumpWidget(
-        buildTestWidget(
-          whatChanged: 'Dialed back pepper',
-          canSubmit: true,
-          onWhatChangedChanged: (val) => changedText = val,
-          onSubmit: () => submitted = true,
-        ),
-      );
+        await tester.pumpWidget(
+          buildTestWidget(
+            whatChanged: 'Dialed back pepper',
+            canSubmit: true,
+            onWhatChangedChanged: (val) => changedText = val,
+            onSubmit: () => submitted = true,
+          ),
+        );
 
-      await tester.tap(find.text('Record Iteration'));
-      await tester.pump();
+        await tester.tap(find.text('Record Iteration'));
+        await tester.pump();
 
-      expect(submitted, isTrue);
+        expect(submitted, isTrue);
 
-      final textFields = find.byType(TextField);
-      await tester.enterText(textFields.first, 'New headline');
-      await tester.pump();
+        final textFields = find.byType(TextField);
+        await tester.enterText(textFields.first, 'New headline');
+        await tester.pump();
 
-      expect(changedText, 'New headline');
-    });
+        expect(changedText, 'New headline');
+      },
+    );
   });
 }

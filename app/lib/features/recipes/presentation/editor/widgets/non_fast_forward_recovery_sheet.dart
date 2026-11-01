@@ -4,7 +4,6 @@ import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/components/overlays/gg_bottom_sheet.dart';
-import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
@@ -45,10 +44,7 @@ class NonFastForwardRecoverySheet extends StatefulWidget {
     );
 
     if (windowSize == WindowSize.compact) {
-      return showGgBottomSheet<void>(
-        context: context,
-        builder: (_) => sheet,
-      );
+      return showGgBottomSheet<void>(context: context, builder: (_) => sheet);
     } else {
       return showDialog<void>(
         context: context,
@@ -146,7 +142,11 @@ class _NonFastForwardRecoverySheetState
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.star_rounded, size: 18, color: Colors.amber),
+                    Icon(
+                      Icons.star_rounded,
+                      size: 18,
+                      color: context.colors.tertiary,
+                    ),
                     const SizedBox(width: GastroSpacing.xsValue),
                     Expanded(
                       child: Text(
@@ -160,7 +160,9 @@ class _NonFastForwardRecoverySheetState
                 ),
                 const SizedBox(height: GastroSpacing.xsValue),
                 Text(
-                  l10n.recipeEditorConflictSaveVariantDesc(_branchController.text),
+                  l10n.recipeEditorConflictSaveVariantDesc(
+                    _branchController.text,
+                  ),
                   style: context.text.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),
@@ -180,9 +182,12 @@ class _NonFastForwardRecoverySheetState
                   width: double.infinity,
                   child: GgButton(
                     label: l10n.recipeEditorConflictSaveVariant,
-                    onPressed: _branchError == null &&
+                    onPressed:
+                        _branchError == null &&
                             _branchController.text.trim().isNotEmpty
-                        ? () => widget.onSaveAsVariant(_branchController.text.trim())
+                        ? () => widget.onSaveAsVariant(
+                            _branchController.text.trim(),
+                          )
                         : null,
                   ),
                 ),

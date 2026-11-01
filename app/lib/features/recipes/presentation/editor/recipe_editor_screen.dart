@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
@@ -71,12 +73,12 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     if (state.isCreateMode) {
       final res = await controller.submitRecipe();
       if (res is Ok<RecipeDetail, AppFailure> && mounted) {
-        Navigator.of(context).maybePop();
+        unawaited(Navigator.of(context).maybePop());
       }
     } else {
       final res = await controller.submitCommit();
       if (res is Ok<CommitDetail, AppFailure> && mounted) {
-        Navigator.of(context).maybePop();
+        unawaited(Navigator.of(context).maybePop());
       }
     }
   }
@@ -104,8 +106,8 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                 recipeEditorControllerProvider(widget.args).notifier,
               );
               final res = await controller.saveAsNewVariant(newBranch);
-              if (res is Ok && mounted) {
-                Navigator.of(context).maybePop();
+              if (res is Ok && context.mounted) {
+                unawaited(Navigator.of(context).maybePop());
               }
             },
             onReviewLatest: () {
@@ -357,18 +359,9 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                   ),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'easy',
-                    child: Text('Easy'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'medium',
-                    child: Text('Medium'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'hard',
-                    child: Text('Hard'),
-                  ),
+                  DropdownMenuItem(value: 'easy', child: Text('Easy')),
+                  DropdownMenuItem(value: 'medium', child: Text('Medium')),
+                  DropdownMenuItem(value: 'hard', child: Text('Hard')),
                 ],
                 onChanged: (val) {
                   if (val != null) {
@@ -455,10 +448,9 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
               onChanged: (updated) => controller.updateStep(i, updated),
               onDelete: () => controller.removeStep(i),
               onMoveUp: i > 0 ? () => controller.reorderSteps(i, i - 1) : null,
-              onMoveDown:
-                  i < state.draftSnapshot.steps.length - 1
-                      ? () => controller.reorderSteps(i, i + 2)
-                      : null,
+              onMoveDown: i < state.draftSnapshot.steps.length - 1
+                  ? () => controller.reorderSteps(i, i + 2)
+                  : null,
             ),
           ),
         ],
@@ -480,9 +472,9 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             diff: state.diff!,
             parentShortHash:
                 state.expectedHeadCommitId != null &&
-                        state.expectedHeadCommitId!.length >= 7
-                    ? state.expectedHeadCommitId!.substring(0, 7)
-                    : state.expectedHeadCommitId,
+                    state.expectedHeadCommitId!.length >= 7
+                ? state.expectedHeadCommitId!.substring(0, 7)
+                : state.expectedHeadCommitId,
           ),
           const SizedBox(height: GastroSpacing.lgValue),
         ],

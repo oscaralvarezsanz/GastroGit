@@ -30,7 +30,9 @@ const _sampleBranches = [
 )
 Widget variantSwitcherSheetOwnerUseCase(BuildContext context) {
   return ProviderScope(
-    overrides: [branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo())],
+    overrides: [
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo()),
+    ],
     child: Scaffold(
       body: Center(
         child: ConstrainedBox(
@@ -55,7 +57,9 @@ Widget variantSwitcherSheetOwnerUseCase(BuildContext context) {
 )
 Widget variantSwitcherSheetGuestUseCase(BuildContext context) {
   return ProviderScope(
-    overrides: [branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo())],
+    overrides: [
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo()),
+    ],
     child: Scaffold(
       body: Center(
         child: ConstrainedBox(
@@ -80,7 +84,9 @@ Widget variantSwitcherSheetGuestUseCase(BuildContext context) {
 )
 Widget createVariantSheetUseCase(BuildContext context) {
   return ProviderScope(
-    overrides: [branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo())],
+    overrides: [
+      branchesRepositoryProvider.overrideWithValue(_FakeBranchesRepo()),
+    ],
     child: Scaffold(
       body: Center(
         child: ConstrainedBox(

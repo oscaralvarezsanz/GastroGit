@@ -6,7 +6,6 @@ import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
-import 'package:gastrogit/features/recipes/data/mappers/recipe_dto_mapper.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
@@ -16,7 +15,6 @@ import 'package:gastrogit/features/recipes/domain/services/slug_generators.dart'
 import 'package:gastrogit/features/recipes/domain/services/tasting_note_message_codec.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_state.dart';
-import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'recipe_editor_controller.g.dart';
@@ -47,13 +45,7 @@ class RecipeEditorController extends _$RecipeEditorController {
               anchor: true,
             ),
           ],
-          steps: [
-            StepView(
-              id: 'step-1',
-              number: 1,
-              instruction: '',
-            ),
-          ],
+          steps: [StepView(id: 'step-1', number: 1, instruction: '')],
         ),
       );
     }
@@ -131,7 +123,8 @@ class RecipeEditorController extends _$RecipeEditorController {
   void addIngredient({IngredientView? ingredient}) {
     state = state.whenData((s) {
       final current = s.draftSnapshot.ingredients;
-      final newIng = ingredient ??
+      final newIng =
+          ingredient ??
           const IngredientView(
             slug: '',
             name: '',
@@ -193,16 +186,15 @@ class RecipeEditorController extends _$RecipeEditorController {
     state = state.whenData((s) {
       final current = s.draftSnapshot.steps;
       final nextNum = current.length + 1;
-      final newStep = step ??
+      final newStep =
+          step ??
           StepView(
             id: 'step-${DateTime.now().millisecondsSinceEpoch}-$nextNum',
             number: nextNum,
             instruction: '',
           );
       return s.copyWith(
-        draftSnapshot: s.draftSnapshot.copyWith(
-          steps: [...current, newStep],
-        ),
+        draftSnapshot: s.draftSnapshot.copyWith(steps: [...current, newStep]),
       );
     });
   }
@@ -224,7 +216,8 @@ class RecipeEditorController extends _$RecipeEditorController {
       if (index < 0 || index >= current.length) return s;
       current.removeAt(index);
       final renumbered = [
-        for (var i = 0; i < current.length; i++) current[i].copyWith(number: i + 1),
+        for (var i = 0; i < current.length; i++)
+          current[i].copyWith(number: i + 1),
       ];
       return s.copyWith(
         draftSnapshot: s.draftSnapshot.copyWith(steps: renumbered),
@@ -245,7 +238,8 @@ class RecipeEditorController extends _$RecipeEditorController {
 
       // Renumber contiguously while preserving each step's ID
       final renumbered = [
-        for (var i = 0; i < current.length; i++) current[i].copyWith(number: i + 1),
+        for (var i = 0; i < current.length; i++)
+          current[i].copyWith(number: i + 1),
       ];
 
       return s.copyWith(
@@ -283,17 +277,15 @@ class RecipeEditorController extends _$RecipeEditorController {
       tastingNote: s.tastingNote,
     );
 
-    final request = CreateRecipeRequest(
+    final res = await recipesRepo.createRecipe(
       name: s.recipeName.trim(),
       description: s.recipeDescription.trim().isNotEmpty
           ? s.recipeDescription.trim()
           : null,
-      visibility: s.isPublic ? RecipeVisibility.PUBLIC : RecipeVisibility.PRIVATE,
+      isPublic: s.isPublic,
       initialCommitMessage: commitMessage,
-      initialSnapshot: s.draftSnapshot.toDto(),
+      initialSnapshot: s.draftSnapshot,
     );
-
-    final res = await recipesRepo.createRecipe(request);
     state = AsyncData(
       s.copyWith(
         isSubmitting: false,
@@ -329,17 +321,12 @@ class RecipeEditorController extends _$RecipeEditorController {
       tastingNote: s.tastingNote,
     );
 
-    final request = CreateCommitRequest(
-      expectedHeadCommitId: s.expectedHeadCommitId!,
-      message: message,
-      snapshot: s.draftSnapshot.toDto(),
-      branchName: s.activeBranchName,
-    );
-
     final res = await commitsRepo.createCommit(
       ownerHandle: args.owner!,
       recipeSlug: args.slug!,
-      request: request,
+      expectedHeadCommitId: s.expectedHeadCommitId!,
+      message: message,
+      snapshot: s.draftSnapshot,
       branchName: s.activeBranchName,
     );
 
@@ -413,17 +400,12 @@ class RecipeEditorController extends _$RecipeEditorController {
       tastingNote: s.tastingNote,
     );
 
-    final request = CreateCommitRequest(
-      expectedHeadCommitId: s.expectedHeadCommitId!,
-      message: message,
-      snapshot: s.draftSnapshot.toDto(),
-      branchName: variantName,
-    );
-
     final commitRes = await commitsRepo.createCommit(
       ownerHandle: args.owner!,
       recipeSlug: args.slug!,
-      request: request,
+      expectedHeadCommitId: s.expectedHeadCommitId!,
+      message: message,
+      snapshot: s.draftSnapshot,
       branchName: variantName,
     );
 

@@ -26,7 +26,9 @@ void main() {
   }
 
   group('NonFastForwardRecoverySheet', () {
-    testWidgets('pre-fills suggested branch slug from whatChanged', (tester) async {
+    testWidgets('pre-fills suggested branch slug from whatChanged', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestWidget(
           whatChanged: 'Dialed back black pepper',
@@ -40,25 +42,30 @@ void main() {
       expect(find.text('exp/dialed-back-black-pepper'), findsOneWidget);
     });
 
-    testWidgets('tapping Save as a new Variant calls onSaveAsVariant with branch name', (tester) async {
-      String? savedBranch;
-      await tester.pumpWidget(
-        buildTestWidget(
-          whatChanged: 'Dialed back black pepper',
-          onSaveAsVariant: (name) => savedBranch = name,
-          onReviewLatest: () {},
-        ),
-      );
+    testWidgets(
+      'tapping Save as a new Variant calls onSaveAsVariant with branch name',
+      (tester) async {
+        String? savedBranch;
+        await tester.pumpWidget(
+          buildTestWidget(
+            whatChanged: 'Dialed back black pepper',
+            onSaveAsVariant: (name) => savedBranch = name,
+            onReviewLatest: () {},
+          ),
+        );
 
-      await tester.tap(
-        find.widgetWithText(GgButton, 'Save as a new Variant (Recommended)'),
-      );
-      await tester.pump();
+        await tester.tap(
+          find.widgetWithText(GgButton, 'Save as a new Variant (Recommended)'),
+        );
+        await tester.pump();
 
-      expect(savedBranch, 'exp/dialed-back-black-pepper');
-    });
+        expect(savedBranch, 'exp/dialed-back-black-pepper');
+      },
+    );
 
-    testWidgets('tapping Review against latest version calls onReviewLatest', (tester) async {
+    testWidgets('tapping Review against latest version calls onReviewLatest', (
+      tester,
+    ) async {
       var reviewCalled = false;
       await tester.pumpWidget(
         buildTestWidget(

@@ -52,7 +52,9 @@ abstract final class RecipeEditorValidation {
             errors.add('Anchor ingredient cannot be optional (${ing.name})');
           }
           if (ing.quantity.unitCode.toLowerCase() == 'to_taste') {
-            errors.add('Anchor ingredient cannot be unmeasured to_taste (${ing.name})');
+            errors.add(
+              'Anchor ingredient cannot be unmeasured to_taste (${ing.name})',
+            );
           }
         }
 
@@ -64,18 +66,23 @@ abstract final class RecipeEditorValidation {
             // max 3 decimal places
             final rounded = (amt * 1000).round() / 1000;
             if ((amt - rounded).abs() > 1e-6) {
-              errors.add('Quantity must have at most 3 decimal places for ${ing.name}');
+              errors.add(
+                'Quantity must have at most 3 decimal places for ${ing.name}',
+              );
             }
           }
         }
 
-        if (ing.name.contains('|') || (ing.preparation?.contains('|') ?? false)) {
+        if (ing.name.contains('|') ||
+            (ing.preparation?.contains('|') ?? false)) {
           errors.add("Character '|' is not allowed in ingredient fields");
         }
       }
 
       if (anchorCount > 1) {
-        errors.add('At most one anchor ingredient allowed (found $anchorCount)');
+        errors.add(
+          'At most one anchor ingredient allowed (found $anchorCount)',
+        );
       }
     }
 
@@ -88,7 +95,9 @@ abstract final class RecipeEditorValidation {
           errors.add('Step instruction cannot be empty (Step ${step.number})');
         }
         if (step.instruction.contains('|')) {
-          errors.add("Character '|' is not allowed in step instructions (Step ${step.number})");
+          errors.add(
+            "Character '|' is not allowed in step instructions (Step ${step.number})",
+          );
         }
       }
     }
