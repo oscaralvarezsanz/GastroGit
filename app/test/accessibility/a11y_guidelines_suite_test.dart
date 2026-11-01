@@ -26,17 +26,33 @@ import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
+import 'package:gastrogit/features/explore/data/explore_repository.dart';
+import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
+import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
+import 'package:gastrogit/features/recipes/data/branches_repository.dart';
+import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
+import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/connected_step_card.dart';
+import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/phase4_test_fixtures.dart';
 import '../helpers/pump_app.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -262,6 +278,39 @@ void main() {
           await expectLater(tester, meetsGuideline(textContrastGuideline));
           handle.dispose();
         });
+
+        testWidgets('ConnectedStepCard meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            Scaffold(
+              body: ConnectedStepCard(
+                step: step1,
+                currentIngredients: const [spaghettiIng, guancialeIng],
+              ),
+            ),
+            theme: themeData,
+          );
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('CulinaryVisualDiffCard meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            Scaffold(
+              body: CulinaryVisualDiffCard(
+                diff: sampleCulinaryDiff,
+              ),
+            ),
+            theme: themeData,
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
       });
 
       group('Screens ($themeName)', () {
@@ -303,6 +352,182 @@ void main() {
           handle.dispose();
         });
 
+        testWidgets('ExploreScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const ExploreScreen(),
+            theme: themeData,
+            overrides: [
+              exploreRepositoryProvider.overrideWithValue(FakeExploreRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('MyRecipesScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const MyRecipesScreen(),
+            theme: themeData,
+            overrides: [
+              authControllerProvider.overrideWith(
+                () => FixedAuthController(
+                  AuthState.authenticated(user: testChefOscar),
+                ),
+              ),
+              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('RecipeDetailScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+            theme: themeData,
+            overrides: [
+              authControllerProvider.overrideWith(
+                () => FixedAuthController(
+                  AuthState.authenticated(user: testChefOscar),
+                ),
+              ),
+              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
+              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('CommitDetailScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const CommitDetailScreen(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
+              hash: 'a3f8a80123456789abcdef0123456789abcdef01',
+            ),
+            theme: themeData,
+            overrides: [
+              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('RecipeEditorScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const RecipeEditorScreen(
+              args: RecipeEditorArgs(
+                owner: 'oscar',
+                slug: 'carbonara-clasica',
+                branch: 'main',
+              ),
+            ),
+            theme: themeData,
+            overrides: [
+              recipesRepositoryProvider.overrideWithValue(FakeRecipesRepository()),
+              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('RecipeHistoryScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const RecipeHistoryScreen(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
+            ),
+            theme: themeData,
+            overrides: [
+              commitsRepositoryProvider.overrideWithValue(FakeCommitsRepository()),
+              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('VariantSwitcherSheet meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const Scaffold(
+              body: SingleChildScrollView(
+                child: VariantSwitcherSheet(
+                  owner: 'oscar',
+                  slug: 'carbonara-clasica',
+                  activeBranch: branchMain,
+                  isOwner: true,
+                  currentCommitHash: 'a3f8a80123456789',
+                ),
+              ),
+            ),
+            theme: themeData,
+            overrides: [
+              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('CreateVariantSheet meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const Scaffold(
+              body: SingleChildScrollView(
+                child: CreateVariantSheet(
+                  owner: 'oscar',
+                  slug: 'carbonara-clasica',
+                  sourceCommitId: 'a3f8a80123456789',
+                  sourceBranchName: 'main',
+                ),
+              ),
+            ),
+            theme: themeData,
+            overrides: [
+              branchesRepositoryProvider.overrideWithValue(FakeBranchesRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
+
+        testWidgets('PublicChefProfileScreen meets guidelines', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpGastro(
+            const PublicChefProfileScreen(handle: 'oscar'),
+            theme: themeData,
+            overrides: [
+              profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+            ],
+          );
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        });
 
         testWidgets('ProfileScreen meets guidelines', (tester) async {
           final handle = tester.ensureSemantics();
