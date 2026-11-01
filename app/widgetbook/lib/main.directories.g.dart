@@ -26,6 +26,8 @@ import 'package:gastrogit_widgetbook/features/recipes/recipe_detail_use_case.dar
     as _gastrogit_widgetbook_features_recipes_recipe_detail_use_case;
 import 'package:gastrogit_widgetbook/features/recipes/recipe_editor_use_case.dart'
     as _gastrogit_widgetbook_features_recipes_recipe_editor_use_case;
+import 'package:gastrogit_widgetbook/features/recipes/recipe_history_graph_use_case.dart'
+    as _gastrogit_widgetbook_features_recipes_recipe_history_graph_use_case;
 import 'package:gastrogit_widgetbook/features/recipes/variants_sheets_use_case.dart'
     as _gastrogit_widgetbook_features_recipes_variants_sheets_use_case;
 import 'package:gastrogit_widgetbook/features/settings/delete_account_use_case.dart'
@@ -297,6 +299,28 @@ final directories = <_widgetbook.WidgetbookNode>[
                     builder:
                         _gastrogit_widgetbook_features_recipes_recipe_editor_use_case
                             .recipeEditorEditUseCase,
+                  ),
+                ],
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookFolder(
+            name: 'History',
+            children: [
+              _widgetbook.WidgetbookComponent(
+                name: 'RecipeHistoryScreen',
+                useCases: [
+                  _widgetbook.WidgetbookUseCase(
+                    name: 'Carbonara 3-Branch DAG',
+                    builder:
+                        _gastrogit_widgetbook_features_recipes_recipe_history_graph_use_case
+                            .recipeHistoryCarbonaraUseCase,
+                  ),
+                  _widgetbook.WidgetbookUseCase(
+                    name: 'Diamond Merge DAG',
+                    builder:
+                        _gastrogit_widgetbook_features_recipes_recipe_history_graph_use_case
+                            .recipeHistoryDiamondMergeUseCase,
                   ),
                 ],
               ),
