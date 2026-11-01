@@ -18,7 +18,6 @@ import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
 import 'package:logging/logging.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/golden_scenarios.dart';
 

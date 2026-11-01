@@ -19,15 +19,9 @@ Widget textFieldUseCase(BuildContext context) {
     initialValue: 'e.g. Grandma\'s Apple Pie',
   );
 
-  final helper = context.knobs.string(
-    label: 'Helper',
-    initialValue: '',
-  );
+  final helper = context.knobs.string(label: 'Helper', initialValue: '');
 
-  final errorText = context.knobs.string(
-    label: 'Error Text',
-    initialValue: '',
-  );
+  final errorText = context.knobs.string(label: 'Error Text', initialValue: '');
 
   final obscure = context.knobs.boolean(
     label: 'Obscure (Password)',
@@ -39,10 +33,7 @@ Widget textFieldUseCase(BuildContext context) {
     initialValue: false,
   );
 
-  final isEnabled = context.knobs.boolean(
-    label: 'Enabled',
-    initialValue: true,
-  );
+  final isEnabled = context.knobs.boolean(label: 'Enabled', initialValue: true);
 
   return Center(
     child: Padding(

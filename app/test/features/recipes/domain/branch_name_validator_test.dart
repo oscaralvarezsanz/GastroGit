@@ -10,7 +10,10 @@ void main() {
       expect(BranchNameValidator.validate('exp/grana-padano-40'), isNull);
       expect(BranchNameValidator.validate('v1/test-2'), isNull);
       expect(BranchNameValidator.validate('a'), isNull);
-      expect(BranchNameValidator.validate('feature/deep/nested/branch-1'), isNull);
+      expect(
+        BranchNameValidator.validate('feature/deep/nested/branch-1'),
+        isNull,
+      );
 
       expect(BranchNameValidator.isValid('main'), isTrue);
       expect(BranchNameValidator.isValid('exp/more-pepper'), isTrue);
@@ -93,7 +96,10 @@ void main() {
         equals(l10n.validationBranchEmpty),
       );
       expect(
-        BranchNameValidator.getErrorMessage(BranchValidationError.tooLong, l10n),
+        BranchNameValidator.getErrorMessage(
+          BranchValidationError.tooLong,
+          l10n,
+        ),
         equals(l10n.validationBranchTooLong),
       );
       expect(

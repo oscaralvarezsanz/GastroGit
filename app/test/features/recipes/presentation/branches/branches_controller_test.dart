@@ -5,18 +5,11 @@ import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/branches_controller.dart';
-import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockBranchesRepository extends Mock implements BranchesRepository {}
 
 void main() {
-  setUpAll(() {
-    registerFallbackValue(
-      CreateBranchRequest(name: 'fallback', sourceCommitId: 'c1'),
-    );
-  });
-
   group('BranchesController', () {
     late MockBranchesRepository mockBranchesRepo;
 
@@ -47,9 +40,7 @@ void main() {
           ownerHandle: 'oscar',
           recipeSlug: 'carbonara-clasica',
         ),
-      ).thenAnswer(
-        (_) async => const Ok([mainBranch, expBranch]),
-      );
+      ).thenAnswer((_) async => const Ok([mainBranch, expBranch]));
 
       final container = createContainer();
       final state = await container.read(
@@ -59,52 +50,54 @@ void main() {
       expect(state, equals([mainBranch, expBranch]));
     });
 
-    test('createBranch calls repository and updates local list on success', () async {
-      when(
-        () => mockBranchesRepo.listBranches(
-          ownerHandle: 'oscar',
-          recipeSlug: 'carbonara-clasica',
-        ),
-      ).thenAnswer(
-        (_) async => const Ok([mainBranch]),
-      );
+    test(
+      'createBranch calls repository and updates local list on success',
+      () async {
+        when(
+          () => mockBranchesRepo.listBranches(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer((_) async => const Ok([mainBranch]));
 
-      const created = BranchView(
-        name: 'exp/spicier',
-        isDefault: false,
-        laneIndex: 1,
-      );
+        const created = BranchView(
+          name: 'exp/spicier',
+          isDefault: false,
+          laneIndex: 1,
+        );
 
-      when(
-        () => mockBranchesRepo.createBranch(
-          ownerHandle: 'oscar',
-          recipeSlug: 'carbonara-clasica',
-          request: any(named: 'request'),
-        ),
-      ).thenAnswer((_) async => const Ok(created));
+        when(
+          () => mockBranchesRepo.createBranch(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            branchName: any(named: 'branchName'),
+            sourceCommitId: any(named: 'sourceCommitId'),
+          ),
+        ).thenAnswer((_) async => const Ok(created));
 
-      final container = createContainer();
-      final notifier = container.read(
-        branchesControllerProvider('oscar', 'carbonara-clasica').notifier,
-      );
+        final container = createContainer();
+        final notifier = container.read(
+          branchesControllerProvider('oscar', 'carbonara-clasica').notifier,
+        );
 
-      await container.read(
-        branchesControllerProvider('oscar', 'carbonara-clasica').future,
-      );
+        await container.read(
+          branchesControllerProvider('oscar', 'carbonara-clasica').future,
+        );
 
-      final result = await notifier.createBranch(
-        branchName: 'exp/spicier',
-        sourceCommitId: 'c1a2b3d',
-      );
+        final result = await notifier.createBranch(
+          branchName: 'exp/spicier',
+          sourceCommitId: 'c1a2b3d',
+        );
 
-      expect(result.isOk, isTrue);
-      expect((result as Ok).value, equals(created));
+        expect(result.isOk, isTrue);
+        expect((result as Ok).value, equals(created));
 
-      final updatedState = container.read(
-        branchesControllerProvider('oscar', 'carbonara-clasica'),
-      );
-      expect(updatedState.value, equals([mainBranch, created]));
-    });
+        final updatedState = container.read(
+          branchesControllerProvider('oscar', 'carbonara-clasica'),
+        );
+        expect(updatedState.value, equals([mainBranch, created]));
+      },
+    );
 
     test('createBranch preserves state on conflict failure', () async {
       when(
@@ -112,20 +105,17 @@ void main() {
           ownerHandle: 'oscar',
           recipeSlug: 'carbonara-clasica',
         ),
-      ).thenAnswer(
-        (_) async => const Ok([mainBranch]),
-      );
+      ).thenAnswer((_) async => const Ok([mainBranch]));
 
       when(
         () => mockBranchesRepo.createBranch(
           ownerHandle: 'oscar',
           recipeSlug: 'carbonara-clasica',
-          request: any(named: 'request'),
+          branchName: any(named: 'branchName'),
+          sourceCommitId: any(named: 'sourceCommitId'),
         ),
       ).thenAnswer(
-        (_) async => const Err(
-          ConflictFailure('Branch already exists'),
-        ),
+        (_) async => const Err(ConflictFailure('Branch already exists')),
       );
 
       final container = createContainer();
@@ -157,9 +147,7 @@ void main() {
           ownerHandle: 'oscar',
           recipeSlug: 'carbonara-clasica',
         ),
-      ).thenAnswer(
-        (_) async => const Ok([mainBranch, expBranch]),
-      );
+      ).thenAnswer((_) async => const Ok([mainBranch, expBranch]));
 
       when(
         () => mockBranchesRepo.deleteBranch(
@@ -194,9 +182,7 @@ void main() {
           ownerHandle: 'oscar',
           recipeSlug: 'carbonara-clasica',
         ),
-      ).thenAnswer(
-        (_) async => const Ok([mainBranch, expBranch]),
-      );
+      ).thenAnswer((_) async => const Ok([mainBranch, expBranch]));
 
       final container = createContainer();
       final notifier = container.read(

@@ -34,13 +34,21 @@ class BranchesRepository {
   Future<Result<BranchView, AppFailure>> createBranch({
     required String ownerHandle,
     required String recipeSlug,
-    required CreateBranchRequest request,
+    CreateBranchRequest? request,
+    String? branchName,
+    String? sourceCommitId,
   }) {
     return guardApiCall(() async {
+      final effectiveRequest =
+          request ??
+          CreateBranchRequest(
+            name: branchName!,
+            sourceCommitId: sourceCommitId!,
+          );
       final response = await _branchesApi.createBranch(
         ownerHandle: ownerHandle,
         recipeSlug: recipeSlug,
-        createBranchRequest: request,
+        createBranchRequest: effectiveRequest,
       );
       return response.data!.toDomain();
     });

@@ -9,7 +9,5 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
   path: '[Features]/Auth',
 )
 Widget signUpUseCase(BuildContext context) {
-  return const ProviderScope(
-    child: SignUpScreen(),
-  );
+  return const ProviderScope(child: SignUpScreen());
 }

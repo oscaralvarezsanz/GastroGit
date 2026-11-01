@@ -236,51 +236,46 @@ void main() {
       },
     );
 
-    testWidgets(
-      'tapping Start a Variant as owner opens CreateVariantSheet',
-      (tester) async {
-        when(
-          () => mockCommitsRepo.getCommit(
-            ownerHandle: 'oscar',
-            recipeSlug: 'carbonara',
-            commitHash: 'root1234567',
+    testWidgets('tapping Start a Variant as owner opens CreateVariantSheet', (
+      tester,
+    ) async {
+      when(
+        () => mockCommitsRepo.getCommit(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara',
+          commitHash: 'root1234567',
+        ),
+      ).thenAnswer((_) async => Ok(rootCommitDetail));
+
+      final ownerUser = AuthenticatedUser(
+        id: 'u1',
+        handle: 'oscar',
+        displayName: 'Oscar',
+        email: 'oscar@gastrogit.local',
+        createdAt: DateTime.utc(2026, 1, 1),
+      );
+
+      await tester.pumpGastro(
+        const CommitDetailScreen(
+          owner: 'oscar',
+          slug: 'carbonara',
+          hash: 'root1234567',
+        ),
+        overrides: [
+          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          authControllerProvider.overrideWith(
+            () => _TestAuthController(AuthState.authenticated(user: ownerUser)),
           ),
-        ).thenAnswer((_) async => Ok(rootCommitDetail));
+        ],
+      );
+      await tester.pumpAndSettle();
 
-        final ownerUser = AuthenticatedUser(
-          id: 'u1',
-          handle: 'oscar',
-          displayName: 'Oscar',
-          email: 'oscar@gastrogit.local',
-          createdAt: DateTime.utc(2026, 1, 1),
-        );
+      final startVariantBtn = find.widgetWithText(GgButton, 'Start a Variant');
+      expect(startVariantBtn, findsOneWidget);
+      await tester.tap(startVariantBtn);
+      await tester.pumpAndSettle();
 
-        await tester.pumpGastro(
-          const CommitDetailScreen(
-            owner: 'oscar',
-            slug: 'carbonara',
-            hash: 'root1234567',
-          ),
-          overrides: [
-            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
-            authControllerProvider.overrideWith(
-              () =>
-                  _TestAuthController(AuthState.authenticated(user: ownerUser)),
-            ),
-          ],
-        );
-        await tester.pumpAndSettle();
-
-        final startVariantBtn = find.widgetWithText(
-          GgButton,
-          'Start a Variant',
-        );
-        expect(startVariantBtn, findsOneWidget);
-        await tester.tap(startVariantBtn);
-        await tester.pumpAndSettle();
-
-        expect(find.text('Start a new Variant'), findsOneWidget);
-      },
-    );
+      expect(find.text('Start a new Variant'), findsOneWidget);
+    });
   });
 }

@@ -7,11 +7,7 @@ import 'package:gastrogit/design_system/components/states/gg_skeleton.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(
-  name: 'Empty State',
-  type: GgEmptyState,
-  path: '[States]',
-)
+@widgetbook.UseCase(name: 'Empty State', type: GgEmptyState, path: '[States]')
 Widget emptyStateUseCase(BuildContext context) {
   final illustration = context.knobs.list(
     label: 'Illustration',
@@ -27,7 +23,8 @@ Widget emptyStateUseCase(BuildContext context) {
 
   final message = context.knobs.string(
     label: 'Message',
-    initialValue: 'Create your first recipe to start building your culinary library.',
+    initialValue:
+        'Create your first recipe to start building your culinary library.',
   );
 
   final actionLabel = context.knobs.string(
@@ -48,11 +45,7 @@ Widget emptyStateUseCase(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Error State',
-  type: GgErrorState,
-  path: '[States]',
-)
+@widgetbook.UseCase(name: 'Error State', type: GgErrorState, path: '[States]')
 Widget errorStateUseCase(BuildContext context) {
   final compact = context.knobs.boolean(
     label: 'Compact Variant',
@@ -66,7 +59,8 @@ Widget errorStateUseCase(BuildContext context) {
 
   final message = context.knobs.string(
     label: 'Message',
-    initialValue: 'Failed to connect to the server. Check your connection and try again.',
+    initialValue:
+        'Failed to connect to the server. Check your connection and try again.',
   );
 
   final withRetry = context.knobs.boolean(
@@ -99,11 +93,7 @@ Widget errorStateUseCase(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Skeletons',
-  type: GgSkeleton,
-  path: '[States]',
-)
+@widgetbook.UseCase(name: 'Skeletons', type: GgSkeleton, path: '[States]')
 Widget skeletonUseCase(BuildContext context) {
   final skeletonType = context.knobs.list(
     label: 'Skeleton Variant',
@@ -160,7 +150,9 @@ Widget skeletonUseCase(BuildContext context) {
   return Scaffold(
     body: Center(
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(disableAnimations: disableAnimations),
         child: content,
       ),
     ),
@@ -180,9 +172,7 @@ Widget loadingIndicatorUseCase(BuildContext context) {
 
   return Scaffold(
     body: Center(
-      child: GgLoadingIndicator(
-        label: label.isEmpty ? null : label,
-      ),
+      child: GgLoadingIndicator(label: label.isEmpty ? null : label),
     ),
   );
 }

@@ -172,7 +172,7 @@ class VariantSwitcherSheet extends ConsumerWidget {
             ),
             error: (err, _) => Center(
               child: Padding(
-                padding: EdgeInsets.all(GastroSpacing.mdValue),
+                padding: const EdgeInsets.all(GastroSpacing.mdValue),
                 child: Text(
                   err.toString(),
                   style: TextStyle(color: context.colors.error),
@@ -234,11 +234,8 @@ class VariantSwitcherSheet extends ConsumerWidget {
                                     branch.name,
                                   ),
                                   tooltip: l10n.deleteVariantLabel(branch.name),
-                                  onPressed: () => _handleDelete(
-                                    context,
-                                    ref,
-                                    branch,
-                                  ),
+                                  onPressed: () =>
+                                      _handleDelete(context, ref, branch),
                                 ),
                             ],
                           ),

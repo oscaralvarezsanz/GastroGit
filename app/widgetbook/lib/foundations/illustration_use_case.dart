@@ -26,11 +26,7 @@ Widget illustrationUseCase(BuildContext context) {
   return Center(
     child: Padding(
       padding: const EdgeInsets.all(24),
-      child: GgIllustration(
-        type: selectedType,
-        width: size,
-        height: size,
-      ),
+      child: GgIllustration(type: selectedType, width: size, height: size),
     ),
   );
 }

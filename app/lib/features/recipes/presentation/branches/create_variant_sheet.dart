@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -17,7 +18,6 @@ import 'package:gastrogit/design_system/components/overlays/gg_bottom_sheet.dart
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
-import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/features/recipes/domain/branch_name_validator.dart';
 import 'package:gastrogit/features/recipes/domain/services/slug_generators.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/branches_controller.dart';
@@ -46,9 +46,7 @@ Future<BranchView?> showCreateVariantSheet(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => SingleChildScrollView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(ctx).bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
         child: CreateVariantSheet(
           owner: owner,
           slug: slug,
@@ -125,7 +123,10 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
     final l10n = context.l10n;
     return [
       _CulinaryPresetItem(label: l10n.presetSpicier, slug: 'exp/spicier'),
-      _CulinaryPresetItem(label: l10n.presetPlantBased, slug: 'exp/plant-based'),
+      _CulinaryPresetItem(
+        label: l10n.presetPlantBased,
+        slug: 'exp/plant-based',
+      ),
       _CulinaryPresetItem(
         label: l10n.presetQuickWeeknight,
         slug: 'exp/quick-weeknight',
@@ -193,8 +194,10 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
           message: l10n.createVariantSuccessMessage(value.name),
           tone: GgTone.success,
         );
-        context.push(
-          AppRoutes.recipeBranch(widget.owner, widget.slug, value.name),
+        unawaited(
+          context.push(
+            AppRoutes.recipeBranch(widget.owner, widget.slug, value.name),
+          ),
         );
       case Err(:final error):
         if (error is ConflictFailure) {
@@ -322,11 +325,9 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
               label: l10n.createVariantBranchIdLabel,
               monospace: true,
               controller: _customIdController,
-              errorText: _conflictError ??
-                  BranchNameValidator.getErrorMessage(
-                    _validationError,
-                    l10n,
-                  ),
+              errorText:
+                  _conflictError ??
+                  BranchNameValidator.getErrorMessage(_validationError, l10n),
               onChanged: (_) {
                 setState(() {
                   _conflictError = null;

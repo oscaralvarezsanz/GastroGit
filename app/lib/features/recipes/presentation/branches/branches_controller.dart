@@ -4,7 +4,6 @@ import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/presentation/controllers/recipe_detail_controller.dart';
-import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'branches_controller.g.dart';
@@ -34,10 +33,8 @@ class BranchesController extends _$BranchesController {
     final res = await branchesRepo.createBranch(
       ownerHandle: owner,
       recipeSlug: slug,
-      request: CreateBranchRequest(
-        name: branchName,
-        sourceCommitId: sourceCommitId,
-      ),
+      branchName: branchName,
+      sourceCommitId: sourceCommitId,
     );
 
     if (res is Ok<BranchView, AppFailure>) {
@@ -59,9 +56,7 @@ class BranchesController extends _$BranchesController {
     );
 
     if (target != null && target.isDefault) {
-      return const Err(
-        ValidationFailure([], 'Cannot delete default branch'),
-      );
+      return const Err(ValidationFailure([], 'Cannot delete default branch'));
     }
 
     final branchesRepo = ref.read(branchesRepositoryProvider);

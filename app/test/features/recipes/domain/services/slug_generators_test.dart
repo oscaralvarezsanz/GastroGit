@@ -83,7 +83,10 @@ void main() {
           equals('exp/extra-rich'),
         );
         expect(
-          BranchSlugGenerator.fromExperimentTitle('Custom Prefix Test', prefix: 'variant'),
+          BranchSlugGenerator.fromExperimentTitle(
+            'Custom Prefix Test',
+            prefix: 'variant',
+          ),
           equals('variant/custom-prefix-test'),
         );
       },
