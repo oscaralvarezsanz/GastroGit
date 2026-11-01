@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/features/explore/data/explore_repository.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';

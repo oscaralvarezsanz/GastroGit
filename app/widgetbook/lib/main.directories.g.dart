@@ -20,6 +20,10 @@ import 'package:gastrogit_widgetbook/features/auth/welcome_use_case.dart'
     as _gastrogit_widgetbook_features_auth_welcome_use_case;
 import 'package:gastrogit_widgetbook/features/explore/explore_and_recipe_card_use_case.dart'
     as _gastrogit_widgetbook_features_explore_explore_and_recipe_card_use_case;
+import 'package:gastrogit_widgetbook/features/recipes/culinary_visual_diff_card_use_case.dart'
+    as _gastrogit_widgetbook_features_recipes_culinary_visual_diff_card_use_case;
+import 'package:gastrogit_widgetbook/features/recipes/recipe_detail_use_case.dart'
+    as _gastrogit_widgetbook_features_recipes_recipe_detail_use_case;
 import 'package:gastrogit_widgetbook/features/settings/delete_account_use_case.dart'
     as _gastrogit_widgetbook_features_settings_delete_account_use_case;
 import 'package:gastrogit_widgetbook/features/settings/settings_use_case.dart'
@@ -229,6 +233,28 @@ final directories = <_widgetbook.WidgetbookNode>[
         name: 'Recipes',
         children: [
           _widgetbook.WidgetbookComponent(
+            name: 'CommitDetailScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'CommitDetailScreen',
+                builder:
+                    _gastrogit_widgetbook_features_recipes_recipe_detail_use_case
+                        .commitDetailScreenUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'CulinaryVisualDiffCard',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'CulinaryVisualDiffCard',
+                builder:
+                    _gastrogit_widgetbook_features_recipes_culinary_visual_diff_card_use_case
+                        .culinaryVisualDiffCardUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
             name: 'MyRecipesScreen',
             useCases: [
               _widgetbook.WidgetbookUseCase(
@@ -236,6 +262,17 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _gastrogit_widgetbook_features_explore_explore_and_recipe_card_use_case
                         .myRecipesScreenUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'RecipeDetailScreen',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'RecipeDetailScreen',
+                builder:
+                    _gastrogit_widgetbook_features_recipes_recipe_detail_use_case
+                        .recipeDetailScreenUseCase,
               ),
             ],
           ),
