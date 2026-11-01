@@ -711,4 +711,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelOriginalVariant => 'Original';
+
+  @override
+  String get recipeVariantsTitle => 'Recipe Variants';
+
+  @override
+  String get recipeVariantsSubtitle =>
+      'Switch between the original recipe and experimental tweaks.';
+
+  @override
+  String get labelExperimentalVariant => 'Experimental variant';
+
+  @override
+  String get actionStartNewVariant => 'Start a new Variant';
+
+  @override
+  String deleteVariantLabel(String name) {
+    return 'Delete variant $name';
+  }
+
+  @override
+  String get deleteVariantDialogTitle => 'Delete variant?';
+
+  @override
+  String deleteVariantDialogMessage(String name) {
+    return 'Are you sure you want to delete variant \"$name\"? This action cannot be undone.';
+  }
+
+  @override
+  String get deleteVariantConfirmButton => 'Delete variant';
+
+  @override
+  String get createVariantTitle => 'Start a new Variant';
+
+  @override
+  String createVariantBranchingFrom(String hash, String branch) {
+    return 'Branching from iteration $hash ($branch)';
+  }
+
+  @override
+  String get createVariantExperimentPrompt =>
+      'What are you experimenting with?';
+
+  @override
+  String get createVariantExperimentHint => 'e.g. More black pepper';
+
+  @override
+  String get createVariantBranchIdLabel => 'Branch ID';
+
+  @override
+  String get createVariantEditId => 'Edit branch ID';
+
+  @override
+  String get createVariantSubmitButton => 'Create Variant';
+
+  @override
+  String createVariantSuccessMessage(String name) {
+    return 'Variant \"$name\" created';
+  }
+
+  @override
+  String get createVariantConflictError =>
+      'A variant with this name already exists';
+
+  @override
+  String deleteVariantSuccessMessage(String name) {
+    return 'Variant \"$name\" deleted';
+  }
+
+  @override
+  String get presetSpicier => '🌶 Spicier';
+
+  @override
+  String get presetPlantBased => '🌱 Plant-based';
+
+  @override
+  String get presetQuickWeeknight => '⚡ Quick weeknight';
+
+  @override
+  String get presetExtraRich => '🧀 Extra rich';
+
+  @override
+  String get presetMilder => '🧂 Less salt / mild';
+
+  @override
+  String get validationBranchEmpty => 'Branch name cannot be empty';
+
+  @override
+  String get validationBranchTooLong =>
+      'Branch name must not exceed 50 characters';
+
+  @override
+  String get validationBranchReservedHead => 'Branch name cannot be \'HEAD\'';
+
+  @override
+  String get validationBranchInvalidFormat =>
+      'Invalid branch format. Use lowercase alphanumeric and hyphens.';
 }

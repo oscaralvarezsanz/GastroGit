@@ -1123,6 +1123,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original'**
   String get labelOriginalVariant;
+
+  /// Title for the variant switcher sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Variants'**
+  String get recipeVariantsTitle;
+
+  /// Subtitle explaining recipe variants
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between the original recipe and experimental tweaks.'**
+  String get recipeVariantsSubtitle;
+
+  /// Subtitle tag for non-default variant branches
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental variant'**
+  String get labelExperimentalVariant;
+
+  /// Button to create a new recipe variant
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new Variant'**
+  String get actionStartNewVariant;
+
+  /// Accessibility label for variant deletion button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete variant {name}'**
+  String deleteVariantLabel(String name);
+
+  /// Title for variant deletion confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete variant?'**
+  String get deleteVariantDialogTitle;
+
+  /// Message for variant deletion confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete variant \"{name}\"? This action cannot be undone.'**
+  String deleteVariantDialogMessage(String name);
+
+  /// Confirm button label in variant deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete variant'**
+  String get deleteVariantConfirmButton;
+
+  /// Title for create variant sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new Variant'**
+  String get createVariantTitle;
+
+  /// Label indicating source commit and branch
+  ///
+  /// In en, this message translates to:
+  /// **'Branching from iteration {hash} ({branch})'**
+  String createVariantBranchingFrom(String hash, String branch);
+
+  /// Prompt for experiment description
+  ///
+  /// In en, this message translates to:
+  /// **'What are you experimenting with?'**
+  String get createVariantExperimentPrompt;
+
+  /// Hint text for experiment input
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. More black pepper'**
+  String get createVariantExperimentHint;
+
+  /// Label for monospace branch ID
+  ///
+  /// In en, this message translates to:
+  /// **'Branch ID'**
+  String get createVariantBranchIdLabel;
+
+  /// Action to toggle custom branch ID input
+  ///
+  /// In en, this message translates to:
+  /// **'Edit branch ID'**
+  String get createVariantEditId;
+
+  /// Submit button label to create branch variant
+  ///
+  /// In en, this message translates to:
+  /// **'Create Variant'**
+  String get createVariantSubmitButton;
+
+  /// Snackbar message upon successful variant creation
+  ///
+  /// In en, this message translates to:
+  /// **'Variant \"{name}\" created'**
+  String createVariantSuccessMessage(String name);
+
+  /// Inline error for duplicate branch name
+  ///
+  /// In en, this message translates to:
+  /// **'A variant with this name already exists'**
+  String get createVariantConflictError;
+
+  /// Snackbar message upon successful variant deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Variant \"{name}\" deleted'**
+  String deleteVariantSuccessMessage(String name);
+
+  /// Quick culinary preset chip for spicier variant
+  ///
+  /// In en, this message translates to:
+  /// **'🌶 Spicier'**
+  String get presetSpicier;
+
+  /// Quick culinary preset chip for plant-based variant
+  ///
+  /// In en, this message translates to:
+  /// **'🌱 Plant-based'**
+  String get presetPlantBased;
+
+  /// Quick culinary preset chip for quick weeknight variant
+  ///
+  /// In en, this message translates to:
+  /// **'⚡ Quick weeknight'**
+  String get presetQuickWeeknight;
+
+  /// Quick culinary preset chip for extra rich variant
+  ///
+  /// In en, this message translates to:
+  /// **'🧀 Extra rich'**
+  String get presetExtraRich;
+
+  /// Quick culinary preset chip for less salt / milder variant
+  ///
+  /// In en, this message translates to:
+  /// **'🧂 Less salt / mild'**
+  String get presetMilder;
+
+  /// Validation error when branch name is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name cannot be empty'**
+  String get validationBranchEmpty;
+
+  /// Validation error when branch name exceeds 50 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name must not exceed 50 characters'**
+  String get validationBranchTooLong;
+
+  /// Validation error when branch name is reserved HEAD
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name cannot be \'HEAD\''**
+  String get validationBranchReservedHead;
+
+  /// Validation error when branch name format is invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid branch format. Use lowercase alphanumeric and hyphens.'**
+  String get validationBranchInvalidFormat;
 }
 
 class _AppLocalizationsDelegate

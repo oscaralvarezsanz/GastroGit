@@ -838,5 +838,141 @@
   "labelOriginalVariant": "Original",
   "@labelOriginalVariant": {
     "description": "Subtitle tag for default branch"
+  },
+  "recipeVariantsTitle": "Recipe Variants",
+  "@recipeVariantsTitle": {
+    "description": "Title for the variant switcher sheet"
+  },
+  "recipeVariantsSubtitle": "Switch between the original recipe and experimental tweaks.",
+  "@recipeVariantsSubtitle": {
+    "description": "Subtitle explaining recipe variants"
+  },
+  "labelExperimentalVariant": "Experimental variant",
+  "@labelExperimentalVariant": {
+    "description": "Subtitle tag for non-default variant branches"
+  },
+  "actionStartNewVariant": "Start a new Variant",
+  "@actionStartNewVariant": {
+    "description": "Button to create a new recipe variant"
+  },
+  "deleteVariantLabel": "Delete variant {name}",
+  "@deleteVariantLabel": {
+    "description": "Accessibility label for variant deletion button",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteVariantDialogTitle": "Delete variant?",
+  "@deleteVariantDialogTitle": {
+    "description": "Title for variant deletion confirmation dialog"
+  },
+  "deleteVariantDialogMessage": "Are you sure you want to delete variant \"{name}\"? This action cannot be undone.",
+  "@deleteVariantDialogMessage": {
+    "description": "Message for variant deletion confirmation dialog",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteVariantConfirmButton": "Delete variant",
+  "@deleteVariantConfirmButton": {
+    "description": "Confirm button label in variant deletion dialog"
+  },
+  "createVariantTitle": "Start a new Variant",
+  "@createVariantTitle": {
+    "description": "Title for create variant sheet"
+  },
+  "createVariantBranchingFrom": "Branching from iteration {hash} ({branch})",
+  "@createVariantBranchingFrom": {
+    "description": "Label indicating source commit and branch",
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "createVariantExperimentPrompt": "What are you experimenting with?",
+  "@createVariantExperimentPrompt": {
+    "description": "Prompt for experiment description"
+  },
+  "createVariantExperimentHint": "e.g. More black pepper",
+  "@createVariantExperimentHint": {
+    "description": "Hint text for experiment input"
+  },
+  "createVariantBranchIdLabel": "Branch ID",
+  "@createVariantBranchIdLabel": {
+    "description": "Label for monospace branch ID"
+  },
+  "createVariantEditId": "Edit branch ID",
+  "@createVariantEditId": {
+    "description": "Action to toggle custom branch ID input"
+  },
+  "createVariantSubmitButton": "Create Variant",
+  "@createVariantSubmitButton": {
+    "description": "Submit button label to create branch variant"
+  },
+  "createVariantSuccessMessage": "Variant \"{name}\" created",
+  "@createVariantSuccessMessage": {
+    "description": "Snackbar message upon successful variant creation",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createVariantConflictError": "A variant with this name already exists",
+  "@createVariantConflictError": {
+    "description": "Inline error for duplicate branch name"
+  },
+  "deleteVariantSuccessMessage": "Variant \"{name}\" deleted",
+  "@deleteVariantSuccessMessage": {
+    "description": "Snackbar message upon successful variant deletion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetSpicier": "🌶 Spicier",
+  "@presetSpicier": {
+    "description": "Quick culinary preset chip for spicier variant"
+  },
+  "presetPlantBased": "🌱 Plant-based",
+  "@presetPlantBased": {
+    "description": "Quick culinary preset chip for plant-based variant"
+  },
+  "presetQuickWeeknight": "⚡ Quick weeknight",
+  "@presetQuickWeeknight": {
+    "description": "Quick culinary preset chip for quick weeknight variant"
+  },
+  "presetExtraRich": "🧀 Extra rich",
+  "@presetExtraRich": {
+    "description": "Quick culinary preset chip for extra rich variant"
+  },
+  "presetMilder": "🧂 Less salt / mild",
+  "@presetMilder": {
+    "description": "Quick culinary preset chip for less salt / milder variant"
+  },
+  "validationBranchEmpty": "Branch name cannot be empty",
+  "@validationBranchEmpty": {
+    "description": "Validation error when branch name is empty"
+  },
+  "validationBranchTooLong": "Branch name must not exceed 50 characters",
+  "@validationBranchTooLong": {
+    "description": "Validation error when branch name exceeds 50 characters"
+  },
+  "validationBranchReservedHead": "Branch name cannot be 'HEAD'",
+  "@validationBranchReservedHead": {
+    "description": "Validation error when branch name is reserved HEAD"
+  },
+  "validationBranchInvalidFormat": "Invalid branch format. Use lowercase alphanumeric and hyphens.",
+  "@validationBranchInvalidFormat": {
+    "description": "Validation error when branch name format is invalid"
   }
 }
