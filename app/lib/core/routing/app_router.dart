@@ -20,7 +20,7 @@ import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_edi
 import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
 import 'package:gastrogit/features/settings/presentation/delete_account_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 
@@ -237,7 +237,7 @@ GoRouter appRouter(Ref ref) {
             return NotFoundScreen(path: state.uri.toString());
           }
 
-          return RecipeHistoryPlaceholderScreen(
+          return RecipeHistoryScreen(
             owner: owner,
             slug: slug,
             branch: branch,

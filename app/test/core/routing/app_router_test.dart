@@ -37,7 +37,9 @@ import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dar
 import 'package:gastrogit/features/recipes/presentation/my_recipes_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
-import 'package:gastrogit/features/recipes/presentation/recipe_history_placeholder_screen.dart';
+import 'package:gastrogit/features/recipes/domain/graph/commit_graph_layout_models.dart';
+import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
+import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
 import 'package:gastrogit/features/settings/presentation/settings_screen.dart';
 import 'package:logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -120,6 +122,27 @@ class _FakeBranchesRepository implements BranchesRepository {
 class _FakeCommitsRepository implements CommitsRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #getRecipeHistory) {
+      return Future.value(
+        Ok<CommitHistoryPage, AppFailure>(
+          CommitHistoryPage(
+            commits: [
+              CommitSummaryItem(
+                id: 'c1',
+                hash: 'a3f8a80',
+                message: 'initial commit',
+                headline: 'initial commit',
+                createdAt: DateTime(2026),
+              ),
+            ],
+            branches: const [
+              BranchView(name: 'main', isDefault: true, headCommitId: 'c1'),
+            ],
+            hasMore: false,
+          ),
+        ),
+      );
+    }
     if (invocation.memberName == #getCommit) {
       return Future.value(
         Ok<CommitDetail, AppFailure>(
@@ -267,9 +290,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(RecipeHistoryPlaceholderScreen), findsOneWidget);
-        final historyScreen = tester.widget<RecipeHistoryPlaceholderScreen>(
-          find.byType(RecipeHistoryPlaceholderScreen),
+        expect(find.byType(RecipeHistoryScreen), findsOneWidget);
+        final historyScreen = tester.widget<RecipeHistoryScreen>(
+          find.byType(RecipeHistoryScreen),
         );
         expect(historyScreen.branch, 'exp/more-pepper');
       },
