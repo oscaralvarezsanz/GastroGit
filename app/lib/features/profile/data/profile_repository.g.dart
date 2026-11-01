@@ -8,7 +8,7 @@ part of 'profile_repository.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$profileRepositoryHash() => r'a054d562b152d3e3a605d0f8cd613889168b1f9f';
+String _$profileRepositoryHash() => r'd7fcc4a8427bc2bf7c68b52fcb6bb4f26f720215';
 
 /// Provides the singleton [ProfileRepository] instance.
 ///

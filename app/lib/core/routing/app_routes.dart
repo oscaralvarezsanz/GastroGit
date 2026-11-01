@@ -19,6 +19,7 @@ abstract final class AppRoutes {
   static const String recipeBranchPattern = '/:owner/:slug/tree/:branch';
   static const String commitPattern = '/:owner/:slug/commits/:hash';
   static const String historyPattern = '/:owner/:slug/history';
+  static const String userProfilePattern = '/users/:handle';
 
   /// Builds a deep link to a recipe's default branch head.
   static String recipe(String owner, String slug) => '/$owner/$slug';
@@ -31,8 +32,11 @@ abstract final class AppRoutes {
     return '/$owner/$slug/edit?branch=${Uri.encodeComponent(branch)}';
   }
 
-  /// Builds a link to a chef profile by [handle].
-  static String user(String handle) => '/users/$handle';
+  /// Builds a link to a chef profile by [handle] (ADR-014, ADR-018).
+  static String userProfile(String handle) => '/users/$handle';
+
+  /// Builds a link to a chef profile by [handle]. Alias for [userProfile].
+  static String user(String handle) => userProfile(handle);
 
   /// Builds a deep link to a specific recipe branch with URL encoding.
   static String recipeBranch(String owner, String slug, String branch) =>

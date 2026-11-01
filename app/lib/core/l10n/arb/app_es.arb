@@ -608,5 +608,22 @@
   "tastingNotePrefix": "Por qué: {note}",
   "timelineCommitSemantics": "Iteración {headline}, por {author}, {time}",
   "timelineMergeCommitSemantics": "Iteración de fusión {headline}, por {author}, {time}",
-  "timelineSelectCommitPrompt": "Selecciona una iteración para inspeccionar sus cambios culinarios y snapshot."
+  "timelineSelectCommitPrompt": "Selecciona una iteración para inspeccionar sus cambios culinarios y snapshot.",
+  "profileTitle": "Perfil",
+  "profilePublicTitle": "Perfil de chef",
+  "profileCookingSince": "Cocinando en GastroGit desde {date}",
+  "profileCopyHandleSuccess": "@{handle} copiado al portapapeles",
+  "profileCopyHandleTooltip": "Copiar identificador del chef",
+  "profileFilterAll": "Todas ({count})",
+  "profileFilterPublic": "Públicas ({count})",
+  "profileFilterPrivate": "Privadas ({count})",
+  "profileEmptyRecipesTitle": "Aún no hay recetas públicas",
+  "profileEmptyRecipesMessage": "Este chef aún no ha publicado ninguna receta.",
+  "profileMyRecipesEmptyTitle": "Aún no tienes recetas",
+  "profileMyRecipesEmptyMessage": "Comienza tu viaje culinario creando tu primera receta.",
+  "profileGuestTitle": "Tu perfil culinario",
+  "profileGuestDescription": "Inicia sesión para ver tus repositorios de recetas, platos destacados y contribuciones culinarias.",
+  "profileNotFoundTitle": "Chef no encontrado",
+  "profileNotFoundMessage": "El chef @{handle} no existe o puede haber sido eliminado.",
+  "profileRecipesSection": "Recetas"
 }

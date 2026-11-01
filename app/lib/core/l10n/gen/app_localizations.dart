@@ -1697,6 +1697,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select an iteration to inspect its culinary changes and snapshot.'**
   String get timelineSelectCommitPrompt;
+
+  /// Header title for profile screen
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// Header title for public chef profile screen
+  ///
+  /// In en, this message translates to:
+  /// **'Chef Profile'**
+  String get profilePublicTitle;
+
+  /// Joined date label in chef profile header
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking on GastroGit since {date}'**
+  String profileCookingSince(String date);
+
+  /// Snackbar message when chef handle is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied @{handle} to clipboard'**
+  String profileCopyHandleSuccess(String handle);
+
+  /// Tooltip for copying chef handle
+  ///
+  /// In en, this message translates to:
+  /// **'Copy chef handle'**
+  String get profileCopyHandleTooltip;
+
+  /// Filter chip for all recipes
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String profileFilterAll(int count);
+
+  /// Filter chip for public recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Public ({count})'**
+  String profileFilterPublic(int count);
+
+  /// Filter chip for private recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Private ({count})'**
+  String profileFilterPrivate(int count);
+
+  /// Empty state title when public chef has no recipes
+  ///
+  /// In en, this message translates to:
+  /// **'No public recipes yet'**
+  String get profileEmptyRecipesTitle;
+
+  /// Empty state description when public chef has no recipes
+  ///
+  /// In en, this message translates to:
+  /// **'This chef hasn\'t published any recipes yet.'**
+  String get profileEmptyRecipesMessage;
+
+  /// Empty state title when authenticated chef has no recipes on profile
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes yet'**
+  String get profileMyRecipesEmptyTitle;
+
+  /// Empty state description when authenticated chef has no recipes on profile
+  ///
+  /// In en, this message translates to:
+  /// **'Start your culinary journey by creating your first recipe.'**
+  String get profileMyRecipesEmptyMessage;
+
+  /// Title on guest profile prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Your Cook Profile'**
+  String get profileGuestTitle;
+
+  /// Description on guest profile prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your recipe repositories, starred dishes, and culinary contributions.'**
+  String get profileGuestDescription;
+
+  /// Title when chef profile does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'Chef not found'**
+  String get profileNotFoundTitle;
+
+  /// Message when chef profile does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'The chef @{handle} does not exist or may have been deleted.'**
+  String profileNotFoundMessage(String handle);
+
+  /// Section header for recipes on chef profile
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get profileRecipesSection;
 }
 
 class _AppLocalizationsDelegate

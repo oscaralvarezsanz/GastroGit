@@ -11,7 +11,6 @@ import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/guest_prompt_view.dart';
 import 'package:gastrogit/features/explore/presentation/explore_shell_placeholder_screen.dart';
-import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/my_recipes_placeholder_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_placeholder_screen.dart';
@@ -164,42 +163,5 @@ void main() {
       expect(find.textContaining('oscar'), findsOneWidget);
       expect(find.textContaining('carbonara-clasica'), findsOneWidget);
     });
-
-    testWidgets('ProfilePlaceholderScreen renders guest prompt when guest', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const ProfilePlaceholderScreen(),
-          authState: const AuthState.guest(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(GuestPromptView), findsOneWidget);
-    });
-
-    testWidgets(
-      'ProfilePlaceholderScreen renders handle and settings link when authenticated',
-      (tester) async {
-        await tester.pumpWidget(
-          buildTestable(
-            const ProfilePlaceholderScreen(),
-            authState: AuthState.authenticated(
-              user: AuthenticatedUser(
-                id: 'test-2',
-                handle: 'chef-oscar',
-                displayName: 'Chef Oscar',
-                createdAt: DateTime(2026),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.byType(GuestPromptView), findsNothing);
-        expect(find.textContaining('chef-oscar'), findsOneWidget);
-      },
-    );
   });
 }

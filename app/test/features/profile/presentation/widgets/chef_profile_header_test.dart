@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
+import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
+import 'package:gastrogit/design_system/components/containers/gg_avatar.dart';
+import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:gastrogit/features/profile/domain/chef_profile.dart';
+import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_header.dart';
+
+Widget _buildTestApp(Widget child) {
+  return MaterialApp(
+    theme: GastroTheme.light(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
+
+void main() {
+  final testProfile = ChefProfile(
+    id: 'u1',
+    handle: 'oscar',
+    displayName: 'Chef Oscar',
+    email: 'oscar@gastrogit.com',
+    createdAt: DateTime(2026, 1, 15),
+  );
+
+  group('ChefProfileHeader', () {
+    testWidgets('renders avatar, display name, handle, and joined date', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          ChefProfileHeader(profile: testProfile, isOwnProfile: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GgAvatar), findsOneWidget);
+      expect(find.text('Chef Oscar'), findsOneWidget);
+      expect(find.text('@oscar'), findsOneWidget);
+      expect(find.textContaining('Cooking on GastroGit since'), findsOneWidget);
+      expect(find.text('New recipe'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
+    });
+
+    testWidgets('falls back to handle when displayName is null', (
+      tester,
+    ) async {
+      final noNameProfile = testProfile.copyWith(displayName: null);
+      await tester.pumpWidget(
+        _buildTestApp(
+          ChefProfileHeader(profile: noNameProfile, isOwnProfile: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('oscar'), findsOneWidget);
+      expect(find.text('@oscar'), findsOneWidget);
+    });
+
+    testWidgets('shows action buttons when isOwnProfile is true', (
+      tester,
+    ) async {
+      var newRecipeTapped = false;
+      var settingsTapped = false;
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          ChefProfileHeader(
+            profile: testProfile,
+            isOwnProfile: true,
+            onNewRecipeTap: () => newRecipeTapped = true,
+            onSettingsTap: () => settingsTapped = true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GgButton), findsNWidgets(2));
+      expect(find.text('New recipe'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+
+      await tester.tap(find.text('New recipe'));
+      expect(newRecipeTapped, isTrue);
+
+      await tester.tap(find.text('Settings'));
+      expect(settingsTapped, isTrue);
+    });
+
+    testWidgets(
+      'tapping handle copies @handle to clipboard and shows SnackBar',
+      (tester) async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (MethodCall methodCall) async {
+            if (methodCall.method == 'Clipboard.setData') {
+              return null;
+            }
+            return null;
+          },
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            ChefProfileHeader(profile: testProfile, isOwnProfile: false),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('@oscar'));
+        await tester.pump();
+
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text('Copied @oscar to clipboard'), findsOneWidget);
+      },
+    );
+  });
+}
