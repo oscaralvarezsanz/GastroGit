@@ -26,7 +26,7 @@ import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.da
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/domain/services/culinary_snapshot_comparator.dart';
 import 'package:gastrogit_api/gastrogit_api.dart'
-    show CreateRecipeRequest, CreateBranchRequest;
+    show CreateRecipeRequest, CreateBranchRequest, CreateCommitRequest;
 
 final testChefOscar = AuthenticatedUser(
   id: 'usr-1',
@@ -261,12 +261,32 @@ class FakeCommitsRepository implements CommitsRepository {
   }) async => Ok(detail);
 
   @override
+  Future<Result<CommitHistoryPage, AppFailure>> getRecipeHistory({
+    required String ownerHandle,
+    required String recipeSlug,
+    String? branch,
+    String? cursor,
+    int? limit,
+  }) async => Ok(history);
+
+  @override
   Future<Result<CommitHistoryPage, AppFailure>> listHistory({
     required String ownerHandle,
     required String recipeSlug,
     String? cursor,
     int? limit,
   }) async => Ok(history);
+
+  @override
+  Future<Result<CommitDetail, AppFailure>> createCommit({
+    required String ownerHandle,
+    required String recipeSlug,
+    CreateCommitRequest? request,
+    String? expectedHeadCommitId,
+    String? message,
+    RecipeSnapshotView? snapshot,
+    String? branchName,
+  }) async => Ok(detail);
 
   @override
   Future<Result<CommitDetail, AppFailure>> recordIteration({
