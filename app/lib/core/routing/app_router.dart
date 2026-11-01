@@ -15,6 +15,7 @@ import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
 import 'package:gastrogit/features/profile/presentation/profile_placeholder_screen.dart';
+import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_screen.dart';
@@ -254,6 +255,16 @@ GoRouter appRouter(Ref ref) {
           return RecipeEditorScreen(
             args: RecipeEditorArgs(owner: owner, slug: slug, branch: branch),
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.userProfilePattern,
+        builder: (context, state) {
+          final handle = state.pathParameters['handle'] ?? '';
+          if (AppRoutes.isReservedHandle(handle)) {
+            return NotFoundScreen(path: state.uri.toString());
+          }
+          return PublicChefProfileScreen(handle: handle);
         },
       ),
       GoRoute(

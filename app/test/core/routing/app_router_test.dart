@@ -22,6 +22,7 @@ import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/features/explore/data/explore_repository.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
@@ -543,6 +544,36 @@ void main() {
               ),
             ),
             initialRoute: '/admin/carbonara-clasica/edit',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(NotFoundScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'navigating to /users/oscar renders PublicChefProfileScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.guest(),
+            initialRoute: AppRoutes.userProfile('oscar'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PublicChefProfileScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'reserved handle in /users/admin renders NotFoundScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          createRouterTestApp(
+            authState: const AuthState.guest(),
+            initialRoute: '/users/admin',
           ),
         );
         await tester.pumpAndSettle();
