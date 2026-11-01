@@ -24,6 +24,10 @@ import 'package:gastrogit_widgetbook/features/recipes/culinary_visual_diff_card_
     as _gastrogit_widgetbook_features_recipes_culinary_visual_diff_card_use_case;
 import 'package:gastrogit_widgetbook/features/recipes/recipe_detail_use_case.dart'
     as _gastrogit_widgetbook_features_recipes_recipe_detail_use_case;
+import 'package:gastrogit_widgetbook/features/recipes/recipe_editor_use_case.dart'
+    as _gastrogit_widgetbook_features_recipes_recipe_editor_use_case;
+import 'package:gastrogit_widgetbook/features/recipes/variants_sheets_use_case.dart'
+    as _gastrogit_widgetbook_features_recipes_variants_sheets_use_case;
 import 'package:gastrogit_widgetbook/features/settings/delete_account_use_case.dart'
     as _gastrogit_widgetbook_features_settings_delete_account_use_case;
 import 'package:gastrogit_widgetbook/features/settings/settings_use_case.dart'
@@ -244,6 +248,17 @@ final directories = <_widgetbook.WidgetbookNode>[
             ],
           ),
           _widgetbook.WidgetbookComponent(
+            name: 'CreateVariantSheet',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'CreateVariantSheet',
+                builder:
+                    _gastrogit_widgetbook_features_recipes_variants_sheets_use_case
+                        .createVariantSheetUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
             name: 'CulinaryVisualDiffCard',
             useCases: [
               _widgetbook.WidgetbookUseCase(
@@ -251,6 +266,39 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _gastrogit_widgetbook_features_recipes_culinary_visual_diff_card_use_case
                         .culinaryVisualDiffCardUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookFolder(
+            name: 'Editor',
+            children: [
+              _widgetbook.WidgetbookComponent(
+                name: 'NonFastForwardRecoverySheet',
+                useCases: [
+                  _widgetbook.WidgetbookUseCase(
+                    name: 'Non-Fast-Forward Conflict Recovery',
+                    builder:
+                        _gastrogit_widgetbook_features_recipes_recipe_editor_use_case
+                            .nonFastForwardRecoverySheetUseCase,
+                  ),
+                ],
+              ),
+              _widgetbook.WidgetbookComponent(
+                name: 'RecipeEditorScreen',
+                useCases: [
+                  _widgetbook.WidgetbookUseCase(
+                    name: 'Create Recipe Mode',
+                    builder:
+                        _gastrogit_widgetbook_features_recipes_recipe_editor_use_case
+                            .recipeEditorCreateUseCase,
+                  ),
+                  _widgetbook.WidgetbookUseCase(
+                    name: 'Edit Iteration Mode',
+                    builder:
+                        _gastrogit_widgetbook_features_recipes_recipe_editor_use_case
+                            .recipeEditorEditUseCase,
+                  ),
+                ],
               ),
             ],
           ),
@@ -273,6 +321,23 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _gastrogit_widgetbook_features_recipes_recipe_detail_use_case
                         .recipeDetailScreenUseCase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'VariantSwitcherSheet',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'VariantSwitcherSheet - Guest',
+                builder:
+                    _gastrogit_widgetbook_features_recipes_variants_sheets_use_case
+                        .variantSwitcherSheetGuestUseCase,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'VariantSwitcherSheet - Owner',
+                builder:
+                    _gastrogit_widgetbook_features_recipes_variants_sheets_use_case
+                        .variantSwitcherSheetOwnerUseCase,
               ),
             ],
           ),
