@@ -348,11 +348,13 @@ class CommitDetailScreen extends ConsumerWidget {
           color: context.colors.primary,
         ),
         const SizedBox(width: GastroSpacing.xsValue),
-        Text(
-          'Recipe at this commit',
-          style: context.text.titleMedium?.copyWith(
-            fontFamily: GastroTypography.fontFamilyFraunces,
-            fontWeight: FontWeight.w600,
+        Expanded(
+          child: Text(
+            'Recipe at this commit',
+            style: context.text.titleMedium?.copyWith(
+              fontFamily: GastroTypography.fontFamilyFraunces,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

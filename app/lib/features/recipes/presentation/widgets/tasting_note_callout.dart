@@ -38,11 +38,13 @@ class TastingNoteCallout extends StatelessWidget {
             children: [
               Icon(Icons.format_quote_rounded, size: 20, color: saffronColor),
               const SizedBox(width: GastroSpacing.xsValue),
-              Text(
-                l10n.labelTastingNoteTitle,
-                style: context.text.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.labelTastingNoteTitle,
+                  style: context.text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: context.colors.onSurface,
+                  ),
                 ),
               ),
             ],
