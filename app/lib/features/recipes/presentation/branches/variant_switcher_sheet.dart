@@ -10,6 +10,7 @@ import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/components/overlays/gg_bottom_sheet.dart';
 import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
+import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
@@ -29,6 +30,7 @@ Future<void> showVariantSwitcher(
 }) async {
   final windowSize = WindowSize.of(context);
   final isCompact = windowSize == WindowSize.compact;
+  final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
   if (isCompact) {
     await showGgBottomSheet<void>(
@@ -45,26 +47,39 @@ Future<void> showVariantSwitcher(
       ),
     );
   } else {
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ctx.tokens.radius.lg),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: SingleChildScrollView(
-            child: VariantSwitcherSheet(
-              owner: owner,
-              slug: slug,
-              activeBranch: activeBranch,
-              isOwner: isOwner,
-              currentCommitHash: currentCommitHash,
-            ),
+    Widget contentBuilder(BuildContext ctx) => Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ctx.tokens.radius.lg),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SingleChildScrollView(
+          child: VariantSwitcherSheet(
+            owner: owner,
+            slug: slug,
+            activeBranch: activeBranch,
+            isOwner: isOwner,
+            currentCommitHash: currentCommitHash,
           ),
         ),
       ),
     );
+
+    if (reduceMotion) {
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        transitionDuration: Duration.zero,
+        pageBuilder: (ctx, anim, secAnim) => contentBuilder(ctx),
+        transitionBuilder: (ctx, anim, secAnim, child) => child,
+      );
+    } else {
+      await showDialog<void>(
+        context: context,
+        builder: contentBuilder,
+      );
+    }
   }
 }
 
@@ -167,7 +182,7 @@ class VariantSwitcherSheet extends ConsumerWidget {
             loading: () => const Center(
               child: Padding(
                 padding: EdgeInsets.all(GastroSpacing.xlValue),
-                child: CircularProgressIndicator(),
+                child: GgLoadingIndicator(),
               ),
             ),
             error: (err, _) => Center(
