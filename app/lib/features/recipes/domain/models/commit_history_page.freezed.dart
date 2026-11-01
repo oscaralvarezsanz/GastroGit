@@ -17,7 +17,7 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$CommitHistoryPage {
-  List<CommitView> get commits => throw _privateConstructorUsedError;
+  List<CommitSummaryItem> get commits => throw _privateConstructorUsedError;
   List<BranchView> get branches => throw _privateConstructorUsedError;
   String? get nextCursor => throw _privateConstructorUsedError;
   bool get hasMore => throw _privateConstructorUsedError;
@@ -37,7 +37,7 @@ abstract class $CommitHistoryPageCopyWith<$Res> {
   ) = _$CommitHistoryPageCopyWithImpl<$Res, CommitHistoryPage>;
   @useResult
   $Res call({
-    List<CommitView> commits,
+    List<CommitSummaryItem> commits,
     List<BranchView> branches,
     String? nextCursor,
     bool hasMore,
@@ -69,7 +69,7 @@ class _$CommitHistoryPageCopyWithImpl<$Res, $Val extends CommitHistoryPage>
             commits: null == commits
                 ? _value.commits
                 : commits // ignore: cast_nullable_to_non_nullable
-                      as List<CommitView>,
+                      as List<CommitSummaryItem>,
             branches: null == branches
                 ? _value.branches
                 : branches // ignore: cast_nullable_to_non_nullable
@@ -98,7 +98,7 @@ abstract class _$$CommitHistoryPageImplCopyWith<$Res>
   @override
   @useResult
   $Res call({
-    List<CommitView> commits,
+    List<CommitSummaryItem> commits,
     List<BranchView> branches,
     String? nextCursor,
     bool hasMore,
@@ -129,7 +129,7 @@ class __$$CommitHistoryPageImplCopyWithImpl<$Res>
         commits: null == commits
             ? _value._commits
             : commits // ignore: cast_nullable_to_non_nullable
-                  as List<CommitView>,
+                  as List<CommitSummaryItem>,
         branches: null == branches
             ? _value._branches
             : branches // ignore: cast_nullable_to_non_nullable
@@ -151,16 +151,16 @@ class __$$CommitHistoryPageImplCopyWithImpl<$Res>
 
 class _$CommitHistoryPageImpl implements _CommitHistoryPage {
   const _$CommitHistoryPageImpl({
-    required final List<CommitView> commits,
+    required final List<CommitSummaryItem> commits,
     required final List<BranchView> branches,
     this.nextCursor,
     required this.hasMore,
   }) : _commits = commits,
        _branches = branches;
 
-  final List<CommitView> _commits;
+  final List<CommitSummaryItem> _commits;
   @override
-  List<CommitView> get commits {
+  List<CommitSummaryItem> get commits {
     if (_commits is EqualUnmodifiableListView) return _commits;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_commits);
@@ -219,14 +219,14 @@ class _$CommitHistoryPageImpl implements _CommitHistoryPage {
 
 abstract class _CommitHistoryPage implements CommitHistoryPage {
   const factory _CommitHistoryPage({
-    required final List<CommitView> commits,
+    required final List<CommitSummaryItem> commits,
     required final List<BranchView> branches,
     final String? nextCursor,
     required final bool hasMore,
   }) = _$CommitHistoryPageImpl;
 
   @override
-  List<CommitView> get commits;
+  List<CommitSummaryItem> get commits;
   @override
   List<BranchView> get branches;
   @override
