@@ -127,19 +127,39 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
                     .findByRecipeIdAndHash(recipe.getId(), CommitHash.of(commitRef))
                     .orElseThrow(() -> new CommitNotFoundException("Commit not found: " + commitRef));
         } else {
-            UUID commitId;
-            try {
-                commitId = UUID.fromString(commitRef);
-            } catch (IllegalArgumentException e) {
-                throw new CommitNotFoundException("Commit not found: " + commitRef);
+            Optional<UUID> commitIdOpt = tryParseUuid(commitRef);
+            if (commitIdOpt.isPresent()) {
+                commit = commitRepository
+                        .findById(commitIdOpt.get())
+                        .filter(c -> c.getRecipeId().equals(recipe.getId()))
+                        .orElseThrow(() -> new CommitNotFoundException("Commit not found: " + commitRef));
+            } else {
+                commit = resolveBranchHeadCommit(recipe.getId(), commitRef)
+                        .orElseThrow(() -> new CommitNotFoundException("Commit not found: " + commitRef));
             }
-            commit = commitRepository
-                    .findById(commitId)
-                    .filter(c -> c.getRecipeId().equals(recipe.getId()))
-                    .orElseThrow(() -> new CommitNotFoundException("Commit not found: " + commitRef));
         }
 
         return new CommitView(commit, owner.getHandle().getValue());
+    }
+
+    private Optional<UUID> tryParseUuid(String value) {
+        try {
+            return Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<Commit> resolveBranchHeadCommit(UUID recipeId, String ref) {
+        try {
+            BranchName branchName = BranchName.of(ref);
+            return branchRepository
+                    .findByRecipeIdAndName(recipeId, branchName)
+                    .flatMap(b -> commitRepository.findById(b.getHeadCommitId()))
+                    .filter(c -> c.getRecipeId().equals(recipeId));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     @Override

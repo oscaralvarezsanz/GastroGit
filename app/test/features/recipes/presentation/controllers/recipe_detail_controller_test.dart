@@ -53,9 +53,9 @@ void main() {
       headCommit: headCommitView,
     );
 
-    const mainBranch = BranchView(name: 'main', isDefault: true);
+    const mainBranch = BranchView(name: 'main', isDefault: false, headCommitId: 'c1');
 
-    const expBranch = BranchView(name: 'exp/more-pepper', isDefault: false);
+    const expBranch = BranchView(name: 'exp/more-pepper', isDefault: false, headCommitId: 'c2');
 
     const snapshot = RecipeSnapshotView(
       ingredients: [
@@ -181,6 +181,61 @@ void main() {
             .value!;
         expect(state.multiplier, 1.0);
         expect(state.servings, 4);
+      },
+    );
+
+    test(
+      'switchBranch loads target branch head commit using headCommitId rather than branch name',
+      () async {
+        final expCommitDetail = CommitDetail(
+          id: 'c2',
+          recipeId: 'rec-1',
+          authorId: 'u1',
+          hash: 'e9f8a7b',
+          rawMessage: 'feat: add more pepper',
+          headline: 'Add more pepper',
+          snapshot: snapshot,
+          createdAt: DateTime.utc(2026, 10, 21),
+        );
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'c2',
+          ),
+        ).thenAnswer((_) async => Ok(expCommitDetail));
+
+        final container = ProviderContainer(
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final controller = container.read(
+          recipeDetailControllerProvider('oscar', 'carbonara-clasica').notifier,
+        );
+        await container.read(
+          recipeDetailControllerProvider('oscar', 'carbonara-clasica').future,
+        );
+
+        await controller.switchBranch('exp/more-pepper');
+
+        final state = container
+            .read(recipeDetailControllerProvider('oscar', 'carbonara-clasica'))
+            .value!;
+        expect(state.activeBranch.name, 'exp/more-pepper');
+        expect(state.headCommit.id, 'c2');
+        verify(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'c2',
+          ),
+        ).called(1);
       },
     );
   });

@@ -93,12 +93,45 @@
         background-color: #17140F;
           }
     }
+
+    .splash-spinner {
+      margin: 0;
+      position: absolute;
+      top: calc(50% + 115px);
+      left: 50%;
+      -ms-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border: 3px solid rgba(184, 50, 28, 0.2);
+      border-top-color: #B8321C;
+      border-radius: 50%;
+      animation: gg-spin 0.8s linear infinite;
+    }
+
+    @keyframes gg-spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
   </style>
   <script id="splash-screen-script">
     function removeSplashFromWeb() {
-      document.getElementById("splash")?.remove();
-      document.getElementById("splash-branding")?.remove();
-      document.body.style.background = "transparent";
+      var splash = document.getElementById("splash");
+      var spinner = document.getElementById("splash-spinner");
+      if (splash) {
+        splash.style.transition = "opacity 0.2s ease-out";
+        splash.style.opacity = "0";
+      }
+      if (spinner) {
+        spinner.style.transition = "opacity 0.2s ease-out";
+        spinner.style.opacity = "0";
+      }
+      setTimeout(function() {
+        splash?.remove();
+        spinner?.remove();
+        document.getElementById("splash-branding")?.remove();
+        document.body.style.background = "transparent";
+      }, 200);
     }
   </script>
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
@@ -109,6 +142,7 @@
       <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
       <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
   </picture>
+  <div id="splash-spinner" class="splash-spinner"></div>
   <script src="flutter_bootstrap.js" async=""></script>
 
 

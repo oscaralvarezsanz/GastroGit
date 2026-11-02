@@ -326,6 +326,21 @@ class CommitApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("should get commit by branch name ref")
+    void shouldGetCommitByBranchNameRef() {
+        when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
+        when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.MAIN)).thenReturn(Optional.of(mainBranch));
+        when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
+
+        CommitView view = service.getCommit(ownerHandleStr, recipeSlugStr, "main", otherUserId);
+
+        assertThat(view).isNotNull();
+        assertThat(view.commit()).isEqualTo(rootCommit);
+        assertThat(view.authorHandle()).isEqualTo(ownerHandleStr);
+    }
+
+    @Test
     @DisplayName("should throw CommitNotFoundException when ref is invalid or not found")
     void shouldThrowCommitNotFoundWhenRefIsNeitherValidHashNorFound() {
         when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);

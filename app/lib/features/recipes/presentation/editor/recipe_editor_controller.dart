@@ -67,21 +67,32 @@ class RecipeEditorController extends _$RecipeEditorController {
       ownerHandle: args.owner!,
       recipeSlug: args.slug!,
     );
-    final branches = switch (branchesRes) {
+    final rawBranches = switch (branchesRes) {
       Ok(:final value) => value,
       Err(:final error) => throw error,
     };
+    final branches = rawBranches.map((b) {
+      final isDefault = b.isDefault || b.name == recipe.defaultBranchName;
+      return isDefault ? b.copyWith(isDefault: true) : b;
+    }).toList();
 
     final branchName = args.branch ?? recipe.defaultBranchName;
     final activeBranch = branches.firstWhere(
       (b) => b.name == branchName,
-      orElse: () => branches.firstWhere((b) => b.isDefault),
+      orElse: () => branches.firstWhere(
+        (b) => b.isDefault || b.name == recipe.defaultBranchName,
+        orElse: () => branches.first,
+      ),
     );
+
+    final targetCommitRef = (activeBranch.isDefault || activeBranch.name == recipe.defaultBranchName)
+        ? recipe.headCommit.hash
+        : (activeBranch.headCommitId ?? recipe.headCommit.hash);
 
     final commitRes = await commitsRepo.getCommit(
       ownerHandle: args.owner!,
       recipeSlug: args.slug!,
-      commitHash: recipe.headCommit.hash,
+      commitHash: targetCommitRef,
     );
     final commit = switch (commitRes) {
       Ok(:final value) => value,

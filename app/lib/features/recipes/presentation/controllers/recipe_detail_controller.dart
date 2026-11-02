@@ -70,10 +70,15 @@ class RecipeDetailController extends _$RecipeDetailController {
       ownerHandle: owner,
       recipeSlug: slug,
     );
-    final branches = switch (branchesRes) {
+    final rawBranches = switch (branchesRes) {
       Ok(:final value) => value,
       Err(:final error) => throw error,
     };
+
+    final branches = rawBranches.map((b) {
+      final isDefault = b.isDefault || b.name == recipe.defaultBranchName;
+      return isDefault ? b.copyWith(isDefault: true) : b;
+    }).toList();
 
     final activeBranch = branch != null
         ? branches.firstWhere(
@@ -88,13 +93,13 @@ class RecipeDetailController extends _$RecipeDetailController {
             orElse: () => branches.first,
           );
 
-    final commitHash = activeBranch.isDefault
+    final commitRef = (activeBranch.isDefault || activeBranch.name == recipe.defaultBranchName)
         ? recipe.headCommit.hash
-        : activeBranch.name;
+        : (activeBranch.headCommitId ?? recipe.headCommit.hash);
     final commitRes = await commitsRepo.getCommit(
       ownerHandle: owner,
       recipeSlug: slug,
-      commitHash: commitHash,
+      commitHash: commitRef,
     );
     final headCommit = switch (commitRes) {
       Ok(:final value) => value,
@@ -165,14 +170,14 @@ class RecipeDetailController extends _$RecipeDetailController {
     );
     state = const AsyncLoading();
     try {
-      final commitHash = targetBranch.isDefault
+      final commitRef = (targetBranch.isDefault || targetBranch.name == current.recipe.defaultBranchName)
           ? current.recipe.headCommit.hash
-          : targetBranch.name;
+          : (targetBranch.headCommitId ?? current.recipe.headCommit.hash);
       final commitsRepo = ref.read(commitsRepositoryProvider);
       final commitRes = await commitsRepo.getCommit(
         ownerHandle: owner,
         recipeSlug: slug,
-        commitHash: commitHash,
+        commitHash: commitRef,
       );
       final newHeadCommit = switch (commitRes) {
         Ok(:final value) => value,
