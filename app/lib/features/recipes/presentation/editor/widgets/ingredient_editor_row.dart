@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_icon_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
+import 'package:gastrogit/design_system/components/inputs/gg_select.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
@@ -210,53 +211,21 @@ class _IngredientEditorRowState extends State<IngredientEditorRow> {
                 // Unit selector
                 Expanded(
                   flex: isTaste ? 4 : 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Unit',
-                        style: context.text.labelLarge?.copyWith(
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: GastroSpacing.xsValue),
-                      Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: GastroSpacing.smValue,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cs.surface,
-                          borderRadius: BorderRadius.circular(
-                            context.tokens.radius.sm,
+                  child: GgSelect<String>(
+                    label: 'Unit',
+                    selectedValue: widget.ingredient.quantity.unitCode,
+                    searchable: true,
+                    items: [
+                      for (final entry in kGroupedUnits.entries)
+                        for (final u in entry.value)
+                          GgSelectItem<String>(
+                            value: u,
+                            label: _getUnitLabel(context, u),
+                            subtitle: u,
+                            category: entry.key,
                           ),
-                          border: Border.all(color: cs.outlineVariant),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            value: widget.ingredient.quantity.unitCode,
-                            isExpanded: true,
-                            icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                            onChanged: (val) {
-                              if (val != null) _onUnitChanged(val);
-                            },
-                            items: [
-                              for (final entry in kGroupedUnits.entries) ...[
-                                for (final u in entry.value)
-                                  DropdownMenuItem<String>(
-                                    key: ValueKey('unit_item_$u'),
-                                    value: u,
-                                    child: Text(
-                                      '${_getUnitLabel(context, u)} (${entry.key})',
-                                      style: context.text.bodyMedium,
-                                    ),
-                                  ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
                     ],
+                    onChanged: _onUnitChanged,
                   ),
                 ),
                 const SizedBox(width: GastroSpacing.xsValue),

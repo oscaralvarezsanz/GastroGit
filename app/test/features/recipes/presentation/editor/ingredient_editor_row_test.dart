@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
+import 'package:gastrogit/design_system/components/inputs/gg_select.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
@@ -83,16 +84,19 @@ void main() {
         ),
       );
 
-      // Open unit dropdown
-      await tester.tap(find.byType(DropdownButton<String>));
+      // Open unit select
+      await tester.tap(find.byType(GgSelect<String>));
       await tester.pumpAndSettle();
 
-      // Scroll down in dropdown menu to find to_taste
-      final toTasteItem = find.byKey(const ValueKey('unit_item_to_taste'));
+      // Scroll down in menu to find to_taste
+      final toTasteItem = find.byKey(const ValueKey('gg_select_item_to_taste'));
       await tester.scrollUntilVisible(
         toTasteItem,
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(toTasteItem, warnIfMissed: false);
