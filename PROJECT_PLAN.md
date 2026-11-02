@@ -340,7 +340,7 @@ Considered from the MVP onwards, not at the end:
 | D5 | Fork storage: copy commits vs. share content-addressed commits. | P6 gate (keep schema open to both in P2) |
 | D6 | Step matching strategy for diff: stable IDs vs. similarity (Levenshtein/Jaro-Winkler) vs. hybrid. | Step IDs decided in P1; matching in P6 gate |
 | D7 | Final product name and brand. | ✅ GastroGit, warm editorial "kitchen meets terminal" — [ADR-017](docs/decisions/017-brand-identity-and-design-system.md) |
-| D8 | Hosting provider. | P2/P5 |
+| D8 | Hosting provider & release strategy. | ✅ Self-contained Docker + Nginx + OTel stack & CI release pipelines — [ADR-020](docs/decisions/020-phase-5-hardening-observability-ugc-and-release.md) |
 | R1 | Unit normalisation across volume↔mass needs ingredient densities — scope carefully (Phase 6: start without cross-dimension conversion). | Risk |
 | R2 | Commit-graph rendering performance on low-end devices with long histories. | Risk |
 | R3 | Store rejection due to UGC/moderation gaps once recipes are public. | Risk — mitigated by §8 |

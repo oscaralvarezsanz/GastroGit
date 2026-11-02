@@ -27,3 +27,4 @@ Short records of architecture and domain decisions. Each approved gate (G1–G4)
 | [017](017-brand-identity-and-design-system.md) | Brand identity and design system ("kitchen meets terminal") | Accepted |
 | [018](018-flutter-app-shell-architecture.md) | Flutter app shell architecture, navigation, session handling and offline behaviour | Accepted |
 | [019](019-phase-4-mvp-app-ux.md) | Phase 4 MVP app features UX — "Kitchen First, Git Under the Hood" | Accepted |
+| [020](020-phase-5-hardening-observability-ugc-and-release.md) | Phase 5 MVP hardening, OpenTelemetry observability, UGC compliance, and self-contained release | Accepted |
