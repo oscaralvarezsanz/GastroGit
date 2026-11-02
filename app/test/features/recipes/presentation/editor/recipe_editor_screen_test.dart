@@ -5,6 +5,7 @@ import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
+import 'package:gastrogit/design_system/components/inputs/gg_segmented_control.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
@@ -349,6 +350,22 @@ void main() {
       // NonFastForwardRecoverySheet must be shown
       expect(find.byType(NonFastForwardRecoverySheet), findsOneWidget);
       expect(find.text('Iteration Conflict'), findsOneWidget);
+    });
+
+    testWidgets('renders GgSegmentedControl for visibility and difficulty', (tester) async {
+      await tester.pumpWidget(
+        buildScreen(args: const RecipeEditorArgs()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GgSegmentedControl<bool>), findsOneWidget);
+      expect(find.byType(GgSegmentedControl<String>), findsOneWidget);
+
+      await tester.tap(find.text('Private'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Hard'));
+      await tester.pumpAndSettle();
     });
   });
 }

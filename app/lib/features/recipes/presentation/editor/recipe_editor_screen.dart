@@ -7,6 +7,7 @@ import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
+import 'package:gastrogit/design_system/components/inputs/gg_segmented_control.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
@@ -255,29 +256,24 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                   onChanged: controller.updateRecipeDescription,
                 ),
                 const SizedBox(height: GastroSpacing.lgValue),
-                DropdownButtonFormField<bool>(
-                  value: state.isPublic,
-                  decoration: InputDecoration(
-                    labelText: l10n.recipeEditorVisibilityLabel,
-                    border: const OutlineInputBorder(),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                  items: [
-                    DropdownMenuItem(
+                GgSegmentedControl<bool>(
+                  label: l10n.recipeEditorVisibilityLabel,
+                  selectedValue: state.isPublic,
+                  options: [
+                    GgSegmentedOption(
                       value: true,
-                      child: Text(l10n.recipeEditorVisibilityPublic),
+                      label: l10n.visibilityPublic,
+                      semanticLabel: l10n.recipeEditorVisibilityPublic,
+                      icon: const Icon(Icons.public_rounded, size: 16),
                     ),
-                    DropdownMenuItem(
+                    GgSegmentedOption(
                       value: false,
-                      child: Text(l10n.recipeEditorVisibilityPrivate),
+                      label: l10n.visibilityPrivate,
+                      semanticLabel: l10n.recipeEditorVisibilityPrivate,
+                      icon: const Icon(Icons.lock_outline_rounded, size: 16),
                     ),
                   ],
-                  onChanged: (val) {
-                    if (val != null) controller.updateVisibility(val);
-                  },
+                  onChanged: controller.updateVisibility,
                 ),
               ],
             ),
@@ -348,27 +344,18 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                 ],
               ),
               const SizedBox(height: GastroSpacing.lgValue),
-              DropdownButtonFormField<String>(
-                value: state.draftSnapshot.metadata.difficulty,
-                decoration: InputDecoration(
-                  labelText: l10n.recipeEditorDifficultyLabel,
-                  border: const OutlineInputBorder(),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'easy', child: Text('Easy')),
-                  DropdownMenuItem(value: 'medium', child: Text('Medium')),
-                  DropdownMenuItem(value: 'hard', child: Text('Hard')),
+              GgSegmentedControl<String>(
+                label: l10n.recipeEditorDifficultyLabel,
+                selectedValue: state.draftSnapshot.metadata.difficulty,
+                options: const [
+                  GgSegmentedOption(value: 'easy', label: 'Easy'),
+                  GgSegmentedOption(value: 'medium', label: 'Medium'),
+                  GgSegmentedOption(value: 'hard', label: 'Hard'),
                 ],
                 onChanged: (val) {
-                  if (val != null) {
-                    controller.updateMetadata(
-                      state.draftSnapshot.metadata.copyWith(difficulty: val),
-                    );
-                  }
+                  controller.updateMetadata(
+                    state.draftSnapshot.metadata.copyWith(difficulty: val),
+                  );
                 },
               ),
             ],
