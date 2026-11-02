@@ -12,6 +12,7 @@ export 'components/feedback/gg_snackbar.dart';
 export 'components/gg_tone.dart';
 export 'components/illustrations/gg_illustration.dart';
 export 'components/inputs/gg_search_field.dart';
+export 'components/inputs/gg_segmented_control.dart';
 export 'components/inputs/gg_text_field.dart';
 export 'components/overlays/gg_bottom_sheet.dart';
 export 'components/overlays/gg_dialog.dart';
