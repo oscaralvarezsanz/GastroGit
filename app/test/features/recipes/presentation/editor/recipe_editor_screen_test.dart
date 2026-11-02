@@ -361,11 +361,43 @@ void main() {
       expect(find.byType(GgSegmentedControl<bool>), findsOneWidget);
       expect(find.byType(GgSegmentedControl<String>), findsOneWidget);
 
+      expect(
+        tester
+            .widget<GgSegmentedControl<bool>>(
+              find.byType(GgSegmentedControl<bool>),
+            )
+            .selectedValue,
+        isTrue,
+      );
       await tester.tap(find.text('Private'));
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<GgSegmentedControl<bool>>(
+              find.byType(GgSegmentedControl<bool>),
+            )
+            .selectedValue,
+        isFalse,
+      );
 
+      expect(
+        tester
+            .widget<GgSegmentedControl<String>>(
+              find.byType(GgSegmentedControl<String>),
+            )
+            .selectedValue,
+        'medium',
+      );
       await tester.tap(find.text('Hard'));
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<GgSegmentedControl<String>>(
+              find.byType(GgSegmentedControl<String>),
+            )
+            .selectedValue,
+        'hard',
+      );
     });
   });
 }

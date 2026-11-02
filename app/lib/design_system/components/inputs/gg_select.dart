@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../theme/theme_context_ext.dart';
 import '../../tokens/gastro_breakpoints.dart';
 import '../../tokens/gastro_elevation.dart';
@@ -81,19 +82,12 @@ class GgSelect<T> extends StatefulWidget {
 class _GgSelectState<T> extends State<GgSelect<T>> {
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _portalController = OverlayPortalController();
-  final FocusNode _focusNode = FocusNode();
 
   bool _openAbove = false;
   double _popoverWidth = 240.0;
   double _popoverLeftOffset = 0.0;
 
   bool get _isOpen => _portalController.isShowing;
-
-  @override
-  void dispose() {
-    _focusNode.dispose();
-    super.dispose();
-  }
 
   GgSelectItem<T>? _findSelectedItem() {
     if (widget.selectedValue == null) return null;
@@ -123,7 +117,9 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
   void _closeDropdown() {
     if (_isOpen) {
       _portalController.hide();
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 
@@ -153,8 +149,8 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
   }
 
   void _onItemSelected(T value) {
-    widget.onChanged?.call(value);
     _closeDropdown();
+    widget.onChanged?.call(value);
   }
 
   void _openBottomSheet() {
@@ -314,27 +310,35 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
           followerAnchor: followerAnchor,
           offset: Offset(_popoverLeftOffset, verticalOffset),
           showWhenUnlinked: false,
-          child: Material(
-            elevation: 0,
-            color: Colors.transparent,
-            child: Container(
-              width: _popoverWidth,
-              constraints: const BoxConstraints(maxHeight: 280),
-              decoration: BoxDecoration(
-                color: cs.surface,
-                borderRadius: BorderRadius.circular(radius.md),
-                border: Border.all(color: cs.outlineVariant),
-                boxShadow: isDark
-                    ? GastroElevation.darkLevel2
-                    : GastroElevation.lightLevel2,
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(radius.md),
-                child: _GgSelectMenuContent<T>(
-                  items: widget.items,
-                  selectedValue: widget.selectedValue,
-                  searchable: widget.searchable,
-                  onSelected: _onItemSelected,
+          child: CallbackShortcuts(
+            bindings: <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.escape): _closeDropdown,
+            },
+            child: Focus(
+              autofocus: true,
+              child: Material(
+                elevation: 0,
+                color: Colors.transparent,
+                child: Container(
+                  width: _popoverWidth,
+                  constraints: const BoxConstraints(maxHeight: 280),
+                  decoration: BoxDecoration(
+                    color: cs.surface,
+                    borderRadius: BorderRadius.circular(radius.md),
+                    border: Border.all(color: cs.outlineVariant),
+                    boxShadow: isDark
+                        ? GastroElevation.darkLevel2
+                        : GastroElevation.lightLevel2,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(radius.md),
+                    child: _GgSelectMenuContent<T>(
+                      items: widget.items,
+                      selectedValue: widget.selectedValue,
+                      searchable: widget.searchable,
+                      onSelected: _onItemSelected,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -468,7 +472,7 @@ class _GgSelectMenuContentState<T> extends State<_GgSelectMenuContent<T>> {
                     ),
                   for (final item in entry.value)
                     _ItemTile<T>(
-                      key: ValueKey('unit_item_${item.value}'),
+                      key: ValueKey('gg_select_item_${item.value}'),
                       item: item,
                       isSelected: item.value == widget.selectedValue,
                       onTap: () => widget.onSelected(item.value),
@@ -526,86 +530,90 @@ class _GgSelectSheetContentState<T> extends State<_GgSelectSheetContent<T>> {
       grouped.putIfAbsent(item.category, () => []).add(item);
     }
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.searchable)
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: spacing.md,
-                vertical: spacing.xs,
-              ),
-              child: TextField(
-                autofocus: false,
-                style: context.text.bodyMedium,
-                decoration: InputDecoration(
-                  hintText: 'Search...',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: cs.surfaceVariant.withValues(alpha: 0.35),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.tokens.radius.sm,
+    final viewInsets = MediaQuery.viewInsetsOf(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: viewInsets.bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.searchable)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: spacing.md,
+                  vertical: spacing.xs,
+                ),
+                child: TextField(
+                  autofocus: false,
+                  style: context.text.bodyMedium,
+                  decoration: InputDecoration(
+                    hintText: 'Search...',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    filled: true,
+                    fillColor: cs.surfaceVariant.withValues(alpha: 0.35),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                    borderSide: BorderSide(color: cs.outlineVariant),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        context.tokens.radius.sm,
+                      ),
+                      borderSide: BorderSide(color: cs.outlineVariant),
+                    ),
+                  ),
+                  onChanged: (val) => setState(() => _query = val),
+                ),
+              ),
+            if (filtered.isEmpty)
+              Padding(
+                padding: EdgeInsets.all(spacing.xl),
+                child: Text(
+                  'No options found',
+                  style: context.text.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
                   ),
                 ),
-                onChanged: (val) => setState(() => _query = val),
-              ),
-            ),
-          if (filtered.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(spacing.xl),
-              child: Text(
-                'No options found',
-                style: context.text.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            )
-          else
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: EdgeInsets.symmetric(vertical: spacing.xs),
-                children: [
-                  for (final entry in grouped.entries) ...[
-                    if (entry.key != null && entry.key!.isNotEmpty)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          spacing.lg,
-                          spacing.sm,
-                          spacing.lg,
-                          spacing.xxs,
-                        ),
-                        child: Text(
-                          entry.key!,
-                          style: context.text.labelSmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
+              )
+            else
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.symmetric(vertical: spacing.xs),
+                  children: [
+                    for (final entry in grouped.entries) ...[
+                      if (entry.key != null && entry.key!.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            spacing.lg,
+                            spacing.sm,
+                            spacing.lg,
+                            spacing.xxs,
+                          ),
+                          child: Text(
+                            entry.key!,
+                            style: context.text.labelSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                    for (final item in entry.value)
-                      _ItemTile<T>(
-                        key: ValueKey('unit_item_${item.value}'),
-                        item: item,
-                        isSelected: item.value == widget.selectedValue,
-                        onTap: () => widget.onSelected(item.value),
-                      ),
+                      for (final item in entry.value)
+                        _ItemTile<T>(
+                          key: ValueKey('gg_select_item_${item.value}'),
+                          item: item,
+                          isSelected: item.value == widget.selectedValue,
+                          onTap: () => widget.onSelected(item.value),
+                        ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -638,10 +646,11 @@ class _ItemTile<T> extends StatelessWidget {
             : Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
             padding: EdgeInsets.symmetric(
               horizontal: spacing.md,
-              vertical: spacing.sm,
+              vertical: spacing.xs,
             ),
             child: Row(
               children: [

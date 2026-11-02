@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/theme_context_ext.dart';
 import '../../tokens/gastro_elevation.dart';
+import '../../tokens/gastro_motion.dart';
 
 /// Single option model for [GgSegmentedControl].
 class GgSegmentedOption<T> {
@@ -78,7 +79,7 @@ class GgSegmentedControl<T> extends StatelessWidget {
           SizedBox(height: spacing.xs),
         ],
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: EdgeInsets.all(spacing.xs),
           decoration: BoxDecoration(
             color: enabled
                 ? cs.surfaceVariant.withValues(alpha: 0.5)
@@ -148,7 +149,9 @@ class _SegmentItem<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.colors;
+    final spacing = context.tokens.spacing;
     final radius = context.tokens.radius;
+    final motion = GastroMotion.of(context);
 
     final shadows = isSelected && enabled
         ? (isDark ? GastroElevation.darkLevel1 : GastroElevation.lightLevel1)
@@ -169,9 +172,13 @@ class _SegmentItem<T> extends StatelessWidget {
           onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(radius.sm - 2),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeInOut,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+            duration: motion.fast,
+            curve: motion.enter,
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: EdgeInsets.symmetric(
+              vertical: spacing.xs,
+              horizontal: spacing.sm,
+            ),
             decoration: BoxDecoration(
               color: isSelected ? cs.surface : Colors.transparent,
               borderRadius: BorderRadius.circular(radius.sm - 2),
@@ -186,7 +193,7 @@ class _SegmentItem<T> extends StatelessWidget {
                     data: IconThemeData(color: textColor, size: 16),
                     child: option.icon!,
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: spacing.xs),
                 ],
                 Flexible(
                   child: Text(

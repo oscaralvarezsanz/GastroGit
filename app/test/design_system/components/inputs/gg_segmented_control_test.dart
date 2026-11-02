@@ -75,4 +75,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(tapped, isFalse);
   });
+
+  testWidgets('renders errorText with error icon', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GastroTheme.light(),
+        home: Scaffold(
+          body: GgSegmentedControl<String>(
+            label: 'Difficulty',
+            errorText: 'Selection is required',
+            selectedValue: 'easy',
+            options: const [
+              GgSegmentedOption(value: 'easy', label: 'Easy'),
+              GgSegmentedOption(value: 'hard', label: 'Hard'),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Selection is required'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+  });
 }

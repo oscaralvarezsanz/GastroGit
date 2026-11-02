@@ -89,7 +89,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Scroll down in menu to find to_taste
-      final toTasteItem = find.byKey(const ValueKey('unit_item_to_taste'));
+      final toTasteItem = find.byKey(const ValueKey('gg_select_item_to_taste'));
       await tester.scrollUntilVisible(
         toTasteItem,
         200,
