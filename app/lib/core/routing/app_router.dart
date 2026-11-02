@@ -8,6 +8,8 @@ import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/core/routing/not_found_screen.dart';
 import 'package:gastrogit/core/routing/router_refresh_notifier.dart';
 import 'package:gastrogit/core/widgets/env_ribbon.dart';
+import 'package:gastrogit/design_system/brand_assets.dart';
+import 'package:gastrogit/design_system/components/icons/gg_icon.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
@@ -140,18 +142,15 @@ GoRouter appRouter(Ref ref) {
             destinations: [
               AdaptiveScaffoldDestination(
                 label: l10n.navExplore,
-                icon: const Icon(Icons.explore_outlined),
-                selectedIcon: const Icon(Icons.explore),
+                icon: const GgIcon(BrandAssets.iconNavExplore),
               ),
               AdaptiveScaffoldDestination(
                 label: l10n.navMyRecipes,
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(Icons.menu_book),
+                icon: const GgIcon(BrandAssets.iconNavRecipes),
               ),
               AdaptiveScaffoldDestination(
                 label: l10n.navProfile,
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
+                icon: const GgIcon(BrandAssets.iconNavProfile),
               ),
             ],
             body: navigationShell,

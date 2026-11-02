@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gastrogit/design_system/brand_assets.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
+import 'package:gastrogit/design_system/tokens/gastro_motion.dart';
+import 'package:gastrogit/design_system/tokens/gastro_radius.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 
 /// Value object representing a primary top-level destination in [AdaptiveScaffold].
@@ -64,17 +66,10 @@ class AdaptiveScaffold extends StatelessWidget {
       case WindowSize.compact:
         scaffold = Scaffold(
           body: effectiveContent,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: currentIndex,
+          bottomNavigationBar: _CompactNavigationBar(
+            currentIndex: currentIndex,
             onDestinationSelected: onDestinationSelected,
-            destinations: [
-              for (final d in destinations)
-                NavigationDestination(
-                  icon: d.icon,
-                  selectedIcon: d.selectedIcon,
-                  label: d.label,
-                ),
-            ],
+            destinations: destinations,
           ),
         );
       case WindowSize.medium:
@@ -108,20 +103,11 @@ class AdaptiveScaffold extends StatelessWidget {
         scaffold = Scaffold(
           body: Row(
             children: [
-              NavigationRail(
-                selectedIndex: currentIndex,
+              ExtendedNavigationRail(
+                currentIndex: currentIndex,
                 onDestinationSelected: onDestinationSelected,
-                extended: true,
-                minExtendedWidth: 220,
-                leading: _BrandRailHeader(isDark: isDark),
-                destinations: [
-                  for (final d in destinations)
-                    NavigationRailDestination(
-                      icon: d.icon,
-                      selectedIcon: d.selectedIcon,
-                      label: Text(d.label),
-                    ),
-                ],
+                destinations: destinations,
+                header: _BrandRailHeader(isDark: isDark),
               ),
               VerticalDivider(
                 width: 1,
@@ -153,6 +139,211 @@ class AdaptiveScaffold extends StatelessWidget {
           ),
         },
         child: Focus(autofocus: true, child: scaffold),
+      ),
+    );
+  }
+}
+
+/// Bottom navigation bar with a full-width top divider and a thick accent line
+/// sliding above the active destination (drawn on top of the opaque bar).
+class _CompactNavigationBar extends StatelessWidget {
+  const _CompactNavigationBar({
+    required this.currentIndex,
+    required this.onDestinationSelected,
+    required this.destinations,
+  });
+
+  static const double _accentWidth = 64;
+  static const double _accentHeight = 3;
+
+  final int currentIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final List<AdaptiveScaffoldDestination> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final motion = GastroMotion.of(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final segment = constraints.maxWidth / destinations.length;
+        final accentStart =
+            segment * currentIndex + (segment - _accentWidth) / 2;
+
+        return Stack(
+          children: [
+            NavigationBar(
+              selectedIndex: currentIndex,
+              onDestinationSelected: onDestinationSelected,
+              destinations: [
+                for (final d in destinations)
+                  NavigationDestination(
+                    icon: d.icon,
+                    selectedIcon: d.selectedIcon,
+                    label: d.label,
+                  ),
+              ],
+            ),
+            PositionedDirectional(
+              start: 0,
+              end: 0,
+              top: 0,
+              height: 1,
+              child: IgnorePointer(
+                child: ColoredBox(color: colors.outlineVariant),
+              ),
+            ),
+            AnimatedPositionedDirectional(
+              duration: motion.base,
+              curve: motion.enter,
+              start: accentStart,
+              top: 0,
+              width: _accentWidth,
+              height: _accentHeight,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Extended side rail where the active destination is a full-width pill
+/// (tinted fill, outline and thick leading accent) styled by the
+/// `NavigationRailTheme` of [GastroTheme].
+class ExtendedNavigationRail extends StatelessWidget {
+  const ExtendedNavigationRail({
+    super.key,
+    required this.currentIndex,
+    required this.onDestinationSelected,
+    required this.destinations,
+    required this.header,
+  });
+
+  static const double _width = 220;
+
+  final int currentIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final List<AdaptiveScaffoldDestination> destinations;
+  final Widget header;
+
+  @override
+  Widget build(BuildContext context) {
+    final railTheme = Theme.of(context).navigationRailTheme;
+
+    return Material(
+      color: railTheme.backgroundColor,
+      child: SafeArea(
+        child: SizedBox(
+          width: _width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: GastroSpacing.mdValue,
+                  ),
+                  children: [
+                    for (var i = 0; i < destinations.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: GastroSpacing.smValue,
+                        ),
+                        child: _ExtendedRailItem(
+                          destination: destinations[i],
+                          selected: i == currentIndex,
+                          onTap: () => onDestinationSelected(i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExtendedRailItem extends StatelessWidget {
+  const _ExtendedRailItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AdaptiveScaffoldDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final railTheme = Theme.of(context).navigationRailTheme;
+    const plainShape = RoundedRectangleBorder(
+      borderRadius: GastroRadius.mdBorderVal,
+    );
+    final ShapeBorder shape = selected
+        ? (railTheme.indicatorShape ?? plainShape)
+        : plainShape;
+    final iconTheme =
+        (selected
+            ? railTheme.selectedIconTheme
+            : railTheme.unselectedIconTheme) ??
+        const IconThemeData();
+    final labelStyle = selected
+        ? railTheme.selectedLabelTextStyle
+        : railTheme.unselectedLabelTextStyle;
+    final icon = selected
+        ? (destination.selectedIcon ?? destination.icon)
+        : destination.icon;
+
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: selected ? railTheme.indicatorColor : Colors.transparent,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: GastroSpacing.lgValue,
+                vertical: GastroSpacing.smValue,
+              ),
+              child: Row(
+                children: [
+                  IconTheme(data: iconTheme, child: icon),
+                  const SizedBox(width: GastroSpacing.mdValue),
+                  Expanded(
+                    child: Text(
+                      destination.label,
+                      style: labelStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

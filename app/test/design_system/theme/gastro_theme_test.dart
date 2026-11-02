@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/design_system/theme/accent_indicator_border.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/design_system/theme/gastro_tokens.dart';
 import 'package:gastrogit/design_system/tokens/gastro_colors.dart';
@@ -101,6 +102,40 @@ void main() {
       expect(theme.navigationBarTheme.indicatorColor, colors.primaryContainer);
       expect(theme.navigationRailTheme.backgroundColor, colors.surface);
       expect(theme.navigationRailTheme.indicatorColor, colors.primaryContainer);
+      expect(theme.navigationBarTheme.elevation, 0.0);
+      expect(theme.navigationBarTheme.surfaceTintColor, Colors.transparent);
+      expect(theme.navigationRailTheme.elevation, 0.0);
+      for (final shape in [
+        theme.navigationBarTheme.indicatorShape,
+        theme.navigationRailTheme.indicatorShape,
+      ]) {
+        expect(shape, isA<RoundedRectangleBorder>());
+        final rounded = shape! as RoundedRectangleBorder;
+        expect(rounded.borderRadius, GastroRadius.standard.mdBorder);
+        expect(rounded.side, BorderSide.none);
+      }
+      expect(
+        (theme.navigationRailTheme.indicatorShape! as AccentIndicatorBorder)
+            .accentColor,
+        colors.primary,
+      );
+      expect(
+        theme.navigationRailTheme.selectedIconTheme?.color,
+        colors.primary,
+      );
+      expect(
+        theme.navigationRailTheme.unselectedIconTheme?.color,
+        colors.onSurfaceVariant,
+      );
+      expect(
+        theme.navigationBarTheme.iconTheme?.resolve({WidgetState.selected})
+            ?.color,
+        colors.primary,
+      );
+      expect(
+        theme.navigationBarTheme.iconTheme?.resolve({})?.color,
+        colors.onSurfaceVariant,
+      );
 
       // Dialog & BottomSheet
       expect(theme.dialogTheme.backgroundColor, colors.surface);

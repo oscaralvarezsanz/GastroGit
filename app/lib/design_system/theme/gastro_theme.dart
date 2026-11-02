@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../tokens/gastro_colors.dart';
+import 'accent_indicator_border.dart';
 import '../tokens/gastro_radius.dart';
 import '../tokens/gastro_spacing.dart';
 import '../tokens/gastro_typography.dart';
@@ -33,6 +34,15 @@ abstract final class GastroTheme {
 
     final spacing = GastroSpacing.standard;
     final radius = GastroRadius.standard;
+
+    // Active navigation indicator: warm Tomato container without outline border.
+    final navIndicatorShape = RoundedRectangleBorder(
+      borderRadius: radius.mdBorder,
+    );
+    final navRailIndicatorShape = AccentIndicatorBorder(
+      borderRadius: radius.mdBorder,
+      accentColor: scheme.primary,
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -115,26 +125,48 @@ abstract final class GastroTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
         indicatorColor: scheme.primaryContainer,
+        indicatorShape: navIndicatorShape,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: scheme.onPrimaryContainer);
+            return IconThemeData(color: scheme.primary, size: 24);
           }
-          return null;
+          return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return textTheme.labelLarge;
+            return textTheme.labelSmall?.copyWith(
+              color: scheme.primary,
+              fontWeight: FontWeight.w600,
+            );
           }
-          return textTheme.labelSmall;
+          return textTheme.labelSmall?.copyWith(
+            color: scheme.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          );
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: palette.surface,
+        elevation: 0,
         indicatorColor: scheme.primaryContainer,
-        selectedIconTheme: IconThemeData(color: scheme.onPrimaryContainer),
-        selectedLabelTextStyle: textTheme.labelLarge,
-        unselectedLabelTextStyle: textTheme.labelSmall,
+        indicatorShape: navRailIndicatorShape,
+        selectedIconTheme: IconThemeData(color: scheme.primary, size: 24),
+        unselectedIconTheme: IconThemeData(
+          color: scheme.onSurfaceVariant,
+          size: 24,
+        ),
+        selectedLabelTextStyle: textTheme.labelLarge?.copyWith(
+          color: scheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelTextStyle: textTheme.labelLarge?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surface,
