@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/config/app_environment.dart';
 import 'package:gastrogit/core/config/environment_provider.dart';
 import 'package:gastrogit/core/network/connectivity/connectivity_controller.dart';
+import 'package:gastrogit/design_system/brand_assets.dart';
+import 'package:gastrogit/design_system/components/icons/gg_icon.dart';
 import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:logging/logging.dart';
 import '../../../helpers/golden_scenarios.dart';
@@ -14,18 +16,15 @@ void main() {
   final destinations = [
     const AdaptiveScaffoldDestination(
       label: 'Explore',
-      icon: Icon(Icons.explore_outlined),
-      selectedIcon: Icon(Icons.explore),
+      icon: GgIcon(BrandAssets.iconNavExplore),
     ),
     const AdaptiveScaffoldDestination(
       label: 'My Recipes',
-      icon: Icon(Icons.menu_book_outlined),
-      selectedIcon: Icon(Icons.menu_book),
+      icon: GgIcon(BrandAssets.iconNavRecipes),
     ),
     const AdaptiveScaffoldDestination(
       label: 'Profile',
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
+      icon: GgIcon(BrandAssets.iconNavProfile),
     ),
   ];
 

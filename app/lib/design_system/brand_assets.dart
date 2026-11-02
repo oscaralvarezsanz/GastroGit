@@ -22,6 +22,9 @@ abstract final class BrandAssets {
   static const String iconMerge = 'assets/icons/merge.svg';
   static const String iconHistory = 'assets/icons/history.svg';
   static const String iconRecipeRepo = 'assets/icons/recipe_repo.svg';
+  static const String iconNavExplore = 'assets/icons/nav_explore.svg';
+  static const String iconNavRecipes = 'assets/icons/nav_recipes.svg';
+  static const String iconNavProfile = 'assets/icons/nav_profile.svg';
 
   // Line illustrations (`assets/illustrations/`)
   static const String illustrationWelcome = 'assets/illustrations/welcome.svg';
@@ -62,6 +65,9 @@ abstract final class BrandAssets {
     iconMerge,
     iconHistory,
     iconRecipeRepo,
+    iconNavExplore,
+    iconNavRecipes,
+    iconNavProfile,
   ];
 
   /// All illustration SVGs in `assets/illustrations/`.

@@ -95,7 +95,7 @@ void main() {
     );
 
     testWidgets(
-      'renders extended NavigationRail with wordmark and symbol on expanded (1280x800)',
+      'renders extended ExtendedNavigationRail with wordmark and symbol on expanded (1280x800)',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(1280, 800));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -104,10 +104,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(NavigationBar), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
-
-        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-        expect(rail.extended, isTrue);
+        expect(find.byType(ExtendedNavigationRail), findsOneWidget);
 
         // Verify wordmark and symbol SVG widgets are present in the extended rail header
         final svgFinders = find.byType(SvgPicture);
