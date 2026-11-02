@@ -337,10 +337,10 @@ Considered from the MVP onwards, not at the end:
 | D2 | Identity provider (self-hosted Keycloak vs. managed). | ✅ No external IdP: Spring Security access + refresh tokens — [ADR-003](docs/decisions/003-authentication-spring-security-tokens.md) (details in P2) |
 | D3 | Domain model style: Java records vs. Lombok `@Value` (skill convention). | ✅ Lombok `@Value`/`@Builder` — [ADR-004](docs/decisions/004-domain-model-style-lombok.md) |
 | D4 | Ingredient identity: free text vs. curated catalogue (affects diff quality, search, i18n). | ✅ Deterministic slug + display name — [ADR-007](docs/decisions/007-ingredients-identity-and-model.md) |
-| D5 | Fork storage: copy commits vs. share content-addressed commits. | P6 gate (keep schema open to both in P2) |
-| D6 | Step matching strategy for diff: stable IDs vs. similarity (Levenshtein/Jaro-Winkler) vs. hybrid. | Step IDs decided in P1; matching in P6 gate |
+| D5 | Fork storage: copy commits vs. share content-addressed commits. | ✅ Start fork from source head commit + immutable attribution snapshot (`ON DELETE SET NULL` keeps fork if original is deleted) — [ADR-021](docs/decisions/021-phase-6-semantic-diff-and-forks.md) |
+| D6 | Step matching strategy for diff: stable IDs vs. similarity (Levenshtein/Jaro-Winkler) vs. hybrid. | ✅ Hybrid: exact `StepId` pass + normalised Levenshtein similarity (`>= 0.75`) fallback — [ADR-021](docs/decisions/021-phase-6-semantic-diff-and-forks.md) |
 | D7 | Final product name and brand. | ✅ GastroGit, warm editorial "kitchen meets terminal" — [ADR-017](docs/decisions/017-brand-identity-and-design-system.md) |
 | D8 | Hosting provider & release strategy. | ✅ Self-contained Docker + Nginx + OTel stack & CI release pipelines — [ADR-020](docs/decisions/020-phase-5-hardening-observability-ugc-and-release.md) |
-| R1 | Unit normalisation across volume↔mass needs ingredient densities — scope carefully (Phase 6: start without cross-dimension conversion). | Risk |
+| R1 | Unit normalisation across volume↔mass needs ingredient densities — scope carefully (Phase 6: start without cross-dimension conversion). | ✅ Mitigated in P6: same-dimension normalisation (`MASS` in `g`, `VOLUME` in `ml`, identical `COUNT` unit) — [ADR-021](docs/decisions/021-phase-6-semantic-diff-and-forks.md) |
 | R2 | Commit-graph rendering performance on low-end devices with long histories. | Risk |
 | R3 | Store rejection due to UGC/moderation gaps once recipes are public. | Risk — mitigated by §8 |
