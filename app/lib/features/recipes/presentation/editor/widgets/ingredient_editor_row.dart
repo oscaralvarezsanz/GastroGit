@@ -225,9 +225,7 @@ class _IngredientEditorRowState extends State<IngredientEditorRow> {
                             category: entry.key,
                           ),
                     ],
-                    onChanged: (val) {
-                      if (val != null) _onUnitChanged(val);
-                    },
+                    onChanged: _onUnitChanged,
                   ),
                 ),
                 const SizedBox(width: GastroSpacing.xsValue),

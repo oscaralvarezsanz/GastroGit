@@ -83,7 +83,6 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
   final OverlayPortalController _portalController = OverlayPortalController();
   final FocusNode _focusNode = FocusNode();
 
-  String _searchQuery = '';
   bool _openAbove = false;
   double _popoverWidth = 240.0;
   double _popoverLeftOffset = 0.0;
@@ -116,7 +115,6 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
       _closeDropdown();
     } else {
       _calculateGeometry();
-      _searchQuery = '';
       _portalController.show();
       setState(() {});
     }
@@ -139,14 +137,16 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
     final viewportHeight = mediaQuery.size.height;
     final viewportWidth = mediaQuery.size.width;
 
-    final spaceBelow = viewportHeight - (triggerPosition.dy + triggerSize.height);
+    final spaceBelow =
+        viewportHeight - (triggerPosition.dy + triggerSize.height);
     final spaceAbove = triggerPosition.dy;
 
     _openAbove = spaceBelow < 240.0 && spaceAbove > spaceBelow;
     _popoverWidth = triggerSize.width.clamp(240.0, 360.0);
 
     if (triggerPosition.dx + _popoverWidth > viewportWidth - 16) {
-      _popoverLeftOffset = (viewportWidth - 16) - (triggerPosition.dx + _popoverWidth);
+      _popoverLeftOffset =
+          (viewportWidth - 16) - (triggerPosition.dx + _popoverWidth);
     } else {
       _popoverLeftOffset = 0.0;
     }
@@ -186,8 +186,7 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
 
     final selectedItem = _findSelectedItem();
-    final displayText = selectedItem?.label ??
-        (widget.selectedValue != null ? widget.selectedValue.toString() : null);
+    final displayText = selectedItem?.label ?? widget.selectedValue?.toString();
 
     return CompositedTransformTarget(
       link: _layerLink,
@@ -246,8 +245,10 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
                           style: context.text.bodyMedium?.copyWith(
                             color: displayText != null
                                 ? (widget.enabled
-                                    ? cs.onSurface
-                                    : cs.onSurfaceVariant.withValues(alpha: 0.38))
+                                      ? cs.onSurface
+                                      : cs.onSurfaceVariant.withValues(
+                                          alpha: 0.38,
+                                        ))
                                 : cs.onSurfaceVariant,
                           ),
                         ),
@@ -294,7 +295,9 @@ class _GgSelectState<T> extends State<GgSelect<T>> {
     final isDark = Theme.of(rootContext).brightness == Brightness.dark;
 
     final targetAnchor = _openAbove ? Alignment.topLeft : Alignment.bottomLeft;
-    final followerAnchor = _openAbove ? Alignment.bottomLeft : Alignment.topLeft;
+    final followerAnchor = _openAbove
+        ? Alignment.bottomLeft
+        : Alignment.topLeft;
     final verticalOffset = _openAbove ? -6.0 : 6.0;
 
     return Stack(
@@ -357,7 +360,8 @@ class _GgSelectMenuContent<T> extends StatefulWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  State<_GgSelectMenuContent<T>> createState() => _GgSelectMenuContentState<T>();
+  State<_GgSelectMenuContent<T>> createState() =>
+      _GgSelectMenuContentState<T>();
 }
 
 class _GgSelectMenuContentState<T> extends State<_GgSelectMenuContent<T>> {
@@ -464,6 +468,7 @@ class _GgSelectMenuContentState<T> extends State<_GgSelectMenuContent<T>> {
                     ),
                   for (final item in entry.value)
                     _ItemTile<T>(
+                      key: ValueKey('unit_item_${item.value}'),
                       item: item,
                       isSelected: item.value == widget.selectedValue,
                       onTap: () => widget.onSelected(item.value),
@@ -547,8 +552,9 @@ class _GgSelectSheetContentState<T> extends State<_GgSelectSheetContent<T>> {
                     vertical: 8,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(context.tokens.radius.sm),
+                    borderRadius: BorderRadius.circular(
+                      context.tokens.radius.sm,
+                    ),
                     borderSide: BorderSide(color: cs.outlineVariant),
                   ),
                 ),
@@ -590,6 +596,7 @@ class _GgSelectSheetContentState<T> extends State<_GgSelectSheetContent<T>> {
                       ),
                     for (final item in entry.value)
                       _ItemTile<T>(
+                        key: ValueKey('unit_item_${item.value}'),
                         item: item,
                         isSelected: item.value == widget.selectedValue,
                         onTap: () => widget.onSelected(item.value),
@@ -651,8 +658,9 @@ class _ItemTile<T> extends StatelessWidget {
                         item.label,
                         style: context.text.bodyMedium?.copyWith(
                           color: isSelected ? cs.primary : cs.onSurface,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.normal,
                         ),
                       ),
                       if (item.subtitle != null) ...[
@@ -668,11 +676,7 @@ class _ItemTile<T> extends StatelessWidget {
                   ),
                 ),
                 if (isSelected)
-                  Icon(
-                    Icons.check_rounded,
-                    color: cs.primary,
-                    size: 18,
-                  ),
+                  Icon(Icons.check_rounded, color: cs.primary, size: 18),
               ],
             ),
           ),

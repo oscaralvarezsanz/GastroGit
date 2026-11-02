@@ -7,10 +7,16 @@ void main() {
   final testItems = [
     const GgSelectItem(value: 'g', label: 'Grams (g)', category: 'Mass'),
     const GgSelectItem(value: 'kg', label: 'Kilograms (kg)', category: 'Mass'),
-    const GgSelectItem(value: 'ml', label: 'Milliliters (ml)', category: 'Volume'),
+    const GgSelectItem(
+      value: 'ml',
+      label: 'Milliliters (ml)',
+      category: 'Volume',
+    ),
   ];
 
-  testWidgets('renders trigger with selected value and static label', (tester) async {
+  testWidgets('renders trigger with selected value and static label', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: GastroTheme.light(),
@@ -47,32 +53,35 @@ void main() {
     expect(find.text('Choose a unit'), findsOneWidget);
   });
 
-  testWidgets('tapping trigger opens popover menu and selecting item updates value', (tester) async {
-    String? selected = 'g';
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: GastroTheme.light(),
-        home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) => GgSelect<String>(
-              selectedValue: selected,
-              items: testItems,
-              onChanged: (val) => setState(() => selected = val),
+  testWidgets(
+    'tapping trigger opens popover menu and selecting item updates value',
+    (tester) async {
+      String? selected = 'g';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: GastroTheme.light(),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => GgSelect<String>(
+                selectedValue: selected,
+                items: testItems,
+                onChanged: (val) => setState(() => selected = val),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.byType(GgSelect<String>));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(GgSelect<String>));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Kilograms (kg)'), findsOneWidget);
-    await tester.tap(find.text('Kilograms (kg)'));
-    await tester.pumpAndSettle();
+      expect(find.text('Kilograms (kg)'), findsOneWidget);
+      await tester.tap(find.text('Kilograms (kg)'));
+      await tester.pumpAndSettle();
 
-    expect(selected, 'kg');
-  });
+      expect(selected, 'kg');
+    },
+  );
 
   testWidgets('search filters items by label and category', (tester) async {
     await tester.pumpWidget(
@@ -99,7 +108,9 @@ void main() {
     expect(find.text('Kilograms (kg)'), findsNothing);
   });
 
-  testWidgets('renders fallback string when selectedValue is unlisted', (tester) async {
+  testWidgets('renders fallback string when selectedValue is unlisted', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: GastroTheme.light(),

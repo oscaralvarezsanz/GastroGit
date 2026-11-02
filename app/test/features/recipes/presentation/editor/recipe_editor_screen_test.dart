@@ -352,10 +352,10 @@ void main() {
       expect(find.text('Iteration Conflict'), findsOneWidget);
     });
 
-    testWidgets('renders GgSegmentedControl for visibility and difficulty', (tester) async {
-      await tester.pumpWidget(
-        buildScreen(args: const RecipeEditorArgs()),
-      );
+    testWidgets('renders GgSegmentedControl for visibility and difficulty', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
       await tester.pumpAndSettle();
 
       expect(find.byType(GgSegmentedControl<bool>), findsOneWidget);

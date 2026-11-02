@@ -85,7 +85,9 @@ class GgSegmentedControl<T> extends StatelessWidget {
                 : cs.surfaceContainerHighest.withValues(alpha: 0.38),
             borderRadius: BorderRadius.circular(radius.sm),
             border: Border.all(
-              color: hasError ? cs.error : cs.outlineVariant.withValues(alpha: 0.6),
+              color: hasError
+                  ? cs.error
+                  : cs.outlineVariant.withValues(alpha: 0.6),
             ),
           ),
           child: Row(
@@ -181,10 +183,7 @@ class _SegmentItem<T> extends StatelessWidget {
               children: [
                 if (option.icon != null) ...[
                   IconTheme(
-                    data: IconThemeData(
-                      color: textColor,
-                      size: 16,
-                    ),
+                    data: IconThemeData(color: textColor, size: 16),
                     child: option.icon!,
                   ),
                   const SizedBox(width: 6),
@@ -196,7 +195,9 @@ class _SegmentItem<T> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: context.text.bodyMedium?.copyWith(
                       color: textColor,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                     ),
                   ),
                 ),
