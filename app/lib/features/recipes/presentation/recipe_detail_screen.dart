@@ -197,7 +197,9 @@ class RecipeDetailScreen extends ConsumerWidget {
                         slug: slug,
                         activeBranch: state.activeBranch,
                         isOwner: isOwner,
-                        currentCommitHash: state.headCommit.hash,
+                        currentCommitHash:
+                            state.activeBranch.headCommitId ??
+                            state.headCommit.id,
                       );
                     },
                   ),

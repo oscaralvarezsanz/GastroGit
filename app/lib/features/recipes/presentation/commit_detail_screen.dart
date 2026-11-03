@@ -298,7 +298,7 @@ class CommitDetailScreen extends ConsumerWidget {
                     context,
                     owner: owner,
                     slug: slug,
-                    sourceCommitId: commit.hash,
+                    sourceCommitId: commit.id,
                   );
                 } else {
                   showRequireAuthSheet(

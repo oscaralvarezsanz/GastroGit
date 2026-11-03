@@ -290,7 +290,8 @@ class VariantSwitcherSheet extends ConsumerWidget {
                   context,
                   owner: owner,
                   slug: slug,
-                  sourceCommitId: currentCommitHash,
+                  sourceCommitId:
+                      activeBranch.headCommitId ?? currentCommitHash,
                   sourceBranchName: activeBranch.name,
                 );
               },

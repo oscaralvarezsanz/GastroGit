@@ -83,7 +83,8 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
       slug: widget.slug,
       activeBranch: active,
       isOwner: isOwner,
-      currentCommitHash: state.selectedCommitHash ?? '',
+      currentCommitHash:
+          active.headCommitId ?? state.selectedCommitHash ?? '',
       onBranchSelected: (branch) {
         ref
             .read(
@@ -380,7 +381,7 @@ class _CommitHistoryDetailPane extends ConsumerWidget {
                           context,
                           owner: owner,
                           slug: slug,
-                          sourceCommitId: commit.hash,
+                          sourceCommitId: commit.id,
                         );
                       } else {
                         showRequireAuthSheet(

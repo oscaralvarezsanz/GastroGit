@@ -12,6 +12,7 @@ import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/connected_step_card.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
@@ -300,6 +301,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Start a new Variant'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CreateVariantSheet && w.sourceCommitId == 'c1',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }
