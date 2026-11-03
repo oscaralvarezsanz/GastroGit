@@ -51,6 +51,7 @@ class _FakeBranchesRepo implements BranchesRepository {
     BranchView(name: 'main', isDefault: true, laneIndex: 0),
   ];
   String? createdBranchName;
+  String? lastSourceCommitId;
 
   @override
   Future<Result<List<BranchView>, AppFailure>> listBranches({
@@ -69,6 +70,7 @@ class _FakeBranchesRepo implements BranchesRepository {
     String? sourceCommitId,
   }) async {
     createdBranchName = branchName ?? request?.name;
+    lastSourceCommitId = sourceCommitId ?? request?.sourceCommitId;
     return Ok(
       BranchView(name: createdBranchName!, isDefault: false, laneIndex: 1),
     );
@@ -235,7 +237,7 @@ void main() {
         expect(state.isCreateMode, isFalse);
         expect(state.baseSnapshot, snapshot);
         expect(state.draftSnapshot, snapshot);
-        expect(state.expectedHeadCommitId, 'a1b2c3d4e5f6');
+        expect(state.expectedHeadCommitId, 'commit-1');
         expect(state.hasChanges, isFalse);
       },
     );
@@ -345,8 +347,36 @@ void main() {
 
         expect(res.isOk, isTrue);
         expect(fakeBranchesRepo.createdBranchName, 'exp/more-guanciale');
+        expect(fakeBranchesRepo.lastSourceCommitId, 'commit-1');
         expect(fakeCommitsRepo.lastBranchName, 'exp/more-guanciale');
-        expect(fakeCommitsRepo.lastExpectedHeadId, 'a1b2c3d4e5f6');
+        expect(fakeCommitsRepo.lastExpectedHeadId, 'commit-1');
+      },
+    );
+
+    test(
+      'Loading recipe for editing stores commit UUID in expectedHeadCommitId and submits it',
+      () async {
+        const args = RecipeEditorArgs(
+          owner: 'oscar',
+          slug: 'classic-carbonara',
+        );
+        final state = await container.read(recipeEditorControllerProvider(args).future);
+        expect(state.expectedHeadCommitId, 'commit-1');
+
+        final notifier = container.read(
+          recipeEditorControllerProvider(args).notifier,
+        );
+        notifier.updateIngredient(
+          0,
+          ing1.copyWith(
+            quantity: const QuantityView(amount: 200, unitCode: 'g'),
+          ),
+        );
+        notifier.setWhatChanged('More guanciale');
+        final res = await notifier.submitCommit();
+
+        expect(res.isOk, isTrue);
+        expect(fakeCommitsRepo.lastExpectedHeadId, 'commit-1');
       },
     );
   });

@@ -106,7 +106,7 @@ class RecipeEditorController extends _$RecipeEditorController {
       isPublic: recipe.summary.isPublic,
       baseSnapshot: commit.snapshot,
       draftSnapshot: commit.snapshot,
-      expectedHeadCommitId: commit.hash,
+      expectedHeadCommitId: commit.id,
       activeBranchName: activeBranch.name,
     );
   }
@@ -462,7 +462,7 @@ class RecipeEditorController extends _$RecipeEditorController {
           s.copyWith(
             isSubmitting: false,
             hasConflict: false,
-            expectedHeadCommitId: commit.hash,
+            expectedHeadCommitId: commit.id,
             baseSnapshot: commit.snapshot,
           ),
         );
