@@ -63,5 +63,15 @@ void main() {
       final textField = tester.widget<TextField>(find.byType(TextField));
       expect(textField.style?.fontFamily, contains('JetBrainsMono'));
     });
+
+    testWidgets('empty label renders no label Text or label spacing', (
+      tester,
+    ) async {
+      await tester.pumpGastro(const GgTextField(label: ''));
+
+      expect(find.byType(TextField), findsOneWidget);
+      // No Text widgets should be present (label was empty)
+      expect(find.byType(Text), findsNothing);
+    });
   });
 }
