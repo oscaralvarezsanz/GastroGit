@@ -64,7 +64,7 @@ class WelcomeScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SvgPicture.asset(
-                        BrandAssets.symbol,
+                        isDark ? BrandAssets.symbolDark : BrandAssets.symbol,
                         height: 36,
                         width: 36,
                       ),
