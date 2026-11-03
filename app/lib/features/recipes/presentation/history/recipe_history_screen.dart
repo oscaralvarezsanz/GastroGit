@@ -369,7 +369,10 @@ class _CommitHistoryDetailPane extends ConsumerWidget {
                 runSpacing: GastroSpacing.xsValue,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ChefChip(handle: owner),
+                  ChefChip(
+                    handle: owner,
+                    onTap: () => context.push(AppRoutes.user(owner)),
+                  ),
                   CommitHash(hash: commit.hash),
                   GgButton(
                     label: l10n.actionStartVariant,

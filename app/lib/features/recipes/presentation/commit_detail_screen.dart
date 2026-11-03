@@ -234,7 +234,10 @@ class CommitDetailScreen extends ConsumerWidget {
           runSpacing: GastroSpacing.xsValue,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ChefChip(handle: owner),
+            ChefChip(
+              handle: owner,
+              onTap: () => context.push(AppRoutes.user(owner)),
+            ),
             InkWell(
               borderRadius: BorderRadius.circular(context.tokens.radius.pill),
               onTap: () {

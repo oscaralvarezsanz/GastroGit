@@ -62,7 +62,11 @@ class RecipeDetailScreen extends ConsumerWidget {
             }
           },
         ),
-        title: RecipeAddress(ownerHandle: owner, slug: slug),
+        title: RecipeAddress(
+          ownerHandle: owner,
+          slug: slug,
+          onOwnerTap: () => context.push(AppRoutes.user(owner)),
+        ),
         actions: [
           if (isOwner && stateAsync.valueOrNull != null)
             PopupMenuButton<String>(
@@ -150,7 +154,11 @@ class RecipeDetailScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              RecipeAddress(ownerHandle: owner, slug: slug),
+              RecipeAddress(
+                ownerHandle: owner,
+                slug: slug,
+                onOwnerTap: () => context.push(AppRoutes.user(owner)),
+              ),
               const SizedBox(height: GastroSpacing.xsValue),
               Text(
                 state.recipe.summary.name,
@@ -177,7 +185,10 @@ class RecipeDetailScreen extends ConsumerWidget {
                 runSpacing: GastroSpacing.xsValue,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ChefChip(handle: owner),
+                  ChefChip(
+                    handle: owner,
+                    onTap: () => context.push(AppRoutes.user(owner)),
+                  ),
                   VisibilityBadge(isPublic: state.recipe.summary.isPublic),
                 ],
               ),
