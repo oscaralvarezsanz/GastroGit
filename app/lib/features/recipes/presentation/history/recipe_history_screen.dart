@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
@@ -209,8 +210,12 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
                     if (isExpanded) {
                       controller.selectCommit(commit.hash);
                     } else {
-                      context.go(
-                        '/${widget.owner}/${widget.slug}/commits/${commit.hash}',
+                      context.push(
+                        AppRoutes.commit(
+                          widget.owner,
+                          widget.slug,
+                          commit.hash,
+                        ),
                       );
                     }
                   },

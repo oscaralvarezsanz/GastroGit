@@ -236,6 +236,30 @@ void main() {
       },
     );
 
+    testWidgets('renders back button in AppBar', (tester) async {
+      when(
+        () => mockCommitsRepo.getCommit(
+          ownerHandle: 'oscar',
+          recipeSlug: 'carbonara',
+          commitHash: 'root1234567',
+        ),
+      ).thenAnswer((_) async => Ok(rootCommitDetail));
+
+      await tester.pumpGastro(
+        const CommitDetailScreen(
+          owner: 'oscar',
+          slug: 'carbonara',
+          hash: 'root1234567',
+        ),
+        overrides: [
+          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BackButton), findsOneWidget);
+    });
+
     testWidgets('tapping Start a Variant as owner opens CreateVariantSheet', (
       tester,
     ) async {

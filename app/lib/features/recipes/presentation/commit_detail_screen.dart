@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
@@ -53,8 +54,17 @@ class CommitDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.history(owner, slug));
+            }
+          },
+        ),
         title: InkWell(
-          onTap: () => context.go('/$owner/$slug'),
+          onTap: () => context.go(AppRoutes.recipe(owner, slug)),
           child: RecipeAddress(ownerHandle: owner, slug: slug),
         ),
       ),
