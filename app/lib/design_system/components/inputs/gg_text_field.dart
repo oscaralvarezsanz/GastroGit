@@ -132,13 +132,15 @@ class _GgTextFieldState extends State<GgTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          widget.label,
-          style: context.text.labelLarge?.copyWith(
-            color: hasError ? cs.error : cs.onSurface,
+        if (widget.label.isNotEmpty) ...[
+          Text(
+            widget.label,
+            style: context.text.labelLarge?.copyWith(
+              color: hasError ? cs.error : cs.onSurface,
+            ),
           ),
-        ),
-        SizedBox(height: spacing.xs),
+          SizedBox(height: spacing.xs),
+        ],
         TextField(
           controller: widget.controller,
           enabled: widget.enabled,

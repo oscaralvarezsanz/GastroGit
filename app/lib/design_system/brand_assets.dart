@@ -3,6 +3,7 @@
 abstract final class BrandAssets {
   // Brand identity (`assets/brand/`)
   static const String symbol = 'assets/brand/symbol.svg';
+  static const String symbolDark = 'assets/brand/symbol_dark.svg';
   static const String symbolMono = 'assets/brand/symbol_mono.svg';
   static const String wordmarkLight = 'assets/brand/wordmark_light.svg';
   static const String wordmarkDark = 'assets/brand/wordmark_dark.svg';
@@ -46,6 +47,7 @@ abstract final class BrandAssets {
   /// All brand SVGs in `assets/brand/`.
   static const List<String> brandSvgs = [
     symbol,
+    symbolDark,
     symbolMono,
     wordmarkLight,
     wordmarkDark,

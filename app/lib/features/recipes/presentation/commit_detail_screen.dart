@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
@@ -53,8 +54,23 @@ class CommitDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.history(owner, slug));
+            }
+          },
+        ),
         title: InkWell(
-          onTap: () => context.go('/$owner/$slug'),
+          onTap: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.recipe(owner, slug));
+            }
+          },
           child: RecipeAddress(ownerHandle: owner, slug: slug),
         ),
       ),
@@ -218,7 +234,10 @@ class CommitDetailScreen extends ConsumerWidget {
           runSpacing: GastroSpacing.xsValue,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ChefChip(handle: owner),
+            ChefChip(
+              handle: owner,
+              onTap: () => context.push(AppRoutes.user(owner)),
+            ),
             InkWell(
               borderRadius: BorderRadius.circular(context.tokens.radius.pill),
               onTap: () {
@@ -282,7 +301,7 @@ class CommitDetailScreen extends ConsumerWidget {
                     context,
                     owner: owner,
                     slug: slug,
-                    sourceCommitId: commit.hash,
+                    sourceCommitId: commit.id,
                   );
                 } else {
                   showRequireAuthSheet(

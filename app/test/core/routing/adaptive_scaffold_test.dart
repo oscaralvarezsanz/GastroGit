@@ -116,6 +116,48 @@ void main() {
           return bytesLoader.toString().contains(BrandAssets.wordmarkLight);
         });
         expect(wordmarkSvg, isTrue);
+
+        final symbolSvg = svgFinders.evaluate().any((element) {
+          final svg = element.widget as SvgPicture;
+          final bytesLoader = svg.bytesLoader;
+          return bytesLoader.toString().contains(BrandAssets.symbol);
+        });
+        expect(symbolSvg, isTrue);
+      },
+    );
+
+    testWidgets(
+      'renders dark wordmark and symbol on expanded (1280x800) in dark mode',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1280, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          buildTestScaffold(
+            size: const Size(1280, 800),
+            brightness: Brightness.dark,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ExtendedNavigationRail), findsOneWidget);
+
+        final svgFinders = find.byType(SvgPicture);
+        expect(svgFinders, findsWidgets);
+
+        final wordmarkDarkSvg = svgFinders.evaluate().any((element) {
+          final svg = element.widget as SvgPicture;
+          final bytesLoader = svg.bytesLoader;
+          return bytesLoader.toString().contains(BrandAssets.wordmarkDark);
+        });
+        expect(wordmarkDarkSvg, isTrue);
+
+        final symbolDarkSvg = svgFinders.evaluate().any((element) {
+          final svg = element.widget as SvgPicture;
+          final bytesLoader = svg.bytesLoader;
+          return bytesLoader.toString().contains(BrandAssets.symbolDark);
+        });
+        expect(symbolDarkSvg, isTrue);
       },
     );
 

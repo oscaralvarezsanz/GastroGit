@@ -27,6 +27,7 @@ Future<void> showVariantSwitcher(
   required BranchView activeBranch,
   required bool isOwner,
   required String currentCommitHash,
+  void Function(BranchView branch)? onBranchSelected,
 }) async {
   final windowSize = WindowSize.of(context);
   final isCompact = windowSize == WindowSize.compact;
@@ -43,6 +44,7 @@ Future<void> showVariantSwitcher(
           activeBranch: activeBranch,
           isOwner: isOwner,
           currentCommitHash: currentCommitHash,
+          onBranchSelected: onBranchSelected,
         ),
       ),
     );
@@ -60,6 +62,7 @@ Future<void> showVariantSwitcher(
             activeBranch: activeBranch,
             isOwner: isOwner,
             currentCommitHash: currentCommitHash,
+            onBranchSelected: onBranchSelected,
           ),
         ),
       ),
@@ -91,6 +94,7 @@ class VariantSwitcherSheet extends ConsumerWidget {
     required this.activeBranch,
     required this.isOwner,
     required this.currentCommitHash,
+    this.onBranchSelected,
   });
 
   final String owner;
@@ -98,6 +102,7 @@ class VariantSwitcherSheet extends ConsumerWidget {
   final BranchView activeBranch;
   final bool isOwner;
   final String currentCommitHash;
+  final void Function(BranchView branch)? onBranchSelected;
 
   Future<void> _handleDelete(
     BuildContext context,
@@ -135,7 +140,12 @@ class VariantSwitcherSheet extends ConsumerWidget {
         );
         if (branch.name == activeBranch.name) {
           Navigator.of(context).pop();
-          context.go(AppRoutes.recipe(owner, slug));
+          final target = AppRoutes.recipe(owner, slug);
+          if (context.canPop()) {
+            context.pushReplacement(target);
+          } else {
+            context.go(target);
+          }
         }
       }
     }
@@ -144,10 +154,17 @@ class VariantSwitcherSheet extends ConsumerWidget {
   void _handleSelect(BuildContext context, BranchView branch) {
     if (branch.name == activeBranch.name) return;
     Navigator.of(context).pop();
-    if (branch.isDefault) {
-      context.go(AppRoutes.recipe(owner, slug));
+    if (onBranchSelected != null) {
+      onBranchSelected!(branch);
+      return;
+    }
+    final target = branch.isDefault
+        ? AppRoutes.recipe(owner, slug)
+        : AppRoutes.recipeBranch(owner, slug, branch.name);
+    if (context.canPop()) {
+      context.pushReplacement(target);
     } else {
-      context.go(AppRoutes.recipeBranch(owner, slug, branch.name));
+      context.go(target);
     }
   }
 
@@ -273,7 +290,8 @@ class VariantSwitcherSheet extends ConsumerWidget {
                   context,
                   owner: owner,
                   slug: slug,
-                  sourceCommitId: currentCommitHash,
+                  sourceCommitId:
+                      activeBranch.headCommitId ?? currentCommitHash,
                   sourceBranchName: activeBranch.name,
                 );
               },

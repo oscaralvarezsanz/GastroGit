@@ -366,7 +366,11 @@ class _BrandRailHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(BrandAssets.symbol, width: 28, height: 28),
+          SvgPicture.asset(
+            isDark ? BrandAssets.symbolDark : BrandAssets.symbol,
+            width: 28,
+            height: 28,
+          ),
           const SizedBox(width: GastroSpacing.smValue),
           SvgPicture.asset(
             isDark ? BrandAssets.wordmarkDark : BrandAssets.wordmarkLight,

@@ -1,11 +1,17 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
+import 'package:gastrogit/design_system/domain/chef_chip.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
@@ -18,6 +24,8 @@ import 'package:gastrogit/features/recipes/domain/models/recipe_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/recipe_detail_screen.dart';
+import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -166,7 +174,8 @@ void main() {
 
         // Title & Address (appears in AppBar and in body header)
         expect(find.text('Carbonara Clásica'), findsOneWidget);
-        expect(find.text('oscar/carbonara-clasica'), findsNWidgets(2));
+        expect(find.byType(RecipeAddress), findsNWidgets(2));
+        expect(find.text('/carbonara-clasica'), findsNWidgets(2));
 
         // Branch pill
         expect(find.text('main'), findsOneWidget);
@@ -246,6 +255,23 @@ void main() {
       expect(find.text('Edit Dish'), findsNothing);
     });
 
+    testWidgets('renders back button in AppBar', (tester) async {
+      await tester.pumpGastro(
+        const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+        overrides: [
+          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          authControllerProvider.overrideWith(
+            () => _TestAuthController(const AuthState.guest()),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BackButton), findsOneWidget);
+    });
+
     testWidgets('tapping BranchPill opens variant switcher sheet', (
       tester,
     ) async {
@@ -271,6 +297,58 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Recipe Variants'), findsOneWidget);
+    });
+
+    testWidgets('tapping ChefChip navigates to chef public profile', (
+      tester,
+    ) async {
+      String? pushedLocation;
+      final testRouter = GoRouter(
+        initialLocation: '/oscar/carbonara-clasica',
+        routes: [
+          GoRoute(
+            path: '/oscar/carbonara-clasica',
+            builder: (context, state) =>
+                const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+          ),
+          GoRoute(
+            path: AppRoutes.userProfilePattern,
+            builder: (context, state) {
+              pushedLocation = state.uri.toString();
+              return const Scaffold(body: Text('Chef Profile Screen'));
+            },
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(AuthState.authenticated(user: ownerUser)),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: testRouter,
+            theme: GastroTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final chefChip = find.byType(ChefChip);
+      expect(chefChip, findsOneWidget);
+
+      await tester.tap(chefChip);
+      await tester.pumpAndSettle();
+
+      expect(pushedLocation, equals('/users/oscar'));
+      expect(find.text('Chef Profile Screen'), findsOneWidget);
     });
   });
 }

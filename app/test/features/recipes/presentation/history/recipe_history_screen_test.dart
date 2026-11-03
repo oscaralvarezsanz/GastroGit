@@ -221,6 +221,13 @@ void main() {
       expect(find.byType(TimelineCommitRow), findsNWidgets(3));
     });
 
+    testWidgets('renders back button in AppBar', (tester) async {
+      await tester.pumpWidget(buildSubject());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BackButton), findsOneWidget);
+    });
+
     testWidgets('toggling Main line only filters timeline', (tester) async {
       await tester.pumpWidget(buildSubject());
       await tester.pumpAndSettle();

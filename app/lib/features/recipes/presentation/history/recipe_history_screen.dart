@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
+import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
@@ -82,7 +83,18 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
       slug: widget.slug,
       activeBranch: active,
       isOwner: isOwner,
-      currentCommitHash: state.selectedCommitHash ?? '',
+      currentCommitHash:
+          active.headCommitId ?? state.selectedCommitHash ?? '',
+      onBranchSelected: (branch) {
+        ref
+            .read(
+              recipeHistoryControllerProvider(
+                widget.owner,
+                widget.slug,
+              ).notifier,
+            )
+            .filterByBranch(branch.isDefault ? null : branch.name);
+      },
     );
   }
 
@@ -102,8 +114,23 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.recipe(widget.owner, widget.slug));
+            }
+          },
+        ),
         title: InkWell(
-          onTap: () => context.go('/${widget.owner}/${widget.slug}'),
+          onTap: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.recipe(widget.owner, widget.slug));
+            }
+          },
           child: RecipeAddress(ownerHandle: widget.owner, slug: widget.slug),
         ),
       ),
@@ -209,8 +236,12 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
                     if (isExpanded) {
                       controller.selectCommit(commit.hash);
                     } else {
-                      context.go(
-                        '/${widget.owner}/${widget.slug}/commits/${commit.hash}',
+                      context.push(
+                        AppRoutes.commit(
+                          widget.owner,
+                          widget.slug,
+                          commit.hash,
+                        ),
                       );
                     }
                   },
@@ -338,7 +369,10 @@ class _CommitHistoryDetailPane extends ConsumerWidget {
                 runSpacing: GastroSpacing.xsValue,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ChefChip(handle: owner),
+                  ChefChip(
+                    handle: owner,
+                    onTap: () => context.push(AppRoutes.user(owner)),
+                  ),
                   CommitHash(hash: commit.hash),
                   GgButton(
                     label: l10n.actionStartVariant,
@@ -350,7 +384,7 @@ class _CommitHistoryDetailPane extends ConsumerWidget {
                           context,
                           owner: owner,
                           slug: slug,
-                          sourceCommitId: commit.hash,
+                          sourceCommitId: commit.id,
                         );
                       } else {
                         showRequireAuthSheet(
