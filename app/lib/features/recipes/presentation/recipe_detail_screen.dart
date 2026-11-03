@@ -53,6 +53,15 @@ class RecipeDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.explore);
+            }
+          },
+        ),
         title: RecipeAddress(ownerHandle: owner, slug: slug),
         actions: [
           if (isOwner && stateAsync.valueOrNull != null)

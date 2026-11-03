@@ -84,6 +84,16 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
       activeBranch: active,
       isOwner: isOwner,
       currentCommitHash: state.selectedCommitHash ?? '',
+      onBranchSelected: (branch) {
+        ref
+            .read(
+              recipeHistoryControllerProvider(
+                widget.owner,
+                widget.slug,
+              ).notifier,
+            )
+            .filterByBranch(branch.isDefault ? null : branch.name);
+      },
     );
   }
 
@@ -103,8 +113,23 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.recipe(widget.owner, widget.slug));
+            }
+          },
+        ),
         title: InkWell(
-          onTap: () => context.go('/${widget.owner}/${widget.slug}'),
+          onTap: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.recipe(widget.owner, widget.slug));
+            }
+          },
           child: RecipeAddress(ownerHandle: widget.owner, slug: widget.slug),
         ),
       ),

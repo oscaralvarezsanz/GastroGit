@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
@@ -244,6 +245,23 @@ void main() {
 
       // Guest should NOT see Edit Dish
       expect(find.text('Edit Dish'), findsNothing);
+    });
+
+    testWidgets('renders back button in AppBar', (tester) async {
+      await tester.pumpGastro(
+        const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+        overrides: [
+          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          authControllerProvider.overrideWith(
+            () => _TestAuthController(const AuthState.guest()),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BackButton), findsOneWidget);
     });
 
     testWidgets('tapping BranchPill opens variant switcher sheet', (

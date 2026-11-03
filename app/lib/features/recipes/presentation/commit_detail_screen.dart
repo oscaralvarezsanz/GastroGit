@@ -64,7 +64,13 @@ class CommitDetailScreen extends ConsumerWidget {
           },
         ),
         title: InkWell(
-          onTap: () => context.go(AppRoutes.recipe(owner, slug)),
+          onTap: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.recipe(owner, slug));
+            }
+          },
           child: RecipeAddress(ownerHandle: owner, slug: slug),
         ),
       ),
