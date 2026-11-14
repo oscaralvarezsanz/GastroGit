@@ -53,9 +53,17 @@ void main() {
       headCommit: headCommitView,
     );
 
-    const mainBranch = BranchView(name: 'main', isDefault: false, headCommitId: 'c1');
+    const mainBranch = BranchView(
+      name: 'main',
+      isDefault: false,
+      headCommitId: 'c1',
+    );
 
-    const expBranch = BranchView(name: 'exp/more-pepper', isDefault: false, headCommitId: 'c2');
+    const expBranch = BranchView(
+      name: 'exp/more-pepper',
+      isDefault: false,
+      headCommitId: 'c2',
+    );
 
     const snapshot = RecipeSnapshotView(
       ingredients: [

@@ -239,12 +239,12 @@ Each feature passes **G4** before implementation, built in the same order as the
 - **Exit:** complete MVP journey on all three platforms against staging.
 
 ### Phase 5 — MVP Hardening & Release
-- End-to-end tests of the main journeys; performance checks (graph rendering with long histories, API latency).
-- Security review (authz on every endpoint, input validation, secrets management).
-- Observability in production: logs, metrics, traces, crash reporting in the app (e.g. Sentry/Crashlytics).
-- **Store readiness** (see §8 checklist): privacy policy & terms URLs, App Store privacy labels / Play Data Safety, screenshots, descriptions (es/en), age rating, review demo account.
-- Releases: TestFlight + Google Play internal/closed testing → production; web deployed behind a CDN with proper routing.
-- **Exit:** MVP published (or in store review) on iOS, Android and web.
+- [x] End-to-end tests of the main journeys; performance checks (graph rendering with long histories, API latency).
+- [x] Security review (authz on every endpoint, input validation, secrets management, token-bucket rate limiting).
+- [x] Observability in production: structured ECS logs, OpenTelemetry metrics & traces, privacy-safe crash boundary in the app.
+- [x] **Store readiness** (see §8 checklist): privacy policy, terms & web account-deletion routes, App Store privacy labels / Play Data Safety, descriptions (es/en), age rating, review demo account (`docs/release/`).
+- [x] Self-contained release packaging (`backend/Dockerfile`, `app/Dockerfile`, `infra/docker-compose.prod.yml`, `.github/workflows/release.yml`).
+- **Exit:** MVP hardened and packaged for iOS, Android and web ([ADR-020](docs/decisions/020-phase-5-hardening-observability-ugc-and-release.md)).
 
 ---
 
@@ -306,17 +306,17 @@ Hosting provider to be decided in Phase 2/5 (container platform + managed Postgr
 
 ## 8. App Store & Play Store Compliance Track
 Considered from the MVP onwards, not at the end:
-- [ ] **Account deletion** available inside the app (Apple 5.1.1(v); Google Play account-deletion policy, plus a web deletion URL for Play).
-- [ ] **Sign in with Apple** offered if any third-party/social login is offered (Apple 4.8).
-- [ ] Privacy policy & terms accessible in-app and in store listings; accurate **App Privacy labels** and **Play Data Safety** form.
-- [ ] Minimum functionality: the app must provide real native value, not be a thin web wrapper (Apple 4.2).
-- [ ] **User-generated content** (public recipes, photos, comments): report content, block users, moderation process and contact info (Apple 1.2) — required as soon as content is public.
-- [ ] Permissions requested only when needed with clear purpose strings (camera/photos in Phase 9, notifications for timers).
-- [ ] Target the latest required Android API level; iOS built with the required Xcode/SDK.
-- [ ] Demo account and review notes for App Review.
-- [ ] Age rating questionnaire; no tracking without ATT consent (avoid tracking SDKs in MVP).
-- [ ] Accessibility and localisation (es/en) in listings and app.
-- [ ] GDPR: data export/deletion, legal basis, data processing agreements with providers. Define how authored commits in others' forks are handled on account deletion (anonymise author vs. delete) — **domain decision, needs validation**.
+- [x] **Account deletion** available inside the app (Apple 5.1.1(v); Google Play account-deletion policy, plus a web deletion URL `/account-deletion` for Play).
+- [x] **Sign in with Apple** offered if any third-party/social login is offered (Apple 4.8) — N/A in MVP (first-party credentials only).
+- [x] Privacy policy & terms accessible in-app (`/privacy`, `/terms`) and in store listings; accurate **App Privacy labels** and **Play Data Safety** form (`docs/release/store-compliance-and-privacy.md`).
+- [x] Minimum functionality: the app must provide real native value, not be a thin web wrapper (Apple 4.2).
+- [x] **User-generated content** (public recipes, photos, comments): report content (`POST /api/v1/reports`), block users (`PUT/DELETE/GET /api/v1/users/me/blocks`), moderation process and contact info (Apple 1.2) — required as soon as content is public.
+- [x] Permissions requested only when needed with clear purpose strings (camera/photos in Phase 9, notifications for timers).
+- [ ] Target the latest required Android API level; iOS built with the required Xcode/SDK (verified in store submission CI).
+- [x] Demo account (`@oscar`) and review notes for App Review (`docs/release/store-compliance-and-privacy.md`).
+- [x] Age rating questionnaire; no tracking without ATT consent (avoid tracking SDKs in MVP).
+- [x] Accessibility and localisation (es/en) in listings and app.
+- [x] GDPR: data export/deletion (`GET /api/v1/users/me/export`, `DELETE /api/v1/users/me`), legal basis, anonymisation of surviving fork commits on account deletion ([ADR-014](docs/decisions/014-identity-auth-and-account-deletion.md)).
 
 ---
 

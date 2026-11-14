@@ -9,6 +9,8 @@ import 'package:gastrogit/design_system/layout/adaptive_scaffold.dart';
 import 'package:gastrogit/features/auth/data/auth_repository.dart';
 import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
+import 'package:gastrogit/features/legal/presentation/privacy_policy_screen.dart';
+import 'package:gastrogit/features/moderation/presentation/report_recipe_sheet.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
@@ -429,6 +431,46 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
         expect(find.byType(VariantSwitcherSheet), findsNothing);
+      });
+    });
+
+    group('ReportRecipeSheet & Legal screens keyboard traversal', () {
+      testWidgets('Escape key dismisses ReportRecipeSheet modal', (
+        tester,
+      ) async {
+        await tester.pumpGastro(
+          Builder(
+            builder: (context) {
+              return ElevatedButton(
+                onPressed: () {
+                  showReportRecipeSheet(
+                    context,
+                    ownerHandle: 'oscar',
+                    recipeSlug: 'carbonara-clasica',
+                  );
+                },
+                child: const Text('Open Report'),
+              );
+            },
+          ),
+        );
+
+        await tester.tap(find.text('Open Report'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ReportRecipeSheet), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(ReportRecipeSheet), findsNothing);
+      });
+
+      testWidgets('PrivacyPolicyScreen supports Tab focus traversal', (
+        tester,
+      ) async {
+        await tester.pumpGastro(const PrivacyPolicyScreen());
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(FocusManager.instance.primaryFocus, isNotNull);
       });
     });
   });

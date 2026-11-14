@@ -93,7 +93,9 @@ class RecipeDetailController extends _$RecipeDetailController {
             orElse: () => branches.first,
           );
 
-    final commitRef = (activeBranch.isDefault || activeBranch.name == recipe.defaultBranchName)
+    final commitRef =
+        (activeBranch.isDefault ||
+            activeBranch.name == recipe.defaultBranchName)
         ? recipe.headCommit.hash
         : (activeBranch.headCommitId ?? recipe.headCommit.hash);
     final commitRes = await commitsRepo.getCommit(
@@ -170,7 +172,9 @@ class RecipeDetailController extends _$RecipeDetailController {
     );
     state = const AsyncLoading();
     try {
-      final commitRef = (targetBranch.isDefault || targetBranch.name == current.recipe.defaultBranchName)
+      final commitRef =
+          (targetBranch.isDefault ||
+              targetBranch.name == current.recipe.defaultBranchName)
           ? current.recipe.headCommit.hash
           : (targetBranch.headCommitId ?? current.recipe.headCommit.hash);
       final commitsRepo = ref.read(commitsRepositoryProvider);
