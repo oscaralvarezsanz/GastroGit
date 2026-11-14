@@ -9,6 +9,7 @@ import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
+import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
 import 'package:gastrogit/design_system/domain/ingredient_row.dart';
@@ -201,6 +202,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                 children: [
                   BranchPill(
                     branch: state.activeBranch,
+                    showVariantPrefix: true,
                     onTap: () {
                       showVariantSwitcher(
                         context,
@@ -214,26 +216,22 @@ class RecipeDetailScreen extends ConsumerWidget {
                       );
                     },
                   ),
-                  if (state.activeBranch.isDefault)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.colors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(
-                          context.tokens.radius.pill,
-                        ),
-                      ),
-                      child: Text(
-                        l10n.labelOriginalVariant,
-                        style: context.tokens.mono.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                      ),
+                  if (isOwner)
+                    GgButton(
+                      label: l10n.actionStartVariant,
+                      variant: GgButtonVariant.secondary,
+                      icon: const Icon(Icons.call_split_rounded, size: 16),
+                      onPressed: () {
+                        showCreateVariantSheet(
+                          context,
+                          owner: owner,
+                          slug: slug,
+                          sourceCommitId:
+                              state.activeBranch.headCommitId ??
+                              state.headCommit.id,
+                          sourceBranchName: state.activeBranch.name,
+                        );
+                      },
                     ),
                   GgButton(
                     label: l10n.actionTimelineHistory,

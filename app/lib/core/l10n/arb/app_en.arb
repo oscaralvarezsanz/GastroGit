@@ -843,9 +843,50 @@
   "@recipeVariantsTitle": {
     "description": "Title for the variant switcher sheet"
   },
-  "recipeVariantsSubtitle": "Switch between the original recipe and experimental tweaks.",
+  "recipeVariantsSubtitle": "Each variant is an independent version of the dish (a Git branch) where you can tweak ingredients or steps without altering the others.",
   "@recipeVariantsSubtitle": {
     "description": "Subtitle explaining recipe variants"
+  },
+  "variantSelectorPrefix": "Variant: {name}",
+  "@variantSelectorPrefix": {
+    "description": "Prefix label on the active variant selector pill",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelBaseRecipeDescription": "Main base version of this recipe",
+  "@labelBaseRecipeDescription": {
+    "description": "Description for the default branch in the variant switcher"
+  },
+  "createVariantBranchingExplanation": "Starting from {variantName} ({branch} · #{hash}). You can test changes to ingredients or steps without altering the original recipe.",
+  "@createVariantBranchingExplanation": {
+    "description": "Human explanation of branching in CreateVariantSheet",
+    "placeholders": {
+      "variantName": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      },
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "createVariantGitPreviewLabel": "Git branch to create:",
+  "@createVariantGitPreviewLabel": {
+    "description": "Label before the monospace branch ID preview"
+  },
+  "recipeEditorEditingVariantBanner": "Editing variant: {name}",
+  "@recipeEditorEditingVariantBanner": {
+    "description": "Banner text in RecipeEditorScreen showing which variant is being edited",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "labelExperimentalVariant": "Experimental variant",
   "@labelExperimentalVariant": {

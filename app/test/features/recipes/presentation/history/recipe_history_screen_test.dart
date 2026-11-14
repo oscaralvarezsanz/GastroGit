@@ -18,6 +18,7 @@ import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_history_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
+import 'package:gastrogit/features/recipes/presentation/history/recipe_history_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/history/recipe_history_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/history/widgets/timeline_commit_row.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
@@ -258,6 +259,30 @@ void main() {
 
         expect(find.byType(CulinaryVisualDiffCard), findsOneWidget);
         expect(find.textContaining('Start a Variant'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'displays bilingual branch filter pill when filtered by branch',
+      (tester) async {
+        await tester.pumpWidget(buildSubject());
+        await tester.pumpAndSettle();
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(RecipeHistoryScreen)),
+        );
+        await container
+            .read(
+              recipeHistoryControllerProvider(
+                'oscar',
+                'carbonara-clasica',
+              ).notifier,
+            )
+            .filterByBranch('exp/more-pepper');
+        await tester.pumpAndSettle();
+
+        expect(find.text('Variant: More pepper'), findsOneWidget);
+        expect(find.text('exp/more-pepper'), findsWidgets);
       },
     );
   });

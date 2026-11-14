@@ -65,7 +65,10 @@ class _FakeBranchesRepo implements BranchesRepository {
     required String ownerHandle,
     required String recipeSlug,
   }) async {
-    return const Ok([BranchView(name: 'main', isDefault: true, laneIndex: 0)]);
+    return const Ok([
+      BranchView(name: 'main', isDefault: true, laneIndex: 0),
+      BranchView(name: 'exp/spicier', isDefault: false, laneIndex: 1),
+    ]);
   }
 
   @override
@@ -399,5 +402,36 @@ void main() {
         'hard',
       );
     });
+
+    testWidgets(
+      'displays editing variant banner in edit mode and hides it in create mode',
+      (tester) async {
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'carbonara',
+              branch: 'exp/spicier',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('recipe_editor_variant_banner')),
+          findsOneWidget,
+        );
+        expect(find.text('Editing variant: 🌶 Spicier'), findsOneWidget);
+        expect(find.text('exp/spicier'), findsOneWidget);
+
+        await tester.pumpWidget(buildScreen(args: const RecipeEditorArgs()));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('recipe_editor_variant_banner')),
+          findsNothing,
+        );
+      },
+    );
   });
 }

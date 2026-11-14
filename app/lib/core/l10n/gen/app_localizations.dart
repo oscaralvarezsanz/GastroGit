@@ -1133,8 +1133,42 @@ abstract class AppLocalizations {
   /// Subtitle explaining recipe variants
   ///
   /// In en, this message translates to:
-  /// **'Switch between the original recipe and experimental tweaks.'**
+  /// **'Each variant is an independent version of the dish (a Git branch) where you can tweak ingredients or steps without altering the others.'**
   String get recipeVariantsSubtitle;
+
+  /// Prefix label on the active variant selector pill
+  ///
+  /// In en, this message translates to:
+  /// **'Variant: {name}'**
+  String variantSelectorPrefix(String name);
+
+  /// Description for the default branch in the variant switcher
+  ///
+  /// In en, this message translates to:
+  /// **'Main base version of this recipe'**
+  String get labelBaseRecipeDescription;
+
+  /// Human explanation of branching in CreateVariantSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Starting from {variantName} ({branch} · #{hash}). You can test changes to ingredients or steps without altering the original recipe.'**
+  String createVariantBranchingExplanation(
+    String variantName,
+    String branch,
+    String hash,
+  );
+
+  /// Label before the monospace branch ID preview
+  ///
+  /// In en, this message translates to:
+  /// **'Git branch to create:'**
+  String get createVariantGitPreviewLabel;
+
+  /// Banner text in RecipeEditorScreen showing which variant is being edited
+  ///
+  /// In en, this message translates to:
+  /// **'Editing variant: {name}'**
+  String recipeEditorEditingVariantBanner(String name);
 
   /// Subtitle tag for non-default variant branches
   ///

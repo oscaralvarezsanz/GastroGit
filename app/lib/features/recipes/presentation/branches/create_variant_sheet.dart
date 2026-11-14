@@ -15,6 +15,7 @@ import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/components/overlays/gg_bottom_sheet.dart';
+import 'package:gastrogit/design_system/domain/formatters/branch_label_formatter.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
@@ -223,6 +224,11 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
         ? widget.sourceCommitId.substring(0, 7)
         : widget.sourceCommitId;
     final sourceBranch = widget.sourceBranchName ?? 'main';
+    final sourceFriendlyName = BranchLabelFormatter.displayName(
+      sourceBranch,
+      l10n,
+      isDefault: sourceBranch == 'main',
+    );
     final presets = _getPresets();
 
     return Padding(
@@ -239,7 +245,11 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
           ),
           SizedBox(height: spacing.xs),
           Text(
-            l10n.createVariantBranchingFrom(shortHash, sourceBranch),
+            l10n.createVariantBranchingExplanation(
+              sourceFriendlyName,
+              sourceBranch,
+              shortHash,
+            ),
             style: context.text.bodySmall?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
@@ -285,6 +295,13 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
             ),
             child: Row(
               children: [
+                Text(
+                  l10n.createVariantGitPreviewLabel,
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+                SizedBox(width: spacing.xs),
                 SvgPicture.asset(
                   BrandAssets.iconBranch,
                   width: 14,

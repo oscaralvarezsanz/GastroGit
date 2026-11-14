@@ -54,8 +54,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Start a new Variant'), findsOneWidget);
-        expect(find.textContaining('a3f8a80'), findsOneWidget);
-        expect(find.textContaining('main'), findsOneWidget);
+        expect(find.textContaining('Original'), findsOneWidget);
+        expect(find.textContaining('main · #a3f8a80'), findsOneWidget);
+        expect(find.text('Git branch to create:'), findsOneWidget);
 
         // Enter experiment description
         final inputFinder = find.byType(GgTextField).first;

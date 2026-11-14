@@ -25,6 +25,7 @@ export 'domain/branch_pill.dart';
 export 'domain/chef_chip.dart';
 export 'domain/commit_hash.dart';
 export 'domain/commit_node.dart';
+export 'domain/formatters/branch_label_formatter.dart';
 export 'domain/formatters/duration_formatter.dart';
 export 'domain/formatters/quantity_formatter.dart';
 export 'domain/formatters/relative_time_formatter.dart';

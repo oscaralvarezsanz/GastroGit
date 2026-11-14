@@ -717,7 +717,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recipeVariantsSubtitle =>
-      'Cambia entre la receta original y variantes experimentales.';
+      'Cada variante es una versión independiente del plato (una rama en Git) donde puedes ajustar ingredientes o pasos sin alterar las demás.';
+
+  @override
+  String variantSelectorPrefix(String name) {
+    return 'Variante: $name';
+  }
+
+  @override
+  String get labelBaseRecipeDescription =>
+      'Versión base principal de esta receta';
+
+  @override
+  String createVariantBranchingExplanation(
+    String variantName,
+    String branch,
+    String hash,
+  ) {
+    return 'Partiendo de $variantName ($branch · #$hash). Podrás probar cambios en ingredientes o pasos sin alterar la receta original.';
+  }
+
+  @override
+  String get createVariantGitPreviewLabel => 'Rama Git que se creará:';
+
+  @override
+  String recipeEditorEditingVariantBanner(String name) {
+    return 'Editando variante: $name';
+  }
 
   @override
   String get labelExperimentalVariant => 'Variante experimental';

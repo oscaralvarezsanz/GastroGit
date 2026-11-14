@@ -4,6 +4,7 @@ import '../../core/l10n/gen/app_localizations.dart';
 import '../brand_assets.dart';
 import '../theme/theme_context_ext.dart';
 import '../tokens/gastro_contrast.dart';
+import 'formatters/branch_label_formatter.dart';
 import 'models/branch_view.dart';
 
 /// GastroGit branch pill widget displaying lane color, branch glyph, and monospace name (ADR-012, ADR-017 §8).
@@ -12,11 +13,15 @@ class BranchPill extends StatelessWidget {
     super.key,
     required this.branch,
     this.selected = false,
+    this.showVariantPrefix = false,
+    this.compactGitOnly = false,
     this.onTap,
   });
 
   final BranchView branch;
   final bool selected;
+  final bool showVariantPrefix;
+  final bool compactGitOnly;
   final VoidCallback? onTap;
 
   @override
@@ -52,44 +57,100 @@ class BranchPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(
-            BrandAssets.iconBranch,
-            width: 14,
-            height: 14,
-            colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              branch.name,
-              style: context.tokens.mono.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: fgColor,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (branch.isDefault) ...[
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(
-                color: selected
-                    ? fgColor.withValues(alpha: 0.2)
-                    : laneColor.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(context.tokens.radius.pill),
-              ),
+          if (showVariantPrefix && !compactGitOnly) ...[
+            Flexible(
               child: Text(
-                l10n.labelDefault,
-                style: TextStyle(
-                  fontFamily: context.tokens.mono.fontFamily,
-                  fontSize: 10,
+                l10n.variantSelectorPrefix(
+                  BranchLabelFormatter.displayName(
+                    branch.name,
+                    l10n,
+                    isDefault: branch.isDefault,
+                  ),
+                ),
+                style: context.text.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: fgColor,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: selected
+                    ? fgColor.withValues(alpha: 0.2)
+                    : laneColor.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(
+                    BrandAssets.iconBranch,
+                    width: 12,
+                    height: 12,
+                    colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    branch.name,
+                    style: context.tokens.mono.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: fgColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            SvgPicture.asset(
+              BrandAssets.iconBranch,
+              width: 14,
+              height: 14,
+              colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                branch.name,
+                style: context.tokens.mono.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: fgColor,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (!compactGitOnly && branch.isDefault) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? fgColor.withValues(alpha: 0.2)
+                      : laneColor.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(
+                    context.tokens.radius.pill,
+                  ),
+                ),
+                child: Text(
+                  l10n.labelDefault,
+                  style: TextStyle(
+                    fontFamily: context.tokens.mono.fontFamily,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: fgColor,
+                  ),
+                ),
+              ),
+            ],
+          ],
+          if (onTap != null) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: fgColor),
           ],
         ],
       ),
