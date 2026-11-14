@@ -11,9 +11,9 @@ The master guide is [PROJECT_PLAN.md](PROJECT_PLAN.md). The original concept, in
 | [`backend/`](backend) | Java 21 + Spring Boot 4 hexagonal modular monolith (Maven). |
 | [`app/`](app) | Flutter app for iOS, Android and Web. |
 | [`api/`](api) | OpenAPI 3 spec: the single source of truth for the backend DTOs and the app client. |
-| [`infra/`](infra) | Local environment (Docker Compose: PostgreSQL with `ltree`). |
-| [`docs/`](docs) | Architecture/domain decision records ([`docs/decisions/`](docs/decisions)) and diagrams. |
-| [`.github/`](.github) | CI workflows, Dependabot, PR template. |
+| [`infra/`](infra) | Local & production Docker Compose stacks (PostgreSQL with `ltree`, OpenTelemetry Collector). |
+| [`docs/`](docs) | Architecture/domain decision records ([`docs/decisions/`](docs/decisions)), release runbook & store packet ([`docs/release/`](docs/release)), and diagrams. |
+| [`.github/`](.github) | CI & release workflows, Dependabot, PR template. |
 
 ## Prerequisites
 
@@ -57,6 +57,10 @@ Configuration comes from environment variables with local defaults: `GASTROGIT_D
 | `flutter analyze` | Static analysis (strict mode). |
 | `dart format lib test` | Format code. |
 | `flutter test` | Unit and widget tests. |
+
+## Production stack & releases
+
+See [`docs/release/README.md`](docs/release/README.md) for the self-contained production Compose stack (`infra/docker-compose.prod.yml`), RSA key generation (`infra/scripts/generate-jwt-keys.sh`), and automated release workflows (`.github/workflows/release.yml`).
 
 ## Contributing
 

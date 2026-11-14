@@ -24,6 +24,18 @@ import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/data/explore_repository.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/legal/presentation/privacy_policy_screen.dart';
+import 'package:gastrogit/features/legal/presentation/public_account_deletion_info_screen.dart';
+import 'package:gastrogit/features/legal/presentation/terms_of_service_screen.dart';
+import 'package:gastrogit/features/moderation/domain/client_policy_model.dart';
+import 'package:gastrogit/features/moderation/domain/data_export_archive.dart';
+import 'package:gastrogit/features/moderation/presentation/blocked_chefs_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/blocked_chefs_screen.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/data_export_provider.dart';
+import 'package:gastrogit/features/moderation/presentation/force_update_screen.dart';
+import 'package:gastrogit/features/moderation/presentation/report_recipe_sheet.dart';
+import 'package:gastrogit/features/settings/presentation/data_export_sheet.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
@@ -670,6 +682,129 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       });
+
+      for (final loc in [const Locale('en'), const Locale('es')]) {
+        testWidgets('ForceUpdateScreen (${loc.languageCode})', (tester) async {
+          await tester.pumpGastro(
+            const ForceUpdateScreen(
+              currentVersionOverride: '1.0.0',
+              minVersionOverride: '2.0.0',
+              latestVersionOverride: '2.1.0',
+            ),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+            overrides: [
+              clientPolicyControllerProvider.overrideWith(
+                () => _FixedClientPolicyController(
+                  const ClientCompatibilityState.compatible(),
+                ),
+              ),
+            ],
+          );
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('ReportRecipeSheet (${loc.languageCode})', (tester) async {
+          await tester.pumpGastro(
+            const Scaffold(
+              body: SingleChildScrollView(
+                child: ReportRecipeSheet(
+                  ownerHandle: 'oscar',
+                  recipeSlug: 'carbonara-clasica',
+                ),
+              ),
+            ),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+          );
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('BlockedChefsScreen (${loc.languageCode})', (tester) async {
+          await tester.pumpGastro(
+            const BlockedChefsScreen(),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+            overrides: [
+              blockedChefsControllerProvider.overrideWith(
+                () => _FixedBlockedChefsController([
+                  ChefProfile(
+                    id: 'u2',
+                    handle: 'spammer',
+                    displayName: 'Spammer Chef',
+                    createdAt: DateTime(2026, 1, 1),
+                  ),
+                ]),
+              ),
+            ],
+          );
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('DataExportSheet (${loc.languageCode})', (tester) async {
+          await tester.pumpGastro(
+            const Scaffold(body: DataExportSheet()),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+            overrides: [
+              dataExportArchiveProvider.overrideWith(
+                (ref) async => DataExportArchive(
+                  exportedAt: DateTime.utc(2026, 11, 2),
+                  recipeCount: 1,
+                  commitCount: 2,
+                  formattedJson: '{"handle":"mario"}',
+                ),
+              ),
+            ],
+          );
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('PrivacyPolicyScreen (${loc.languageCode})', (
+          tester,
+        ) async {
+          await tester.pumpGastro(
+            const PrivacyPolicyScreen(),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+          );
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('TermsOfServiceScreen (${loc.languageCode})', (
+          tester,
+        ) async {
+          await tester.pumpGastro(
+            const TermsOfServiceScreen(),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+          );
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('PublicAccountDeletionInfoScreen (${loc.languageCode})', (
+          tester,
+        ) async {
+          await tester.pumpGastro(
+            const PublicAccountDeletionInfoScreen(),
+            size: compactSize,
+            textScale: textScale200,
+            locale: loc,
+            overrides: [
+              authControllerProvider.overrideWith(
+                () => _FixedAuthController(const AuthState.guest()),
+              ),
+            ],
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
   });
 }
@@ -680,4 +815,20 @@ class _FixedAuthController extends AuthController {
 
   @override
   AuthState build() => _initialState;
+}
+
+class _FixedClientPolicyController extends ClientPolicyController {
+  _FixedClientPolicyController(this._state);
+  final ClientCompatibilityState _state;
+
+  @override
+  Future<ClientCompatibilityState> build() async => _state;
+}
+
+class _FixedBlockedChefsController extends BlockedChefsController {
+  _FixedBlockedChefsController(this._chefs);
+  final List<ChefProfile> _chefs;
+
+  @override
+  Future<List<ChefProfile>> build() async => _chefs;
 }
