@@ -21,7 +21,7 @@ public class ExploreRecipesApplicationService implements ExploreRecipesPort {
     }
 
     @Override
-    public ExplorePage explore(String query, String cursor, int limit) {
+    public ExplorePage explore(String query, UUID requesterId, String cursor, int limit) {
         int resolvedLimit = (limit <= 0) ? 20 : Math.min(limit, 100);
 
         Instant cursorCreatedAt = null;
@@ -34,8 +34,8 @@ public class ExploreRecipesApplicationService implements ExploreRecipesPort {
             }
         }
 
-        List<DiscoveredRecipe> results =
-                recipeSearchRepository.searchPublicRecipes(query, cursorCreatedAt, cursorId, resolvedLimit + 1);
+        List<DiscoveredRecipe> results = recipeSearchRepository.searchPublicRecipes(
+                query, requesterId, cursorCreatedAt, cursorId, resolvedLimit + 1);
 
         boolean hasMore = results.size() > resolvedLimit;
         List<DiscoveredRecipe> items = hasMore ? results.subList(0, resolvedLimit) : results;

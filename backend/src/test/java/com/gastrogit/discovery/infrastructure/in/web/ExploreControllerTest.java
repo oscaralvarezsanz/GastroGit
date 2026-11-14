@@ -51,7 +51,7 @@ class ExploreControllerTest {
                 .build();
 
         ExplorePage page = new ExplorePage(List.of(recipe), "next-cursor", true);
-        when(exploreRecipesPort.explore("carbonara", "prev-cursor", 10)).thenReturn(page);
+        when(exploreRecipesPort.explore("carbonara", null, "prev-cursor", 10)).thenReturn(page);
 
         mockMvc.perform(get("/api/v1/explore/recipes")
                         .queryParam("q", "carbonara")
@@ -65,6 +65,6 @@ class ExploreControllerTest {
                 .andExpect(jsonPath("$.items[0].name").value("Carbonara Clásica"))
                 .andExpect(jsonPath("$.items[0].visibility").value("PUBLIC"));
 
-        verify(exploreRecipesPort).explore("carbonara", "prev-cursor", 10);
+        verify(exploreRecipesPort).explore("carbonara", null, "prev-cursor", 10);
     }
 }

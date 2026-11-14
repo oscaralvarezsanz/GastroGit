@@ -46,14 +46,14 @@ class ExploreRecipesApplicationServiceTest {
                 .createdAt(now)
                 .build();
 
-        when(repository.searchPublicRecipes(null, null, null, 21)).thenReturn(List.of(recipe));
+        when(repository.searchPublicRecipes(null, null, null, null, 21)).thenReturn(List.of(recipe));
 
         ExplorePage page = service.explore(null, null, 20);
 
         assertThat(page.items()).containsExactly(recipe);
         assertThat(page.hasMore()).isFalse();
         assertThat(page.nextCursor()).isNull();
-        verify(repository).searchPublicRecipes(null, null, null, 21);
+        verify(repository).searchPublicRecipes(null, null, null, null, 21);
     }
 
     @Test
@@ -73,7 +73,7 @@ class ExploreRecipesApplicationServiceTest {
                 .build();
 
         // Limit requested is 1, so service asks repository for limit + 1 = 2
-        when(repository.searchPublicRecipes(eq("pasta"), eq(null), eq(null), eq(2)))
+        when(repository.searchPublicRecipes(eq("pasta"), eq(null), eq(null), eq(null), eq(2)))
                 .thenReturn(List.of(r1, r2));
 
         ExplorePage page = service.explore("pasta", null, 1);
@@ -94,7 +94,7 @@ class ExploreRecipesApplicationServiceTest {
         UUID cursorId = UUID.randomUUID();
         String encodedCursor = new DiscoveryCursor(cursorTime, cursorId).encode();
 
-        when(repository.searchPublicRecipes(eq("carbonara"), eq(cursorTime), eq(cursorId), anyInt()))
+        when(repository.searchPublicRecipes(eq("carbonara"), eq(null), eq(cursorTime), eq(cursorId), anyInt()))
                 .thenReturn(List.of());
 
         ExplorePage page = service.explore("carbonara", encodedCursor, 10);
@@ -102,6 +102,6 @@ class ExploreRecipesApplicationServiceTest {
         assertThat(page.items()).isEmpty();
         assertThat(page.hasMore()).isFalse();
         assertThat(page.nextCursor()).isNull();
-        verify(repository).searchPublicRecipes("carbonara", cursorTime, cursorId, 11);
+        verify(repository).searchPublicRecipes("carbonara", null, cursorTime, cursorId, 11);
     }
 }

@@ -7,5 +7,11 @@ import java.util.UUID;
 
 public interface RecipeSearchRepository {
 
-    List<DiscoveredRecipe> searchPublicRecipes(String query, Instant cursorCreatedAt, UUID cursorId, int limit);
+    default List<DiscoveredRecipe> searchPublicRecipes(
+            String query, Instant cursorCreatedAt, UUID cursorId, int limit) {
+        return searchPublicRecipes(query, null, cursorCreatedAt, cursorId, limit);
+    }
+
+    List<DiscoveredRecipe> searchPublicRecipes(
+            String query, UUID requesterId, Instant cursorCreatedAt, UUID cursorId, int limit);
 }
