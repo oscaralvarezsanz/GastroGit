@@ -1,0 +1,18 @@
+# Version control & IDE
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+
+# Build outputs
+backend/target
+app/build
+app/.dart_tool
+app/widgetbook/build
+app/widgetbook/.dart_tool
+
+# Docs & superpowers
+.superpowers
+docs
+*.log
