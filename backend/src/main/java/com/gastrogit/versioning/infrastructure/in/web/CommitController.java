@@ -15,7 +15,11 @@ import com.gastrogit.versioning.application.port.in.GetCommitHistoryPort.History
 import com.gastrogit.versioning.application.port.in.GetCommitPort;
 import com.gastrogit.versioning.application.port.in.GetCommitPort.CommitView;
 import com.gastrogit.versioning.domain.model.BranchName;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,16 +34,28 @@ public class CommitController implements CommitsApi {
     private final GetCommitPort getCommitPort;
     private final GetCommitHistoryPort getCommitHistoryPort;
     private final RecipeWebMapper recipeWebMapper;
+    private final MeterRegistry meterRegistry;
 
     public CommitController(
             CreateCommitPort createCommitPort,
             GetCommitPort getCommitPort,
             GetCommitHistoryPort getCommitHistoryPort,
             RecipeWebMapper recipeWebMapper) {
+        this(createCommitPort, getCommitPort, getCommitHistoryPort, recipeWebMapper, new SimpleMeterRegistry());
+    }
+
+    @Autowired
+    public CommitController(
+            CreateCommitPort createCommitPort,
+            GetCommitPort getCommitPort,
+            GetCommitHistoryPort getCommitHistoryPort,
+            RecipeWebMapper recipeWebMapper,
+            MeterRegistry meterRegistry) {
         this.createCommitPort = createCommitPort;
         this.getCommitPort = getCommitPort;
         this.getCommitHistoryPort = getCommitHistoryPort;
         this.recipeWebMapper = recipeWebMapper;
+        this.meterRegistry = meterRegistry;
     }
 
     @Override
@@ -59,6 +75,7 @@ public class CommitController implements CommitsApi {
                 snapshot);
 
         CommitResult result = createCommitPort.createCommit(command);
+        meterRegistry.counter("gastrogit.commits.created").increment();
         return ResponseEntity.status(HttpStatus.CREATED).body(recipeWebMapper.toCommitDetailResponse(result.commit()));
     }
 
@@ -78,6 +95,7 @@ public class CommitController implements CommitsApi {
                 snapshot);
 
         CommitResult result = createCommitPort.createCommit(command);
+        meterRegistry.counter("gastrogit.commits.created").increment();
         return ResponseEntity.status(HttpStatus.CREATED).body(recipeWebMapper.toCommitDetailResponse(result.commit()));
     }
 
@@ -102,7 +120,14 @@ public class CommitController implements CommitsApi {
 
         HistoryQuery query = new HistoryQuery(
                 ownerHandle, recipeSlug, requesterId, branch, resolvedFirstParent, cursor, resolvedLimit);
-        CommitHistoryPage page = getCommitHistoryPort.getHistory(query);
+        Timer.Sample sample = Timer.start(meterRegistry);
+        CommitHistoryPage page;
+        try {
+            page = getCommitHistoryPort.getHistory(query);
+        } finally {
+            sample.stop(meterRegistry.timer(
+                    "gastrogit.history.traversal.duration", "firstParentOnly", String.valueOf(resolvedFirstParent)));
+        }
 
         WebCommitHistoryResponse response = new WebCommitHistoryResponse();
         if (page.items() != null) {

@@ -15,7 +15,10 @@ import com.gastrogit.versioning.application.port.in.ListRecipesPort;
 import com.gastrogit.versioning.application.port.in.ListRecipesPort.RecipePage;
 import com.gastrogit.versioning.application.port.in.UpdateRecipeVisibilityPort;
 import com.gastrogit.versioning.domain.model.RecipeVisibility;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -32,6 +35,7 @@ public class RecipeController implements RecipesApi {
     private final UpdateRecipeVisibilityPort updateRecipeVisibilityPort;
     private final DeleteRecipePort deleteRecipePort;
     private final RecipeWebMapper recipeWebMapper;
+    private final MeterRegistry meterRegistry;
 
     public RecipeController(
             CreateRecipePort createRecipePort,
@@ -40,12 +44,32 @@ public class RecipeController implements RecipesApi {
             UpdateRecipeVisibilityPort updateRecipeVisibilityPort,
             DeleteRecipePort deleteRecipePort,
             RecipeWebMapper recipeWebMapper) {
+        this(
+                createRecipePort,
+                getRecipePort,
+                listRecipesPort,
+                updateRecipeVisibilityPort,
+                deleteRecipePort,
+                recipeWebMapper,
+                new SimpleMeterRegistry());
+    }
+
+    @Autowired
+    public RecipeController(
+            CreateRecipePort createRecipePort,
+            GetRecipePort getRecipePort,
+            ListRecipesPort listRecipesPort,
+            UpdateRecipeVisibilityPort updateRecipeVisibilityPort,
+            DeleteRecipePort deleteRecipePort,
+            RecipeWebMapper recipeWebMapper,
+            MeterRegistry meterRegistry) {
         this.createRecipePort = createRecipePort;
         this.getRecipePort = getRecipePort;
         this.listRecipesPort = listRecipesPort;
         this.updateRecipeVisibilityPort = updateRecipeVisibilityPort;
         this.deleteRecipePort = deleteRecipePort;
         this.recipeWebMapper = recipeWebMapper;
+        this.meterRegistry = meterRegistry;
     }
 
     @Override
@@ -53,6 +77,14 @@ public class RecipeController implements RecipesApi {
         UUID ownerId = extractAuthenticatedUserId();
         CreateRecipeCommand command = recipeWebMapper.toCommand(ownerId, request);
         RecipeDetailView view = createRecipePort.createRecipe(command);
+        String visibilityTag = command.visibility() != null
+                ? command.visibility().name()
+                : (view.recipe() != null && view.recipe().getVisibility() != null
+                        ? view.recipe().getVisibility().name()
+                        : RecipeVisibility.PUBLIC.name());
+        meterRegistry
+                .counter("gastrogit.recipes.created", "visibility", visibilityTag)
+                .increment();
         return ResponseEntity.status(HttpStatus.CREATED).body(recipeWebMapper.toRecipeDetailResponse(view));
     }
 

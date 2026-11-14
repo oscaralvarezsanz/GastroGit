@@ -26,7 +26,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       probes:
@@ -34,6 +34,28 @@ management:
   info:
     env:
       enabled: true
+  metrics:
+    tags:
+      service.name: ${spring.application.name}
+      deployment.environment: ${GASTROGIT_ENV:local}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  otlp:
+    metrics:
+      export:
+        enabled: ${GASTROGIT_OTEL_METRICS_ENABLED:false}
+        url: ${GASTROGIT_OTEL_METRICS_ENDPOINT:http://localhost:4318/v1/metrics}
+        step: ${GASTROGIT_OTEL_EXPORT_STEP:30s}
+    tracing:
+      endpoint: ${GASTROGIT_OTEL_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
+  tracing:
+    sampling:
+      probability: ${GASTROGIT_OTEL_SAMPLING_PROBABILITY:1.0}
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-},%X{traceId:-},%X{spanId:-}] "
 
 info:
   app:
