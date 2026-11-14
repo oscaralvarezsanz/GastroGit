@@ -67,134 +67,147 @@ class CommitDetailScreen extends ConsumerWidget {
           ),
           Expanded(
             child: stateAsync.when(
-        loading: () => const Center(child: GgLoadingIndicator()),
-        error: (error, _) => Center(
-          child: GgErrorState(
-            title: 'Error',
-            message: error.toString(),
-            onRetry: () =>
-                ref.refresh(commitDetailControllerProvider(owner, slug, hash)),
-          ),
-        ),
-        data: (state) {
-          final commit = state.commit;
-          final shortHash = commit.hash.length > 7
-              ? commit.hash.substring(0, 7)
-              : commit.hash;
+              loading: () => const Center(child: GgLoadingIndicator()),
+              error: (error, _) => Center(
+                child: GgErrorState(
+                  title: 'Error',
+                  message: error.toString(),
+                  onRetry: () => ref.refresh(
+                    commitDetailControllerProvider(owner, slug, hash),
+                  ),
+                ),
+              ),
+              data: (state) {
+                final commit = state.commit;
+                final shortHash = commit.hash.length > 7
+                    ? commit.hash.substring(0, 7)
+                    : commit.hash;
 
-          return MaxWidthBox(
-            maxWidth: 1280,
-            padding: const EdgeInsets.all(GastroSpacing.mdValue),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isTwoColumn = constraints.maxWidth >= 1024;
+                return MaxWidthBox(
+                  maxWidth: 1280,
+                  padding: const EdgeInsets.all(GastroSpacing.mdValue),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isTwoColumn = constraints.maxWidth >= 1024;
 
-                final leftColumn = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Dual-layer header
-                    _buildHeader(context, commit, shortHash, isOwner: isOwner),
-                    if (commit.tastingNote != null &&
-                        commit.tastingNote!.trim().isNotEmpty) ...[
-                      const SizedBox(height: GastroSpacing.mdValue),
-                      TastingNoteCallout(tastingNote: commit.tastingNote!),
-                    ],
-                    const SizedBox(height: GastroSpacing.mdValue),
-                    if (state.diff != null) ...[
-                      CulinaryVisualDiffCard(diff: state.diff!),
-                    ] else ...[
-                      _buildRootCommitCard(context),
-                    ],
-                  ],
-                );
+                      final leftColumn = Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Dual-layer header
+                          _buildHeader(
+                            context,
+                            commit,
+                            shortHash,
+                            isOwner: isOwner,
+                          ),
+                          if (commit.tastingNote != null &&
+                              commit.tastingNote!.trim().isNotEmpty) ...[
+                            const SizedBox(height: GastroSpacing.mdValue),
+                            TastingNoteCallout(
+                              tastingNote: commit.tastingNote!,
+                            ),
+                          ],
+                          const SizedBox(height: GastroSpacing.mdValue),
+                          if (state.diff != null) ...[
+                            CulinaryVisualDiffCard(diff: state.diff!),
+                          ] else ...[
+                            _buildRootCommitCard(context),
+                          ],
+                        ],
+                      );
 
-                final rightColumn = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildSnapshotPreviewHeader(context),
-                    const SizedBox(height: GastroSpacing.smValue),
-                    CookingMetadataBar(metadata: state.scaledSnapshot.metadata),
-                    const SizedBox(height: GastroSpacing.mdValue),
-                    ScalingAndBakersBar(
-                      currentMultiplier: state.multiplier,
-                      currentServings: state.servings,
-                      baseServings: commit.snapshot.metadata.servings,
-                      hasMassAnchor: state.hasMassAnchor,
-                      isBakersPercentageActive: state.isBakersPercentageActive,
-                      onMultiplierSelected: controller.setMultiplier,
-                      onServingsChanged: controller.setServings,
-                      onToggleBakersPercentage:
-                          controller.toggleBakersPercentage,
-                      onResetScaling: () => controller.setMultiplier(1.0),
-                    ),
-                    const SizedBox(height: GastroSpacing.mdValue),
-                    // Ingredients
-                    Text(
-                      l10n.sectionIngredients,
-                      style: context.text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: GastroSpacing.xsValue),
-                    ...state.scaledSnapshot.ingredients.map(
-                      (ing) => IngredientRow(
-                        ingredient: ing,
-                        bakersPercentage: state.bakersPercentages[ing.slug],
-                      ),
-                    ),
-                    const SizedBox(height: GastroSpacing.lgValue),
-                    // Method
-                    Text(
-                      l10n.sectionMethod,
-                      style: context.text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: GastroSpacing.smValue),
-                    ...state.scaledSnapshot.steps.map(
-                      (step) => Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: GastroSpacing.smValue,
+                      final rightColumn = Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildSnapshotPreviewHeader(context),
+                          const SizedBox(height: GastroSpacing.smValue),
+                          CookingMetadataBar(
+                            metadata: state.scaledSnapshot.metadata,
+                          ),
+                          const SizedBox(height: GastroSpacing.mdValue),
+                          ScalingAndBakersBar(
+                            currentMultiplier: state.multiplier,
+                            currentServings: state.servings,
+                            baseServings: commit.snapshot.metadata.servings,
+                            hasMassAnchor: state.hasMassAnchor,
+                            isBakersPercentageActive:
+                                state.isBakersPercentageActive,
+                            onMultiplierSelected: controller.setMultiplier,
+                            onServingsChanged: controller.setServings,
+                            onToggleBakersPercentage:
+                                controller.toggleBakersPercentage,
+                            onResetScaling: () => controller.setMultiplier(1.0),
+                          ),
+                          const SizedBox(height: GastroSpacing.mdValue),
+                          // Ingredients
+                          Text(
+                            l10n.sectionIngredients,
+                            style: context.text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: GastroSpacing.xsValue),
+                          ...state.scaledSnapshot.ingredients.map(
+                            (ing) => IngredientRow(
+                              ingredient: ing,
+                              bakersPercentage:
+                                  state.bakersPercentages[ing.slug],
+                            ),
+                          ),
+                          const SizedBox(height: GastroSpacing.lgValue),
+                          // Method
+                          Text(
+                            l10n.sectionMethod,
+                            style: context.text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: GastroSpacing.smValue),
+                          ...state.scaledSnapshot.steps.map(
+                            (step) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: GastroSpacing.smValue,
+                              ),
+                              child: ConnectedStepCard(
+                                step: step,
+                                currentIngredients:
+                                    state.scaledSnapshot.ingredients,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+
+                      if (isTwoColumn) {
+                        return SingleChildScrollView(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 5, child: leftColumn),
+                              const SizedBox(width: GastroSpacing.xlValue),
+                              Expanded(flex: 6, child: rightColumn),
+                            ],
+                          ),
+                        );
+                      }
+
+                      return SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            leftColumn,
+                            const SizedBox(height: GastroSpacing.xlValue),
+                            const Divider(),
+                            const SizedBox(height: GastroSpacing.mdValue),
+                            rightColumn,
+                          ],
                         ),
-                        child: ConnectedStepCard(
-                          step: step,
-                          currentIngredients: state.scaledSnapshot.ingredients,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-
-                if (isTwoColumn) {
-                  return SingleChildScrollView(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 5, child: leftColumn),
-                        const SizedBox(width: GastroSpacing.xlValue),
-                        Expanded(flex: 6, child: rightColumn),
-                      ],
-                    ),
-                  );
-                }
-
-                return SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      leftColumn,
-                      const SizedBox(height: GastroSpacing.xlValue),
-                      const Divider(),
-                      const SizedBox(height: GastroSpacing.mdValue),
-                      rightColumn,
-                    ],
+                      );
+                    },
                   ),
                 );
               },
             ),
-          );
-        },
-          ),
           ),
         ],
       ),

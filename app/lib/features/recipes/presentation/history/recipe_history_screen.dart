@@ -83,8 +83,7 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
       slug: widget.slug,
       activeBranch: active,
       isOwner: isOwner,
-      currentCommitHash:
-          active.headCommitId ?? state.selectedCommitHash ?? '',
+      currentCommitHash: active.headCommitId ?? state.selectedCommitHash ?? '',
       onBranchSelected: (branch) {
         ref
             .read(
@@ -126,167 +125,171 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
           ),
           Expanded(
             child: stateAsync.when(
-        loading: () => const Center(child: GgLoadingIndicator()),
-        error: (error, _) => Center(
-          child: GgErrorState(
-            title: l10n.loadMoreError,
-            message: error.toString(),
-            onRetry: () => ref.refresh(
-              recipeHistoryControllerProvider(widget.owner, widget.slug),
-            ),
-          ),
-        ),
-        data: (state) {
-          if (state.commits.isEmpty) {
-            return Center(
-              child: GgEmptyState(
-                illustration: GgIllustrationType.emptyRecipes,
-                title: l10n.historyEmptyTitle,
-                message: l10n.historyEmptyMessage,
-              ),
-            );
-          }
-
-          // Top filter bar
-          final filterBar = Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: GastroSpacing.mdValue,
-              vertical: GastroSpacing.smValue,
-            ),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              border: Border(
-                bottom: BorderSide(
-                  color: context.colors.outlineVariant.withValues(alpha: 0.5),
+              loading: () => const Center(child: GgLoadingIndicator()),
+              error: (error, _) => Center(
+                child: GgErrorState(
+                  title: l10n.loadMoreError,
+                  message: error.toString(),
+                  onRetry: () => ref.refresh(
+                    recipeHistoryControllerProvider(widget.owner, widget.slug),
+                  ),
                 ),
               ),
-            ),
-            child: Wrap(
-              spacing: GastroSpacing.smValue,
-              runSpacing: GastroSpacing.xsValue,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                // Variant switcher pill
-                if (state.activeBranch != null) ...[
-                  BranchPill(
-                    branch: state.branches.firstWhere(
-                      (b) => b.name == state.activeBranch,
-                      orElse: () => BranchView(name: state.activeBranch!),
+              data: (state) {
+                if (state.commits.isEmpty) {
+                  return Center(
+                    child: GgEmptyState(
+                      illustration: GgIllustrationType.emptyRecipes,
+                      title: l10n.historyEmptyTitle,
+                      message: l10n.historyEmptyMessage,
                     ),
-                    showVariantPrefix: true,
-                    onTap: () => _openVariantSwitcher(context, state, isOwner),
+                  );
+                }
+
+                // Top filter bar
+                final filterBar = Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: GastroSpacing.mdValue,
+                    vertical: GastroSpacing.smValue,
                   ),
-                ] else ...[
-                  GgChip(
-                    label: l10n.filterAllVariants,
-                    icon: const Icon(Icons.fork_right_rounded, size: 16),
-                    selected: true,
-                    onSelected: (_) =>
-                        _openVariantSwitcher(context, state, isOwner),
-                  ),
-                ],
-
-                // Main line only toggle chip
-                FilterChip(
-                  label: Text(l10n.filterMainLineOnly),
-                  selected: state.firstParentOnly,
-                  onSelected: (_) => controller.toggleFirstParentOnly(),
-                ),
-              ],
-            ),
-          );
-
-          // Build timeline commit list
-          final timelineList = NotificationListener<ScrollNotification>(
-            onNotification: (scrollInfo) {
-              if (scrollInfo.metrics.pixels >=
-                  scrollInfo.metrics.maxScrollExtent - 200) {
-                controller.loadMore();
-              }
-              return false;
-            },
-            child: ListView.builder(
-              itemCount: state.commits.length,
-              itemBuilder: (context, index) {
-                final commit = state.commits[index];
-                final rowLayout = state.layouts[index];
-
-                // Associated branches matching this commit
-                final branchPills = state.branches.where((b) {
-                  return b.headCommitId == commit.id ||
-                      b.headCommitId == commit.hash;
-                }).toList();
-
-                return TimelineCommitRow(
-                  commit: commit,
-                  rowLayout: rowLayout,
-                  branchPills: branchPills,
-                  isSelected:
-                      isExpanded && commit.hash == state.selectedCommitHash,
-                  isOwner: isOwner,
-                  onTap: () {
-                    if (isExpanded) {
-                      controller.selectCommit(commit.hash);
-                    } else {
-                      context.push(
-                        AppRoutes.commit(
-                          widget.owner,
-                          widget.slug,
-                          commit.hash,
+                  decoration: BoxDecoration(
+                    color: context.colors.surface,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: context.colors.outlineVariant.withValues(
+                          alpha: 0.5,
                         ),
-                      );
+                      ),
+                    ),
+                  ),
+                  child: Wrap(
+                    spacing: GastroSpacing.smValue,
+                    runSpacing: GastroSpacing.xsValue,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      // Variant switcher pill
+                      if (state.activeBranch != null) ...[
+                        BranchPill(
+                          branch: state.branches.firstWhere(
+                            (b) => b.name == state.activeBranch,
+                            orElse: () => BranchView(name: state.activeBranch!),
+                          ),
+                          showVariantPrefix: true,
+                          onTap: () =>
+                              _openVariantSwitcher(context, state, isOwner),
+                        ),
+                      ] else ...[
+                        GgChip(
+                          label: l10n.filterAllVariants,
+                          icon: const Icon(Icons.fork_right_rounded, size: 16),
+                          selected: true,
+                          onSelected: (_) =>
+                              _openVariantSwitcher(context, state, isOwner),
+                        ),
+                      ],
+
+                      // Main line only toggle chip
+                      FilterChip(
+                        label: Text(l10n.filterMainLineOnly),
+                        selected: state.firstParentOnly,
+                        onSelected: (_) => controller.toggleFirstParentOnly(),
+                      ),
+                    ],
+                  ),
+                );
+
+                // Build timeline commit list
+                final timelineList = NotificationListener<ScrollNotification>(
+                  onNotification: (scrollInfo) {
+                    if (scrollInfo.metrics.pixels >=
+                        scrollInfo.metrics.maxScrollExtent - 200) {
+                      controller.loadMore();
                     }
+                    return false;
                   },
-                  onBranchFromHere: () {
-                    if (isOwner) {
-                      showCreateVariantSheet(
-                        context,
-                        owner: widget.owner,
-                        slug: widget.slug,
-                        sourceCommitId: commit.id,
+                  child: ListView.builder(
+                    itemCount: state.commits.length,
+                    itemBuilder: (context, index) {
+                      final commit = state.commits[index];
+                      final rowLayout = state.layouts[index];
+
+                      // Associated branches matching this commit
+                      final branchPills = state.branches.where((b) {
+                        return b.headCommitId == commit.id ||
+                            b.headCommitId == commit.hash;
+                      }).toList();
+
+                      return TimelineCommitRow(
+                        commit: commit,
+                        rowLayout: rowLayout,
+                        branchPills: branchPills,
+                        isSelected:
+                            isExpanded &&
+                            commit.hash == state.selectedCommitHash,
+                        isOwner: isOwner,
+                        onTap: () {
+                          if (isExpanded) {
+                            controller.selectCommit(commit.hash);
+                          } else {
+                            context.push(
+                              AppRoutes.commit(
+                                widget.owner,
+                                widget.slug,
+                                commit.hash,
+                              ),
+                            );
+                          }
+                        },
+                        onBranchFromHere: () {
+                          if (isOwner) {
+                            showCreateVariantSheet(
+                              context,
+                              owner: widget.owner,
+                              slug: widget.slug,
+                              sourceCommitId: commit.id,
+                            );
+                          } else {
+                            showRequireAuthSheet(
+                              context,
+                              returnUri:
+                                  '/${widget.owner}/${widget.slug}/commits/${commit.hash}',
+                            );
+                          }
+                        },
                       );
-                    } else {
-                      showRequireAuthSheet(
-                        context,
-                        returnUri:
-                            '/${widget.owner}/${widget.slug}/commits/${commit.hash}',
-                      );
-                    }
-                  },
+                    },
+                  ),
+                );
+
+                if (!isExpanded) {
+                  return Column(
+                    children: [
+                      filterBar,
+                      Expanded(child: timelineList),
+                    ],
+                  );
+                }
+
+                // Expanded viewport: TwoPaneLayout master-detail inspection
+                return Column(
+                  children: [
+                    filterBar,
+                    Expanded(
+                      child: TwoPaneLayout(
+                        primaryWidth: 420.0,
+                        primary: timelineList,
+                        secondary: _CommitHistoryDetailPane(
+                          owner: widget.owner,
+                          slug: widget.slug,
+                          commitHash: state.selectedCommitHash,
+                          isOwner: isOwner,
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
-          );
-
-          if (!isExpanded) {
-            return Column(
-              children: [
-                filterBar,
-                Expanded(child: timelineList),
-              ],
-            );
-          }
-
-          // Expanded viewport: TwoPaneLayout master-detail inspection
-          return Column(
-            children: [
-              filterBar,
-              Expanded(
-                child: TwoPaneLayout(
-                  primaryWidth: 420.0,
-                  primary: timelineList,
-                  secondary: _CommitHistoryDetailPane(
-                    owner: widget.owner,
-                    slug: widget.slug,
-                    commitHash: state.selectedCommitHash,
-                    isOwner: isOwner,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-          ),
           ),
         ],
       ),

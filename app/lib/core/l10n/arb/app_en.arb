@@ -1437,5 +1437,313 @@
   "profileRecipesSection": "Recipes",
   "@profileRecipesSection": {
     "description": "Section header for recipes on chef profile"
+  },
+  "forceUpdateTitle": "Time to upgrade your kitchen tools",
+  "@forceUpdateTitle": {
+    "description": "Headline on the force-update screen"
+  },
+  "forceUpdateMessage": "Your app version (v{currentVersion}) is no longer supported. Please update to at least v{minVersion} (latest: v{latestVersion}) to continue.",
+  "@forceUpdateMessage": {
+    "description": "Body message explaining required minimum version",
+    "placeholders": {
+      "currentVersion": {
+        "type": "String"
+      },
+      "minVersion": {
+        "type": "String"
+      },
+      "latestVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "forceUpdateRetry": "Retry check",
+  "@forceUpdateRetry": {
+    "description": "Button label to re-check client version policy"
+  },
+  "actionReportRecipe": "Report recipe",
+  "@actionReportRecipe": {
+    "description": "Menu action to report a public recipe"
+  },
+  "reportRecipeTitle": "Report recipe",
+  "@reportRecipeTitle": {
+    "description": "Title of the report recipe bottom sheet"
+  },
+  "reportRecipeSubtitle": "Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.",
+  "@reportRecipeSubtitle": {
+    "description": "Subtitle explaining moderation review commitment"
+  },
+  "reportReasonSpam": "Spam or misleading",
+  "@reportReasonSpam": {
+    "description": "Report reason for spam"
+  },
+  "reportReasonInappropriate": "Inappropriate or offensive content",
+  "@reportReasonInappropriate": {
+    "description": "Report reason for inappropriate content"
+  },
+  "reportReasonCopyright": "Copyright or uncredited copy",
+  "@reportReasonCopyright": {
+    "description": "Report reason for copyright violation"
+  },
+  "reportReasonOther": "Other reason",
+  "@reportReasonOther": {
+    "description": "Report reason for other issues"
+  },
+  "reportDetailsLabel": "Details",
+  "@reportDetailsLabel": {
+    "description": "Label for report details text field"
+  },
+  "reportDetailsHint": "Describe what is wrong with this recipe...",
+  "@reportDetailsHint": {
+    "description": "Hint for report details text field"
+  },
+  "reportDetailsRequiredHelper": "Required when \"Other reason\" is selected",
+  "@reportDetailsRequiredHelper": {
+    "description": "Helper text indicating details are required for Other reason"
+  },
+  "reportSubmit": "Submit report",
+  "@reportSubmit": {
+    "description": "Submit button label on report recipe sheet"
+  },
+  "reportSuccess": "Report submitted. Thank you for helping keep GastroGit safe.",
+  "@reportSuccess": {
+    "description": "Snackbar confirmation after submitting a recipe report"
+  },
+  "requireAuthReportTitle": "Sign in to report recipes",
+  "@requireAuthReportTitle": {
+    "description": "Prompt title when guest tries to report a recipe"
+  },
+  "requireAuthReportPitch": "Create an account or sign in to submit moderation reports.",
+  "@requireAuthReportPitch": {
+    "description": "Prompt description when guest tries to report a recipe"
+  },
+  "actionBlockChef": "Block @{handle}",
+  "@actionBlockChef": {
+    "description": "Button label to block a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "actionUnblock": "Unblock",
+  "@actionUnblock": {
+    "description": "Button label to unblock a chef"
+  },
+  "blockChefDialogTitle": "Block @{handle}?",
+  "@blockChefDialogTitle": {
+    "description": "Confirmation dialog title before blocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "blockChefDialogMessage": "You will no longer see recipes from @{handle} in Explore. You can unblock them anytime in Settings.",
+  "@blockChefDialogMessage": {
+    "description": "Confirmation dialog message before blocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "blockChefSuccess": "Blocked @{handle}",
+  "@blockChefSuccess": {
+    "description": "Snackbar confirmation after blocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockChefSuccess": "Unblocked @{handle}",
+  "@unblockChefSuccess": {
+    "description": "Snackbar confirmation after unblocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "requireAuthBlockTitle": "Sign in to block chefs",
+  "@requireAuthBlockTitle": {
+    "description": "Prompt title when guest tries to block a chef"
+  },
+  "requireAuthBlockPitch": "Create an account or sign in to manage blocked chefs.",
+  "@requireAuthBlockPitch": {
+    "description": "Prompt description when guest tries to block a chef"
+  },
+  "settingsBlockedChefs": "Blocked chefs",
+  "@settingsBlockedChefs": {
+    "description": "Settings row for managing blocked chefs"
+  },
+  "blockedChefsTitle": "Blocked chefs",
+  "@blockedChefsTitle": {
+    "description": "Screen title for blocked chefs"
+  },
+  "blockedChefsEmptyTitle": "No blocked chefs",
+  "@blockedChefsEmptyTitle": {
+    "description": "Empty state title when no chefs are blocked"
+  },
+  "blockedChefsEmptyMessage": "You haven't blocked any chefs.",
+  "@blockedChefsEmptyMessage": {
+    "description": "Empty state message when no chefs are blocked"
+  },
+  "chefBlockedNotice": "You have blocked @{handle}. Their recipes are hidden from your Explore feed.",
+  "@chefBlockedNotice": {
+    "description": "Banner shown on a blocked chef's profile",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportData": "Export my data (JSON)",
+  "@settingsExportData": {
+    "description": "Settings row for GDPR personal data export"
+  },
+  "dataExportTitle": "Your GastroGit Data Export",
+  "@dataExportTitle": {
+    "description": "Title of the GDPR data export sheet"
+  },
+  "dataExportSummary": "Exported on {date} • {recipeCount} recipes • {commitCount} commits",
+  "@dataExportSummary": {
+    "description": "Summary metadata line in data export sheet",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "recipeCount": {
+        "type": "int"
+      },
+      "commitCount": {
+        "type": "int"
+      }
+    }
+  },
+  "dataExportCopyJson": "Copy JSON",
+  "@dataExportCopyJson": {
+    "description": "Button label to copy exported JSON to clipboard"
+  },
+  "dataExportCopied": "Personal data JSON copied to clipboard",
+  "@dataExportCopied": {
+    "description": "Snackbar confirmation after copying exported JSON"
+  },
+  "settingsAccountDeletionInfo": "Account deletion policy",
+  "@settingsAccountDeletionInfo": {
+    "description": "Settings row linking to public account deletion info screen"
+  },
+  "legalPrivacyTitle": "Privacy Policy",
+  "@legalPrivacyTitle": {
+    "description": "Title of Privacy Policy screen"
+  },
+  "legalPrivacyUpdated": "Effective for GastroGit MVP • Zero third-party tracking",
+  "@legalPrivacyUpdated": {
+    "description": "Subtitle on Privacy Policy screen"
+  },
+  "legalPrivacySection1Title": "1. Data We Collect",
+  "@legalPrivacySection1Title": {
+    "description": "Privacy Policy section 1 heading"
+  },
+  "legalPrivacySection1Body": "We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.",
+  "@legalPrivacySection1Body": {
+    "description": "Privacy Policy section 1 body"
+  },
+  "legalPrivacySection2Title": "2. Authentication & Cookies",
+  "@legalPrivacySection2Title": {
+    "description": "Privacy Policy section 2 heading"
+  },
+  "legalPrivacySection2Body": "Access tokens are kept strictly in memory. Rotating refresh tokens are stored in your device's encrypted Keychain/Keystore on mobile, or in an HttpOnly, SameSite=Strict cookie on web.",
+  "@legalPrivacySection2Body": {
+    "description": "Privacy Policy section 2 body"
+  },
+  "legalPrivacySection3Title": "3. Zero Tracking or Ad Networks",
+  "@legalPrivacySection3Title": {
+    "description": "Privacy Policy section 3 heading"
+  },
+  "legalPrivacySection3Body": "GastroGit includes zero third-party advertising SDKs, behavioral analytics, or cross-app tracking. Error diagnostics automatically redact tokens and personal identifiers.",
+  "@legalPrivacySection3Body": {
+    "description": "Privacy Policy section 3 body"
+  },
+  "legalPrivacySection4Title": "4. Your Rights: Export & Deletion",
+  "@legalPrivacySection4Title": {
+    "description": "Privacy Policy section 4 heading"
+  },
+  "legalPrivacySection4Body": "You can export all your personal data in portable JSON format from Settings, or permanently delete your account and owned recipes at any time.",
+  "@legalPrivacySection4Body": {
+    "description": "Privacy Policy section 4 body"
+  },
+  "legalPrivacyExportCta": "Open Settings to Export Data",
+  "@legalPrivacyExportCta": {
+    "description": "Link button on Privacy Policy screen to open settings"
+  },
+  "legalPrivacyDeletionCta": "Account Deletion Information",
+  "@legalPrivacyDeletionCta": {
+    "description": "Link button on Privacy Policy screen to open account deletion info"
+  },
+  "legalTermsTitle": "Terms of Service",
+  "@legalTermsTitle": {
+    "description": "Title of Terms of Service screen"
+  },
+  "legalTermsUpdated": "Community kitchen guidelines & recipe provenance",
+  "@legalTermsUpdated": {
+    "description": "Subtitle on Terms of Service screen"
+  },
+  "legalTermsSection1Title": "1. Kitchen Community Guidelines & Zero Tolerance",
+  "@legalTermsSection1Title": {
+    "description": "Terms section 1 heading"
+  },
+  "legalTermsSection1Body": "Treat fellow chefs with respect. Spam, harassment, hate speech, unlawful material, and uncredited copying of protected works are strictly prohibited.",
+  "@legalTermsSection1Body": {
+    "description": "Terms section 1 body"
+  },
+  "legalTermsSection2Title": "2. Content Reporting & Blocking (UGC Policy)",
+  "@legalTermsSection2Title": {
+    "description": "Terms section 2 heading"
+  },
+  "legalTermsSection2Body": "You can report any public recipe from its menu or block any chef from their profile. All moderation reports are reviewed within 24 hours, and abusive content or accounts are removed promptly.",
+  "@legalTermsSection2Body": {
+    "description": "Terms section 2 body"
+  },
+  "legalTermsSection3Title": "3. Recipe Versioning & Attribution",
+  "@legalTermsSection3Title": {
+    "description": "Terms section 3 heading"
+  },
+  "legalTermsSection3Body": "Public recipes can be inspected and adapted with culinary lineage preserved. You retain ownership of your original recipes and tasting notes.",
+  "@legalTermsSection3Body": {
+    "description": "Terms section 3 body"
+  },
+  "legalDeletionTitle": "Account Deletion",
+  "@legalDeletionTitle": {
+    "description": "Title of public account deletion info screen"
+  },
+  "legalDeletionIntro": "You can delete your GastroGit account at any time in-app (Profile → Settings → Delete account) or directly from this page.",
+  "@legalDeletionIntro": {
+    "description": "Intro paragraph on public account deletion info screen"
+  },
+  "legalDeletionErasedTitle": "What is permanently deleted immediately",
+  "@legalDeletionErasedTitle": {
+    "description": "Heading for permanently deleted data list"
+  },
+  "legalDeletionErasedBody": "• Your chef profile (@handle, display name, and email)\n• All active sessions and rotating refresh tokens\n• All owned recipes (public and private), branches, and commits belonging exclusively to your recipes",
+  "@legalDeletionErasedBody": {
+    "description": "List of immediately deleted data"
+  },
+  "legalDeletionAnonymisedTitle": "What is anonymised for lineage integrity",
+  "@legalDeletionAnonymisedTitle": {
+    "description": "Heading for anonymised fork lineage explanation"
+  },
+  "legalDeletionAnonymisedBody": "If another chef forked one of your public recipes, commits already part of their fork's Merkle DAG remain intact with author set to null (\"deleted-chef\") so their recipe history is never corrupted.",
+  "@legalDeletionAnonymisedBody": {
+    "description": "Explanation of commit anonymisation in surviving forks"
+  },
+  "legalDeletionCtaAuthenticated": "Proceed to Delete Account",
+  "@legalDeletionCtaAuthenticated": {
+    "description": "CTA button on account deletion info screen when authenticated"
+  },
+  "legalDeletionCtaGuest": "Sign in to Delete Your Account",
+  "@legalDeletionCtaGuest": {
+    "description": "CTA button on account deletion info screen when guest"
   }
 }

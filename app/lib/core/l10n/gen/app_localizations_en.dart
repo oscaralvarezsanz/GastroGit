@@ -1138,4 +1138,237 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileRecipesSection => 'Recipes';
+
+  @override
+  String get forceUpdateTitle => 'Time to upgrade your kitchen tools';
+
+  @override
+  String forceUpdateMessage(
+    String currentVersion,
+    String minVersion,
+    String latestVersion,
+  ) {
+    return 'Your app version (v$currentVersion) is no longer supported. Please update to at least v$minVersion (latest: v$latestVersion) to continue.';
+  }
+
+  @override
+  String get forceUpdateRetry => 'Retry check';
+
+  @override
+  String get actionReportRecipe => 'Report recipe';
+
+  @override
+  String get reportRecipeTitle => 'Report recipe';
+
+  @override
+  String get reportRecipeSubtitle =>
+      'Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.';
+
+  @override
+  String get reportReasonSpam => 'Spam or misleading';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate or offensive content';
+
+  @override
+  String get reportReasonCopyright => 'Copyright or uncredited copy';
+
+  @override
+  String get reportReasonOther => 'Other reason';
+
+  @override
+  String get reportDetailsLabel => 'Details';
+
+  @override
+  String get reportDetailsHint => 'Describe what is wrong with this recipe...';
+
+  @override
+  String get reportDetailsRequiredHelper =>
+      'Required when \"Other reason\" is selected';
+
+  @override
+  String get reportSubmit => 'Submit report';
+
+  @override
+  String get reportSuccess =>
+      'Report submitted. Thank you for helping keep GastroGit safe.';
+
+  @override
+  String get requireAuthReportTitle => 'Sign in to report recipes';
+
+  @override
+  String get requireAuthReportPitch =>
+      'Create an account or sign in to submit moderation reports.';
+
+  @override
+  String actionBlockChef(String handle) {
+    return 'Block @$handle';
+  }
+
+  @override
+  String get actionUnblock => 'Unblock';
+
+  @override
+  String blockChefDialogTitle(String handle) {
+    return 'Block @$handle?';
+  }
+
+  @override
+  String blockChefDialogMessage(String handle) {
+    return 'You will no longer see recipes from @$handle in Explore. You can unblock them anytime in Settings.';
+  }
+
+  @override
+  String blockChefSuccess(String handle) {
+    return 'Blocked @$handle';
+  }
+
+  @override
+  String unblockChefSuccess(String handle) {
+    return 'Unblocked @$handle';
+  }
+
+  @override
+  String get requireAuthBlockTitle => 'Sign in to block chefs';
+
+  @override
+  String get requireAuthBlockPitch =>
+      'Create an account or sign in to manage blocked chefs.';
+
+  @override
+  String get settingsBlockedChefs => 'Blocked chefs';
+
+  @override
+  String get blockedChefsTitle => 'Blocked chefs';
+
+  @override
+  String get blockedChefsEmptyTitle => 'No blocked chefs';
+
+  @override
+  String get blockedChefsEmptyMessage => 'You haven\'t blocked any chefs.';
+
+  @override
+  String chefBlockedNotice(String handle) {
+    return 'You have blocked @$handle. Their recipes are hidden from your Explore feed.';
+  }
+
+  @override
+  String get settingsExportData => 'Export my data (JSON)';
+
+  @override
+  String get dataExportTitle => 'Your GastroGit Data Export';
+
+  @override
+  String dataExportSummary(String date, int recipeCount, int commitCount) {
+    return 'Exported on $date • $recipeCount recipes • $commitCount commits';
+  }
+
+  @override
+  String get dataExportCopyJson => 'Copy JSON';
+
+  @override
+  String get dataExportCopied => 'Personal data JSON copied to clipboard';
+
+  @override
+  String get settingsAccountDeletionInfo => 'Account deletion policy';
+
+  @override
+  String get legalPrivacyTitle => 'Privacy Policy';
+
+  @override
+  String get legalPrivacyUpdated =>
+      'Effective for GastroGit MVP • Zero third-party tracking';
+
+  @override
+  String get legalPrivacySection1Title => '1. Data We Collect';
+
+  @override
+  String get legalPrivacySection1Body =>
+      'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.';
+
+  @override
+  String get legalPrivacySection2Title => '2. Authentication & Cookies';
+
+  @override
+  String get legalPrivacySection2Body =>
+      'Access tokens are kept strictly in memory. Rotating refresh tokens are stored in your device\'s encrypted Keychain/Keystore on mobile, or in an HttpOnly, SameSite=Strict cookie on web.';
+
+  @override
+  String get legalPrivacySection3Title => '3. Zero Tracking or Ad Networks';
+
+  @override
+  String get legalPrivacySection3Body =>
+      'GastroGit includes zero third-party advertising SDKs, behavioral analytics, or cross-app tracking. Error diagnostics automatically redact tokens and personal identifiers.';
+
+  @override
+  String get legalPrivacySection4Title => '4. Your Rights: Export & Deletion';
+
+  @override
+  String get legalPrivacySection4Body =>
+      'You can export all your personal data in portable JSON format from Settings, or permanently delete your account and owned recipes at any time.';
+
+  @override
+  String get legalPrivacyExportCta => 'Open Settings to Export Data';
+
+  @override
+  String get legalPrivacyDeletionCta => 'Account Deletion Information';
+
+  @override
+  String get legalTermsTitle => 'Terms of Service';
+
+  @override
+  String get legalTermsUpdated =>
+      'Community kitchen guidelines & recipe provenance';
+
+  @override
+  String get legalTermsSection1Title =>
+      '1. Kitchen Community Guidelines & Zero Tolerance';
+
+  @override
+  String get legalTermsSection1Body =>
+      'Treat fellow chefs with respect. Spam, harassment, hate speech, unlawful material, and uncredited copying of protected works are strictly prohibited.';
+
+  @override
+  String get legalTermsSection2Title =>
+      '2. Content Reporting & Blocking (UGC Policy)';
+
+  @override
+  String get legalTermsSection2Body =>
+      'You can report any public recipe from its menu or block any chef from their profile. All moderation reports are reviewed within 24 hours, and abusive content or accounts are removed promptly.';
+
+  @override
+  String get legalTermsSection3Title => '3. Recipe Versioning & Attribution';
+
+  @override
+  String get legalTermsSection3Body =>
+      'Public recipes can be inspected and adapted with culinary lineage preserved. You retain ownership of your original recipes and tasting notes.';
+
+  @override
+  String get legalDeletionTitle => 'Account Deletion';
+
+  @override
+  String get legalDeletionIntro =>
+      'You can delete your GastroGit account at any time in-app (Profile → Settings → Delete account) or directly from this page.';
+
+  @override
+  String get legalDeletionErasedTitle =>
+      'What is permanently deleted immediately';
+
+  @override
+  String get legalDeletionErasedBody =>
+      '• Your chef profile (@handle, display name, and email)\n• All active sessions and rotating refresh tokens\n• All owned recipes (public and private), branches, and commits belonging exclusively to your recipes';
+
+  @override
+  String get legalDeletionAnonymisedTitle =>
+      'What is anonymised for lineage integrity';
+
+  @override
+  String get legalDeletionAnonymisedBody =>
+      'If another chef forked one of your public recipes, commits already part of their fork\'s Merkle DAG remain intact with author set to null (\"deleted-chef\") so their recipe history is never corrupted.';
+
+  @override
+  String get legalDeletionCtaAuthenticated => 'Proceed to Delete Account';
+
+  @override
+  String get legalDeletionCtaGuest => 'Sign in to Delete Your Account';
 }

@@ -20,6 +20,7 @@ mixin _$AppEnvironment {
   String get apiBaseUrl => throw _privateConstructorUsedError;
   EnvName get envName => throw _privateConstructorUsedError;
   Level get logLevel => throw _privateConstructorUsedError;
+  String get appVersion => throw _privateConstructorUsedError;
 
   /// Create a copy of AppEnvironment
   /// with the given fields replaced by the non-null parameter values.
@@ -35,7 +36,12 @@ abstract class $AppEnvironmentCopyWith<$Res> {
     $Res Function(AppEnvironment) then,
   ) = _$AppEnvironmentCopyWithImpl<$Res, AppEnvironment>;
   @useResult
-  $Res call({String apiBaseUrl, EnvName envName, Level logLevel});
+  $Res call({
+    String apiBaseUrl,
+    EnvName envName,
+    Level logLevel,
+    String appVersion,
+  });
 }
 
 /// @nodoc
@@ -56,6 +62,7 @@ class _$AppEnvironmentCopyWithImpl<$Res, $Val extends AppEnvironment>
     Object? apiBaseUrl = null,
     Object? envName = null,
     Object? logLevel = null,
+    Object? appVersion = null,
   }) {
     return _then(
       _value.copyWith(
@@ -71,6 +78,10 @@ class _$AppEnvironmentCopyWithImpl<$Res, $Val extends AppEnvironment>
                 ? _value.logLevel
                 : logLevel // ignore: cast_nullable_to_non_nullable
                       as Level,
+            appVersion: null == appVersion
+                ? _value.appVersion
+                : appVersion // ignore: cast_nullable_to_non_nullable
+                      as String,
           )
           as $Val,
     );
@@ -86,7 +97,12 @@ abstract class _$$AppEnvironmentImplCopyWith<$Res>
   ) = __$$AppEnvironmentImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String apiBaseUrl, EnvName envName, Level logLevel});
+  $Res call({
+    String apiBaseUrl,
+    EnvName envName,
+    Level logLevel,
+    String appVersion,
+  });
 }
 
 /// @nodoc
@@ -106,6 +122,7 @@ class __$$AppEnvironmentImplCopyWithImpl<$Res>
     Object? apiBaseUrl = null,
     Object? envName = null,
     Object? logLevel = null,
+    Object? appVersion = null,
   }) {
     return _then(
       _$AppEnvironmentImpl(
@@ -121,6 +138,10 @@ class __$$AppEnvironmentImplCopyWithImpl<$Res>
             ? _value.logLevel
             : logLevel // ignore: cast_nullable_to_non_nullable
                   as Level,
+        appVersion: null == appVersion
+            ? _value.appVersion
+            : appVersion // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -135,6 +156,7 @@ class _$AppEnvironmentImpl
     required this.apiBaseUrl,
     required this.envName,
     required this.logLevel,
+    this.appVersion = '1.0.0',
   });
 
   @override
@@ -143,10 +165,13 @@ class _$AppEnvironmentImpl
   final EnvName envName;
   @override
   final Level logLevel;
+  @override
+  @JsonKey()
+  final String appVersion;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'AppEnvironment(apiBaseUrl: $apiBaseUrl, envName: $envName, logLevel: $logLevel)';
+    return 'AppEnvironment(apiBaseUrl: $apiBaseUrl, envName: $envName, logLevel: $logLevel, appVersion: $appVersion)';
   }
 
   @override
@@ -156,7 +181,8 @@ class _$AppEnvironmentImpl
       ..add(DiagnosticsProperty('type', 'AppEnvironment'))
       ..add(DiagnosticsProperty('apiBaseUrl', apiBaseUrl))
       ..add(DiagnosticsProperty('envName', envName))
-      ..add(DiagnosticsProperty('logLevel', logLevel));
+      ..add(DiagnosticsProperty('logLevel', logLevel))
+      ..add(DiagnosticsProperty('appVersion', appVersion));
   }
 
   @override
@@ -168,11 +194,14 @@ class _$AppEnvironmentImpl
                 other.apiBaseUrl == apiBaseUrl) &&
             (identical(other.envName, envName) || other.envName == envName) &&
             (identical(other.logLevel, logLevel) ||
-                other.logLevel == logLevel));
+                other.logLevel == logLevel) &&
+            (identical(other.appVersion, appVersion) ||
+                other.appVersion == appVersion));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, apiBaseUrl, envName, logLevel);
+  int get hashCode =>
+      Object.hash(runtimeType, apiBaseUrl, envName, logLevel, appVersion);
 
   /// Create a copy of AppEnvironment
   /// with the given fields replaced by the non-null parameter values.
@@ -191,6 +220,7 @@ abstract class _AppEnvironment implements AppEnvironment {
     required final String apiBaseUrl,
     required final EnvName envName,
     required final Level logLevel,
+    final String appVersion,
   }) = _$AppEnvironmentImpl;
 
   @override
@@ -199,6 +229,8 @@ abstract class _AppEnvironment implements AppEnvironment {
   EnvName get envName;
   @override
   Level get logLevel;
+  @override
+  String get appVersion;
 
   /// Create a copy of AppEnvironment
   /// with the given fields replaced by the non-null parameter values.

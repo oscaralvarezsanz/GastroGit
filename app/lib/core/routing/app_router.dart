@@ -16,6 +16,13 @@ import 'package:gastrogit/features/auth/presentation/sign_in_screen.dart';
 import 'package:gastrogit/features/auth/presentation/sign_up_screen.dart';
 import 'package:gastrogit/features/auth/presentation/welcome_screen.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/legal/presentation/privacy_policy_screen.dart';
+import 'package:gastrogit/features/legal/presentation/public_account_deletion_info_screen.dart';
+import 'package:gastrogit/features/legal/presentation/terms_of_service_screen.dart';
+import 'package:gastrogit/features/moderation/domain/client_policy_model.dart';
+import 'package:gastrogit/features/moderation/presentation/blocked_chefs_screen.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/force_update_screen.dart';
 import 'package:gastrogit/features/profile/presentation/profile_screen.dart';
 import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
 import 'package:gastrogit/features/recipes/presentation/commit_detail_screen.dart';
@@ -65,8 +72,20 @@ GoRouter appRouter(Ref ref) {
     initialLocation: AppRoutes.explore,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
-      final authState = ref.read(authControllerProvider);
+      final policyState = ref.read(clientPolicyControllerProvider).valueOrNull;
       final path = state.uri.path;
+
+      if (policyState is ClientUpdateRequired) {
+        if (path != AppRoutes.forceUpdate) {
+          return AppRoutes.forceUpdate;
+        }
+        return null;
+      }
+      if (path == AppRoutes.forceUpdate) {
+        return AppRoutes.explore;
+      }
+
+      final authState = ref.read(authControllerProvider);
 
       // Root redirects to /explore
       if (path == AppRoutes.root || path.isEmpty) {
@@ -84,8 +103,9 @@ GoRouter appRouter(Ref ref) {
           return sanitizedFrom ?? AppRoutes.explore;
         }
       } else {
-        // Protected actions (e.g. account deletion, creating/editing recipes) redirect unauthenticated sessions (guest or initializing) to sign-in
+        // Protected actions (e.g. account deletion, blocked users, creating/editing recipes) redirect unauthenticated sessions to sign-in
         if (path == AppRoutes.deleteAccount ||
+            path == AppRoutes.blockedUsers ||
             path == AppRoutes.newRecipe ||
             _isEditRecipePath(path)) {
           return AppRoutes.signInWithFrom(state.uri.toString());
@@ -112,8 +132,28 @@ GoRouter appRouter(Ref ref) {
             SignUpScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
+        path: AppRoutes.forceUpdate,
+        builder: (context, state) => const ForceUpdateScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => const PrivacyPolicyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.terms,
+        builder: (context, state) => const TermsOfServiceScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.accountDeletion,
+        builder: (context, state) => const PublicAccountDeletionInfoScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blockedUsers,
+        builder: (context, state) => const BlockedChefsScreen(),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

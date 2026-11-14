@@ -9,7 +9,7 @@ part of 'recipe_editor_controller.dart';
 // **************************************************************************
 
 String _$recipeEditorControllerHash() =>
-    r'8b121eb43b458c17591f04aafa3c1dc4717433f4';
+    r'0957f3b1172f8a52de96f3934494645582f85eda';
 
 /// Copied from Dart SDK
 class _SystemHash {

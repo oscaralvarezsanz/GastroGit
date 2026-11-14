@@ -286,16 +286,15 @@ void main() {
       },
     );
 
-    testWidgets(
-      'renders floating BackButton without an AppBar',
-      (tester) async {
-        await tester.pumpWidget(buildSubject());
-        await tester.pumpAndSettle();
+    testWidgets('renders floating BackButton without an AppBar', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildSubject());
+      await tester.pumpAndSettle();
 
-        expect(find.byType(AppBar), findsNothing);
-        expect(find.byType(BackButton), findsOneWidget);
-      },
-    );
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(BackButton), findsOneWidget);
+    });
   });
 }
 
