@@ -30,6 +30,7 @@ import com.gastrogit.identity.domain.model.AuthTokens;
 import com.gastrogit.identity.domain.model.ContentReport;
 import com.gastrogit.identity.domain.model.User;
 import com.gastrogit.identity.domain.model.UserDataExport;
+import com.gastrogit.identity.infrastructure.config.JwtProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.UUID;
@@ -57,6 +58,7 @@ public class IdentityController implements IdentityApi {
     private final ExportUserDataPort exportUserDataPort;
     private final IdentityWebMapper identityWebMapper;
     private final RefreshTokenCookieHelper cookieHelper;
+    private final JwtProperties jwtProperties;
     private final HttpServletRequest httpServletRequest;
 
     public IdentityController(
@@ -72,6 +74,7 @@ public class IdentityController implements IdentityApi {
             ExportUserDataPort exportUserDataPort,
             IdentityWebMapper identityWebMapper,
             RefreshTokenCookieHelper cookieHelper,
+            JwtProperties jwtProperties,
             HttpServletRequest httpServletRequest) {
         this.registerUserPort = registerUserPort;
         this.authenticateUserPort = authenticateUserPort;
@@ -85,6 +88,7 @@ public class IdentityController implements IdentityApi {
         this.exportUserDataPort = exportUserDataPort;
         this.identityWebMapper = identityWebMapper;
         this.cookieHelper = cookieHelper;
+        this.jwtProperties = jwtProperties;
         this.httpServletRequest = httpServletRequest;
     }
 
@@ -94,7 +98,7 @@ public class IdentityController implements IdentityApi {
                 webRegisterRequest.getHandle(), webRegisterRequest.getDisplayName(), webRegisterRequest.getPassword());
         AuthTokens tokens = registerUserPort.register(command);
 
-        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), httpServletRequest.isSecure());
+        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie());
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -107,7 +111,7 @@ public class IdentityController implements IdentityApi {
         LoginCommand command = new LoginCommand(webLoginRequest.getHandle(), webLoginRequest.getPassword());
         AuthTokens tokens = authenticateUserPort.authenticate(command);
 
-        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), httpServletRequest.isSecure());
+        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie());
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
 
         return ResponseEntity.ok()
@@ -124,7 +128,7 @@ public class IdentityController implements IdentityApi {
         }
 
         AuthTokens tokens = refreshAccessTokenPort.refresh(rawToken);
-        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), httpServletRequest.isSecure());
+        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie());
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
 
         return ResponseEntity.ok()
@@ -139,7 +143,7 @@ public class IdentityController implements IdentityApi {
             revokeRefreshTokenPort.revoke(rawToken);
         }
 
-        ResponseCookie clearCookie = cookieHelper.createClearCookie(httpServletRequest.isSecure());
+        ResponseCookie clearCookie = cookieHelper.createClearCookie(isSecureCookie());
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                 .build();
@@ -157,7 +161,7 @@ public class IdentityController implements IdentityApi {
         UUID userId = extractAuthenticatedUserId();
         deleteAccountPort.deleteAccount(userId);
 
-        ResponseCookie clearCookie = cookieHelper.createClearCookie(httpServletRequest.isSecure());
+        ResponseCookie clearCookie = cookieHelper.createClearCookie(isSecureCookie());
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                 .build();
@@ -228,5 +232,9 @@ public class IdentityController implements IdentityApi {
         } catch (IllegalArgumentException e) {
             throw new AuthenticationFailedException("Invalid subject claim in access token");
         }
+    }
+
+    private boolean isSecureCookie() {
+        return httpServletRequest.isSecure() || Boolean.TRUE.equals(jwtProperties.secureCookie());
     }
 }

@@ -43,3 +43,17 @@ info:
 gastrogit:
   seed:
     enabled: ${GASTROGIT_SEED_ENABLED:false}
+  security:
+    jwt:
+      kid: ${GASTROGIT_JWT_KID:gastrogit-key-1}
+      public-key: ${GASTROGIT_JWT_PUBLIC_KEY:}
+      private-key: ${GASTROGIT_JWT_PRIVATE_KEY:}
+      allow-ephemeral-key-generation: ${GASTROGIT_JWT_ALLOW_EPHEMERAL:true}
+      secure-cookie: ${GASTROGIT_JWT_SECURE_COOKIE:false}
+    cors:
+      allowed-origin-patterns: ${GASTROGIT_CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+    rate-limit:
+      enabled: ${GASTROGIT_RATE_LIMIT_ENABLED:true}
+      auth-requests-per-minute: ${GASTROGIT_RATE_LIMIT_AUTH_RPM:15}
+      write-requests-per-minute: ${GASTROGIT_RATE_LIMIT_WRITE_RPM:60}
+      max-tracked-keys: ${GASTROGIT_RATE_LIMIT_MAX_KEYS:10000}

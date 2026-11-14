@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    show-sql: false
+
+gastrogit:
+  seed:
+    enabled: false
+  security:
+    jwt:
+      allow-ephemeral-key-generation: false
+      secure-cookie: true
