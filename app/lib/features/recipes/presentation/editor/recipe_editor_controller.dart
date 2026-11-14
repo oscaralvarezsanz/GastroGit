@@ -85,7 +85,9 @@ class RecipeEditorController extends _$RecipeEditorController {
       ),
     );
 
-    final targetCommitRef = (activeBranch.isDefault || activeBranch.name == recipe.defaultBranchName)
+    final targetCommitRef =
+        (activeBranch.isDefault ||
+            activeBranch.name == recipe.defaultBranchName)
         ? recipe.headCommit.hash
         : (activeBranch.headCommitId ?? recipe.headCommit.hash);
 

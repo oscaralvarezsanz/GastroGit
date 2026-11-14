@@ -78,13 +78,19 @@ Class | Method | HTTP request | Description
 [*CommitsApi*](doc/CommitsApi.md) | [**getCommit**](doc/CommitsApi.md#getcommit) | **GET** /api/v1/recipes/{ownerHandle}/{recipeSlug}/commits/{commitRef} | Get commit details by 64-char hash or UUID
 [*CommitsApi*](doc/CommitsApi.md) | [**getRecipeHistory**](doc/CommitsApi.md#getrecipehistory) | **GET** /api/v1/recipes/{ownerHandle}/{recipeSlug}/history | Get recipe commit history and branches
 [*ExploreApi*](doc/ExploreApi.md) | [**exploreRecipes**](doc/ExploreApi.md#explorerecipes) | **GET** /api/v1/explore/recipes | Explore public recipes
+[*IdentityApi*](doc/IdentityApi.md) | [**blockUser**](doc/IdentityApi.md#blockuser) | **PUT** /api/v1/users/me/blocks/{handle} | Block a chef by handle (idempotent)
+[*IdentityApi*](doc/IdentityApi.md) | [**createContentReport**](doc/IdentityApi.md#createcontentreport) | **POST** /api/v1/reports | Report a public recipe for moderation review
 [*IdentityApi*](doc/IdentityApi.md) | [**deleteCurrentUser**](doc/IdentityApi.md#deletecurrentuser) | **DELETE** /api/v1/users/me | Delete authenticated user account and all personal data
+[*IdentityApi*](doc/IdentityApi.md) | [**exportMyData**](doc/IdentityApi.md#exportmydata) | **GET** /api/v1/users/me/export | Export all personal data for the authenticated user (GDPR)
+[*IdentityApi*](doc/IdentityApi.md) | [**getClientPolicy**](doc/IdentityApi.md#getclientpolicy) | **GET** /api/v1/meta/client-policy | Get client compatibility version policy
 [*IdentityApi*](doc/IdentityApi.md) | [**getCurrentUser**](doc/IdentityApi.md#getcurrentuser) | **GET** /api/v1/users/me | Get current authenticated user profile
 [*IdentityApi*](doc/IdentityApi.md) | [**getUserByHandle**](doc/IdentityApi.md#getuserbyhandle) | **GET** /api/v1/users/{handle} | Get public user profile by handle
+[*IdentityApi*](doc/IdentityApi.md) | [**listBlockedUsers**](doc/IdentityApi.md#listblockedusers) | **GET** /api/v1/users/me/blocks | List chefs blocked by the authenticated user
 [*IdentityApi*](doc/IdentityApi.md) | [**login**](doc/IdentityApi.md#login) | **POST** /api/v1/auth/login | Sign in with credentials
 [*IdentityApi*](doc/IdentityApi.md) | [**logout**](doc/IdentityApi.md#logout) | **POST** /api/v1/auth/logout | Revoke refresh token and log out
 [*IdentityApi*](doc/IdentityApi.md) | [**refreshAccessToken**](doc/IdentityApi.md#refreshaccesstoken) | **POST** /api/v1/auth/refresh | Refresh access token using rotating refresh token
 [*IdentityApi*](doc/IdentityApi.md) | [**register**](doc/IdentityApi.md#register) | **POST** /api/v1/auth/register | Register a new user
+[*IdentityApi*](doc/IdentityApi.md) | [**unblockUser**](doc/IdentityApi.md#unblockuser) | **DELETE** /api/v1/users/me/blocks/{handle} | Unblock a chef by handle (idempotent)
 [*RecipesApi*](doc/RecipesApi.md) | [**createRecipe**](doc/RecipesApi.md#createrecipe) | **POST** /api/v1/recipes | Create a recipe atomically with initial root commit and main branch
 [*RecipesApi*](doc/RecipesApi.md) | [**deleteRecipe**](doc/RecipesApi.md#deleterecipe) | **DELETE** /api/v1/recipes/{ownerHandle}/{recipeSlug} | Delete a recipe (owner only)
 [*RecipesApi*](doc/RecipesApi.md) | [**getRecipe**](doc/RecipesApi.md#getrecipe) | **GET** /api/v1/recipes/{ownerHandle}/{recipeSlug} | Get recipe details by chef handle and slug
@@ -97,15 +103,21 @@ Class | Method | HTTP request | Description
 
  - [AuthResponse](doc/AuthResponse.md)
  - [BranchResponse](doc/BranchResponse.md)
+ - [ClientPolicyResponse](doc/ClientPolicyResponse.md)
  - [CommitDetailResponse](doc/CommitDetailResponse.md)
  - [CommitHistoryResponse](doc/CommitHistoryResponse.md)
  - [CommitSummaryResponse](doc/CommitSummaryResponse.md)
+ - [ContentReportResponse](doc/ContentReportResponse.md)
  - [CookingMetadata](doc/CookingMetadata.md)
  - [CookingStep](doc/CookingStep.md)
  - [CreateBranchRequest](doc/CreateBranchRequest.md)
  - [CreateCommitRequest](doc/CreateCommitRequest.md)
+ - [CreateContentReportRequest](doc/CreateContentReportRequest.md)
  - [CreateRecipeRequest](doc/CreateRecipeRequest.md)
  - [Difficulty](doc/Difficulty.md)
+ - [ExportedBranch](doc/ExportedBranch.md)
+ - [ExportedCommit](doc/ExportedCommit.md)
+ - [ExportedRecipe](doc/ExportedRecipe.md)
  - [FieldError](doc/FieldError.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [ProblemDetails](doc/ProblemDetails.md)
@@ -119,9 +131,12 @@ Class | Method | HTTP request | Description
  - [RecipeVisibility](doc/RecipeVisibility.md)
  - [RefreshRequest](doc/RefreshRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
+ - [ReportReason](doc/ReportReason.md)
+ - [ReportStatus](doc/ReportStatus.md)
  - [Temperature](doc/Temperature.md)
  - [TemperatureUnit](doc/TemperatureUnit.md)
  - [UpdateVisibilityRequest](doc/UpdateVisibilityRequest.md)
+ - [UserDataExportResponse](doc/UserDataExportResponse.md)
  - [UserProfileResponse](doc/UserProfileResponse.md)
 
 

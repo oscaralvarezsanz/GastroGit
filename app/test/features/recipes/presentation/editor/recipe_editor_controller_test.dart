@@ -360,7 +360,9 @@ void main() {
           owner: 'oscar',
           slug: 'classic-carbonara',
         );
-        final state = await container.read(recipeEditorControllerProvider(args).future);
+        final state = await container.read(
+          recipeEditorControllerProvider(args).future,
+        );
         expect(state.expectedHeadCommitId, 'commit-1');
 
         final notifier = container.read(
