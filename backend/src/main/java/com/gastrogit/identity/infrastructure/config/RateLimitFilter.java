@@ -1,5 +1,7 @@
 package com.gastrogit.identity.infrastructure.config;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,10 +26,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private final TokenBucketRateLimiter rateLimiter;
     private final RateLimitProperties properties;
+    private final MeterRegistry meterRegistry;
 
     public RateLimitFilter(TokenBucketRateLimiter rateLimiter, RateLimitProperties properties) {
+        this(rateLimiter, properties, new SimpleMeterRegistry());
+    }
+
+    public RateLimitFilter(
+            TokenBucketRateLimiter rateLimiter, RateLimitProperties properties, MeterRegistry meterRegistry) {
         this.rateLimiter = rateLimiter;
         this.properties = properties;
+        this.meterRegistry = meterRegistry;
     }
 
     @Override
@@ -42,13 +51,16 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String method = request.getMethod();
 
         String bucketKey;
+        String bucketTag;
         int limitPerMinute;
 
         if (path != null && path.startsWith("/api/v1/auth/")) {
             bucketKey = "auth:" + resolveClientIp(request);
+            bucketTag = "auth";
             limitPerMinute = properties.authRequestsPerMinute();
         } else if (path != null && path.startsWith("/api/v1/") && MUTATING_METHODS.contains(method)) {
             bucketKey = "write:" + resolvePrincipalOrIp(request);
+            bucketTag = "write";
             limitPerMinute = properties.writeRequestsPerMinute();
         } else {
             filterChain.doFilter(request, response);
@@ -61,6 +73,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
+        meterRegistry
+                .counter("gastrogit.ratelimit.rejected", "bucket", bucketTag)
+                .increment();
         writeRateLimitExceededResponse(request, response, decision.retryAfterSeconds());
     }
 

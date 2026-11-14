@@ -1,9 +1,12 @@
 package com.gastrogit.identity.infrastructure.config;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -97,9 +100,13 @@ public class SecurityConfig {
             AccessDeniedHandler accessDeniedHandler,
             CorsConfigurationSource corsConfigurationSource,
             TokenBucketRateLimiter tokenBucketRateLimiter,
-            RateLimitProperties rateLimitProperties)
+            RateLimitProperties rateLimitProperties,
+            ObjectProvider<MeterRegistry> meterRegistryProvider)
             throws Exception {
-        RateLimitFilter rateLimitFilter = new RateLimitFilter(tokenBucketRateLimiter, rateLimitProperties);
+        RateLimitFilter rateLimitFilter = new RateLimitFilter(
+                tokenBucketRateLimiter,
+                rateLimitProperties,
+                meterRegistryProvider.getIfAvailable(SimpleMeterRegistry::new));
         return http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .headers(headers -> headers.contentTypeOptions(Customizer.withDefaults())
