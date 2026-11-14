@@ -1,13 +1,19 @@
 import 'package:gastrogit_api/src/model/auth_response.dart';
 import 'package:gastrogit_api/src/model/branch_response.dart';
+import 'package:gastrogit_api/src/model/client_policy_response.dart';
 import 'package:gastrogit_api/src/model/commit_detail_response.dart';
 import 'package:gastrogit_api/src/model/commit_history_response.dart';
 import 'package:gastrogit_api/src/model/commit_summary_response.dart';
+import 'package:gastrogit_api/src/model/content_report_response.dart';
 import 'package:gastrogit_api/src/model/cooking_metadata.dart';
 import 'package:gastrogit_api/src/model/cooking_step.dart';
 import 'package:gastrogit_api/src/model/create_branch_request.dart';
 import 'package:gastrogit_api/src/model/create_commit_request.dart';
+import 'package:gastrogit_api/src/model/create_content_report_request.dart';
 import 'package:gastrogit_api/src/model/create_recipe_request.dart';
+import 'package:gastrogit_api/src/model/exported_branch.dart';
+import 'package:gastrogit_api/src/model/exported_commit.dart';
+import 'package:gastrogit_api/src/model/exported_recipe.dart';
 import 'package:gastrogit_api/src/model/field_error.dart';
 import 'package:gastrogit_api/src/model/login_request.dart';
 import 'package:gastrogit_api/src/model/problem_details.dart';
@@ -22,6 +28,7 @@ import 'package:gastrogit_api/src/model/refresh_request.dart';
 import 'package:gastrogit_api/src/model/register_request.dart';
 import 'package:gastrogit_api/src/model/temperature.dart';
 import 'package:gastrogit_api/src/model/update_visibility_request.dart';
+import 'package:gastrogit_api/src/model/user_data_export_response.dart';
 import 'package:gastrogit_api/src/model/user_profile_response.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
@@ -51,6 +58,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'BranchResponse':
       return BranchResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ClientPolicyResponse':
+      return ClientPolicyResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CommitDetailResponse':
       return CommitDetailResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -59,6 +69,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CommitSummaryResponse':
       return CommitSummaryResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReportResponse':
+      return ContentReportResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CookingMetadata':
       return CookingMetadata.fromJson(value as Map<String, dynamic>)
@@ -71,10 +84,22 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateCommitRequest':
       return CreateCommitRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreateContentReportRequest':
+      return CreateContentReportRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CreateRecipeRequest':
       return CreateRecipeRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'Difficulty':
+    case 'ExportedBranch':
+      return ExportedBranch.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ExportedCommit':
+      return ExportedCommit.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ExportedRecipe':
+      return ExportedRecipe.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'FieldError':
       return FieldError.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'LoginRequest':
@@ -109,11 +134,16 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'RegisterRequest':
       return RegisterRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ReportReason':
+    case 'ReportStatus':
     case 'Temperature':
       return Temperature.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'TemperatureUnit':
     case 'UpdateVisibilityRequest':
       return UpdateVisibilityRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UserDataExportResponse':
+      return UserDataExportResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'UserProfileResponse':
       return UserProfileResponse.fromJson(value as Map<String, dynamic>)

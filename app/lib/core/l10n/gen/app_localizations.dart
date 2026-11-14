@@ -1833,6 +1833,220 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recipes'**
   String get profileRecipesSection;
+
+  /// Headline on the force-update screen
+  ///
+  /// In en, this message translates to:
+  /// **'Time to upgrade your kitchen tools'**
+  String get forceUpdateTitle;
+
+  /// Body message explaining required minimum version
+  ///
+  /// In en, this message translates to:
+  /// **'Your app version (v{currentVersion}) is no longer supported. Please update to at least v{minVersion} (latest: v{latestVersion}) to continue.'**
+  String forceUpdateMessage(
+    String currentVersion,
+    String minVersion,
+    String latestVersion,
+  );
+
+  /// Button label to re-check client version policy
+  ///
+  /// In en, this message translates to:
+  /// **'Retry check'**
+  String get forceUpdateRetry;
+
+  /// Menu action to report a public recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Report recipe'**
+  String get actionReportRecipe;
+
+  /// Title of the report recipe bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Report recipe'**
+  String get reportRecipeTitle;
+
+  /// Subtitle explaining moderation review commitment
+  ///
+  /// In en, this message translates to:
+  /// **'Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.'**
+  String get reportRecipeSubtitle;
+
+  /// Report reason for spam
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or misleading'**
+  String get reportReasonSpam;
+
+  /// Report reason for inappropriate content
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate or offensive content'**
+  String get reportReasonInappropriate;
+
+  /// Report reason for copyright violation
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright or uncredited copy'**
+  String get reportReasonCopyright;
+
+  /// Report reason for other issues
+  ///
+  /// In en, this message translates to:
+  /// **'Other reason'**
+  String get reportReasonOther;
+
+  /// Label for report details text field
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get reportDetailsLabel;
+
+  /// Hint for report details text field
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what is wrong with this recipe...'**
+  String get reportDetailsHint;
+
+  /// Helper text indicating details are required for Other reason
+  ///
+  /// In en, this message translates to:
+  /// **'Required when \"Other reason\" is selected'**
+  String get reportDetailsRequiredHelper;
+
+  /// Submit button label on report recipe sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get reportSubmit;
+
+  /// Snackbar confirmation after submitting a recipe report
+  ///
+  /// In en, this message translates to:
+  /// **'Report submitted. Thank you for helping keep GastroGit safe.'**
+  String get reportSuccess;
+
+  /// Prompt title when guest tries to report a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to report recipes'**
+  String get requireAuthReportTitle;
+
+  /// Prompt description when guest tries to report a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account or sign in to submit moderation reports.'**
+  String get requireAuthReportPitch;
+
+  /// Button label to block a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Block @{handle}'**
+  String actionBlockChef(String handle);
+
+  /// Button label to unblock a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get actionUnblock;
+
+  /// Confirmation dialog title before blocking a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Block @{handle}?'**
+  String blockChefDialogTitle(String handle);
+
+  /// Confirmation dialog message before blocking a chef
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see recipes from @{handle} in Explore. You can unblock them anytime in Settings.'**
+  String blockChefDialogMessage(String handle);
+
+  /// Snackbar confirmation after blocking a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked @{handle}'**
+  String blockChefSuccess(String handle);
+
+  /// Snackbar confirmation after unblocking a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Unblocked @{handle}'**
+  String unblockChefSuccess(String handle);
+
+  /// Prompt title when guest tries to block a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to block chefs'**
+  String get requireAuthBlockTitle;
+
+  /// Prompt description when guest tries to block a chef
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account or sign in to manage blocked chefs.'**
+  String get requireAuthBlockPitch;
+
+  /// Settings row for managing blocked chefs
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked chefs'**
+  String get settingsBlockedChefs;
+
+  /// Screen title for blocked chefs
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked chefs'**
+  String get blockedChefsTitle;
+
+  /// Empty state title when no chefs are blocked
+  ///
+  /// In en, this message translates to:
+  /// **'No blocked chefs'**
+  String get blockedChefsEmptyTitle;
+
+  /// Empty state message when no chefs are blocked
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked any chefs.'**
+  String get blockedChefsEmptyMessage;
+
+  /// Banner shown on a blocked chef's profile
+  ///
+  /// In en, this message translates to:
+  /// **'You have blocked @{handle}. Their recipes are hidden from your Explore feed.'**
+  String chefBlockedNotice(String handle);
+
+  /// Settings row for GDPR personal data export
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data (JSON)'**
+  String get settingsExportData;
+
+  /// Title of the GDPR data export sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your GastroGit Data Export'**
+  String get dataExportTitle;
+
+  /// Summary metadata line in data export sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Exported on {date} • {recipeCount} recipes • {commitCount} commits'**
+  String dataExportSummary(String date, int recipeCount, int commitCount);
+
+  /// Button label to copy exported JSON to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get dataExportCopyJson;
+
+  /// Snackbar confirmation after copying exported JSON
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data JSON copied to clipboard'**
+  String get dataExportCopied;
 }
 
 class _AppLocalizationsDelegate

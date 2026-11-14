@@ -128,8 +128,9 @@ void main() {
         colors.onSurfaceVariant,
       );
       expect(
-        theme.navigationBarTheme.iconTheme?.resolve({WidgetState.selected})
-            ?.color,
+        theme.navigationBarTheme.iconTheme?.resolve({
+          WidgetState.selected,
+        })?.color,
         colors.primary,
       );
       expect(

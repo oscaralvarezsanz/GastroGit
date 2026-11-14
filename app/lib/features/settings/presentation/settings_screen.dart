@@ -14,6 +14,7 @@ import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/settings/presentation/data_export_sheet.dart';
 
 /// Settings screen for managing appearance, locale, legal information, and account actions (ADR-014, ADR-017, ADR-018).
 class SettingsScreen extends ConsumerWidget {
@@ -81,237 +82,292 @@ class SettingsScreen extends ConsumerWidget {
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: GastroSpacing.lgValue,
-            vertical: GastroSpacing.mdValue,
-          ),
-          child: Center(
-            child: MaxWidthBox(
-              maxWidth: 640,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 1. Account Section
-                  _SectionHeader(title: l10n.settingsAccount),
-                  GgCard(
-                    child: Padding(
-                      padding: const EdgeInsets.all(GastroSpacing.mdValue),
-                      child: user != null
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  alignment: WrapAlignment.spaceBetween,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    ChefChip(
-                                      handle: user.handle,
-                                      displayName: user.displayName,
-                                    ),
-                                    TextButton.icon(
-                                      icon: const Icon(Icons.logout, size: 18),
-                                      label: Text(l10n.settingsSignOut),
-                                      onPressed: () =>
-                                          _confirmSignOut(context, ref),
-                                    ),
-                                  ],
-                                ),
-                                const Divider(height: GastroSpacing.xlValue),
-                                InkWell(
-                                  onTap: () =>
-                                      context.push(AppRoutes.deleteAccount),
-                                  borderRadius: BorderRadius.circular(
-                                    context.tokens.radius.sm,
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 14,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.delete_forever_rounded,
-                                          color: context.colors.error,
-                                          size: 20,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: GastroSpacing.lgValue,
+                  vertical: GastroSpacing.mdValue,
+                ),
+                child: Center(
+                  child: MaxWidthBox(
+                    maxWidth: 640,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 1. Account Section
+                        _SectionHeader(title: l10n.settingsAccount),
+                        GgCard(
+                          child: Padding(
+                            padding: const EdgeInsets.all(
+                              GastroSpacing.mdValue,
+                            ),
+                            child: user != null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: [
+                                          ChefChip(
+                                            handle: user.handle,
+                                            displayName: user.displayName,
+                                          ),
+                                          TextButton.icon(
+                                            icon: const Icon(
+                                              Icons.logout,
+                                              size: 18,
+                                            ),
+                                            label: Text(l10n.settingsSignOut),
+                                            onPressed: () =>
+                                                _confirmSignOut(context, ref),
+                                          ),
+                                        ],
+                                      ),
+                                      const Divider(
+                                        height: GastroSpacing.xlValue,
+                                      ),
+                                      ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: const Icon(
+                                          Icons.block_outlined,
                                         ),
-                                        const SizedBox(
-                                          width: GastroSpacing.smValue,
+                                        title: Text(l10n.settingsBlockedChefs),
+                                        trailing: const Icon(
+                                          Icons.chevron_right_rounded,
                                         ),
-                                        Expanded(
-                                          child: Text(
-                                            l10n.settingsDeleteAccount,
-                                            style: context.text.bodyMedium
-                                                ?.copyWith(
-                                                  color: context.colors.error,
-                                                  fontWeight: FontWeight.w600,
+                                        onTap: () => context.push(
+                                          AppRoutes.blockedUsers,
+                                        ),
+                                      ),
+                                      ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: const Icon(
+                                          Icons.download_outlined,
+                                        ),
+                                        title: Text(l10n.settingsExportData),
+                                        trailing: const Icon(
+                                          Icons.chevron_right_rounded,
+                                        ),
+                                        onTap: () =>
+                                            showDataExportSheet(context),
+                                      ),
+                                      InkWell(
+                                        onTap: () => context.push(
+                                          AppRoutes.deleteAccount,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          context.tokens.radius.sm,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 14,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.delete_forever_rounded,
+                                                color: context.colors.error,
+                                                size: 20,
+                                              ),
+                                              const SizedBox(
+                                                width: GastroSpacing.smValue,
+                                              ),
+                                              Expanded(
+                                                child: Text(
+                                                  l10n.settingsDeleteAccount,
+                                                  style: context.text.bodyMedium
+                                                      ?.copyWith(
+                                                        color: context
+                                                            .colors
+                                                            .error,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
                                                 ),
+                                              ),
+                                              Icon(
+                                                Icons.chevron_right_rounded,
+                                                color: context.colors.error,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          color: context.colors.error,
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.settingsGuestNotSignedIn,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        l10n.settingsGuestSignInPrompt,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                      const SizedBox(
+                                        height: GastroSpacing.mdValue,
+                                      ),
+                                      GgButton(
+                                        label: l10n.actionSignIn,
+                                        variant: GgButtonVariant.primary,
+                                        onPressed: () => context.push(
+                                          AppRoutes.signInWithFrom(
+                                            AppRoutes.settings,
+                                          ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
+                          ),
+                        ),
+                        const SizedBox(height: GastroSpacing.xlValue),
+
+                        // 2. Appearance Section
+                        _SectionHeader(title: l10n.settingsAppearance),
+                        GgCard(
+                          child: Column(
+                            children: [
+                              RadioListTile<ThemeMode>(
+                                title: Text(l10n.settingsThemeSystem),
+                                value: ThemeMode.system,
+                                groupValue: prefs.themeMode,
+                                onChanged: (val) {
+                                  if (val != null)
+                                    prefsNotifier.setThemeMode(val);
+                                },
+                              ),
+                              RadioListTile<ThemeMode>(
+                                title: Text(l10n.settingsThemeLight),
+                                value: ThemeMode.light,
+                                groupValue: prefs.themeMode,
+                                onChanged: (val) {
+                                  if (val != null)
+                                    prefsNotifier.setThemeMode(val);
+                                },
+                              ),
+                              RadioListTile<ThemeMode>(
+                                title: Text(l10n.settingsThemeDark),
+                                value: ThemeMode.dark,
+                                groupValue: prefs.themeMode,
+                                onChanged: (val) {
+                                  if (val != null)
+                                    prefsNotifier.setThemeMode(val);
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: GastroSpacing.xlValue),
+
+                        // 3. Language Section
+                        _SectionHeader(title: l10n.settingsLanguage),
+                        GgCard(
+                          child: Column(
+                            children: [
+                              RadioListTile<String?>(
+                                title: Text(l10n.settingsLangSystem),
+                                value: null,
+                                groupValue: prefs.localeOverride?.languageCode,
+                                onChanged: (_) => prefsNotifier.setLocale(null),
+                              ),
+                              RadioListTile<String?>(
+                                title: Text(l10n.settingsLangEn),
+                                value: 'en',
+                                groupValue: prefs.localeOverride?.languageCode,
+                                onChanged: (_) =>
+                                    prefsNotifier.setLocale(const Locale('en')),
+                              ),
+                              RadioListTile<String?>(
+                                title: Text(l10n.settingsLangEs),
+                                value: 'es',
+                                groupValue: prefs.localeOverride?.languageCode,
+                                onChanged: (_) =>
+                                    prefsNotifier.setLocale(const Locale('es')),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: GastroSpacing.xlValue),
+
+                        // 4. About & Legal Section
+                        _SectionHeader(title: l10n.settingsAboutLegal),
+                        GgCard(
+                          child: Column(
+                            children: [
+                              ListTile(
+                                leading: const Icon(Icons.privacy_tip_outlined),
+                                title: Text(l10n.authPrivacyPolicy),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
                                 ),
-                              ],
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.settingsGuestNotSignedIn,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                onTap: () => _showPolicyDialog(
+                                  context,
+                                  l10n.authPrivacyPolicy,
+                                  'GastroGit respects your privacy. All your recipe data is your own. We do not sell personal data or track activity across third-party apps.',
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  l10n.settingsGuestSignInPrompt,
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(Icons.description_outlined),
+                                title: Text(l10n.authTermsOfService),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
+                                ),
+                                onTap: () => _showPolicyDialog(
+                                  context,
+                                  l10n.authTermsOfService,
+                                  'By using GastroGit, you agree to treat fellow chefs with respect, honor open-source recipe licenses, and preserve culinary provenance.',
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(Icons.article_outlined),
+                                title: Text(l10n.settingsLicenses),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
+                                ),
+                                onTap: () => showLicensePage(
+                                  context: context,
+                                  applicationName: l10n.appName,
+                                  applicationLegalese:
+                                      'Version control for recipes',
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(Icons.info_outline),
+                                title: Text(l10n.settingsAppVersion),
+                                trailing: Text(
+                                  'v${const String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0')}',
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
-                                const SizedBox(height: GastroSpacing.mdValue),
-                                GgButton(
-                                  label: l10n.actionSignIn,
-                                  variant: GgButtonVariant.primary,
-                                  onPressed: () => context.push(
-                                    AppRoutes.signInWithFrom(
-                                      AppRoutes.settings,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: GastroSpacing.xlValue),
-
-                  // 2. Appearance Section
-                  _SectionHeader(title: l10n.settingsAppearance),
-                  GgCard(
-                    child: Column(
-                      children: [
-                        RadioListTile<ThemeMode>(
-                          title: Text(l10n.settingsThemeSystem),
-                          value: ThemeMode.system,
-                          groupValue: prefs.themeMode,
-                          onChanged: (val) {
-                            if (val != null) prefsNotifier.setThemeMode(val);
-                          },
-                        ),
-                        RadioListTile<ThemeMode>(
-                          title: Text(l10n.settingsThemeLight),
-                          value: ThemeMode.light,
-                          groupValue: prefs.themeMode,
-                          onChanged: (val) {
-                            if (val != null) prefsNotifier.setThemeMode(val);
-                          },
-                        ),
-                        RadioListTile<ThemeMode>(
-                          title: Text(l10n.settingsThemeDark),
-                          value: ThemeMode.dark,
-                          groupValue: prefs.themeMode,
-                          onChanged: (val) {
-                            if (val != null) prefsNotifier.setThemeMode(val);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: GastroSpacing.xlValue),
-
-                  // 3. Language Section
-                  _SectionHeader(title: l10n.settingsLanguage),
-                  GgCard(
-                    child: Column(
-                      children: [
-                        RadioListTile<String?>(
-                          title: Text(l10n.settingsLangSystem),
-                          value: null,
-                          groupValue: prefs.localeOverride?.languageCode,
-                          onChanged: (_) => prefsNotifier.setLocale(null),
-                        ),
-                        RadioListTile<String?>(
-                          title: Text(l10n.settingsLangEn),
-                          value: 'en',
-                          groupValue: prefs.localeOverride?.languageCode,
-                          onChanged: (_) =>
-                              prefsNotifier.setLocale(const Locale('en')),
-                        ),
-                        RadioListTile<String?>(
-                          title: Text(l10n.settingsLangEs),
-                          value: 'es',
-                          groupValue: prefs.localeOverride?.languageCode,
-                          onChanged: (_) =>
-                              prefsNotifier.setLocale(const Locale('es')),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: GastroSpacing.xlValue),
-
-                  // 4. About & Legal Section
-                  _SectionHeader(title: l10n.settingsAboutLegal),
-                  GgCard(
-                    child: Column(
-                      children: [
-                        ListTile(
-                          leading: const Icon(Icons.privacy_tip_outlined),
-                          title: Text(l10n.authPrivacyPolicy),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => _showPolicyDialog(
-                            context,
-                            l10n.authPrivacyPolicy,
-                            'GastroGit respects your privacy. All your recipe data is your own. We do not sell personal data or track activity across third-party apps.',
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        ListTile(
-                          leading: const Icon(Icons.description_outlined),
-                          title: Text(l10n.authTermsOfService),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => _showPolicyDialog(
-                            context,
-                            l10n.authTermsOfService,
-                            'By using GastroGit, you agree to treat fellow chefs with respect, honor open-source recipe licenses, and preserve culinary provenance.',
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        ListTile(
-                          leading: const Icon(Icons.article_outlined),
-                          title: Text(l10n.settingsLicenses),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => showLicensePage(
-                            context: context,
-                            applicationName: l10n.appName,
-                            applicationLegalese: 'Version control for recipes',
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        ListTile(
-                          leading: const Icon(Icons.info_outline),
-                          title: Text(l10n.settingsAppVersion),
-                          trailing: Text(
-                            'v0.0.1+1',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
-      ),
           ),
         ],
       ),

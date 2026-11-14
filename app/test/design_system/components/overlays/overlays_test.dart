@@ -71,7 +71,10 @@ void main() {
       expect(find.text('Sheet Content'), findsOneWidget);
       final sheet = tester.widget<BottomSheet>(find.byType(BottomSheet));
       expect(sheet.showDragHandle, isFalse);
-      expect(find.byKey(const Key('gg_bottom_sheet_drag_handle')), findsOneWidget);
+      expect(
+        find.byKey(const Key('gg_bottom_sheet_drag_handle')),
+        findsOneWidget,
+      );
     });
   });
 }

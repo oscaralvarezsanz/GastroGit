@@ -139,81 +139,81 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
           ),
           Expanded(
             child: editorAsync.when(
-        loading: () => const Center(child: GgLoadingIndicator()),
-        error: (err, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(GastroSpacing.xlValue),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: theme.colorScheme.error,
-                ),
-                const SizedBox(height: GastroSpacing.lgValue),
-                Text(
-                  err.toString(),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: GastroSpacing.lgValue),
-                GgButton(
-                  label: l10n.actionRetry,
-                  onPressed: () => ref.invalidate(
-                    recipeEditorControllerProvider(widget.args),
+              loading: () => const Center(child: GgLoadingIndicator()),
+              error: (err, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(GastroSpacing.xlValue),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: theme.colorScheme.error,
+                      ),
+                      const SizedBox(height: GastroSpacing.lgValue),
+                      Text(
+                        err.toString(),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: GastroSpacing.lgValue),
+                      GgButton(
+                        label: l10n.actionRetry,
+                        onPressed: () => ref.invalidate(
+                          recipeEditorControllerProvider(widget.args),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-        data: (state) {
-          _initControllers(state);
-          final formContent = _buildFormContent(context, state);
-          final stagingContent = _buildStagingContent(context, state);
+              ),
+              data: (state) {
+                _initControllers(state);
+                final formContent = _buildFormContent(context, state);
+                final stagingContent = _buildStagingContent(context, state);
 
-          if (windowSize == WindowSize.expanded) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(GastroSpacing.xlValue),
-                    child: formContent,
-                  ),
-                ),
-                VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: theme.colorScheme.outlineVariant,
-                ),
-                Expanded(
-                  flex: 2,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(GastroSpacing.xlValue),
-                    child: stagingContent,
-                  ),
-                ),
-              ],
-            );
-          }
+                if (windowSize == WindowSize.expanded) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(GastroSpacing.xlValue),
+                          child: formContent,
+                        ),
+                      ),
+                      VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(GastroSpacing.xlValue),
+                          child: stagingContent,
+                        ),
+                      ),
+                    ],
+                  );
+                }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(GastroSpacing.lgValue),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                formContent,
-                const SizedBox(height: GastroSpacing.xlValue),
-                stagingContent,
-                const SizedBox(height: GastroSpacing.xxxlValue),
-              ],
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(GastroSpacing.lgValue),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      formContent,
+                      const SizedBox(height: GastroSpacing.xlValue),
+                      stagingContent,
+                      const SizedBox(height: GastroSpacing.xxxlValue),
+                    ],
+                  ),
+                );
+              },
             ),
-          );
-        },
-          ),
           ),
         ],
       ),

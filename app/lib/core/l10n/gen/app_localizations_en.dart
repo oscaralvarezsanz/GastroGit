@@ -1138,4 +1138,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileRecipesSection => 'Recipes';
+
+  @override
+  String get forceUpdateTitle => 'Time to upgrade your kitchen tools';
+
+  @override
+  String forceUpdateMessage(
+    String currentVersion,
+    String minVersion,
+    String latestVersion,
+  ) {
+    return 'Your app version (v$currentVersion) is no longer supported. Please update to at least v$minVersion (latest: v$latestVersion) to continue.';
+  }
+
+  @override
+  String get forceUpdateRetry => 'Retry check';
+
+  @override
+  String get actionReportRecipe => 'Report recipe';
+
+  @override
+  String get reportRecipeTitle => 'Report recipe';
+
+  @override
+  String get reportRecipeSubtitle =>
+      'Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.';
+
+  @override
+  String get reportReasonSpam => 'Spam or misleading';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate or offensive content';
+
+  @override
+  String get reportReasonCopyright => 'Copyright or uncredited copy';
+
+  @override
+  String get reportReasonOther => 'Other reason';
+
+  @override
+  String get reportDetailsLabel => 'Details';
+
+  @override
+  String get reportDetailsHint => 'Describe what is wrong with this recipe...';
+
+  @override
+  String get reportDetailsRequiredHelper =>
+      'Required when \"Other reason\" is selected';
+
+  @override
+  String get reportSubmit => 'Submit report';
+
+  @override
+  String get reportSuccess =>
+      'Report submitted. Thank you for helping keep GastroGit safe.';
+
+  @override
+  String get requireAuthReportTitle => 'Sign in to report recipes';
+
+  @override
+  String get requireAuthReportPitch =>
+      'Create an account or sign in to submit moderation reports.';
+
+  @override
+  String actionBlockChef(String handle) {
+    return 'Block @$handle';
+  }
+
+  @override
+  String get actionUnblock => 'Unblock';
+
+  @override
+  String blockChefDialogTitle(String handle) {
+    return 'Block @$handle?';
+  }
+
+  @override
+  String blockChefDialogMessage(String handle) {
+    return 'You will no longer see recipes from @$handle in Explore. You can unblock them anytime in Settings.';
+  }
+
+  @override
+  String blockChefSuccess(String handle) {
+    return 'Blocked @$handle';
+  }
+
+  @override
+  String unblockChefSuccess(String handle) {
+    return 'Unblocked @$handle';
+  }
+
+  @override
+  String get requireAuthBlockTitle => 'Sign in to block chefs';
+
+  @override
+  String get requireAuthBlockPitch =>
+      'Create an account or sign in to manage blocked chefs.';
+
+  @override
+  String get settingsBlockedChefs => 'Blocked chefs';
+
+  @override
+  String get blockedChefsTitle => 'Blocked chefs';
+
+  @override
+  String get blockedChefsEmptyTitle => 'No blocked chefs';
+
+  @override
+  String get blockedChefsEmptyMessage => 'You haven\'t blocked any chefs.';
+
+  @override
+  String chefBlockedNotice(String handle) {
+    return 'You have blocked @$handle. Their recipes are hidden from your Explore feed.';
+  }
+
+  @override
+  String get settingsExportData => 'Export my data (JSON)';
+
+  @override
+  String get dataExportTitle => 'Your GastroGit Data Export';
+
+  @override
+  String dataExportSummary(String date, int recipeCount, int commitCount) {
+    return 'Exported on $date • $recipeCount recipes • $commitCount commits';
+  }
+
+  @override
+  String get dataExportCopyJson => 'Copy JSON';
+
+  @override
+  String get dataExportCopied => 'Personal data JSON copied to clipboard';
 }
