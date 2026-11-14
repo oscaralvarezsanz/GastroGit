@@ -42,6 +42,11 @@ public class JwtRsaKeyConfig {
                     .build();
         }
 
+        if (!Boolean.TRUE.equals(properties.allowEphemeralKeyGeneration())) {
+            throw new IllegalStateException(
+                    "Production profile requires explicit RSA keypair configured via GASTROGIT_JWT_PUBLIC_KEY and GASTROGIT_JWT_PRIVATE_KEY");
+        }
+
         try {
             KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
             keyGen.initialize(2048);
