@@ -10,6 +10,12 @@ import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/explore/data/explore_repository.dart';
 import 'package:gastrogit/features/explore/presentation/explore_screen.dart';
+import 'package:gastrogit/features/moderation/domain/client_policy_model.dart';
+import 'package:gastrogit/features/moderation/presentation/blocked_chefs_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/blocked_chefs_screen.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/force_update_screen.dart';
+import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
@@ -293,6 +299,64 @@ void main() {
           expect(tester.hasRunningAnimations, isFalse);
         },
       );
+
+      testWidgets(
+        'ForceUpdateScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const ForceUpdateScreen(
+              currentVersionOverride: '1.0.0',
+              minVersionOverride: '2.0.0',
+              latestVersionOverride: '2.1.0',
+            ),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              clientPolicyControllerProvider.overrideWith(
+                () => _FixedClientPolicyController(
+                  const ClientCompatibilityState.compatible(),
+                ),
+              ),
+            ],
+          );
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
+
+      testWidgets(
+        'BlockedChefsScreen has zero animations when disableAnimations is true',
+        (tester) async {
+          await tester.pumpGastro(
+            const BlockedChefsScreen(),
+            disableAnimations: true,
+            settle: false,
+            overrides: [
+              blockedChefsControllerProvider.overrideWith(
+                () => _FixedBlockedChefsController(const []),
+              ),
+            ],
+          );
+          await tester.pump();
+          expect(tester.hasRunningAnimations, isFalse);
+        },
+      );
     });
   });
+}
+
+class _FixedClientPolicyController extends ClientPolicyController {
+  _FixedClientPolicyController(this._state);
+  final ClientCompatibilityState _state;
+
+  @override
+  Future<ClientCompatibilityState> build() async => _state;
+}
+
+class _FixedBlockedChefsController extends BlockedChefsController {
+  _FixedBlockedChefsController(this._chefs);
+  final List<ChefProfile> _chefs;
+
+  @override
+  Future<List<ChefProfile>> build() async => _chefs;
 }

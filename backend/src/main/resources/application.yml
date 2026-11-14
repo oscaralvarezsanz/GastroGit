@@ -26,7 +26,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       probes:
@@ -34,6 +34,28 @@ management:
   info:
     env:
       enabled: true
+  metrics:
+    tags:
+      service.name: ${spring.application.name}
+      deployment.environment: ${GASTROGIT_ENV:local}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  otlp:
+    metrics:
+      export:
+        enabled: ${GASTROGIT_OTEL_METRICS_ENABLED:false}
+        url: ${GASTROGIT_OTEL_METRICS_ENDPOINT:http://localhost:4318/v1/metrics}
+        step: ${GASTROGIT_OTEL_EXPORT_STEP:30s}
+    tracing:
+      endpoint: ${GASTROGIT_OTEL_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
+  tracing:
+    sampling:
+      probability: ${GASTROGIT_OTEL_SAMPLING_PROBABILITY:1.0}
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-},%X{traceId:-},%X{spanId:-}] "
 
 info:
   app:
@@ -43,3 +65,17 @@ info:
 gastrogit:
   seed:
     enabled: ${GASTROGIT_SEED_ENABLED:false}
+  security:
+    jwt:
+      kid: ${GASTROGIT_JWT_KID:gastrogit-key-1}
+      public-key: ${GASTROGIT_JWT_PUBLIC_KEY:}
+      private-key: ${GASTROGIT_JWT_PRIVATE_KEY:}
+      allow-ephemeral-key-generation: ${GASTROGIT_JWT_ALLOW_EPHEMERAL:true}
+      secure-cookie: ${GASTROGIT_JWT_SECURE_COOKIE:false}
+    cors:
+      allowed-origin-patterns: ${GASTROGIT_CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+    rate-limit:
+      enabled: ${GASTROGIT_RATE_LIMIT_ENABLED:true}
+      auth-requests-per-minute: ${GASTROGIT_RATE_LIMIT_AUTH_RPM:15}
+      write-requests-per-minute: ${GASTROGIT_RATE_LIMIT_WRITE_RPM:60}
+      max-tracked-keys: ${GASTROGIT_RATE_LIMIT_MAX_KEYS:10000}

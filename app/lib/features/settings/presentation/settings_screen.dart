@@ -20,19 +20,6 @@ import 'package:gastrogit/features/settings/presentation/data_export_sheet.dart'
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
-  void _showPolicyDialog(BuildContext context, String title, String body) {
-    showGgDialog<void>(
-      context: context,
-      title: title,
-      content: Text(body, style: Theme.of(context).textTheme.bodyMedium),
-      primaryAction: GgButton(
-        label: context.l10n.actionCancel,
-        variant: GgButtonVariant.primary,
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-    );
-  }
-
   void _confirmSignOut(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     showGgDialog<void>(
@@ -247,8 +234,9 @@ class SettingsScreen extends ConsumerWidget {
                                 value: ThemeMode.system,
                                 groupValue: prefs.themeMode,
                                 onChanged: (val) {
-                                  if (val != null)
+                                  if (val != null) {
                                     prefsNotifier.setThemeMode(val);
+                                  }
                                 },
                               ),
                               RadioListTile<ThemeMode>(
@@ -256,8 +244,9 @@ class SettingsScreen extends ConsumerWidget {
                                 value: ThemeMode.light,
                                 groupValue: prefs.themeMode,
                                 onChanged: (val) {
-                                  if (val != null)
+                                  if (val != null) {
                                     prefsNotifier.setThemeMode(val);
+                                  }
                                 },
                               ),
                               RadioListTile<ThemeMode>(
@@ -265,8 +254,9 @@ class SettingsScreen extends ConsumerWidget {
                                 value: ThemeMode.dark,
                                 groupValue: prefs.themeMode,
                                 onChanged: (val) {
-                                  if (val != null)
+                                  if (val != null) {
                                     prefsNotifier.setThemeMode(val);
+                                  }
                                 },
                               ),
                             ],
@@ -315,11 +305,7 @@ class SettingsScreen extends ConsumerWidget {
                                 trailing: const Icon(
                                   Icons.chevron_right_rounded,
                                 ),
-                                onTap: () => _showPolicyDialog(
-                                  context,
-                                  l10n.authPrivacyPolicy,
-                                  'GastroGit respects your privacy. All your recipe data is your own. We do not sell personal data or track activity across third-party apps.',
-                                ),
+                                onTap: () => context.push(AppRoutes.privacy),
                               ),
                               const Divider(height: 1),
                               ListTile(
@@ -328,11 +314,19 @@ class SettingsScreen extends ConsumerWidget {
                                 trailing: const Icon(
                                   Icons.chevron_right_rounded,
                                 ),
-                                onTap: () => _showPolicyDialog(
-                                  context,
-                                  l10n.authTermsOfService,
-                                  'By using GastroGit, you agree to treat fellow chefs with respect, honor open-source recipe licenses, and preserve culinary provenance.',
+                                onTap: () => context.push(AppRoutes.terms),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(
+                                  Icons.person_remove_outlined,
                                 ),
+                                title: Text(l10n.settingsAccountDeletionInfo),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
+                                ),
+                                onTap: () =>
+                                    context.push(AppRoutes.accountDeletion),
                               ),
                               const Divider(height: 1),
                               ListTile(

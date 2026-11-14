@@ -5,10 +5,14 @@ import com.gastrogit.identity.domain.exception.DuplicateHandleException;
 import com.gastrogit.identity.domain.exception.InvalidUserException;
 import com.gastrogit.identity.domain.exception.TokenCompromisedException;
 import com.gastrogit.identity.domain.exception.UserNotFoundException;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -20,6 +24,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice(basePackages = "com.gastrogit.identity")
 public class IdentityExceptionHandler {
+
+    private final MeterRegistry meterRegistry;
+
+    public IdentityExceptionHandler() {
+        this.meterRegistry = new SimpleMeterRegistry();
+    }
+
+    @Autowired
+    public IdentityExceptionHandler(ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        this.meterRegistry = meterRegistryProvider.getIfAvailable(SimpleMeterRegistry::new);
+    }
 
     public record FieldErrorItem(String field, String message) {}
 
@@ -60,6 +75,7 @@ public class IdentityExceptionHandler {
     @ExceptionHandler(TokenCompromisedException.class)
     public ResponseEntity<ProblemDetail> handleTokenCompromised(
             TokenCompromisedException ex, HttpServletRequest request) {
+        meterRegistry.counter("gastrogit.auth.token_compromised").increment();
         return buildResponse(
                 HttpStatus.UNAUTHORIZED, "Token Compromised", ex.getMessage(), "TOKEN_COMPROMISED", request);
     }

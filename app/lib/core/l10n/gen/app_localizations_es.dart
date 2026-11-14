@@ -1274,4 +1274,111 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dataExportCopied =>
       'JSON de datos personales copiado al portapapeles';
+
+  @override
+  String get settingsAccountDeletionInfo => 'Política de eliminación de cuenta';
+
+  @override
+  String get legalPrivacyTitle => 'Política de privacidad';
+
+  @override
+  String get legalPrivacyUpdated =>
+      'Vigente para GastroGit MVP • Cero rastreo de terceros';
+
+  @override
+  String get legalPrivacySection1Title => '1. Datos que recopilamos';
+
+  @override
+  String get legalPrivacySection1Body =>
+      'Solo almacenamos la información necesaria para operar tu repositorio de recetas: tu @handle único, nombre visible opcional, correo electrónico para recuperación y las recetas, variantes y commits que creas.';
+
+  @override
+  String get legalPrivacySection2Title => '2. Autenticación y cookies';
+
+  @override
+  String get legalPrivacySection2Body =>
+      'Los tokens de acceso se mantienen estrictamente en memoria. Los refresh tokens rotativos se guardan en el Keychain/Keystore cifrado en móvil, o en una cookie HttpOnly SameSite=Strict en web.';
+
+  @override
+  String get legalPrivacySection3Title =>
+      '3. Cero rastreo o redes publicitarias';
+
+  @override
+  String get legalPrivacySection3Body =>
+      'GastroGit no incluye SDKs de publicidad, analítica de comportamiento ni seguimiento entre aplicaciones. Los diagnósticos de errores redactan automáticamente tokens e identificadores personales.';
+
+  @override
+  String get legalPrivacySection4Title =>
+      '4. Tus derechos: exportación y eliminación';
+
+  @override
+  String get legalPrivacySection4Body =>
+      'Puedes exportar todos tus datos personales en formato JSON portable desde Ajustes, o eliminar permanentemente tu cuenta y tus recetas en cualquier momento.';
+
+  @override
+  String get legalPrivacyExportCta => 'Ir a Ajustes para exportar datos';
+
+  @override
+  String get legalPrivacyDeletionCta =>
+      'Información sobre eliminación de cuenta';
+
+  @override
+  String get legalTermsTitle => 'Términos de servicio';
+
+  @override
+  String get legalTermsUpdated =>
+      'Normas de la comunidad culinaria y atribución de recetas';
+
+  @override
+  String get legalTermsSection1Title =>
+      '1. Normas de la comunidad y tolerancia cero';
+
+  @override
+  String get legalTermsSection1Body =>
+      'Trata a los demás chefs con respeto. Se prohíbe estrictamente el spam, acoso, discurso de odio, material ilegal y la copia no atribuida de obras protegidas.';
+
+  @override
+  String get legalTermsSection2Title =>
+      '2. Reporte de contenido y bloqueo (Política UGC)';
+
+  @override
+  String get legalTermsSection2Body =>
+      'Puedes reportar cualquier receta pública desde su menú o bloquear a cualquier chef desde su perfil. Todos los reportes se revisan en un plazo de 24 horas y el contenido abusivo se elimina con prontitud.';
+
+  @override
+  String get legalTermsSection3Title => '3. Versionado y atribución de recetas';
+
+  @override
+  String get legalTermsSection3Body =>
+      'Las recetas públicas pueden inspeccionarse y adaptarse conservando el linaje culinario. Conservas la titularidad de tus recetas originales y notas de cata.';
+
+  @override
+  String get legalDeletionTitle => 'Eliminación de cuenta';
+
+  @override
+  String get legalDeletionIntro =>
+      'Puedes eliminar tu cuenta de GastroGit en cualquier momento desde la app (Perfil → Ajustes → Eliminar cuenta) o directamente desde esta página.';
+
+  @override
+  String get legalDeletionErasedTitle =>
+      'Qué se elimina permanentemente de inmediato';
+
+  @override
+  String get legalDeletionErasedBody =>
+      '• Tu perfil de chef (@handle, nombre visible y correo)\n• Todas las sesiones activas y refresh tokens rotativos\n• Todas tus recetas (públicas y privadas), variantes y commits exclusivos de tus recetas';
+
+  @override
+  String get legalDeletionAnonymisedTitle =>
+      'Qué se anonimiza para preservar el linaje';
+
+  @override
+  String get legalDeletionAnonymisedBody =>
+      'Si otro chef creó un fork de tu receta pública, los commits que ya forman parte del DAG de Merkle de su fork permanecen intactos con el autor en null (\"deleted-chef\") para no corromper su historial.';
+
+  @override
+  String get legalDeletionCtaAuthenticated =>
+      'Continuar para eliminar la cuenta';
+
+  @override
+  String get legalDeletionCtaGuest => 'Inicia sesión para eliminar tu cuenta';
 }

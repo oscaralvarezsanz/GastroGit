@@ -1,0 +1,22 @@
+spring:
+  jpa:
+    show-sql: false
+
+management:
+  otlp:
+    metrics:
+      export:
+        enabled: ${GASTROGIT_OTEL_METRICS_ENABLED:true}
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+gastrogit:
+  seed:
+    enabled: false
+  security:
+    jwt:
+      allow-ephemeral-key-generation: false
+      secure-cookie: true

@@ -17,10 +17,14 @@ import com.gastrogit.versioning.domain.exception.InvalidRecipeException;
 import com.gastrogit.versioning.domain.exception.NonFastForwardException;
 import com.gastrogit.versioning.domain.exception.RecipeAccessDeniedException;
 import com.gastrogit.versioning.domain.exception.RecipeNotFoundException;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -32,6 +36,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice(basePackages = {"com.gastrogit.versioning", "com.gastrogit.discovery"})
 public class VersioningExceptionHandler {
+
+    private final MeterRegistry meterRegistry;
+
+    public VersioningExceptionHandler() {
+        this.meterRegistry = new SimpleMeterRegistry();
+    }
+
+    @Autowired
+    public VersioningExceptionHandler(ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        this.meterRegistry = meterRegistryProvider.getIfAvailable(SimpleMeterRegistry::new);
+    }
 
     public record FieldErrorItem(String field, String message) {}
 
@@ -98,6 +113,7 @@ public class VersioningExceptionHandler {
 
     @ExceptionHandler(NonFastForwardException.class)
     public ResponseEntity<ProblemDetail> handleNonFastForward(NonFastForwardException ex, HttpServletRequest request) {
+        meterRegistry.counter("gastrogit.commits.non_fast_forward").increment();
         return buildResponse(HttpStatus.CONFLICT, "Non Fast Forward", ex.getMessage(), "NON_FAST_FORWARD", request);
     }
 
