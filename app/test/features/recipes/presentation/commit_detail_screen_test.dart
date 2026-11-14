@@ -5,6 +5,7 @@ import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
@@ -308,5 +309,42 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'renders floating BackButton without AppBar and places headline above RecipeAddress',
+      (tester) async {
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara',
+            commitHash: 'root1234567',
+          ),
+        ).thenAnswer((_) async => Ok(rootCommitDetail));
+
+        await tester.pumpGastro(
+          const CommitDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara',
+            hash: 'root1234567',
+          ),
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(BackButton), findsOneWidget);
+
+        final headlineDy = tester
+            .getTopLeft(find.text('feat: initial carbonara draft'))
+            .dy;
+        final addressDy = tester.getTopLeft(find.byType(RecipeAddress)).dy;
+        expect(headlineDy, lessThan(addressDy));
+      },
+    );
   });
 }

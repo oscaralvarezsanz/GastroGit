@@ -6,6 +6,7 @@ import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/states/gg_empty_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
@@ -13,7 +14,6 @@ import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
 import 'package:gastrogit/design_system/domain/commit_hash.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
-import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/design_system/layout/two_pane_layout.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
@@ -113,28 +113,19 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
     final isExpanded = windowSize == WindowSize.expanded;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.recipe(widget.owner, widget.slug));
-            }
-          },
-        ),
-        title: InkWell(
-          onTap: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.recipe(widget.owner, widget.slug));
-            }
-          },
-          child: RecipeAddress(ownerHandle: widget.owner, slug: widget.slug),
-        ),
-      ),
-      body: stateAsync.when(
+      body: Column(
+        children: [
+          GgFloatingTopBar(
+            onBack: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(AppRoutes.recipe(widget.owner, widget.slug));
+              }
+            },
+          ),
+          Expanded(
+            child: stateAsync.when(
         loading: () => const Center(child: GgLoadingIndicator()),
         error: (error, _) => Center(
           child: GgErrorState(
@@ -295,6 +286,9 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
             ],
           );
         },
+          ),
+          ),
+        ],
       ),
     );
   }

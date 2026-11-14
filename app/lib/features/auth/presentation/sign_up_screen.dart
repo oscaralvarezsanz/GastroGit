@@ -9,6 +9,7 @@ import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_banner.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/features/auth/domain/handle_validator.dart';
@@ -189,10 +190,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         : AppRoutes.signIn;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.authSignUpTitle)),
       body: SafeArea(
         child: Column(
           children: [
+            GgFloatingTopBar(title: Text(l10n.authSignUpTitle)),
             // Top Error Banner
             if (_bannerError != null)
               GgBanner(

@@ -64,6 +64,18 @@ void main() {
       expect(RecipeSlugGenerator.isValid('invalid/slug'), isFalse);
       expect(RecipeSlugGenerator.isValid(''), isFalse);
     });
+
+    test('formats recipe slugs into display names', () {
+      expect(
+        RecipeSlugGenerator.toDisplayName('carbonara-clasica'),
+        equals('Carbonara clasica'),
+      );
+      expect(
+        RecipeSlugGenerator.toDisplayName('tortilla-de-patatas'),
+        equals('Tortilla de patatas'),
+      );
+      expect(RecipeSlugGenerator.toDisplayName(''), equals(''));
+    });
   });
 
   group('BranchSlugGenerator (ADR-012, ADR-019)', () {

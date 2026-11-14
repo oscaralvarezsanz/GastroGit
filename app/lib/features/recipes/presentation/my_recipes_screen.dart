@@ -30,11 +30,13 @@ class MyRecipesScreen extends ConsumerWidget {
 
     if (authState.isGuest) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navMyRecipes)),
-        body: GuestPromptView(
-          redirectUri: AppRoutes.myRecipes,
-          title: l10n.emptyMyRecipesTitle,
-          description: l10n.requireAuthPitch,
+        body: SafeArea(
+          bottom: false,
+          child: GuestPromptView(
+            redirectUri: AppRoutes.myRecipes,
+            title: l10n.emptyMyRecipesTitle,
+            description: l10n.requireAuthPitch,
+          ),
         ),
       );
     }
@@ -42,23 +44,20 @@ class MyRecipesScreen extends ConsumerWidget {
     final asyncMyRecipes = ref.watch(myRecipesControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navMyRecipes),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: GastroSpacing.mdValue),
-            child: GgButton(
+      floatingActionButton: asyncMyRecipes.valueOrNull?.items.isNotEmpty == true
+          ? GgButton(
               label: l10n.actionNewRecipe,
               icon: const Icon(Icons.add_rounded),
               onPressed: () => context.push(AppRoutes.newRecipe),
-            ),
-          ),
-        ],
-      ),
-      body: asyncMyRecipes.when(
-        loading: () => _buildLoadingSkeleton(),
-        error: (err, stack) => _buildError(context, ref, err),
-        data: (state) => _buildContent(context, ref, state),
+            )
+          : null,
+      body: SafeArea(
+        bottom: false,
+        child: asyncMyRecipes.when(
+          loading: () => _buildLoadingSkeleton(),
+          error: (err, stack) => _buildError(context, ref, err),
+          data: (state) => _buildContent(context, ref, state),
+        ),
       ),
     );
   }

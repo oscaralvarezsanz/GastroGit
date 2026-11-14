@@ -6,6 +6,7 @@ import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
@@ -73,9 +74,13 @@ class SettingsScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body: Column(
+        children: [
+          GgFloatingTopBar(title: Text(l10n.settingsTitle)),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
             horizontal: GastroSpacing.lgValue,
             vertical: GastroSpacing.mdValue,
@@ -306,6 +311,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

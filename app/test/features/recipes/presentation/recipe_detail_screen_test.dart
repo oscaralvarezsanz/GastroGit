@@ -172,10 +172,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Title & Address (appears in AppBar and in body header)
+        // No AppBar; title sits above RecipeAddress in the body header
+        expect(find.byType(AppBar), findsNothing);
         expect(find.text('Carbonara Clásica'), findsOneWidget);
-        expect(find.byType(RecipeAddress), findsNWidgets(2));
-        expect(find.text('/carbonara-clasica'), findsNWidgets(2));
+        expect(find.byType(RecipeAddress), findsOneWidget);
+        expect(find.text('/carbonara-clasica'), findsOneWidget);
+        final titleDy = tester.getTopLeft(find.text('Carbonara Clásica')).dy;
+        final addressDy = tester.getTopLeft(find.byType(RecipeAddress)).dy;
+        expect(titleDy, lessThan(addressDy));
 
         // Branch pill (bilingual selector, no duplicate standalone 'Original' chip)
         expect(find.text('Variant: Original'), findsOneWidget);

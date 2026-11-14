@@ -159,6 +159,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(AppBar), findsNothing);
         expect(find.byType(GuestPromptView), findsOneWidget);
         expect(find.text('Your Cook Profile'), findsOneWidget);
 

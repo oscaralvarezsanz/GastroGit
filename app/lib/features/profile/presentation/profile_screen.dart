@@ -7,6 +7,7 @@ import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/states/gg_empty_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_skeleton.dart';
@@ -29,22 +30,34 @@ class ProfileScreen extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     final l10n = context.l10n;
 
+    final settingsOverlay = Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: GgFloatingTopBar(
+        showBack: false,
+        trailing: GgFloatingIconButton(
+          icon: const Icon(Icons.settings_outlined),
+          tooltip: l10n.settingsTitle,
+          onPressed: () => context.push(AppRoutes.settings),
+        ),
+      ),
+    );
+
     if (authState.isGuest) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.profileTitle),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.settings_outlined),
-              tooltip: l10n.settingsTitle,
-              onPressed: () => context.push(AppRoutes.settings),
+        body: Stack(
+          children: [
+            SafeArea(
+              bottom: false,
+              child: GuestPromptView(
+                redirectUri: AppRoutes.profile,
+                title: l10n.profileGuestTitle,
+                description: l10n.profileGuestDescription,
+              ),
             ),
+            settingsOverlay,
           ],
-        ),
-        body: GuestPromptView(
-          redirectUri: AppRoutes.profile,
-          title: l10n.profileGuestTitle,
-          description: l10n.profileGuestDescription,
         ),
       );
     }
@@ -52,20 +65,18 @@ class ProfileScreen extends ConsumerWidget {
     final asyncProfile = ref.watch(chefProfileControllerProvider(null));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.profileTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: l10n.settingsTitle,
-            onPressed: () => context.push(AppRoutes.settings),
+      body: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: asyncProfile.when(
+              loading: () => _buildLoadingSkeleton(),
+              error: (err, stack) => _buildError(context, ref, err),
+              data: (state) => _buildContent(context, ref, state),
+            ),
           ),
+          settingsOverlay,
         ],
-      ),
-      body: asyncProfile.when(
-        loading: () => _buildLoadingSkeleton(),
-        error: (err, stack) => _buildError(context, ref, err),
-        data: (state) => _buildContent(context, ref, state),
       ),
     );
   }

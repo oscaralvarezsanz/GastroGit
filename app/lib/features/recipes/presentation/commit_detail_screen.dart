@@ -6,6 +6,7 @@ import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
@@ -53,28 +54,19 @@ class CommitDetailScreen extends ConsumerWidget {
     final isOwner = authState.currentUserHandle == owner;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.history(owner, slug));
-            }
-          },
-        ),
-        title: InkWell(
-          onTap: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.recipe(owner, slug));
-            }
-          },
-          child: RecipeAddress(ownerHandle: owner, slug: slug),
-        ),
-      ),
-      body: stateAsync.when(
+      body: Column(
+        children: [
+          GgFloatingTopBar(
+            onBack: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(AppRoutes.history(owner, slug));
+              }
+            },
+          ),
+          Expanded(
+            child: stateAsync.when(
         loading: () => const Center(child: GgLoadingIndicator()),
         error: (error, _) => Center(
           child: GgErrorState(
@@ -202,6 +194,9 @@ class CommitDetailScreen extends ConsumerWidget {
             ),
           );
         },
+          ),
+          ),
+        ],
       ),
     );
   }
@@ -216,17 +211,17 @@ class CommitDetailScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: () => context.go('/$owner/$slug'),
-          child: RecipeAddress(ownerHandle: owner, slug: slug),
-        ),
-        const SizedBox(height: GastroSpacing.xsValue),
         Text(
           commit.headline.isNotEmpty ? commit.headline : commit.rawMessage,
           style: context.text.headlineMedium?.copyWith(
             fontFamily: GastroTypography.fontFamilyFraunces,
             fontWeight: FontWeight.w600,
           ),
+        ),
+        const SizedBox(height: GastroSpacing.xsValue),
+        InkWell(
+          onTap: () => context.go('/$owner/$slug'),
+          child: RecipeAddress(ownerHandle: owner, slug: slug),
         ),
         const SizedBox(height: GastroSpacing.smValue),
         Wrap(
