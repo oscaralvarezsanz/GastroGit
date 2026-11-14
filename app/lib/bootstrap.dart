@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/app.dart';
 import 'package:gastrogit/core/config/app_environment.dart';
 import 'package:gastrogit/core/config/environment_provider.dart';
+import 'package:gastrogit/core/errors/app_error_boundary.dart';
+import 'package:gastrogit/core/errors/crash_reporter.dart';
 import 'package:gastrogit/core/logging/app_logger.dart';
 import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/routing/url_strategy.dart';
@@ -75,8 +77,9 @@ Future<void> bootstrap() async {
     return;
   }
 
-  // Initialize structured logging
+  // Initialize structured logging and privacy-safe crash boundary
   AppLogger.init(env.logLevel);
+  AppErrorBoundary.install(LoggingCrashReporter());
 
   // Initialize persistent preferences storage
   final sharedPreferences = await SharedPreferences.getInstance();
