@@ -10,9 +10,7 @@ void main() {
       (tester) async {
         var tapped = false;
         await tester.pumpGastro(
-          Scaffold(
-            body: GgFloatingTopBar(onBack: () => tapped = true),
-          ),
+          Scaffold(body: GgFloatingTopBar(onBack: () => tapped = true)),
         );
 
         final backFinder = find.byType(BackButton);

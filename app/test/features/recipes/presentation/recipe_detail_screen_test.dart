@@ -337,8 +337,10 @@ void main() {
         routes: [
           GoRoute(
             path: '/oscar/carbonara-clasica',
-            builder: (context, state) =>
-                const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+            builder: (context, state) => const RecipeDetailScreen(
+              owner: 'oscar',
+              slug: 'carbonara-clasica',
+            ),
           ),
           GoRoute(
             path: AppRoutes.userProfilePattern,
@@ -357,7 +359,8 @@ void main() {
             branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
             commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
             authControllerProvider.overrideWith(
-              () => _TestAuthController(AuthState.authenticated(user: ownerUser)),
+              () =>
+                  _TestAuthController(AuthState.authenticated(user: ownerUser)),
             ),
           ],
           child: MaterialApp.router(

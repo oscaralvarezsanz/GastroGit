@@ -111,103 +111,111 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: GastroSpacing.xlValue,
-            vertical: GastroSpacing.lgValue,
-          ),
-          child: Center(
-            child: MaxWidthBox(
-              maxWidth: 540,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_errorMessage != null) ...[
-                    GgBanner(
-                      tone: GgTone.error,
-                      message: _errorMessage!,
-                      onDismiss: () => setState(() => _errorMessage = null),
-                    ),
-                    const SizedBox(height: GastroSpacing.lgValue),
-                  ],
-
-                  // Warning Card
-                  GgCard(
-                    child: Padding(
-                      padding: const EdgeInsets.all(GastroSpacing.lgValue),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.warning_amber_rounded,
-                                color: context.colors.error,
-                                size: 28,
-                              ),
-                              const SizedBox(width: GastroSpacing.smValue),
-                              Expanded(
-                                child: Text(
-                                  l10n.settingsDeleteAccountWarning,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: context.colors.error,
-                                  ),
-                                ),
-                              ),
-                            ],
+                padding: const EdgeInsets.symmetric(
+                  horizontal: GastroSpacing.xlValue,
+                  vertical: GastroSpacing.lgValue,
+                ),
+                child: Center(
+                  child: MaxWidthBox(
+                    maxWidth: 540,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_errorMessage != null) ...[
+                          GgBanner(
+                            tone: GgTone.error,
+                            message: _errorMessage!,
+                            onDismiss: () =>
+                                setState(() => _errorMessage = null),
                           ),
-                          const SizedBox(height: GastroSpacing.mdValue),
-                          _ConsequenceItem(
-                            text: l10n.settingsDeleteAccountConsequence1,
-                          ),
-                          _ConsequenceItem(
-                            text: l10n.settingsDeleteAccountConsequence2,
-                          ),
-                          _ConsequenceItem(
-                            text: l10n.settingsDeleteAccountConsequence3,
-                          ),
-                          _ConsequenceItem(
-                            text: l10n.settingsDeleteAccountConsequence4,
-                          ),
+                          const SizedBox(height: GastroSpacing.lgValue),
                         ],
-                      ),
+
+                        // Warning Card
+                        GgCard(
+                          child: Padding(
+                            padding: const EdgeInsets.all(
+                              GastroSpacing.lgValue,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.warning_amber_rounded,
+                                      color: context.colors.error,
+                                      size: 28,
+                                    ),
+                                    const SizedBox(
+                                      width: GastroSpacing.smValue,
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.settingsDeleteAccountWarning,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: context.colors.error,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: GastroSpacing.mdValue),
+                                _ConsequenceItem(
+                                  text: l10n.settingsDeleteAccountConsequence1,
+                                ),
+                                _ConsequenceItem(
+                                  text: l10n.settingsDeleteAccountConsequence2,
+                                ),
+                                _ConsequenceItem(
+                                  text: l10n.settingsDeleteAccountConsequence3,
+                                ),
+                                _ConsequenceItem(
+                                  text: l10n.settingsDeleteAccountConsequence4,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: GastroSpacing.xxlValue),
+
+                        // Handle confirmation instruction
+                        Text(
+                          l10n.settingsDeleteAccountTypeInstruction(
+                            user.handle,
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: GastroSpacing.smValue),
+
+                        // Monospace Input
+                        GgTextField(
+                          label: l10n.authHandleLabel,
+                          controller: _handleInputController,
+                          hint: '@${user.handle}',
+                          monospace: true,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: GastroSpacing.xxlValue),
+
+                        // Destructive Delete Button
+                        GgButton(
+                          label: l10n.settingsDeleteAccountConfirmButton,
+                          variant: GgButtonVariant.destructive,
+                          isLoading: _isDeleting,
+                          expand: true,
+                          onPressed: isButtonEnabled ? _handleDelete : null,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: GastroSpacing.xxlValue),
-
-                  // Handle confirmation instruction
-                  Text(
-                    l10n.settingsDeleteAccountTypeInstruction(user.handle),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: GastroSpacing.smValue),
-
-                  // Monospace Input
-                  GgTextField(
-                    label: l10n.authHandleLabel,
-                    controller: _handleInputController,
-                    hint: '@${user.handle}',
-                    monospace: true,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: GastroSpacing.xxlValue),
-
-                  // Destructive Delete Button
-                  GgButton(
-                    label: l10n.settingsDeleteAccountConfirmButton,
-                    variant: GgButtonVariant.destructive,
-                    isLoading: _isDeleting,
-                    expand: true,
-                    onPressed: isButtonEnabled ? _handleDelete : null,
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
-      ),
           ),
         ],
       ),

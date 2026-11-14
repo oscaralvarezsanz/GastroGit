@@ -1437,5 +1437,197 @@
   "profileRecipesSection": "Recipes",
   "@profileRecipesSection": {
     "description": "Section header for recipes on chef profile"
+  },
+  "forceUpdateTitle": "Time to upgrade your kitchen tools",
+  "@forceUpdateTitle": {
+    "description": "Headline on the force-update screen"
+  },
+  "forceUpdateMessage": "Your app version (v{currentVersion}) is no longer supported. Please update to at least v{minVersion} (latest: v{latestVersion}) to continue.",
+  "@forceUpdateMessage": {
+    "description": "Body message explaining required minimum version",
+    "placeholders": {
+      "currentVersion": {
+        "type": "String"
+      },
+      "minVersion": {
+        "type": "String"
+      },
+      "latestVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "forceUpdateRetry": "Retry check",
+  "@forceUpdateRetry": {
+    "description": "Button label to re-check client version policy"
+  },
+  "actionReportRecipe": "Report recipe",
+  "@actionReportRecipe": {
+    "description": "Menu action to report a public recipe"
+  },
+  "reportRecipeTitle": "Report recipe",
+  "@reportRecipeTitle": {
+    "description": "Title of the report recipe bottom sheet"
+  },
+  "reportRecipeSubtitle": "Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.",
+  "@reportRecipeSubtitle": {
+    "description": "Subtitle explaining moderation review commitment"
+  },
+  "reportReasonSpam": "Spam or misleading",
+  "@reportReasonSpam": {
+    "description": "Report reason for spam"
+  },
+  "reportReasonInappropriate": "Inappropriate or offensive content",
+  "@reportReasonInappropriate": {
+    "description": "Report reason for inappropriate content"
+  },
+  "reportReasonCopyright": "Copyright or uncredited copy",
+  "@reportReasonCopyright": {
+    "description": "Report reason for copyright violation"
+  },
+  "reportReasonOther": "Other reason",
+  "@reportReasonOther": {
+    "description": "Report reason for other issues"
+  },
+  "reportDetailsLabel": "Details",
+  "@reportDetailsLabel": {
+    "description": "Label for report details text field"
+  },
+  "reportDetailsHint": "Describe what is wrong with this recipe...",
+  "@reportDetailsHint": {
+    "description": "Hint for report details text field"
+  },
+  "reportDetailsRequiredHelper": "Required when \"Other reason\" is selected",
+  "@reportDetailsRequiredHelper": {
+    "description": "Helper text indicating details are required for Other reason"
+  },
+  "reportSubmit": "Submit report",
+  "@reportSubmit": {
+    "description": "Submit button label on report recipe sheet"
+  },
+  "reportSuccess": "Report submitted. Thank you for helping keep GastroGit safe.",
+  "@reportSuccess": {
+    "description": "Snackbar confirmation after submitting a recipe report"
+  },
+  "requireAuthReportTitle": "Sign in to report recipes",
+  "@requireAuthReportTitle": {
+    "description": "Prompt title when guest tries to report a recipe"
+  },
+  "requireAuthReportPitch": "Create an account or sign in to submit moderation reports.",
+  "@requireAuthReportPitch": {
+    "description": "Prompt description when guest tries to report a recipe"
+  },
+  "actionBlockChef": "Block @{handle}",
+  "@actionBlockChef": {
+    "description": "Button label to block a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "actionUnblock": "Unblock",
+  "@actionUnblock": {
+    "description": "Button label to unblock a chef"
+  },
+  "blockChefDialogTitle": "Block @{handle}?",
+  "@blockChefDialogTitle": {
+    "description": "Confirmation dialog title before blocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "blockChefDialogMessage": "You will no longer see recipes from @{handle} in Explore. You can unblock them anytime in Settings.",
+  "@blockChefDialogMessage": {
+    "description": "Confirmation dialog message before blocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "blockChefSuccess": "Blocked @{handle}",
+  "@blockChefSuccess": {
+    "description": "Snackbar confirmation after blocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockChefSuccess": "Unblocked @{handle}",
+  "@unblockChefSuccess": {
+    "description": "Snackbar confirmation after unblocking a chef",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "requireAuthBlockTitle": "Sign in to block chefs",
+  "@requireAuthBlockTitle": {
+    "description": "Prompt title when guest tries to block a chef"
+  },
+  "requireAuthBlockPitch": "Create an account or sign in to manage blocked chefs.",
+  "@requireAuthBlockPitch": {
+    "description": "Prompt description when guest tries to block a chef"
+  },
+  "settingsBlockedChefs": "Blocked chefs",
+  "@settingsBlockedChefs": {
+    "description": "Settings row for managing blocked chefs"
+  },
+  "blockedChefsTitle": "Blocked chefs",
+  "@blockedChefsTitle": {
+    "description": "Screen title for blocked chefs"
+  },
+  "blockedChefsEmptyTitle": "No blocked chefs",
+  "@blockedChefsEmptyTitle": {
+    "description": "Empty state title when no chefs are blocked"
+  },
+  "blockedChefsEmptyMessage": "You haven't blocked any chefs.",
+  "@blockedChefsEmptyMessage": {
+    "description": "Empty state message when no chefs are blocked"
+  },
+  "chefBlockedNotice": "You have blocked @{handle}. Their recipes are hidden from your Explore feed.",
+  "@chefBlockedNotice": {
+    "description": "Banner shown on a blocked chef's profile",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportData": "Export my data (JSON)",
+  "@settingsExportData": {
+    "description": "Settings row for GDPR personal data export"
+  },
+  "dataExportTitle": "Your GastroGit Data Export",
+  "@dataExportTitle": {
+    "description": "Title of the GDPR data export sheet"
+  },
+  "dataExportSummary": "Exported on {date} • {recipeCount} recipes • {commitCount} commits",
+  "@dataExportSummary": {
+    "description": "Summary metadata line in data export sheet",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "recipeCount": {
+        "type": "int"
+      },
+      "commitCount": {
+        "type": "int"
+      }
+    }
+  },
+  "dataExportCopyJson": "Copy JSON",
+  "@dataExportCopyJson": {
+    "description": "Button label to copy exported JSON to clipboard"
+  },
+  "dataExportCopied": "Personal data JSON copied to clipboard",
+  "@dataExportCopied": {
+    "description": "Snackbar confirmation after copying exported JSON"
   }
 }

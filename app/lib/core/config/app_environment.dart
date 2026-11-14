@@ -14,6 +14,7 @@ class AppEnvironment with _$AppEnvironment {
     required String apiBaseUrl,
     required EnvName envName,
     required Level logLevel,
+    @Default('1.0.0') String appVersion,
   }) = _AppEnvironment;
 
   /// Creates an [AppEnvironment] from environment variables or optional [overrides].
@@ -79,10 +80,18 @@ class AppEnvironment with _$AppEnvironment {
       }
     }
 
+    final rawAppVersion =
+        overrides?['APP_VERSION'] ??
+        const String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
+    final appVersion = rawAppVersion.trim().isEmpty
+        ? '1.0.0'
+        : rawAppVersion.trim();
+
     return AppEnvironment(
       apiBaseUrl: apiBaseUrl,
       envName: envName,
       logLevel: logLevel,
+      appVersion: appVersion,
     );
   }
 }

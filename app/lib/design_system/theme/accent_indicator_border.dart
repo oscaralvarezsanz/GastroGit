@@ -77,6 +77,5 @@ class AccentIndicatorBorder extends RoundedRectangleBorder {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(side, borderRadius, accentColor, accentWidth);
+  int get hashCode => Object.hash(side, borderRadius, accentColor, accentWidth);
 }

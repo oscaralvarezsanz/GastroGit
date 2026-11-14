@@ -49,32 +49,32 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         bottom: false,
         child: Column(
           children: [
-          // Pinned Top Search Field
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: GastroSpacing.lgValue,
-              vertical: GastroSpacing.smValue,
-            ),
-            child: MaxWidthBox(
-              child: GgSearchField(
-                controller: _searchController,
-                hint: l10n.exploreSearchHint,
-                onChanged: (q) =>
-                    ref.read(exploreControllerProvider.notifier).setQuery(q),
-                onClear: _clearSearch,
+            // Pinned Top Search Field
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: GastroSpacing.lgValue,
+                vertical: GastroSpacing.smValue,
+              ),
+              child: MaxWidthBox(
+                child: GgSearchField(
+                  controller: _searchController,
+                  hint: l10n.exploreSearchHint,
+                  onChanged: (q) =>
+                      ref.read(exploreControllerProvider.notifier).setQuery(q),
+                  onClear: _clearSearch,
+                ),
               ),
             ),
-          ),
 
-          // Main Feed Area
-          Expanded(
-            child: asyncFeed.when(
-              loading: () => _buildLoadingSkeleton(),
-              error: (err, stack) => _buildInitialError(err),
-              data: (feedState) => _buildFeed(feedState),
+            // Main Feed Area
+            Expanded(
+              child: asyncFeed.when(
+                loading: () => _buildLoadingSkeleton(),
+                error: (err, stack) => _buildInitialError(err),
+                data: (feedState) => _buildFeed(feedState),
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );

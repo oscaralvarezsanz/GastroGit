@@ -11,7 +11,9 @@ abstract final class AppRoutes {
   static const String newRecipe = '/recipes/new';
   static const String profile = '/profile';
   static const String settings = '/settings';
+  static const String blockedUsers = '/settings/blocked-users';
   static const String deleteAccount = '/settings/delete-account';
+  static const String forceUpdate = '/force-update';
 
   // Route path patterns for GoRoute declaration
   static const String recipePattern = '/:owner/:slug';
