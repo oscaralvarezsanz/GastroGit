@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/containers/gg_chip.dart';
@@ -101,6 +102,10 @@ void main() {
             recipesRepositoryProvider.overrideWithValue(mockRepo),
           ],
         );
+
+        // No AppBar; floating action button is visible
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.text('New recipe'), findsOneWidget);
 
         // Verify cards render with VisibilityBadge
         expect(find.text('Carbonara Clásica'), findsOneWidget);

@@ -59,14 +59,16 @@ class RecipeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Top row: Monospace address + optional VisibilityBadge
+            // Top row: Culinary Dish Title + optional VisibilityBadge
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: RecipeAddress(
-                    ownerHandle: recipe.ownerHandle,
-                    slug: recipe.slug,
-                    onOwnerTap: onOwnerTap,
+                  child: Text(
+                    recipe.name,
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (showVisibility) ...[
@@ -77,12 +79,11 @@ class RecipeCard extends StatelessWidget {
             ),
             const SizedBox(height: GastroSpacing.xsValue),
 
-            // Culinary Dish Title (Fraunces headlineSmall)
-            Text(
-              recipe.name,
-              style: theme.textTheme.headlineSmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            // Monospace address below title
+            RecipeAddress(
+              ownerHandle: recipe.ownerHandle,
+              slug: recipe.slug,
+              onOwnerTap: onOwnerTap,
             ),
 
             // Optional description

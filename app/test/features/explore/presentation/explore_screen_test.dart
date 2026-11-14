@@ -91,6 +91,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(AppBar), findsNothing);
         expect(find.byType(GgSkeletonList), findsNothing);
         expect(find.text('Carbonara Clásica'), findsOneWidget);
         expect(find.text('Cacio e Pepe'), findsOneWidget);

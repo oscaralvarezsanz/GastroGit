@@ -85,6 +85,19 @@ abstract final class RecipeSlugGenerator {
         slug.length <= maxLength &&
         _pattern.hasMatch(slug);
   }
+
+  /// Formats a recipe slug into a human-friendly fallback title.
+  static String toDisplayName(String slug) {
+    final words = slug
+        .split('-')
+        .where((part) => part.isNotEmpty)
+        .toList(growable: false);
+    if (words.isEmpty) {
+      return slug;
+    }
+    final joined = words.join(' ');
+    return '${joined[0].toUpperCase()}${joined.substring(1)}';
+  }
 }
 
 /// Generates and validates hierarchical branch slugs (ADR-012, ADR-019).

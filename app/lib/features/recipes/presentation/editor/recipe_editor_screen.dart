@@ -9,6 +9,7 @@ import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_segmented_control.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/formatters/branch_label_formatter.dart';
@@ -127,14 +128,17 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     final editorAsync = ref.watch(recipeEditorControllerProvider(widget.args));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.args.isCreate
-              ? l10n.recipeEditorNewTitle
-              : l10n.recipeEditorEditTitle,
-        ),
-      ),
-      body: editorAsync.when(
+      body: Column(
+        children: [
+          GgFloatingTopBar(
+            title: Text(
+              widget.args.isCreate
+                  ? l10n.recipeEditorNewTitle
+                  : l10n.recipeEditorEditTitle,
+            ),
+          ),
+          Expanded(
+            child: editorAsync.when(
         loading: () => const Center(child: GgLoadingIndicator()),
         error: (err, _) => Center(
           child: Padding(
@@ -209,6 +213,9 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             ),
           );
         },
+          ),
+          ),
+        ],
       ),
     );
   }

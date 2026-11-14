@@ -5,6 +5,7 @@ import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
@@ -53,89 +54,90 @@ class RecipeDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.explore);
-            }
-          },
-        ),
-        title: RecipeAddress(
-          ownerHandle: owner,
-          slug: slug,
-          onOwnerTap: () => context.push(AppRoutes.user(owner)),
-        ),
-        actions: [
-          if (isOwner && stateAsync.valueOrNull != null)
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded),
-              onSelected: (value) async {
-                if (value == 'visibility') {
-                  final ok = await controller.toggleVisibility();
-                  if (ok && context.mounted) {
-                    showGgSnackbar(
-                      context,
-                      message: l10n.recipeVisibilityUpdated,
-                      tone: GgTone.success,
-                    );
-                  }
-                } else if (value == 'delete') {
-                  await showGgDialog<void>(
-                    context: context,
-                    title: l10n.deleteRecipeDialogTitle,
-                    content: Text(l10n.deleteRecipeDialogMessage),
-                    destructive: true,
-                    primaryAction: GgButton(
-                      label: l10n.actionDelete,
-                      variant: GgButtonVariant.destructive,
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        final ok = await controller.deleteRecipe();
-                        if (ok && context.mounted) {
-                          showGgSnackbar(
-                            context,
-                            message: l10n.recipeDeletedMessage,
-                            tone: GgTone.neutral,
+      body: Column(
+        children: [
+          GgFloatingTopBar(
+            onBack: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(AppRoutes.explore);
+              }
+            },
+            trailing: isOwner && stateAsync.valueOrNull != null
+                ? GgFloatingPill(
+                    child: PopupMenuButton<String>(
+                      icon: const Icon(Icons.more_vert_rounded),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      onSelected: (value) async {
+                        if (value == 'visibility') {
+                          final ok = await controller.toggleVisibility();
+                          if (ok && context.mounted) {
+                            showGgSnackbar(
+                              context,
+                              message: l10n.recipeVisibilityUpdated,
+                              tone: GgTone.success,
+                            );
+                          }
+                        } else if (value == 'delete') {
+                          await showGgDialog<void>(
+                            context: context,
+                            title: l10n.deleteRecipeDialogTitle,
+                            content: Text(l10n.deleteRecipeDialogMessage),
+                            destructive: true,
+                            primaryAction: GgButton(
+                              label: l10n.actionDelete,
+                              variant: GgButtonVariant.destructive,
+                              onPressed: () async {
+                                Navigator.pop(context);
+                                final ok = await controller.deleteRecipe();
+                                if (ok && context.mounted) {
+                                  showGgSnackbar(
+                                    context,
+                                    message: l10n.recipeDeletedMessage,
+                                    tone: GgTone.neutral,
+                                  );
+                                  context.go(AppRoutes.myRecipes);
+                                }
+                              },
+                            ),
+                            secondaryAction: GgButton(
+                              label: l10n.actionCancel,
+                              variant: GgButtonVariant.ghost,
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           );
-                          context.go(AppRoutes.myRecipes);
                         }
                       },
+                      itemBuilder: (context) {
+                        final state = stateAsync.valueOrNull!;
+                        return [
+                          PopupMenuItem(
+                            value: 'visibility',
+                            child: Text(
+                              state.recipe.summary.isPublic
+                                  ? l10n.actionMakePrivate
+                                  : l10n.actionMakePublic,
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text(
+                              l10n.actionDeleteRecipe,
+                              style: TextStyle(color: context.colors.error),
+                            ),
+                          ),
+                        ];
+                      },
                     ),
-                    secondaryAction: GgButton(
-                      label: l10n.actionCancel,
-                      variant: GgButtonVariant.ghost,
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  );
-                }
-              },
-              itemBuilder: (context) {
-                final state = stateAsync.valueOrNull!;
-                return [
-                  PopupMenuItem(
-                    value: 'visibility',
-                    child: Text(
-                      state.recipe.summary.isPublic
-                          ? l10n.actionMakePrivate
-                          : l10n.actionMakePublic,
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(
-                      l10n.actionDeleteRecipe,
-                      style: TextStyle(color: context.colors.error),
-                    ),
-                  ),
-                ];
-              },
-            ),
-        ],
-      ),
-      body: stateAsync.when(
+                  )
+                : null,
+          ),
+          Expanded(
+            child: stateAsync.when(
         loading: () => const Center(child: GgLoadingIndicator()),
         error: (err, _) => Center(
           child: GgErrorState(
@@ -150,17 +152,11 @@ class RecipeDetailScreen extends ConsumerWidget {
           final isExpanded = MediaQuery.sizeOf(context).width >= 1024;
           final scaledSnapshot = state.scaledSnapshot;
 
-          // Header widget
+          // Header widget: friendly title above RecipeAddress
           final headerWidget = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              RecipeAddress(
-                ownerHandle: owner,
-                slug: slug,
-                onOwnerTap: () => context.push(AppRoutes.user(owner)),
-              ),
-              const SizedBox(height: GastroSpacing.xsValue),
               Text(
                 state.recipe.summary.name,
                 style: const TextStyle(
@@ -169,6 +165,12 @@ class RecipeDetailScreen extends ConsumerWidget {
                   fontWeight: FontWeight.bold,
                   height: 1.2,
                 ),
+              ),
+              const SizedBox(height: GastroSpacing.xsValue),
+              RecipeAddress(
+                ownerHandle: owner,
+                slug: slug,
+                onOwnerTap: () => context.push(AppRoutes.user(owner)),
               ),
               if (state.recipe.summary.description != null &&
                   state.recipe.summary.description!.isNotEmpty) ...[
@@ -391,6 +393,9 @@ class RecipeDetailScreen extends ConsumerWidget {
             ),
           );
         },
+          ),
+          ),
+        ],
       ),
     );
   }

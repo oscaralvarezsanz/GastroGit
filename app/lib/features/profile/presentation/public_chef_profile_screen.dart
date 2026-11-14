@@ -7,6 +7,7 @@ import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/core/routing/not_found_screen.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/components/states/gg_empty_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_skeleton.dart';
@@ -40,11 +41,17 @@ class PublicChefProfileScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profilePublicTitle)),
-      body: asyncProfile.when(
-        loading: () => _buildLoadingSkeleton(),
-        error: (err, stack) => _buildError(context, ref, err),
-        data: (state) => _buildContent(context, ref, state, isOwnProfile),
+      body: Column(
+        children: [
+          GgFloatingTopBar(title: Text(l10n.profilePublicTitle)),
+          Expanded(
+            child: asyncProfile.when(
+              loading: () => _buildLoadingSkeleton(),
+              error: (err, stack) => _buildError(context, ref, err),
+              data: (state) => _buildContent(context, ref, state, isOwnProfile),
+            ),
+          ),
+        ],
       ),
     );
   }

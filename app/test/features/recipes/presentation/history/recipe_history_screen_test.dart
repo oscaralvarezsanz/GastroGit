@@ -285,6 +285,17 @@ void main() {
         expect(find.text('exp/more-pepper'), findsWidgets);
       },
     );
+
+    testWidgets(
+      'renders floating BackButton without an AppBar',
+      (tester) async {
+        await tester.pumpWidget(buildSubject());
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(BackButton), findsOneWidget);
+      },
+    );
   });
 }
 

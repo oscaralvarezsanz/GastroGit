@@ -9,6 +9,7 @@ import 'package:gastrogit/design_system/components/feedback/gg_banner.dart';
 import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
+import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
@@ -82,13 +83,19 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.settingsDeleteAccountTitle)),
-        body: Center(
-          child: GgButton(
-            label: l10n.actionSignIn,
-            variant: GgButtonVariant.primary,
-            onPressed: () => context.go(AppRoutes.signIn),
-          ),
+        body: Column(
+          children: [
+            GgFloatingTopBar(title: Text(l10n.settingsDeleteAccountTitle)),
+            Expanded(
+              child: Center(
+                child: GgButton(
+                  label: l10n.actionSignIn,
+                  variant: GgButtonVariant.primary,
+                  onPressed: () => context.go(AppRoutes.signIn),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -97,9 +104,13 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final isButtonEnabled = isMatch && !_isDeleting;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsDeleteAccountTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body: Column(
+        children: [
+          GgFloatingTopBar(title: Text(l10n.settingsDeleteAccountTitle)),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
             horizontal: GastroSpacing.xlValue,
             vertical: GastroSpacing.lgValue,
@@ -196,6 +207,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             ),
           ),
         ),
+      ),
+          ),
+        ],
       ),
     );
   }
