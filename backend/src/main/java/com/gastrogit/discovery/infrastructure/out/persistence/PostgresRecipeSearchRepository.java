@@ -39,7 +39,8 @@ public class PostgresRecipeSearchRepository implements RecipeSearchRepository {
     };
 
     @Override
-    public List<DiscoveredRecipe> searchPublicRecipes(String query, Instant cursorCreatedAt, UUID cursorId, int limit) {
+    public List<DiscoveredRecipe> searchPublicRecipes(
+            String query, UUID requesterId, Instant cursorCreatedAt, UUID cursorId, int limit) {
         StringBuilder sql = new StringBuilder("""
             SELECT r.id,
                    r.owner_id,
@@ -56,6 +57,17 @@ public class PostgresRecipeSearchRepository implements RecipeSearchRepository {
         """);
 
         Map<String, Object> params = new HashMap<>();
+
+        if (requesterId != null) {
+            sql.append("""
+                 AND NOT EXISTS (
+                     SELECT 1 FROM user_blocks ub
+                     WHERE (ub.blocker_user_id = :requesterId AND ub.blocked_user_id = r.owner_id)
+                        OR (ub.blocker_user_id = r.owner_id AND ub.blocked_user_id = :requesterId)
+                 )
+            """);
+            params.put("requesterId", requesterId);
+        }
 
         if (query != null && !query.isBlank()) {
             sql.append(

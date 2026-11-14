@@ -206,6 +206,156 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
 
+  /api/v1/meta/client-policy:
+    get:
+      tags:
+        - Identity
+      summary: Get client compatibility version policy
+      operationId: getClientPolicy
+      responses:
+        '200':
+          description: Client version compatibility policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientPolicyResponse'
+
+  /api/v1/reports:
+    post:
+      tags:
+        - Identity
+      summary: Report a public recipe for moderation review
+      operationId: createContentReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContentReportRequest'
+      responses:
+        '201':
+          description: Content report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentReportResponse'
+        '400':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Target recipe not found or private
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/users/me/blocks:
+    get:
+      tags:
+        - Identity
+      summary: List chefs blocked by the authenticated user
+      operationId: listBlockedUsers
+      responses:
+        '200':
+          description: List of blocked chefs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicUserProfileResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/users/me/blocks/{handle}:
+    put:
+      tags:
+        - Identity
+      summary: Block a chef by handle (idempotent)
+      operationId: blockUser
+      parameters:
+        - in: path
+          name: handle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef to block
+      responses:
+        '204':
+          description: Chef blocked
+        '400':
+          description: Cannot block yourself or invalid handle
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Target chef not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    delete:
+      tags:
+        - Identity
+      summary: Unblock a chef by handle (idempotent)
+      operationId: unblockUser
+      parameters:
+        - in: path
+          name: handle
+          required: true
+          schema:
+            type: string
+          description: Handle of the chef to unblock
+      responses:
+        '204':
+          description: Chef unblocked
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/users/me/export:
+    get:
+      tags:
+        - Identity
+      summary: Export all personal data for the authenticated user (GDPR)
+      operationId: exportMyData
+      responses:
+        '200':
+          description: Portable JSON archive of the user's personal data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataExportResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
   # ============================================================================
   # Recipes (RecipesApi)
   # ============================================================================
@@ -1554,3 +1704,197 @@ components:
         hasMore:
           type: boolean
           example: false
+
+    # --------------------------------------------------------------------------
+    # Phase 5: Client Policy, UGC Moderation & GDPR Data Export
+    # --------------------------------------------------------------------------
+    ClientPolicyResponse:
+      type: object
+      required:
+        - apiVersion
+        - minSupportedAppVersion
+        - latestAppVersion
+      properties:
+        apiVersion:
+          type: string
+          example: '1.0.0'
+        minSupportedAppVersion:
+          type: string
+          example: '0.0.1'
+        latestAppVersion:
+          type: string
+          example: '1.0.0'
+
+    ReportReason:
+      type: string
+      enum:
+        - SPAM
+        - INAPPROPRIATE
+        - COPYRIGHT
+        - OTHER
+
+    ReportStatus:
+      type: string
+      enum:
+        - OPEN
+        - RESOLVED
+        - DISMISSED
+
+    CreateContentReportRequest:
+      type: object
+      required:
+        - ownerHandle
+        - recipeSlug
+        - reason
+      properties:
+        ownerHandle:
+          type: string
+          minLength: 3
+          maxLength: 30
+          example: oscar
+        recipeSlug:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: carbonara-clasica
+        reason:
+          $ref: '#/components/schemas/ReportReason'
+        details:
+          type: string
+          nullable: true
+          maxLength: 500
+
+    ContentReportResponse:
+      type: object
+      required:
+        - id
+        - ownerHandle
+        - recipeSlug
+        - reason
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerHandle:
+          type: string
+          example: oscar
+        recipeSlug:
+          type: string
+          example: carbonara-clasica
+        reason:
+          $ref: '#/components/schemas/ReportReason'
+        details:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ReportStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    ExportedBranch:
+      type: object
+      required:
+        - name
+        - headCommitId
+        - createdAt
+      properties:
+        name:
+          type: string
+          example: main
+        headCommitId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    ExportedCommit:
+      type: object
+      required:
+        - id
+        - commitHash
+        - message
+        - snapshotJson
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        commitHash:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+        mergeParentId:
+          type: string
+          format: uuid
+          nullable: true
+        message:
+          type: string
+        snapshotJson:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ExportedRecipe:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+        - visibility
+        - createdAt
+        - branches
+        - commits
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        visibility:
+          type: string
+          example: PUBLIC
+        createdAt:
+          type: string
+          format: date-time
+        branches:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportedBranch'
+        commits:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportedCommit'
+
+    UserDataExportResponse:
+      type: object
+      required:
+        - exportedAt
+        - user
+        - blockedHandles
+        - recipes
+      properties:
+        exportedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/UserProfileResponse'
+        blockedHandles:
+          type: array
+          items:
+            type: string
+        recipes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportedRecipe'

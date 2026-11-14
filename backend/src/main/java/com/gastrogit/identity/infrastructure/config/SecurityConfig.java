@@ -107,11 +107,17 @@ public class SecurityConfig {
                         // Public actuator endpoints
                         .requestMatchers("/actuator/health/**", "/actuator/info")
                         .permitAll()
+                        // Public client policy endpoint
+                        .requestMatchers(HttpMethod.GET, "/api/v1/meta/client-policy")
+                        .permitAll()
                         // Public explore endpoints
                         .requestMatchers(HttpMethod.GET, "/api/v1/explore/**")
                         .permitAll()
-                        // Protected users profile/delete: must precede /api/v1/users/*
-                        .requestMatchers("/api/v1/users/me")
+                        // Protected users profile/delete/blocks/export: must precede /api/v1/users/*
+                        .requestMatchers("/api/v1/users/me", "/api/v1/users/me/**")
+                        .authenticated()
+                        // Protected moderation reports
+                        .requestMatchers(HttpMethod.POST, "/api/v1/reports")
                         .authenticated()
                         // Public user profiles
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/*", "/api/v1/users/*/recipes")
