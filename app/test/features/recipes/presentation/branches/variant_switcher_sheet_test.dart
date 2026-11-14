@@ -73,6 +73,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Recipe Variants'), findsOneWidget);
+        expect(find.text('Original'), findsOneWidget);
+        expect(find.text('Main base version of this recipe'), findsOneWidget);
+        expect(find.text('More pepper'), findsOneWidget);
+        expect(find.text('Grana padano 40'), findsOneWidget);
         expect(find.text('main'), findsWidgets);
         expect(find.text('exp/more-pepper'), findsOneWidget);
         expect(find.text('exp/grana-padano-40'), findsOneWidget);

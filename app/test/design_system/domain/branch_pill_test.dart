@@ -54,5 +54,31 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'showVariantPrefix renders human variant label, monospace branch name, and dropdown icon when interactive',
+      (tester) async {
+        const branch = BranchView(name: 'exp/spicier', laneIndex: 1);
+
+        await tester.pumpGastro(
+          BranchPill(branch: branch, showVariantPrefix: true, onTap: () {}),
+        );
+
+        expect(find.text('Variant: 🌶 Spicier'), findsOneWidget);
+        expect(find.text('exp/spicier'), findsOneWidget);
+        expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'static BranchPill without onTap does not render dropdown icon',
+      (tester) async {
+        const branch = BranchView(name: 'exp/spicier', laneIndex: 1);
+
+        await tester.pumpGastro(const BranchPill(branch: branch));
+
+        expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+      },
+    );
   });
 }

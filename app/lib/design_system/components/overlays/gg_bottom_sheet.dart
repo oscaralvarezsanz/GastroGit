@@ -19,6 +19,7 @@ Future<T?> showGgBottomSheet<T>({
     context: context,
     sheetAnimationStyle: reduceMotion ? AnimationStyle.noAnimation : null,
     isScrollControlled: isScrollControlled,
+    showDragHandle: false,
     backgroundColor: cs.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(radius.lg)),
@@ -41,6 +42,7 @@ Future<T?> showGgBottomSheet<T>({
               children: [
                 Center(
                   child: Container(
+                    key: const Key('gg_bottom_sheet_drag_handle'),
                     margin: EdgeInsets.symmetric(vertical: spacing.sm),
                     width: 32,
                     height: 4,

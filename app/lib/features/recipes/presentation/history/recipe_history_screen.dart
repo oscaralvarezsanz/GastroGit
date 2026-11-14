@@ -182,6 +182,7 @@ class _RecipeHistoryScreenState extends ConsumerState<RecipeHistoryScreen> {
                       (b) => b.name == state.activeBranch,
                       orElse: () => BranchView(name: state.activeBranch!),
                     ),
+                    showVariantPrefix: true,
                     onTap: () => _openVariantSwitcher(context, state, isOwner),
                   ),
                 ] else ...[

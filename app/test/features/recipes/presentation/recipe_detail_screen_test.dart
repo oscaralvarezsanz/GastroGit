@@ -177,9 +177,10 @@ void main() {
         expect(find.byType(RecipeAddress), findsNWidgets(2));
         expect(find.text('/carbonara-clasica'), findsNWidgets(2));
 
-        // Branch pill
+        // Branch pill (bilingual selector, no duplicate standalone 'Original' chip)
+        expect(find.text('Variant: Original'), findsOneWidget);
         expect(find.text('main'), findsOneWidget);
-        expect(find.text('Original'), findsOneWidget);
+        expect(find.text('Original'), findsNothing);
 
         // Tasting note callout
         expect(find.text('Crisped to golden perfection.'), findsOneWidget);
@@ -191,8 +192,9 @@ void main() {
         // Connected step
         expect(find.text('1'), findsOneWidget);
 
-        // Owner sees Edit Dish button
+        // Owner sees Edit Dish and Start a Variant buttons
         expect(find.text('Edit Dish'), findsOneWidget);
+        expect(find.text('Start a Variant'), findsOneWidget);
       },
     );
 
@@ -251,8 +253,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Guest should NOT see Edit Dish
+      // Guest should NOT see Edit Dish or Start a Variant
       expect(find.text('Edit Dish'), findsNothing);
+      expect(find.text('Start a Variant'), findsNothing);
     });
 
     testWidgets('renders back button in AppBar', (tester) async {
@@ -297,6 +300,28 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Recipe Variants'), findsOneWidget);
+    });
+
+    testWidgets('tapping Start a Variant button opens create variant sheet', (
+      tester,
+    ) async {
+      await tester.pumpGastro(
+        const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+        overrides: [
+          recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+          branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+          commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          authControllerProvider.overrideWith(
+            () => _TestAuthController(AuthState.authenticated(user: ownerUser)),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start a Variant'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start a new Variant'), findsOneWidget);
     });
 
     testWidgets('tapping ChefChip navigates to chef public profile', (

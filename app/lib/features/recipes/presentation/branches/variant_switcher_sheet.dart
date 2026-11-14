@@ -12,6 +12,7 @@ import 'package:gastrogit/design_system/components/overlays/gg_bottom_sheet.dart
 import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
+import 'package:gastrogit/design_system/domain/formatters/branch_label_formatter.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
@@ -229,19 +230,45 @@ class VariantSwitcherSheet extends ConsumerWidget {
                           ),
                           child: Row(
                             children: [
-                              BranchPill(
-                                branch: branch,
-                                selected: branch.name == activeBranch.name,
-                              ),
-                              SizedBox(width: spacing.sm),
                               Expanded(
-                                child: Text(
-                                  branch.isDefault
-                                      ? l10n.labelOriginalVariant
-                                      : l10n.labelExperimentalVariant,
-                                  style: context.text.bodySmall?.copyWith(
-                                    color: context.colors.onSurfaceVariant,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      spacing: spacing.sm,
+                                      runSpacing: spacing.xs,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        Text(
+                                          BranchLabelFormatter.displayName(
+                                            branch.name,
+                                            l10n,
+                                            isDefault: branch.isDefault,
+                                          ),
+                                          style: context.text.titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                        BranchPill(
+                                          branch: branch,
+                                          compactGitOnly: true,
+                                          selected:
+                                              branch.name == activeBranch.name,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      branch.isDefault
+                                          ? l10n.labelBaseRecipeDescription
+                                          : l10n.labelExperimentalVariant,
+                                      style: context.text.bodySmall?.copyWith(
+                                        color: context.colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               if (branch.name == activeBranch.name)

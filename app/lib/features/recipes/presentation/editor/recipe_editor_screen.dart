@@ -10,6 +10,9 @@ import 'package:gastrogit/design_system/components/containers/gg_card.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_segmented_control.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
+import 'package:gastrogit/design_system/domain/branch_pill.dart';
+import 'package:gastrogit/design_system/domain/formatters/branch_label_formatter.dart';
+import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
@@ -230,6 +233,50 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             child: Text(
               state.errorMessage!,
               style: TextStyle(color: context.colors.onErrorContainer),
+            ),
+          ),
+          const SizedBox(height: GastroSpacing.lgValue),
+        ],
+
+        // Editing Variant Context Banner (Edit Mode Only)
+        if (!state.isCreateMode) ...[
+          Container(
+            key: const Key('recipe_editor_variant_banner'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: GastroSpacing.mdValue,
+              vertical: GastroSpacing.smValue,
+            ),
+            decoration: BoxDecoration(
+              color: context.colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+              border: Border.all(color: context.colors.outlineVariant),
+            ),
+            child: Wrap(
+              spacing: GastroSpacing.smValue,
+              runSpacing: GastroSpacing.xsValue,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Text(
+                  l10n.recipeEditorEditingVariantBanner(
+                    BranchLabelFormatter.displayName(
+                      state.activeBranchName,
+                      l10n,
+                      isDefault: state.activeBranchName == 'main',
+                    ),
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                BranchPill(
+                  branch: BranchView(
+                    name: state.activeBranchName,
+                    isDefault: state.activeBranchName == 'main',
+                  ),
+                  compactGitOnly: true,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: GastroSpacing.lgValue),
