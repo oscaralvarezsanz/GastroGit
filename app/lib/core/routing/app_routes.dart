@@ -14,6 +14,9 @@ abstract final class AppRoutes {
   static const String blockedUsers = '/settings/blocked-users';
   static const String deleteAccount = '/settings/delete-account';
   static const String forceUpdate = '/force-update';
+  static const String privacy = '/privacy';
+  static const String terms = '/terms';
+  static const String accountDeletion = '/account-deletion';
 
   // Route path patterns for GoRoute declaration
   static const String recipePattern = '/:owner/:slug';
@@ -64,8 +67,9 @@ abstract final class AppRoutes {
   static String signUpWithFrom(String from) =>
       '$signUp?from=${Uri.encodeComponent(from)}';
 
-  /// 19 reserved handles from ADR-014 rejected as valid recipe owner handles.
+  /// Reserved handles from ADR-014 and legal routes rejected as valid recipe owner handles.
   static const Set<String> reservedHandles = {
+    'account-deletion',
     'admin',
     'api',
     'auth',
@@ -75,6 +79,7 @@ abstract final class AppRoutes {
     'logout',
     'me',
     'null',
+    'privacy',
     'profile',
     'recipes',
     'register',
@@ -83,6 +88,7 @@ abstract final class AppRoutes {
     'settings',
     'signup',
     'system',
+    'terms',
     'undefined',
     'users',
   };

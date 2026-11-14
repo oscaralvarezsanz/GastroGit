@@ -2047,6 +2047,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Personal data JSON copied to clipboard'**
   String get dataExportCopied;
+
+  /// Settings row linking to public account deletion info screen
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion policy'**
+  String get settingsAccountDeletionInfo;
+
+  /// Title of Privacy Policy screen
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacyTitle;
+
+  /// Subtitle on Privacy Policy screen
+  ///
+  /// In en, this message translates to:
+  /// **'Effective for GastroGit MVP • Zero third-party tracking'**
+  String get legalPrivacyUpdated;
+
+  /// Privacy Policy section 1 heading
+  ///
+  /// In en, this message translates to:
+  /// **'1. Data We Collect'**
+  String get legalPrivacySection1Title;
+
+  /// Privacy Policy section 1 body
+  ///
+  /// In en, this message translates to:
+  /// **'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.'**
+  String get legalPrivacySection1Body;
+
+  /// Privacy Policy section 2 heading
+  ///
+  /// In en, this message translates to:
+  /// **'2. Authentication & Cookies'**
+  String get legalPrivacySection2Title;
+
+  /// Privacy Policy section 2 body
+  ///
+  /// In en, this message translates to:
+  /// **'Access tokens are kept strictly in memory. Rotating refresh tokens are stored in your device\'s encrypted Keychain/Keystore on mobile, or in an HttpOnly, SameSite=Strict cookie on web.'**
+  String get legalPrivacySection2Body;
+
+  /// Privacy Policy section 3 heading
+  ///
+  /// In en, this message translates to:
+  /// **'3. Zero Tracking or Ad Networks'**
+  String get legalPrivacySection3Title;
+
+  /// Privacy Policy section 3 body
+  ///
+  /// In en, this message translates to:
+  /// **'GastroGit includes zero third-party advertising SDKs, behavioral analytics, or cross-app tracking. Error diagnostics automatically redact tokens and personal identifiers.'**
+  String get legalPrivacySection3Body;
+
+  /// Privacy Policy section 4 heading
+  ///
+  /// In en, this message translates to:
+  /// **'4. Your Rights: Export & Deletion'**
+  String get legalPrivacySection4Title;
+
+  /// Privacy Policy section 4 body
+  ///
+  /// In en, this message translates to:
+  /// **'You can export all your personal data in portable JSON format from Settings, or permanently delete your account and owned recipes at any time.'**
+  String get legalPrivacySection4Body;
+
+  /// Link button on Privacy Policy screen to open settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings to Export Data'**
+  String get legalPrivacyExportCta;
+
+  /// Link button on Privacy Policy screen to open account deletion info
+  ///
+  /// In en, this message translates to:
+  /// **'Account Deletion Information'**
+  String get legalPrivacyDeletionCta;
+
+  /// Title of Terms of Service screen
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get legalTermsTitle;
+
+  /// Subtitle on Terms of Service screen
+  ///
+  /// In en, this message translates to:
+  /// **'Community kitchen guidelines & recipe provenance'**
+  String get legalTermsUpdated;
+
+  /// Terms section 1 heading
+  ///
+  /// In en, this message translates to:
+  /// **'1. Kitchen Community Guidelines & Zero Tolerance'**
+  String get legalTermsSection1Title;
+
+  /// Terms section 1 body
+  ///
+  /// In en, this message translates to:
+  /// **'Treat fellow chefs with respect. Spam, harassment, hate speech, unlawful material, and uncredited copying of protected works are strictly prohibited.'**
+  String get legalTermsSection1Body;
+
+  /// Terms section 2 heading
+  ///
+  /// In en, this message translates to:
+  /// **'2. Content Reporting & Blocking (UGC Policy)'**
+  String get legalTermsSection2Title;
+
+  /// Terms section 2 body
+  ///
+  /// In en, this message translates to:
+  /// **'You can report any public recipe from its menu or block any chef from their profile. All moderation reports are reviewed within 24 hours, and abusive content or accounts are removed promptly.'**
+  String get legalTermsSection2Body;
+
+  /// Terms section 3 heading
+  ///
+  /// In en, this message translates to:
+  /// **'3. Recipe Versioning & Attribution'**
+  String get legalTermsSection3Title;
+
+  /// Terms section 3 body
+  ///
+  /// In en, this message translates to:
+  /// **'Public recipes can be inspected and adapted with culinary lineage preserved. You retain ownership of your original recipes and tasting notes.'**
+  String get legalTermsSection3Body;
+
+  /// Title of public account deletion info screen
+  ///
+  /// In en, this message translates to:
+  /// **'Account Deletion'**
+  String get legalDeletionTitle;
+
+  /// Intro paragraph on public account deletion info screen
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your GastroGit account at any time in-app (Profile → Settings → Delete account) or directly from this page.'**
+  String get legalDeletionIntro;
+
+  /// Heading for permanently deleted data list
+  ///
+  /// In en, this message translates to:
+  /// **'What is permanently deleted immediately'**
+  String get legalDeletionErasedTitle;
+
+  /// List of immediately deleted data
+  ///
+  /// In en, this message translates to:
+  /// **'• Your chef profile (@handle, display name, and email)\n• All active sessions and rotating refresh tokens\n• All owned recipes (public and private), branches, and commits belonging exclusively to your recipes'**
+  String get legalDeletionErasedBody;
+
+  /// Heading for anonymised fork lineage explanation
+  ///
+  /// In en, this message translates to:
+  /// **'What is anonymised for lineage integrity'**
+  String get legalDeletionAnonymisedTitle;
+
+  /// Explanation of commit anonymisation in surviving forks
+  ///
+  /// In en, this message translates to:
+  /// **'If another chef forked one of your public recipes, commits already part of their fork\'s Merkle DAG remain intact with author set to null (\"deleted-chef\") so their recipe history is never corrupted.'**
+  String get legalDeletionAnonymisedBody;
+
+  /// CTA button on account deletion info screen when authenticated
+  ///
+  /// In en, this message translates to:
+  /// **'Proceed to Delete Account'**
+  String get legalDeletionCtaAuthenticated;
+
+  /// CTA button on account deletion info screen when guest
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Delete Your Account'**
+  String get legalDeletionCtaGuest;
 }
 
 class _AppLocalizationsDelegate

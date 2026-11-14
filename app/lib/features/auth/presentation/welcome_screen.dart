@@ -6,7 +6,6 @@ import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/brand_assets.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/illustrations/gg_illustration.dart';
-import 'package:gastrogit/design_system/components/overlays/gg_dialog.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 
@@ -15,19 +14,6 @@ class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.from});
 
   final String? from;
-
-  void _showPolicyDialog(BuildContext context, String title, String body) {
-    showGgDialog<void>(
-      context: context,
-      title: title,
-      content: Text(body, style: Theme.of(context).textTheme.bodyMedium),
-      primaryAction: GgButton(
-        label: context.l10n.actionCancel,
-        variant: GgButtonVariant.primary,
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,11 +112,7 @@ class WelcomeScreen extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       TextButton(
-                        onPressed: () => _showPolicyDialog(
-                          context,
-                          l10n.authPrivacyPolicy,
-                          'GastroGit respects your privacy. All your recipe data is your own. We do not sell personal data or track activity across third-party apps.',
-                        ),
+                        onPressed: () => context.push(AppRoutes.privacy),
                         child: Text(
                           l10n.authPrivacyPolicy,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -146,11 +128,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       TextButton(
-                        onPressed: () => _showPolicyDialog(
-                          context,
-                          l10n.authTermsOfService,
-                          'By using GastroGit, you agree to treat fellow chefs with respect, honor open-source recipe licenses, and preserve culinary provenance.',
-                        ),
+                        onPressed: () => context.push(AppRoutes.terms),
                         child: Text(
                           l10n.authTermsOfService,
                           style: theme.textTheme.bodySmall?.copyWith(
