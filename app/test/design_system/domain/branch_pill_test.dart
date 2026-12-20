@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
+import 'package:gastrogit/design_system/tokens/gastro_contrast.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -39,7 +40,7 @@ void main() {
     });
 
     testWidgets(
-      'selected state passes textContrastGuideline across all 6 lanes',
+      'selected state passes WCAG AA text contrast (>= 4.5:1) across all 6 lanes',
       (tester) async {
         for (int lane = 0; lane < 6; lane++) {
           final branch = BranchView(name: 'branch-$lane', laneIndex: lane);
@@ -50,7 +51,22 @@ void main() {
             ),
           );
 
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          final textWidget = tester.widget<Text>(find.text('branch-$lane'));
+          final containerWidget = tester.widget<Container>(
+            find.descendant(
+              of: find.byType(BranchPill),
+              matching: find.byType(Container),
+            ),
+          );
+          final decoration = containerWidget.decoration! as BoxDecoration;
+          final fgColor = textWidget.style!.color!;
+          final bgColor = decoration.color!;
+
+          expect(
+            contrastRatio(fgColor, bgColor),
+            greaterThanOrEqualTo(4.5),
+            reason: 'Lane $lane selected pill contrast must be >= 4.5:1',
+          );
         }
       },
     );
