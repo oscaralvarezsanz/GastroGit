@@ -232,6 +232,11 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <GASTROGIT_RATE_LIMIT_ENABLED>false</GASTROGIT_RATE_LIMIT_ENABLED>
+                    </systemPropertyVariables>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

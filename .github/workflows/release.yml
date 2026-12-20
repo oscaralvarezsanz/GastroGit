@@ -75,7 +75,6 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: dart run build_runner build --delete-conflicting-outputs
       - run: flutter analyze
       - run: flutter test --exclude-tags golden
       - name: Build Flutter Web release
@@ -140,7 +139,6 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: dart run build_runner build --delete-conflicting-outputs
       - name: Build iOS release archive (unsigned)
         run: flutter build ios --release --no-codesign --dart-define-from-file=env/prod.json
       - name: Upload iOS build artifact

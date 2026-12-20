@@ -29,12 +29,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@TestPropertySource(properties = "gastrogit.security.rate-limit.enabled=true")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SecurityAuditIT {
 
@@ -63,17 +65,34 @@ class SecurityAuditIT {
         // Create a PRIVATE recipe owned by oscar so we can audit private read denials
         String privateRecipeBody = """
                 {
-                    "title": "Secret Truffle Risotto",
+                    "name": "Secret Truffle Risotto",
                     "description": "Private family recipe",
                     "visibility": "PRIVATE",
-                    "initialCommit": {
-                        "message": "Initial private commit",
+                    "initialCommitMessage": "Initial private commit",
+                    "initialSnapshot": {
                         "ingredients": [
-                            {"name": "Carnaroli rice", "quantity": 320, "unit": "GRAM"}
+                            {
+                                "name": "Carnaroli rice",
+                                "slug": "carnaroli-rice",
+                                "quantity": {"amount": 320, "unit": "g"},
+                                "anchor": true,
+                                "optional": false
+                            }
                         ],
                         "steps": [
-                            {"stepOrder": 1, "instruction": "Toast the rice gently."}
-                        ]
+                            {
+                                "id": "step-1",
+                                "stepNumber": 1,
+                                "instruction": "Toast the rice gently.",
+                                "durationSeconds": 180
+                            }
+                        ],
+                        "metadata": {
+                            "servings": 4,
+                            "prepTimeMinutes": 10,
+                            "cookTimeMinutes": 20,
+                            "difficulty": "MEDIUM"
+                        }
                     }
                 }
                 """;
@@ -86,7 +105,7 @@ class SecurityAuditIT {
                 .andReturn();
         String responseJson = result.getResponse().getContentAsString();
         oscarPrivateSlug = JsonPath.read(responseJson, "$.slug");
-        oscarPrivateCommitHash = JsonPath.read(responseJson, "$.headCommitHash");
+        oscarPrivateCommitHash = JsonPath.read(responseJson, "$.headCommit.commitHash");
     }
 
     @AfterAll
@@ -234,38 +253,61 @@ class SecurityAuditIT {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                 .header("X-Forwarded-For", marioIp)));
 
-        // Mutating oscar's PUBLIC recipe (carbonara)
-        assertForbidden(mockMvc.perform(patch("/api/v1/recipes/oscar/carbonara/visibility")
+        // Mutating oscar's PUBLIC recipe (carbonara-clasica)
+        assertForbidden(mockMvc.perform(patch("/api/v1/recipes/oscar/carbonara-clasica/visibility")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                 .header("X-Forwarded-For", marioIp)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"visibility\":\"PRIVATE\"}")));
-        assertForbidden(mockMvc.perform(delete("/api/v1/recipes/oscar/carbonara")
+        assertForbidden(mockMvc.perform(delete("/api/v1/recipes/oscar/carbonara-clasica")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                 .header("X-Forwarded-For", marioIp)));
-        assertForbidden(mockMvc.perform(post("/api/v1/recipes/oscar/carbonara/commits")
+        assertForbidden(mockMvc.perform(post("/api/v1/recipes/oscar/carbonara-clasica/commits")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                 .header("X-Forwarded-For", marioIp)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
+                            "expectedHeadCommitId": "00000000-0000-0000-0000-000000000000",
                             "message": "Unauthorized edit",
-                            "parentHash": "0000000000000000000000000000000000000000000000000000000000000000",
-                            "ingredients": [{"name": "Cream", "quantity": 100, "unit": "MILLILITER"}],
-                            "steps": [{"stepOrder": 1, "instruction": "Pour cream."}]
+                            "snapshot": {
+                                "ingredients": [
+                                    {
+                                        "name": "Cream",
+                                        "slug": "cream",
+                                        "quantity": {"amount": 100, "unit": "ml"},
+                                        "anchor": false,
+                                        "optional": false
+                                    }
+                                ],
+                                "steps": [
+                                    {
+                                        "id": "step-1",
+                                        "stepNumber": 1,
+                                        "instruction": "Pour cream.",
+                                        "durationSeconds": 60
+                                    }
+                                ],
+                                "metadata": {
+                                    "servings": 2,
+                                    "prepTimeMinutes": 5,
+                                    "cookTimeMinutes": 5,
+                                    "difficulty": "EASY"
+                                }
+                            }
                         }
                         """)));
-        assertForbidden(mockMvc.perform(post("/api/v1/recipes/oscar/carbonara/branches")
+        assertForbidden(mockMvc.perform(post("/api/v1/recipes/oscar/carbonara-clasica/branches")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                 .header("X-Forwarded-For", marioIp)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
                             "name": "hacked-branch",
-                            "baseCommitHash": "0000000000000000000000000000000000000000000000000000000000000000"
+                            "sourceCommitId": "00000000-0000-0000-0000-000000000000"
                         }
                         """)));
-        assertForbidden(mockMvc.perform(delete("/api/v1/recipes/oscar/carbonara/branches")
+        assertForbidden(mockMvc.perform(delete("/api/v1/recipes/oscar/carbonara-clasica/branches")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + marioToken)
                 .header("X-Forwarded-For", marioIp)
                 .param("name", "roman-classic")));
