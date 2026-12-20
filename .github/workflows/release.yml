@@ -54,8 +54,8 @@ jobs:
             echo "RENDER_DEPLOY_HOOK_URL secret is not set; skipping Render deploy hook."
           fi
 
-  app-web-android-release:
-    name: Flutter Web & Android Release
+  app-web-release:
+    name: Flutter Web Release
     if: >-
       github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'app')
       || startsWith(github.ref, 'refs/tags/app-v')
@@ -65,10 +65,6 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -87,18 +83,11 @@ jobs:
         run: |
           cp build/web/index.html build/web/404.html
           touch build/web/.nojekyll
-      - name: Build Android APK & App Bundle
-        run: |
-          flutter build apk --release --android-skip-build-dependency-validation --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
-          flutter build appbundle --release --android-skip-build-dependency-validation --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
-      - name: Upload Web & Android artifacts
+      - name: Upload Web artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gastrogit-app-web-android
-          path: |
-            app/build/web/
-            app/build/app/outputs/flutter-apk/app-release.apk
-            app/build/app/outputs/bundle/release/app-release.aab
+          name: gastrogit-app-web
+          path: app/build/web/
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -106,7 +95,7 @@ jobs:
 
   deploy-github-pages:
     name: Deploy Flutter Web to GitHub Pages
-    needs: app-web-android-release
+    needs: app-web-release
     permissions:
       contents: read
       pages: write
@@ -121,6 +110,40 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  app-android-release:
+    name: Flutter Android Release
+    if: >-
+      github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'app')
+      || startsWith(github.ref, 'refs/tags/app-v')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Build Android APK & App Bundle
+        run: |
+          flutter build apk --release --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
+          flutter build appbundle --release --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gastrogit-app-android
+          path: |
+            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/app/outputs/bundle/release/app-release.aab
 
   app-ios-release:
     name: Flutter iOS Release (--no-codesign)
