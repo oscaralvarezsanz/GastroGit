@@ -90,6 +90,7 @@ class BranchPill extends StatelessWidget {
                     BrandAssets.iconBranch,
                     width: 12,
                     height: 12,
+                    excludeFromSemantics: true,
                     colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
                   ),
                   const SizedBox(width: 4),
@@ -110,6 +111,7 @@ class BranchPill extends StatelessWidget {
               BrandAssets.iconBranch,
               width: 14,
               height: 14,
+              excludeFromSemantics: true,
               colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
             ),
             const SizedBox(width: 6),
@@ -164,7 +166,6 @@ class BranchPill extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: selected,
-      container: true,
       child: Material(
         color: Colors.transparent,
         child: onTap != null

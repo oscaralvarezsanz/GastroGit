@@ -107,14 +107,21 @@ class PerformanceBenchmarkIT {
         String snapshotJson = jdbcTemplate.queryForObject(
                 "SELECT snapshot::text FROM commits WHERE id = ?", String.class, rootCommitId);
 
-        // Batch-insert 999 additional commits to reach 1,000 commits in the DAG
+        // Batch-insert 999 additional commits across 20 branches of 50 commits (1,000 commits total,
+        // keeping ltree depth <= 51 so PostgreSQL GiST index insertion stays well within max_stack_depth).
         Instant baseTime = Instant.now().minusSeconds(TOTAL_COMMITS);
         List<Object[]> batchArgs = new ArrayList<>(TOTAL_COMMITS - 1);
+        final int branchDepth = 50;
+        UUID mainHeadId = rootCommitId;
+        UUID branchPointId = rootCommitId;
         UUID parentId = rootCommitId;
         String currentPath = rootTreePath;
-        UUID branchPointId = rootCommitId;
 
         for (int i = 2; i <= TOTAL_COMMITS; i++) {
+            if ((i - 1) % branchDepth == 0) {
+                parentId = rootCommitId;
+                currentPath = rootTreePath;
+            }
             UUID commitId = UUID.randomUUID();
             String label = "c" + i;
             currentPath = currentPath + "." + label;
@@ -130,7 +137,10 @@ class PerformanceBenchmarkIT {
                 snapshotJson,
                 Timestamp.from(baseTime.plusSeconds(i))
             });
-            if (i == 500) {
+            if (i == branchDepth) {
+                mainHeadId = commitId;
+            }
+            if (i == 25) {
                 branchPointId = commitId;
             }
             parentId = commitId;
@@ -141,9 +151,9 @@ class PerformanceBenchmarkIT {
                 VALUES (?, ?, ?, ?, ?, ?, CAST(? AS ltree), CAST(? AS jsonb), ?)
                 """, batchArgs);
 
-        // Advance main branch head to commit 1,000 and add a secondary branch
+        // Advance main branch head and add a secondary branch
         jdbcTemplate.update(
-                "UPDATE branches SET head_commit_id = ? WHERE repo_id = ? AND name = 'main'", parentId, repoId);
+                "UPDATE branches SET head_commit_id = ? WHERE repo_id = ? AND name = 'main'", mainHeadId, repoId);
         jdbcTemplate.update(
                 "INSERT INTO branches (id, repo_id, name, head_commit_id, created_at) VALUES (?, ?, ?, ?, ?)",
                 UUID.randomUUID(),

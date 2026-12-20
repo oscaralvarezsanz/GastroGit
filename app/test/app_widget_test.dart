@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/app.dart';
 import 'package:gastrogit/core/config/app_environment.dart';
 import 'package:gastrogit/core/config/environment_provider.dart';
+import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,10 +49,13 @@ void main() {
         await tester.pumpWidget(createTestApp(sp: customPrefs));
         await tester.pumpAndSettle();
 
-        expect(find.text('GastroGit'), findsOneWidget);
+        final context = tester.element(find.byType(Scaffold).first);
+        final l10n = AppLocalizations.of(context);
+        expect(l10n.localeName, equals('es'));
+        expect(l10n.appName, equals('GastroGit'));
         expect(
-          find.text('Versiona tus recetas como si fueran código.'),
-          findsOneWidget,
+          l10n.appTagline,
+          equals('Versiona tus recetas como si fueran código.'),
         );
       },
     );
@@ -81,7 +85,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final lightContext = tester.element(find.text('GastroGit'));
+        final lightContext = tester.element(find.byType(Scaffold).first);
         expect(Theme.of(lightContext).brightness, equals(Brightness.light));
 
         // Switch to dark mode
@@ -90,7 +94,7 @@ void main() {
             .setThemeMode(ThemeMode.dark);
         await tester.pumpAndSettle();
 
-        final darkContext = tester.element(find.text('GastroGit'));
+        final darkContext = tester.element(find.byType(Scaffold).first);
         expect(Theme.of(darkContext).brightness, equals(Brightness.dark));
       },
     );

@@ -295,32 +295,38 @@ class _CreateVariantSheetState extends ConsumerState<CreateVariantSheet> {
             ),
             child: Row(
               children: [
-                Text(
-                  l10n.createVariantGitPreviewLabel,
-                  style: context.text.bodySmall?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-                SizedBox(width: spacing.xs),
-                SvgPicture.asset(
-                  BrandAssets.iconBranch,
-                  width: 14,
-                  height: 14,
-                  colorFilter: ColorFilter.mode(
-                    context.colors.onSurfaceVariant,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                SizedBox(width: spacing.xs),
                 Expanded(
-                  child: Text(
-                    _effectiveBranchId,
-                    style: context.tokens.mono.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: context.colors.onSurface,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: spacing.xs,
+                    runSpacing: spacing.xs,
+                    children: [
+                      Text(
+                        l10n.createVariantGitPreviewLabel,
+                        style: context.text.bodySmall?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                      SvgPicture.asset(
+                        BrandAssets.iconBranch,
+                        width: 14,
+                        height: 14,
+                        excludeFromSemantics: true,
+                        colorFilter: ColorFilter.mode(
+                          context.colors.onSurfaceVariant,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                      Text(
+                        _effectiveBranchId,
+                        style: context.tokens.mono.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.onSurface,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
                 GgIconButton(
