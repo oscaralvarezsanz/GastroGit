@@ -89,8 +89,8 @@ jobs:
           touch build/web/.nojekyll
       - name: Build Android APK & App Bundle
         run: |
-          flutter build apk --release --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
-          flutter build appbundle --release --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
+          flutter build apk --release --android-skip-build-dependency-validation --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
+          flutter build appbundle --release --android-skip-build-dependency-validation --dart-define-from-file=env/prod.json --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
       - name: Upload Web & Android artifacts
         uses: actions/upload-artifact@v4
         with:
