@@ -10,8 +10,15 @@ import java.security.KeyPairGenerator;
 import java.util.Base64;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Configuration;
 
 class JwtRsaKeyConfigProdTest {
+
+    @Configuration
+    @EnableConfigurationProperties(JwtProperties.class)
+    static class JwtPropertiesTestConfig {}
 
     private final JwtRsaKeyConfig config = new JwtRsaKeyConfig();
 
@@ -57,5 +64,25 @@ class JwtRsaKeyConfigProdTest {
         RSAKey rsaKey = config.rsaKey(properties);
         assertThat(rsaKey).isNotNull();
         assertThat(rsaKey.getKeyID()).isEqualTo("gastrogit-prod-1");
+    }
+
+    @Test
+    @DisplayName("binds JwtProperties via Spring Boot constructor binding")
+    void bindsJwtPropertiesInSpringContext() {
+        new ApplicationContextRunner()
+                .withUserConfiguration(JwtPropertiesTestConfig.class)
+                .withPropertyValues(
+                        "gastrogit.security.jwt.kid=gastrogit-prod-1",
+                        "gastrogit.security.jwt.allow-ephemeral-key-generation=false",
+                        "gastrogit.security.jwt.secure-cookie=true",
+                        "gastrogit.security.jwt.cookie-same-site=None")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(JwtProperties.class);
+                    JwtProperties props = context.getBean(JwtProperties.class);
+                    assertThat(props.kid()).isEqualTo("gastrogit-prod-1");
+                    assertThat(props.allowEphemeralKeyGeneration()).isFalse();
+                    assertThat(props.secureCookie()).isTrue();
+                    assertThat(props.cookieSameSite()).isEqualTo("None");
+                });
     }
 }

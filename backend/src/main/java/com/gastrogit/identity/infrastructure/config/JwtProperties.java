@@ -1,6 +1,7 @@
 package com.gastrogit.identity.infrastructure.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
 @ConfigurationProperties(prefix = "gastrogit.security.jwt")
 public record JwtProperties(
@@ -20,6 +21,7 @@ public record JwtProperties(
         this(kid, publicKey, privateKey, allowEphemeralKeyGeneration, secureCookie, "Strict");
     }
 
+    @ConstructorBinding
     public JwtProperties {
         if (kid == null || kid.isBlank()) {
             kid = "gastrogit-key-1";
