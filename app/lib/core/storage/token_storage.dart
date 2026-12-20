@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Abstract storage interface for access and refresh tokens (ADR-014 & ADR-018).
 abstract interface class TokenStorage {
@@ -21,10 +22,11 @@ abstract interface class TokenStorage {
   /// Factory creating the platform-appropriate [TokenStorage] implementation.
   factory TokenStorage.create({
     FlutterSecureStorage? secureStorage,
+    SharedPreferences? sharedPreferences,
     bool isWeb = kIsWeb,
   }) {
     if (isWeb) {
-      return WebMemoryTokenStorage();
+      return WebMemoryTokenStorage(sharedPreferences: sharedPreferences);
     }
     return MobileSecureTokenStorage(secureStorage: secureStorage);
   }
@@ -96,13 +98,18 @@ class MobileSecureTokenStorage implements TokenStorage {
 
 /// Token storage implementation for Web clients.
 ///
-/// Under ADR-014 / ADR-018, the browser automatically transmits the HttpOnly
-/// `gastrogit_refresh_token` cookie when Dio uses `withCredentials: true`.
-/// The refresh token is never stored in browser memory, localStorage or IndexedDB.
+/// Uses the HttpOnly `gastrogit_refresh_token` cookie when available and persists
+/// a fallback refresh token in [SharedPreferences] for cross-origin deployments
+/// (e.g. GitHub Pages -> Render) where browsers block third-party cookies.
 class WebMemoryTokenStorage implements TokenStorage {
-  String? _accessToken;
+  static const String webRefreshTokenKey = 'gastrogit.web.refresh_token';
 
-  WebMemoryTokenStorage();
+  final SharedPreferences? _sharedPreferences;
+  String? _accessToken;
+  String? _refreshToken;
+
+  WebMemoryTokenStorage({SharedPreferences? sharedPreferences})
+    : _sharedPreferences = sharedPreferences;
 
   @override
   String? get accessToken => _accessToken;
@@ -113,13 +120,31 @@ class WebMemoryTokenStorage implements TokenStorage {
   }
 
   @override
-  Future<String?> readRefreshToken() async => null;
+  Future<String?> readRefreshToken() async {
+    if (_sharedPreferences != null) {
+      return _sharedPreferences.getString(webRefreshTokenKey);
+    }
+    return _refreshToken;
+  }
 
   @override
-  Future<void> writeRefreshToken(String? token) async {}
+  Future<void> writeRefreshToken(String? token) async {
+    _refreshToken = token;
+    if (_sharedPreferences != null) {
+      if (token == null || token.isEmpty) {
+        await _sharedPreferences.remove(webRefreshTokenKey);
+      } else {
+        await _sharedPreferences.setString(webRefreshTokenKey, token);
+      }
+    }
+  }
 
   @override
   Future<void> clear() async {
     _accessToken = null;
+    _refreshToken = null;
+    if (_sharedPreferences != null) {
+      await _sharedPreferences.remove(webRefreshTokenKey);
+    }
   }
 }

@@ -103,7 +103,8 @@ public class IdentityController implements IdentityApi {
         AuthTokens tokens = registerUserPort.register(command);
         meterRegistry.counter("gastrogit.auth.registrations").increment();
 
-        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie());
+        ResponseCookie cookie =
+                cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie(), jwtProperties.cookieSameSite());
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -123,7 +124,8 @@ public class IdentityController implements IdentityApi {
             throw ex;
         }
 
-        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie());
+        ResponseCookie cookie =
+                cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie(), jwtProperties.cookieSameSite());
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
 
         return ResponseEntity.ok()
@@ -140,7 +142,8 @@ public class IdentityController implements IdentityApi {
         }
 
         AuthTokens tokens = refreshAccessTokenPort.refresh(rawToken);
-        ResponseCookie cookie = cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie());
+        ResponseCookie cookie =
+                cookieHelper.createCookie(tokens.getRefreshToken(), isSecureCookie(), jwtProperties.cookieSameSite());
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
 
         return ResponseEntity.ok()
@@ -155,7 +158,7 @@ public class IdentityController implements IdentityApi {
             revokeRefreshTokenPort.revoke(rawToken);
         }
 
-        ResponseCookie clearCookie = cookieHelper.createClearCookie(isSecureCookie());
+        ResponseCookie clearCookie = cookieHelper.createClearCookie(isSecureCookie(), jwtProperties.cookieSameSite());
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                 .build();
@@ -173,7 +176,7 @@ public class IdentityController implements IdentityApi {
         UUID userId = extractAuthenticatedUserId();
         deleteAccountPort.deleteAccount(userId);
 
-        ResponseCookie clearCookie = cookieHelper.createClearCookie(isSecureCookie());
+        ResponseCookie clearCookie = cookieHelper.createClearCookie(isSecureCookie(), jwtProperties.cookieSameSite());
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                 .build();

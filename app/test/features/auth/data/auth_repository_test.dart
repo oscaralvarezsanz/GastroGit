@@ -92,7 +92,7 @@ void main() {
     });
 
     test(
-      'stores access token but does not persist refresh token on web',
+      'stores access token and persists fallback refresh token on web',
       () async {
         when(
           () => mockIdentityApi.login(loginRequest: any(named: 'loginRequest')),
@@ -104,6 +104,9 @@ void main() {
           ),
         );
         when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
+        when(
+          () => mockTokenStorage.writeRefreshToken(any()),
+        ).thenAnswer((_) async {});
 
         final user = await repositoryWeb.signIn(
           handle: 'oscar',
@@ -114,7 +117,9 @@ void main() {
         verify(
           () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
         ).called(1);
-        verifyNever(() => mockTokenStorage.writeRefreshToken(any()));
+        verify(
+          () => mockTokenStorage.writeRefreshToken('raw-refresh-token-456'),
+        ).called(1);
       },
     );
   });
@@ -258,6 +263,9 @@ void main() {
 
     test('web always attempts refresh and returns guest on 401', () async {
       when(
+        () => mockTokenStorage.readRefreshToken(),
+      ).thenAnswer((_) async => null);
+      when(
         () => mockIdentityApi.refreshAccessToken(
           refreshRequest: any(named: 'refreshRequest'),
         ),
@@ -278,5 +286,41 @@ void main() {
       expect(state, const AuthState.guest());
       verify(() => mockTokenStorage.clear()).called(1);
     });
+
+    test(
+      'web sends stored fallback refresh token and persists rotated token',
+      () async {
+        when(
+          () => mockTokenStorage.readRefreshToken(),
+        ).thenAnswer((_) async => 'web-fallback-token');
+        when(
+          () => mockIdentityApi.refreshAccessToken(
+            refreshRequest: any(named: 'refreshRequest'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            data: testAuthResponse,
+            statusCode: 200,
+            requestOptions: RequestOptions(path: '/api/v1/auth/refresh'),
+          ),
+        );
+        when(() => mockTokenStorage.setAccessToken(any())).thenReturn(null);
+        when(
+          () => mockTokenStorage.writeRefreshToken(any()),
+        ).thenAnswer((_) async {});
+
+        final state = await repositoryWeb.restoreSession();
+
+        expect(state.isAuthenticated, isTrue);
+        verify(
+          () => mockIdentityApi.refreshAccessToken(
+            refreshRequest: RefreshRequest(refreshToken: 'web-fallback-token'),
+          ),
+        ).called(1);
+        verify(
+          () => mockTokenStorage.writeRefreshToken('raw-refresh-token-456'),
+        ).called(1);
+      },
+    );
   });
 }

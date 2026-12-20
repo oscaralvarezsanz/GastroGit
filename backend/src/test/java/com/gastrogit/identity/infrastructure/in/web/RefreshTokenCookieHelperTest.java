@@ -84,4 +84,33 @@ class RefreshTokenCookieHelperTest {
         assertThat(helper.resolveRefreshToken("   ", new WebRefreshRequest().refreshToken("   ")))
                 .isNull();
     }
+
+    @Test
+    @DisplayName("createCookie honors explicit SameSite value such as None")
+    void createsCookieWithExplicitSameSite() {
+        ResponseCookie cookie = helper.createCookie("test_token_123", true, "None");
+
+        assertThat(cookie.isSecure()).isTrue();
+        assertThat(cookie.getSameSite()).isEqualTo("None");
+    }
+
+    @Test
+    @DisplayName("createClearCookie honors explicit SameSite value such as None")
+    void createsClearCookieWithExplicitSameSite() {
+        ResponseCookie clearCookie = helper.createClearCookie(true, "None");
+
+        assertThat(clearCookie.isSecure()).isTrue();
+        assertThat(clearCookie.getMaxAge()).isEqualTo(Duration.ZERO);
+        assertThat(clearCookie.getSameSite()).isEqualTo("None");
+    }
+
+    @Test
+    @DisplayName("falls back to SameSite=Strict when sameSite is null or blank")
+    void fallsBackToStrictWhenSameSiteBlank() {
+        assertThat(helper.createCookie("test_token_123", false, null).getSameSite())
+                .isEqualTo("Strict");
+        assertThat(helper.createCookie("test_token_123", false, "   ").getSameSite())
+                .isEqualTo("Strict");
+        assertThat(helper.createClearCookie(false, null).getSameSite()).isEqualTo("Strict");
+    }
 }

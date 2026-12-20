@@ -8,7 +8,7 @@ part of 'dio_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$tokenStorageHash() => r'29e277f67248c955fbfb6dc3f09e87db049d3d17';
+String _$tokenStorageHash() => r'520af9bdacc4b810d42faceae72b52f8e64d7c90';
 
 /// Provides the active [TokenStorage] implementation.
 ///

@@ -4,7 +4,21 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "gastrogit.security.jwt")
 public record JwtProperties(
-        String kid, String publicKey, String privateKey, Boolean allowEphemeralKeyGeneration, Boolean secureCookie) {
+        String kid,
+        String publicKey,
+        String privateKey,
+        Boolean allowEphemeralKeyGeneration,
+        Boolean secureCookie,
+        String cookieSameSite) {
+
+    public JwtProperties(
+            String kid,
+            String publicKey,
+            String privateKey,
+            Boolean allowEphemeralKeyGeneration,
+            Boolean secureCookie) {
+        this(kid, publicKey, privateKey, allowEphemeralKeyGeneration, secureCookie, "Strict");
+    }
 
     public JwtProperties {
         if (kid == null || kid.isBlank()) {
@@ -15,6 +29,9 @@ public record JwtProperties(
         }
         if (secureCookie == null) {
             secureCookie = Boolean.FALSE;
+        }
+        if (cookieSameSite == null || cookieSameSite.isBlank()) {
+            cookieSameSite = "Strict";
         }
     }
 }

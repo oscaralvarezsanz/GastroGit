@@ -97,9 +97,10 @@ class AuthInterceptor extends QueuedInterceptor {
           onSessionExpired?.call();
           completer.complete(null);
         } else {
-          final requestData = isWeb
-              ? <String, dynamic>{}
-              : {'refreshToken': storedRefreshToken};
+          final requestData =
+              storedRefreshToken != null && storedRefreshToken.isNotEmpty
+              ? {'refreshToken': storedRefreshToken}
+              : <String, dynamic>{};
           final response = await refreshDio.post<dynamic>(
             '/api/v1/auth/refresh',
             data: requestData,
@@ -111,7 +112,7 @@ class AuthInterceptor extends QueuedInterceptor {
             final refresh = data['refreshToken'] as String?;
 
             tokenStorage.setAccessToken(access);
-            if (!isWeb && refresh != null) {
+            if (refresh != null && refresh.isNotEmpty) {
               await tokenStorage.writeRefreshToken(refresh);
             }
             completer.complete(access);

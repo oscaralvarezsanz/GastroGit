@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/storage/token_storage.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 
@@ -133,16 +134,45 @@ void main() {
         expect(storage.accessToken, 'web_jwt');
       });
 
-      test('readRefreshToken always returns null', () async {
+      test('readRefreshToken returns null initially', () async {
         final token = await storage.readRefreshToken();
         expect(token, isNull);
       });
 
-      test('writeRefreshToken is a no-op', () async {
-        await storage.writeRefreshToken('ignored_cookie_token');
-        final token = await storage.readRefreshToken();
-        expect(token, isNull);
-      });
+      test(
+        'writeRefreshToken stores token in memory and clear removes it',
+        () async {
+          await storage.writeRefreshToken('web_fallback_token');
+          expect(await storage.readRefreshToken(), 'web_fallback_token');
+
+          await storage.clear();
+          expect(await storage.readRefreshToken(), isNull);
+        },
+      );
+
+      test(
+        'persists refresh token to SharedPreferences when provided',
+        () async {
+          SharedPreferences.setMockInitialValues({});
+          final prefs = await SharedPreferences.getInstance();
+          final persistentStorage = WebMemoryTokenStorage(
+            sharedPreferences: prefs,
+          );
+
+          await persistentStorage.writeRefreshToken('persisted_web_token');
+
+          final reloadedStorage = WebMemoryTokenStorage(
+            sharedPreferences: prefs,
+          );
+          expect(
+            await reloadedStorage.readRefreshToken(),
+            'persisted_web_token',
+          );
+
+          await reloadedStorage.clear();
+          expect(await reloadedStorage.readRefreshToken(), isNull);
+        },
+      );
 
       test('clear resets in-memory access token', () async {
         storage.setAccessToken('web_jwt');

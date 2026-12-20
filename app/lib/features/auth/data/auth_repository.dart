@@ -58,9 +58,16 @@ class AuthRepository {
         return const AuthState.guest();
       }
     } else {
-      // Web platform strategy: attempt refresh relying on browser HttpOnly cookie
+      // Web platform strategy: send stored fallback refresh token if present,
+      // otherwise attempt refresh relying on the browser HttpOnly cookie.
       try {
-        final response = await _identityApi.refreshAccessToken();
+        final storedRefreshToken = await _tokenStorage.readRefreshToken();
+        final response = await _identityApi.refreshAccessToken(
+          refreshRequest:
+              storedRefreshToken != null && storedRefreshToken.isNotEmpty
+              ? RefreshRequest(refreshToken: storedRefreshToken)
+              : null,
+        );
         final data = response.data;
         if (data == null) {
           await _tokenStorage.clear();
@@ -68,6 +75,9 @@ class AuthRepository {
         }
 
         _tokenStorage.setAccessToken(data.accessToken);
+        if (data.refreshToken != null && data.refreshToken!.isNotEmpty) {
+          await _tokenStorage.writeRefreshToken(data.refreshToken);
+        }
         return AuthState.authenticated(user: data.user.toDomain());
       } catch (_) {
         await _tokenStorage.clear();
@@ -91,7 +101,7 @@ class AuthRepository {
     final data = response.data!;
     _tokenStorage.setAccessToken(data.accessToken);
 
-    if (!isWeb && data.refreshToken != null && data.refreshToken!.isNotEmpty) {
+    if (data.refreshToken != null && data.refreshToken!.isNotEmpty) {
       await _tokenStorage.writeRefreshToken(data.refreshToken);
     }
 
@@ -117,7 +127,7 @@ class AuthRepository {
     final data = response.data!;
     _tokenStorage.setAccessToken(data.accessToken);
 
-    if (!isWeb && data.refreshToken != null && data.refreshToken!.isNotEmpty) {
+    if (data.refreshToken != null && data.refreshToken!.isNotEmpty) {
       await _tokenStorage.writeRefreshToken(data.refreshToken);
     }
 
@@ -127,10 +137,7 @@ class AuthRepository {
   /// Revokes refresh token (best-effort) and clears local credentials and HTTP cache.
   Future<void> signOut() async {
     try {
-      String? storedRefreshToken;
-      if (!isWeb) {
-        storedRefreshToken = await _tokenStorage.readRefreshToken();
-      }
+      final storedRefreshToken = await _tokenStorage.readRefreshToken();
 
       await _identityApi.logout(
         refreshRequest:

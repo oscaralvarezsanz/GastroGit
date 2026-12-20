@@ -41,6 +41,7 @@ services:
       GASTROGIT_DB_PASSWORD: ${GASTROGIT_DB_PASSWORD:-gastrogit-local-prod-demo}
       GASTROGIT_OTEL_METRICS_ENABLED: "true"
       GASTROGIT_OTEL_METRICS_ENDPOINT: http://otel-collector:4318/v1/metrics
+      GASTROGIT_OTEL_TRACING_ENABLED: "true"
       GASTROGIT_OTEL_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       GASTROGIT_CORS_ALLOWED_ORIGIN_PATTERNS: ${GASTROGIT_CORS_ALLOWED_ORIGIN_PATTERNS:-http://localhost:8088,http://127.0.0.1:8088}
       # Generate real keys with infra/scripts/generate-jwt-keys.sh for real deployments

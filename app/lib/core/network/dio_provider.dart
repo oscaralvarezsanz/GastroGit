@@ -9,11 +9,13 @@ import 'package:gastrogit/core/network/interceptors/auth_interceptor.dart';
 import 'package:gastrogit/core/network/interceptors/problem_details_interceptor.dart';
 import 'package:gastrogit/core/network/interceptors/retry_interceptor.dart';
 import 'package:gastrogit/core/network/web_credentials.dart';
+import 'package:gastrogit/core/preferences/preferences_controller.dart';
 import 'package:gastrogit/core/storage/http_cache_store.dart';
 import 'package:gastrogit/core/storage/token_storage.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part 'dio_provider.g.dart';
 
@@ -23,7 +25,13 @@ typedef GastroGitApi = GastrogitApi;
 /// Provides the active [TokenStorage] implementation.
 @Riverpod(keepAlive: true)
 TokenStorage tokenStorage(Ref ref) {
-  return TokenStorage.create();
+  SharedPreferences? prefs;
+  try {
+    prefs = ref.watch(sharedPreferencesProvider);
+  } on UnimplementedError {
+    prefs = null;
+  }
+  return TokenStorage.create(sharedPreferences: prefs);
 }
 
 /// Provides the active [HttpCacheStore] initialized for response caching.

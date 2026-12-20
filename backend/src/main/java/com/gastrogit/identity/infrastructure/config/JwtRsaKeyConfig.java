@@ -79,6 +79,7 @@ public class JwtRsaKeyConfig {
         try {
             String sanitized = pem.replace("-----BEGIN PUBLIC KEY-----", "")
                     .replace("-----END PUBLIC KEY-----", "")
+                    .replace("\\n", "")
                     .replaceAll("\\s+", "");
             byte[] decoded = Base64.getDecoder().decode(sanitized);
             KeyFactory kf = KeyFactory.getInstance("RSA");
@@ -92,6 +93,7 @@ public class JwtRsaKeyConfig {
         try {
             String sanitized = pem.replace("-----BEGIN PRIVATE KEY-----", "")
                     .replace("-----END PRIVATE KEY-----", "")
+                    .replace("\\n", "")
                     .replaceAll("\\s+", "");
             byte[] decoded = Base64.getDecoder().decode(sanitized);
             KeyFactory kf = KeyFactory.getInstance("RSA");

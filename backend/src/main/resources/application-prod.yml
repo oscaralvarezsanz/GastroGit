@@ -6,7 +6,11 @@ management:
   otlp:
     metrics:
       export:
-        enabled: ${GASTROGIT_OTEL_METRICS_ENABLED:true}
+        enabled: ${GASTROGIT_OTEL_METRICS_ENABLED:false}
+  tracing:
+    export:
+      otlp:
+        enabled: ${GASTROGIT_OTEL_TRACING_ENABLED:false}
 
 logging:
   structured:
@@ -15,8 +19,9 @@ logging:
 
 gastrogit:
   seed:
-    enabled: false
+    enabled: ${GASTROGIT_SEED_ENABLED:true}
   security:
     jwt:
       allow-ephemeral-key-generation: false
       secure-cookie: true
+      cookie-same-site: ${GASTROGIT_JWT_COOKIE_SAME_SITE:None}

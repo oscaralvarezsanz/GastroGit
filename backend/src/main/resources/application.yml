@@ -20,6 +20,8 @@ spring:
       enabled: true
 
 server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
   shutdown: graceful
 
 management:
@@ -72,6 +74,7 @@ gastrogit:
       private-key: ${GASTROGIT_JWT_PRIVATE_KEY:}
       allow-ephemeral-key-generation: ${GASTROGIT_JWT_ALLOW_EPHEMERAL:true}
       secure-cookie: ${GASTROGIT_JWT_SECURE_COOKIE:false}
+      cookie-same-site: ${GASTROGIT_JWT_COOKIE_SAME_SITE:Strict}
     cors:
       allowed-origin-patterns: ${GASTROGIT_CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
     rate-limit:

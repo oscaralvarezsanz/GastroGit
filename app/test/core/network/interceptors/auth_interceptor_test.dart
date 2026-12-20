@@ -259,6 +259,72 @@ void main() {
         }
       },
     );
+
+    test(
+      'web 401 refresh sends stored fallback refreshToken when available and persists rotated token',
+      () async {
+        final webStorage = InMemoryTokenStorage(
+          accessToken: 'expired_web_jwt',
+          refreshToken: 'web_fallback_refresh',
+        );
+        final webRefreshDio = Dio(
+          BaseOptions(baseUrl: 'https://api.gastrogit.com'),
+        );
+        final webDio = Dio(BaseOptions(baseUrl: 'https://api.gastrogit.com'));
+        webDio.interceptors.add(
+          AuthInterceptor(
+            tokenStorage: webStorage,
+            refreshDio: webRefreshDio,
+            isWeb: true,
+          ),
+        );
+
+        dynamic capturedRefreshBody;
+        final adapter = _MockAdapter((options) {
+          if (options.path.contains('/api/v1/auth/refresh')) {
+            capturedRefreshBody = options.data;
+            return ResponseBody.fromString(
+              jsonEncode({
+                'accessToken': 'fresh_web_jwt',
+                'refreshToken': 'rotated_web_refresh',
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+
+          if (options.headers['Authorization'] == 'Bearer expired_web_jwt') {
+            return ResponseBody.fromString(
+              jsonEncode({'status': 401}),
+              401,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+
+          return ResponseBody.fromString(
+            jsonEncode({'ok': true}),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+        webRefreshDio.httpClientAdapter = adapter;
+        webDio.httpClientAdapter = adapter;
+
+        final response = await webDio.get<dynamic>('/api/v1/recipes/1');
+
+        expect(response.statusCode, 200);
+        expect(capturedRefreshBody, {'refreshToken': 'web_fallback_refresh'});
+        expect(webStorage.accessToken, 'fresh_web_jwt');
+        expect(webStorage.refreshToken, 'rotated_web_refresh');
+      },
+    );
   });
 }
 
