@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'Release target to build (all, backend, app)'
+        description: 'Release target to build (all, backend, app, ios)'
         required: false
         default: 'all'
         type: choice
@@ -16,6 +16,7 @@ on:
           - all
           - backend
           - app
+          - ios
 
 permissions:
   contents: read
@@ -148,7 +149,7 @@ jobs:
   app-ios-release:
     name: Flutter iOS Release (--no-codesign)
     if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'app')
+      github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'app' || inputs.target == 'ios')
       || startsWith(github.ref, 'refs/tags/app-v')
     runs-on: macos-latest
     defaults:
@@ -163,9 +164,19 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - name: Build iOS release archive (unsigned)
-        run: flutter build ios --release --no-codesign --dart-define-from-file=env/prod.json
-      - name: Upload iOS build artifact
+        run: >-
+          flutter build ios --release --no-codesign
+          --dart-define-from-file=env/prod.json
+          --dart-define=API_BASE_URL="${{ vars.API_BASE_URL || 'https://api.gastrogit.com' }}"
+      - name: Package unsigned IPA
+        run: |
+          rm -rf build/ios/ipa
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r -y GastroGit.ipa Payload
+      - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: gastrogit-app-ios-unsigned
-          path: app/build/ios/iphoneos/Runner.app
+          path: app/build/ios/ipa/GastroGit.ipa
