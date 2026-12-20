@@ -87,7 +87,7 @@ class ObservabilityAndMetricsIT {
         // Register a new user
         String registerBody = """
                 {
-                    "handle": "otel_chef",
+                    "handle": "otel-chef",
                     "displayName": "OTel Chef",
                     "password": "OtelPassword123!"
                 }
@@ -100,7 +100,7 @@ class ObservabilityAndMetricsIT {
         // Login success & failure
         String loginBody = """
                 {
-                    "handle": "otel_chef",
+                    "handle": "otel-chef",
                     "password": "OtelPassword123!"
                 }
                 """;
@@ -113,19 +113,40 @@ class ObservabilityAndMetricsIT {
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"handle\":\"otel_chef\",\"password\":\"WrongPass123!\"}"))
+                        .content("{\"handle\":\"otel-chef\",\"password\":\"WrongPass123!\"}"))
                 .andExpect(status().isUnauthorized());
 
         // Create recipe
         String createRecipeBody = """
                 {
-                    "title": "Observability Soup",
+                    "name": "Observability Soup",
                     "description": "Instrumented broth",
                     "visibility": "PUBLIC",
-                    "initialCommit": {
-                        "message": "Initial recipe",
-                        "ingredients": [{"name": "Water", "quantity": 500, "unit": "MILLILITER"}],
-                        "steps": [{"stepOrder": 1, "instruction": "Boil water."}]
+                    "initialCommitMessage": "Initial recipe",
+                    "initialSnapshot": {
+                        "ingredients": [
+                            {
+                                "name": "Water",
+                                "slug": "water",
+                                "quantity": {"amount": 500, "unit": "ml"},
+                                "anchor": true,
+                                "optional": false
+                            }
+                        ],
+                        "steps": [
+                            {
+                                "id": "step-1",
+                                "stepNumber": 1,
+                                "instruction": "Boil water.",
+                                "durationSeconds": 300
+                            }
+                        ],
+                        "metadata": {
+                            "servings": 2,
+                            "prepTimeMinutes": 5,
+                            "cookTimeMinutes": 10,
+                            "difficulty": "EASY"
+                        }
                     }
                 }
                 """;
@@ -137,7 +158,7 @@ class ObservabilityAndMetricsIT {
                 .andReturn();
         String recipeJson = recipeResult.getResponse().getContentAsString();
         String slug = JsonPath.read(recipeJson, "$.slug");
-        String headCommitId = JsonPath.read(recipeJson, "$.headCommitId");
+        String headCommitId = JsonPath.read(recipeJson, "$.headCommit.id");
 
         // Create commit
         String commitBody = """
@@ -146,21 +167,46 @@ class ObservabilityAndMetricsIT {
                     "expectedHeadCommitId": "%s",
                     "snapshot": {
                         "ingredients": [
-                            {"name": "Water", "quantity": 500, "unit": "MILLILITER"},
-                            {"name": "Salt", "quantity": 5, "unit": "GRAM"}
+                            {
+                                "name": "Water",
+                                "slug": "water",
+                                "quantity": {"amount": 500, "unit": "ml"},
+                                "anchor": true,
+                                "optional": false
+                            },
+                            {
+                                "name": "Salt",
+                                "slug": "salt",
+                                "quantity": {"amount": 5, "unit": "g"},
+                                "anchor": false,
+                                "optional": false
+                            }
                         ],
-                        "steps": [{"stepOrder": 1, "instruction": "Boil salted water."}]
+                        "steps": [
+                            {
+                                "id": "step-1",
+                                "stepNumber": 1,
+                                "instruction": "Boil salted water.",
+                                "durationSeconds": 300
+                            }
+                        ],
+                        "metadata": {
+                            "servings": 2,
+                            "prepTimeMinutes": 5,
+                            "cookTimeMinutes": 10,
+                            "difficulty": "EASY"
+                        }
                     }
                 }
                 """.formatted(headCommitId);
-        mockMvc.perform(post("/api/v1/recipes/otel_chef/" + slug + "/commits")
+        mockMvc.perform(post("/api/v1/recipes/otel-chef/" + slug + "/commits")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(commitBody))
                 .andExpect(status().isCreated());
 
         // Trigger non-fast-forward conflict using stale headCommitId
-        mockMvc.perform(post("/api/v1/recipes/otel_chef/" + slug + "/commits")
+        mockMvc.perform(post("/api/v1/recipes/otel-chef/" + slug + "/commits")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(commitBody))
@@ -170,7 +216,7 @@ class ObservabilityAndMetricsIT {
         String reportBody = """
                 {
                     "ownerHandle": "oscar",
-                    "recipeSlug": "carbonara",
+                    "recipeSlug": "carbonara-clasica",
                     "reason": "SPAM",
                     "details": "Test report for metrics"
                 }
@@ -182,7 +228,7 @@ class ObservabilityAndMetricsIT {
                 .andExpect(status().isCreated());
 
         // Query history
-        mockMvc.perform(get("/api/v1/recipes/otel_chef/" + slug + "/history")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/recipes/otel-chef/" + slug + "/history")).andExpect(status().isOk());
 
         assertThat(meterRegistry.counter("gastrogit.auth.registrations").count())
                 .isGreaterThanOrEqualTo(1.0);

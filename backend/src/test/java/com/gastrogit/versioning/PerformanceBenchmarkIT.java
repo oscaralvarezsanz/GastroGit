@@ -58,13 +58,34 @@ class PerformanceBenchmarkIT {
         String oscarToken = login("oscar", "CarbonaraSecret123!");
         String createRecipeBody = """
                 {
-                    "title": "1000-Commit Carbonara Benchmark",
+                    "name": "1000-Commit Carbonara Benchmark",
                     "description": "Large history DAG benchmark recipe",
                     "visibility": "PUBLIC",
-                    "initialCommit": {
-                        "message": "Commit 1",
-                        "ingredients": [{"name": "Guanciale", "quantity": 150, "unit": "GRAM"}],
-                        "steps": [{"stepOrder": 1, "instruction": "Crisp guanciale."}]
+                    "initialCommitMessage": "Commit 1",
+                    "initialSnapshot": {
+                        "ingredients": [
+                            {
+                                "name": "Guanciale",
+                                "slug": "guanciale",
+                                "quantity": {"amount": 150, "unit": "g"},
+                                "anchor": true,
+                                "optional": false
+                            }
+                        ],
+                        "steps": [
+                            {
+                                "id": "step-1",
+                                "stepNumber": 1,
+                                "instruction": "Crisp guanciale.",
+                                "durationSeconds": 300
+                            }
+                        ],
+                        "metadata": {
+                            "servings": 4,
+                            "prepTimeMinutes": 10,
+                            "cookTimeMinutes": 15,
+                            "difficulty": "MEDIUM"
+                        }
                     }
                 }
                 """;
@@ -77,7 +98,7 @@ class PerformanceBenchmarkIT {
         String recipeJson = recipeResult.getResponse().getContentAsString();
         benchmarkSlug = JsonPath.read(recipeJson, "$.slug");
         UUID repoId = UUID.fromString(JsonPath.read(recipeJson, "$.id"));
-        UUID rootCommitId = UUID.fromString(JsonPath.read(recipeJson, "$.headCommitId"));
+        UUID rootCommitId = UUID.fromString(JsonPath.read(recipeJson, "$.headCommit.id"));
 
         UUID authorId =
                 jdbcTemplate.queryForObject("SELECT author_id FROM commits WHERE id = ?", UUID.class, rootCommitId);
