@@ -28,3 +28,7 @@ gastrogit:
       allow-ephemeral-key-generation: false
       secure-cookie: true
       cookie-same-site: ${GASTROGIT_JWT_COOKIE_SAME_SITE:None}
+  media:
+    s3:
+      region: ${GASTROGIT_MEDIA_S3_REGION:auto}
+      auto-create-bucket: false
