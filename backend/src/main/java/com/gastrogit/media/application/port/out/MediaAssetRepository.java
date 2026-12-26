@@ -30,7 +30,7 @@ public interface MediaAssetRepository {
 
     List<MediaAsset> findExpiredPending(Instant cutoff);
 
-    void deleteById(UUID id);
+    boolean deletePendingById(UUID id);
 
     List<MediaAsset> findUnreferencedReadyRecipePhotos(Instant confirmedBefore);
 }

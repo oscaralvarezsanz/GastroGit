@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -39,9 +40,14 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionOperations;
 
 class MediaUploadApplicationServiceTest {
 
@@ -366,5 +372,154 @@ class MediaUploadApplicationServiceTest {
         verify(mediaAssetRepository, never()).updateStatusToReady(any(), any());
         verify(mediaAssetRepository, never()).updateStatusToDeleted(any());
         verify(mediaDeletionOutboxRepository, never()).enqueue(any());
+    }
+
+    @Test
+    void shouldRunRemoteStorageChecksOutsideTransactionDuringConfirm() {
+        AtomicBoolean inTransaction = new AtomicBoolean(false);
+        AtomicBoolean headCalledInTransaction = new AtomicBoolean(false);
+        AtomicBoolean readHeaderCalledInTransaction = new AtomicBoolean(false);
+        AtomicBoolean updateReadyCalledInTransaction = new AtomicBoolean(false);
+        TransactionOperations trackingTx = new TransactionOperations() {
+            @Override
+            public <T> T execute(TransactionCallback<T> action) {
+                inTransaction.set(true);
+                try {
+                    return action.doInTransaction(mock(TransactionStatus.class));
+                } finally {
+                    inTransaction.set(false);
+                }
+            }
+
+            @Override
+            public void executeWithoutResult(Consumer<TransactionStatus> action) {
+                inTransaction.set(true);
+                try {
+                    action.accept(mock(TransactionStatus.class));
+                } finally {
+                    inTransaction.set(false);
+                }
+            }
+        };
+        MediaUploadApplicationService txService = new MediaUploadApplicationService(
+                mediaAssetRepository,
+                mediaDeletionOutboxRepository,
+                mediaStoragePort,
+                mediaOutboxTriggerPort,
+                MAX_TOTAL_BYTES,
+                MAX_USER_BYTES,
+                FIXED_CLOCK,
+                trackingTx);
+        MediaAsset pending = MediaAsset.createPending(
+                mediaId,
+                ownerUserId,
+                MediaPurpose.RECIPE_PHOTO,
+                "image/webp",
+                245_760L,
+                VALID_SHA256,
+                1600,
+                1200,
+                FIXED_NOW.minusSeconds(20));
+
+        when(mediaAssetRepository.findById(mediaId)).thenReturn(Optional.of(pending));
+        when(mediaStoragePort.headObject(pending.getObjectKey())).thenAnswer(inv -> {
+            headCalledInTransaction.set(inTransaction.get());
+            return Optional.of(new StoredObjectHead(245_760L, "image/webp"));
+        });
+        when(mediaStoragePort.readHeaderBytes(pending.getObjectKey(), 12)).thenAnswer(inv -> {
+            readHeaderCalledInTransaction.set(inTransaction.get());
+            return Optional.of(VALID_WEBP_HEADER);
+        });
+        when(mediaAssetRepository.updateStatusToReady(mediaId, FIXED_NOW)).thenAnswer(inv -> {
+            updateReadyCalledInTransaction.set(inTransaction.get());
+            return true;
+        });
+        when(mediaStoragePort.presignGet(pending.getObjectKey(), CacheVisibility.PRIVATE))
+                .thenReturn(signedGetUrl);
+
+        ConfirmedMedia result = txService.confirmUpload(ownerUserId, mediaId);
+
+        assertThat(result.asset().getStatus()).isEqualTo(MediaStatus.READY);
+        assertThat(headCalledInTransaction).isFalse();
+        assertThat(readHeaderCalledInTransaction).isFalse();
+        assertThat(updateReadyCalledInTransaction).isTrue();
+    }
+
+    @Test
+    void shouldCommitInvalidContentDeletionAndTriggerInsideTransactionBeforeThrowing() {
+        AtomicBoolean inTransaction = new AtomicBoolean(false);
+        AtomicBoolean deleteCalledInTransaction = new AtomicBoolean(false);
+        AtomicBoolean enqueueCalledInTransaction = new AtomicBoolean(false);
+        AtomicBoolean triggerCalledInTransaction = new AtomicBoolean(false);
+        TransactionOperations trackingTx = new TransactionOperations() {
+            @Override
+            public <T> T execute(TransactionCallback<T> action) {
+                inTransaction.set(true);
+                try {
+                    return action.doInTransaction(mock(TransactionStatus.class));
+                } finally {
+                    inTransaction.set(false);
+                }
+            }
+
+            @Override
+            public void executeWithoutResult(Consumer<TransactionStatus> action) {
+                inTransaction.set(true);
+                try {
+                    action.accept(mock(TransactionStatus.class));
+                } finally {
+                    inTransaction.set(false);
+                }
+            }
+        };
+        MediaUploadApplicationService txService = new MediaUploadApplicationService(
+                mediaAssetRepository,
+                mediaDeletionOutboxRepository,
+                mediaStoragePort,
+                mediaOutboxTriggerPort,
+                MAX_TOTAL_BYTES,
+                MAX_USER_BYTES,
+                FIXED_CLOCK,
+                trackingTx);
+        MediaAsset pending = MediaAsset.createPending(
+                mediaId,
+                ownerUserId,
+                MediaPurpose.RECIPE_PHOTO,
+                "image/webp",
+                245_760L,
+                VALID_SHA256,
+                1600,
+                1200,
+                FIXED_NOW.minusSeconds(20));
+        byte[] svgPayload = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>".getBytes(StandardCharsets.UTF_8);
+
+        when(mediaAssetRepository.findById(mediaId)).thenReturn(Optional.of(pending));
+        when(mediaStoragePort.headObject(pending.getObjectKey()))
+                .thenReturn(Optional.of(new StoredObjectHead(245_760L, "image/webp")));
+        when(mediaStoragePort.readHeaderBytes(pending.getObjectKey(), 12)).thenReturn(Optional.of(svgPayload));
+        when(mediaAssetRepository.updateStatusToDeleted(mediaId)).thenAnswer(inv -> {
+            deleteCalledInTransaction.set(inTransaction.get());
+            return true;
+        });
+        doAnswer(inv -> {
+                    enqueueCalledInTransaction.set(inTransaction.get());
+                    return null;
+                })
+                .when(mediaDeletionOutboxRepository)
+                .enqueue(any(MediaDeletionOutboxEntry.class));
+        doAnswer(inv -> {
+                    triggerCalledInTransaction.set(inTransaction.get());
+                    return null;
+                })
+                .when(mediaOutboxTriggerPort)
+                .triggerDrainAfterCommit();
+
+        assertThatThrownBy(() -> txService.confirmUpload(ownerUserId, mediaId))
+                .isInstanceOf(InvalidMediaException.class);
+
+        assertThat(inTransaction).isFalse();
+        assertThat(deleteCalledInTransaction).isTrue();
+        assertThat(enqueueCalledInTransaction).isTrue();
+        assertThat(triggerCalledInTransaction).isTrue();
     }
 }

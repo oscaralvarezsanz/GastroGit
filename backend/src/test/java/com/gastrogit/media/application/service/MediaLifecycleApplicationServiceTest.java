@@ -143,6 +143,24 @@ class MediaLifecycleApplicationServiceTest {
     }
 
     @Test
+    void shouldRejectUnownedAvatarOrPendingAssetWithAccessDeniedWithoutLeakingStatusOrPurpose() {
+        MediaAsset otherUsersPendingAvatar = MediaAsset.createPending(
+                mediaId1,
+                otherUserId,
+                MediaPurpose.AVATAR,
+                "image/webp",
+                80_000L,
+                SHA_1,
+                512,
+                512,
+                FIXED_NOW.minusSeconds(120));
+        when(mediaAssetRepository.findAllByIds(Set.of(mediaId1))).thenReturn(List.of(otherUsersPendingAvatar));
+
+        assertThatThrownBy(() -> service.validateRecipeMediaRefs(ownerUserId, Set.of(mediaId1), Set.of()))
+                .isInstanceOf(MediaAccessDeniedException.class);
+    }
+
+    @Test
     void shouldRejectAvatarPurposeUsedAsRecipePhoto() {
         MediaAsset avatarAsset = MediaAsset.createPending(
                         mediaId1,
@@ -373,6 +391,7 @@ class MediaLifecycleApplicationServiceTest {
                 1200,
                 cutoff.minusSeconds(30));
         when(mediaAssetRepository.findExpiredPending(cutoff)).thenReturn(List.of(expired));
+        when(mediaAssetRepository.deletePendingById(mediaId1)).thenReturn(true);
 
         int swept = service.sweepExpiredPendingUploads(cutoff);
 
@@ -383,7 +402,69 @@ class MediaLifecycleApplicationServiceTest {
         assertThat(captor.getValue()).hasSize(1);
         assertThat(captor.getValue().get(0).getObjectKey()).isEqualTo(expired.getObjectKey());
         assertThat(captor.getValue().get(0).getReason()).isEqualTo("EXPIRED_PENDING");
-        verify(mediaAssetRepository).deleteById(mediaId1);
+        verify(mediaAssetRepository).deletePendingById(mediaId1);
+    }
+
+    @Test
+    void shouldSkipOutboxEnqueueWhenExpiredPendingAssetNoLongerPending() {
+        Instant cutoff = FIXED_NOW.minus(Duration.ofHours(1));
+        MediaAsset confirmedConcurrently = MediaAsset.createPending(
+                mediaId1,
+                ownerUserId,
+                MediaPurpose.RECIPE_PHOTO,
+                "image/webp",
+                200_000L,
+                SHA_1,
+                1600,
+                1200,
+                cutoff.minusSeconds(30));
+        MediaAsset stillPending = MediaAsset.createPending(
+                mediaId2,
+                ownerUserId,
+                MediaPurpose.RECIPE_PHOTO,
+                "image/png",
+                150_000L,
+                SHA_2,
+                1200,
+                900,
+                cutoff.minusSeconds(60));
+        when(mediaAssetRepository.findExpiredPending(cutoff)).thenReturn(List.of(confirmedConcurrently, stillPending));
+        when(mediaAssetRepository.deletePendingById(mediaId1)).thenReturn(false);
+        when(mediaAssetRepository.deletePendingById(mediaId2)).thenReturn(true);
+
+        int swept = service.sweepExpiredPendingUploads(cutoff);
+
+        assertThat(swept).isEqualTo(1);
+        verify(mediaAssetRepository).deletePendingById(mediaId1);
+        verify(mediaAssetRepository).deletePendingById(mediaId2);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<MediaDeletionOutboxEntry>> captor = ArgumentCaptor.forClass(List.class);
+        verify(mediaDeletionOutboxRepository).enqueueAll(captor.capture());
+        assertThat(captor.getValue())
+                .extracting(MediaDeletionOutboxEntry::getObjectKey)
+                .containsExactly(stillPending.getObjectKey());
+    }
+
+    @Test
+    void shouldNotEnqueueOutboxWhenAllExpiredPendingAssetsWereAlreadyConfirmed() {
+        Instant cutoff = FIXED_NOW.minus(Duration.ofHours(1));
+        MediaAsset confirmedConcurrently = MediaAsset.createPending(
+                mediaId1,
+                ownerUserId,
+                MediaPurpose.RECIPE_PHOTO,
+                "image/webp",
+                200_000L,
+                SHA_1,
+                1600,
+                1200,
+                cutoff.minusSeconds(30));
+        when(mediaAssetRepository.findExpiredPending(cutoff)).thenReturn(List.of(confirmedConcurrently));
+        when(mediaAssetRepository.deletePendingById(mediaId1)).thenReturn(false);
+
+        int swept = service.sweepExpiredPendingUploads(cutoff);
+
+        assertThat(swept).isZero();
+        verify(mediaDeletionOutboxRepository, never()).enqueueAll(any());
     }
 
     @Test

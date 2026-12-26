@@ -124,14 +124,14 @@ public class MediaLifecycleApplicationService implements ResolveMediaUrlPort, Ma
             if (asset == null || asset.isDeleted()) {
                 throw new MediaNotFoundException("Media asset not found: " + mediaId);
             }
+            if (!asset.isOwnedBy(committingUserId) && !inherited.contains(mediaId)) {
+                throw new MediaAccessDeniedException("Access denied to media asset: " + mediaId);
+            }
             if (!asset.isReady()) {
                 throw new InvalidMediaException("Media asset is not ready: " + mediaId);
             }
             if (asset.getPurpose() != MediaPurpose.RECIPE_PHOTO) {
                 throw new InvalidMediaException("Media asset is not a recipe photo: " + mediaId);
-            }
-            if (!asset.isOwnedBy(committingUserId) && !inherited.contains(mediaId)) {
-                throw new MediaAccessDeniedException("Access denied to media asset: " + mediaId);
             }
             validated.put(
                     mediaId,
@@ -257,15 +257,16 @@ public class MediaLifecycleApplicationService implements ResolveMediaUrlPort, Ma
             return 0;
         }
         Instant now = Instant.now(clock);
-        List<MediaDeletionOutboxEntry> entries = new ArrayList<>(expired.size());
+        List<MediaDeletionOutboxEntry> entries = new ArrayList<>();
         for (MediaAsset asset : expired) {
-            entries.add(newOutboxEntry(asset.getObjectKey(), EXPIRED_PENDING_REASON, now));
+            if (mediaAssetRepository.deletePendingById(asset.getId())) {
+                entries.add(newOutboxEntry(asset.getObjectKey(), EXPIRED_PENDING_REASON, now));
+            }
         }
-        mediaDeletionOutboxRepository.enqueueAll(entries);
-        for (MediaAsset asset : expired) {
-            mediaAssetRepository.deleteById(asset.getId());
+        if (!entries.isEmpty()) {
+            mediaDeletionOutboxRepository.enqueueAll(entries);
         }
-        return expired.size();
+        return entries.size();
     }
 
     @Override

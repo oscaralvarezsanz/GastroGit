@@ -29,7 +29,10 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class MediaUploadApplicationService implements RequestMediaUploadPort, ConfirmMediaUploadPort {
@@ -47,6 +50,7 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
     private final long maxTotalBytes;
     private final long maxUserBytes;
     private final Clock clock;
+    private final TransactionOperations transactionOperations;
 
     @Autowired
     public MediaUploadApplicationService(
@@ -55,7 +59,8 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
             MediaStoragePort mediaStoragePort,
             MediaOutboxTriggerPort mediaOutboxTriggerPort,
             @Value("${gastrogit.media.max-total-bytes:8589934592}") long maxTotalBytes,
-            @Value("${gastrogit.media.max-user-bytes:52428800}") long maxUserBytes) {
+            @Value("${gastrogit.media.max-user-bytes:52428800}") long maxUserBytes,
+            PlatformTransactionManager transactionManager) {
         this(
                 mediaAssetRepository,
                 mediaDeletionOutboxRepository,
@@ -63,7 +68,8 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
                 mediaOutboxTriggerPort,
                 maxTotalBytes,
                 maxUserBytes,
-                Clock.systemUTC());
+                Clock.systemUTC(),
+                new TransactionTemplate(transactionManager));
     }
 
     public MediaUploadApplicationService(
@@ -74,6 +80,26 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
             long maxTotalBytes,
             long maxUserBytes,
             Clock clock) {
+        this(
+                mediaAssetRepository,
+                mediaDeletionOutboxRepository,
+                mediaStoragePort,
+                mediaOutboxTriggerPort,
+                maxTotalBytes,
+                maxUserBytes,
+                clock,
+                TransactionOperations.withoutTransaction());
+    }
+
+    public MediaUploadApplicationService(
+            MediaAssetRepository mediaAssetRepository,
+            MediaDeletionOutboxRepository mediaDeletionOutboxRepository,
+            MediaStoragePort mediaStoragePort,
+            MediaOutboxTriggerPort mediaOutboxTriggerPort,
+            long maxTotalBytes,
+            long maxUserBytes,
+            Clock clock,
+            TransactionOperations transactionOperations) {
         this.mediaAssetRepository = mediaAssetRepository;
         this.mediaDeletionOutboxRepository = mediaDeletionOutboxRepository;
         this.mediaStoragePort = mediaStoragePort;
@@ -81,6 +107,7 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
         this.maxTotalBytes = maxTotalBytes;
         this.maxUserBytes = maxUserBytes;
         this.clock = clock;
+        this.transactionOperations = transactionOperations;
     }
 
     @Override
@@ -144,7 +171,6 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
     }
 
     @Override
-    @Transactional(noRollbackFor = InvalidMediaException.class)
     public ConfirmedMedia confirmUpload(UUID ownerUserId, UUID mediaId) {
         if (!mediaStoragePort.isEnabled()) {
             throw new MediaUnavailableException("Media storage is disabled");
@@ -188,18 +214,20 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
         }
 
         Instant now = Instant.now(clock);
-        boolean updated = mediaAssetRepository.updateStatusToReady(asset.getId(), now);
-        MediaAsset readyAsset;
-        if (updated) {
-            readyAsset = asset.markReady(now);
-        } else {
+        MediaAsset readyAsset = transactionOperations.execute(status -> {
+            if (mediaAssetRepository.updateStatusToReady(asset.getId(), now)) {
+                return asset.markReady(now);
+            }
             MediaAsset reloaded = mediaAssetRepository
                     .findById(asset.getId())
                     .orElseThrow(() -> new MediaNotFoundException("Media asset not found: " + mediaId));
             if (!reloaded.isReady()) {
                 throw new MediaNotFoundException("Media asset not found: " + mediaId);
             }
-            readyAsset = reloaded;
+            return reloaded;
+        });
+        if (readyAsset == null) {
+            throw new MediaNotFoundException("Media asset not found: " + mediaId);
         }
 
         SignedMediaUrl signedUrl = mediaStoragePort.presignGet(readyAsset.getObjectKey(), CacheVisibility.PRIVATE);
@@ -207,19 +235,21 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
     }
 
     private void rejectAndEnqueueDeletion(MediaAsset asset, String message) {
-        if (mediaAssetRepository.updateStatusToDeleted(asset.getId())) {
-            Instant now = Instant.now(clock);
-            MediaDeletionOutboxEntry entry = MediaDeletionOutboxEntry.builder()
-                    .id(UUID.randomUUID())
-                    .objectKey(asset.getObjectKey())
-                    .reason(INVALID_CONTENT_REASON)
-                    .attempts(0)
-                    .nextAttemptAt(now)
-                    .createdAt(now)
-                    .build();
-            mediaDeletionOutboxRepository.enqueue(entry);
-            mediaOutboxTriggerPort.triggerDrainAfterCommit();
-        }
+        transactionOperations.executeWithoutResult(status -> {
+            if (mediaAssetRepository.updateStatusToDeleted(asset.getId())) {
+                Instant now = Instant.now(clock);
+                MediaDeletionOutboxEntry entry = MediaDeletionOutboxEntry.builder()
+                        .id(UUID.randomUUID())
+                        .objectKey(asset.getObjectKey())
+                        .reason(INVALID_CONTENT_REASON)
+                        .attempts(0)
+                        .nextAttemptAt(now)
+                        .createdAt(now)
+                        .build();
+                mediaDeletionOutboxRepository.enqueue(entry);
+                mediaOutboxTriggerPort.triggerDrainAfterCommit();
+            }
+        });
         throw new InvalidMediaException(message);
     }
 }
