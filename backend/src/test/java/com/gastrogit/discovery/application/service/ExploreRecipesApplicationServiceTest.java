@@ -1,8 +1,11 @@
 package com.gastrogit.discovery.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -10,28 +13,25 @@ import com.gastrogit.discovery.application.port.in.ExploreRecipesPort.ExplorePag
 import com.gastrogit.discovery.application.port.out.RecipeSearchRepository;
 import com.gastrogit.discovery.domain.model.DiscoveredRecipe;
 import com.gastrogit.discovery.domain.model.DiscoveryCursor;
+import com.gastrogit.kitchen.domain.model.MediaRef;
+import com.gastrogit.media.application.port.in.ResolveMediaUrlPort;
+import com.gastrogit.media.domain.model.CacheVisibility;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(MockitoExtension.class)
 class ExploreRecipesApplicationServiceTest {
 
-    @Mock
-    private RecipeSearchRepository repository;
+    private final RecipeSearchRepository repository = mock(RecipeSearchRepository.class);
+    private final ResolveMediaUrlPort resolveMediaUrlPort = mock(ResolveMediaUrlPort.class);
 
-    private ExploreRecipesApplicationService service;
-
-    @BeforeEach
-    void setUp() {
-        service = new ExploreRecipesApplicationService(repository);
-    }
+    private final ExploreRecipesApplicationService service =
+            new ExploreRecipesApplicationService(repository, resolveMediaUrlPort);
 
     @Test
     @DisplayName("explore with empty query and null cursor returns first page with hasMore = false")
@@ -53,7 +53,9 @@ class ExploreRecipesApplicationServiceTest {
         assertThat(page.items()).containsExactly(recipe);
         assertThat(page.hasMore()).isFalse();
         assertThat(page.nextCursor()).isNull();
+        assertThat(page.signedMediaUrls()).isEmpty();
         verify(repository).searchPublicRecipes(null, null, null, null, 21);
+        verify(resolveMediaUrlPort, never()).resolveReadableUrls(any(), any());
     }
 
     @Test
@@ -103,5 +105,88 @@ class ExploreRecipesApplicationServiceTest {
         assertThat(page.hasMore()).isFalse();
         assertThat(page.nextCursor()).isNull();
         verify(repository).searchPublicRecipes("carbonara", null, cursorTime, cursorId, 11);
+        verify(resolveMediaUrlPort, never()).resolveReadableUrls(any(), any());
+    }
+
+    @Test
+    void shouldBatchResolveCoverPhotosAndOwnerAvatarsInSingleCall() {
+        UUID coverId1 = UUID.randomUUID();
+        UUID coverId2 = UUID.randomUUID();
+        UUID avatarId1 = UUID.randomUUID();
+        UUID avatarId2 = UUID.randomUUID();
+        Instant expiresAt = Instant.parse("2026-12-26T22:00:00Z");
+
+        DiscoveredRecipe first = DiscoveredRecipe.builder()
+                .id(UUID.randomUUID())
+                .ownerId(UUID.randomUUID())
+                .ownerHandle("oscar")
+                .name("Carbonara Clasica")
+                .slug("carbonara-clasica")
+                .coverPhoto(new MediaRef(coverId1, "a".repeat(64), 1600, 900, "Carbonara plate"))
+                .ownerAvatarMediaId(avatarId1)
+                .createdAt(Instant.parse("2026-12-26T18:00:00Z"))
+                .build();
+        DiscoveredRecipe second = DiscoveredRecipe.builder()
+                .id(UUID.randomUUID())
+                .ownerId(UUID.randomUUID())
+                .ownerHandle("maria")
+                .name("Cacio e Pepe")
+                .slug("cacio-e-pepe")
+                .coverPhoto(new MediaRef(coverId2, "b".repeat(64), 1200, 800, "Cacio e pepe bowl"))
+                .ownerAvatarMediaId(avatarId2)
+                .createdAt(Instant.parse("2026-12-26T17:00:00Z"))
+                .build();
+        // Extra item returned by limit + 1 query must NOT be included in batch media resolution
+        UUID excludedCoverId = UUID.randomUUID();
+        DiscoveredRecipe thirdExcluded = DiscoveredRecipe.builder()
+                .id(UUID.randomUUID())
+                .ownerId(UUID.randomUUID())
+                .ownerHandle("luigi")
+                .name("Amatriciana")
+                .slug("amatriciana")
+                .coverPhoto(new MediaRef(excludedCoverId, "c".repeat(64), 800, 600, "Amatriciana"))
+                .createdAt(Instant.parse("2026-12-26T16:00:00Z"))
+                .build();
+
+        Set<UUID> expectedIds = Set.of(coverId1, avatarId1, coverId2, avatarId2);
+        Map<UUID, SignedMediaUrl> signedUrls = Map.of(
+                coverId1, new SignedMediaUrl("https://cdn.example.com/cover-1.webp", expiresAt),
+                avatarId1, new SignedMediaUrl("https://cdn.example.com/avatar-1.webp", expiresAt),
+                coverId2, new SignedMediaUrl("https://cdn.example.com/cover-2.webp", expiresAt),
+                avatarId2, new SignedMediaUrl("https://cdn.example.com/avatar-2.webp", expiresAt));
+
+        when(repository.searchPublicRecipes(null, null, null, null, 3))
+                .thenReturn(List.of(first, second, thirdExcluded));
+        when(resolveMediaUrlPort.resolveReadableUrls(expectedIds, CacheVisibility.PUBLIC))
+                .thenReturn(signedUrls);
+
+        ExplorePage page = service.explore(null, null, 2);
+
+        assertThat(page.items()).containsExactly(first, second);
+        assertThat(page.hasMore()).isTrue();
+        assertThat(page.signedMediaUrls()).isEqualTo(signedUrls);
+        verify(resolveMediaUrlPort).resolveReadableUrls(expectedIds, CacheVisibility.PUBLIC);
+    }
+
+    @Test
+    void shouldSkipMediaResolutionWhenNoRecipesHavePhotosOrAvatars() {
+        DiscoveredRecipe recipeWithoutMedia = DiscoveredRecipe.builder()
+                .id(UUID.randomUUID())
+                .ownerId(UUID.randomUUID())
+                .ownerHandle("oscar")
+                .name("Simple Broth")
+                .slug("simple-broth")
+                .coverPhoto(null)
+                .ownerAvatarMediaId(null)
+                .createdAt(Instant.parse("2026-12-26T18:00:00Z"))
+                .build();
+
+        when(repository.searchPublicRecipes(null, null, null, null, 21)).thenReturn(List.of(recipeWithoutMedia));
+
+        ExplorePage page = service.explore(null, null, 20);
+
+        assertThat(page.items()).containsExactly(recipeWithoutMedia);
+        assertThat(page.signedMediaUrls()).isEmpty();
+        verify(resolveMediaUrlPort, never()).resolveReadableUrls(any(), any());
     }
 }

@@ -9,8 +9,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.gastrogit.discovery.application.port.in.ExploreRecipesPort;
 import com.gastrogit.discovery.application.port.in.ExploreRecipesPort.ExplorePage;
 import com.gastrogit.discovery.domain.model.DiscoveredRecipe;
+import com.gastrogit.kitchen.domain.model.MediaRef;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,5 +69,47 @@ class ExploreControllerTest {
                 .andExpect(jsonPath("$.items[0].visibility").value("PUBLIC"));
 
         verify(exploreRecipesPort).explore("carbonara", null, "prev-cursor", 10);
+    }
+
+    @Test
+    void shouldIncludeSignedCoverPhotoAndOwnerAvatarInExploreResponse() throws Exception {
+        UUID recipeId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        UUID coverId = UUID.randomUUID();
+        UUID avatarId = UUID.randomUUID();
+        String coverSha = "a".repeat(64);
+        Instant now = Instant.parse("2026-12-26T18:00:00Z");
+        Instant expiresAt = Instant.parse("2026-12-26T22:00:00Z");
+
+        DiscoveredRecipe recipe = DiscoveredRecipe.builder()
+                .id(recipeId)
+                .ownerId(ownerId)
+                .ownerHandle("oscar")
+                .ownerDisplayName("Oscar Alvarez")
+                .name("Carbonara Clasica")
+                .slug("carbonara-clasica")
+                .defaultBranchId(branchId)
+                .coverPhoto(new MediaRef(coverId, coverSha, 1600, 900, "Plated carbonara"))
+                .ownerAvatarMediaId(avatarId)
+                .createdAt(now)
+                .build();
+
+        ExplorePage page = new ExplorePage(
+                List.of(recipe),
+                null,
+                false,
+                Map.of(
+                        coverId, new SignedMediaUrl("https://cdn.example.com/cover.webp", expiresAt),
+                        avatarId, new SignedMediaUrl("https://cdn.example.com/avatar.webp", expiresAt)));
+        when(exploreRecipesPort.explore(null, null, null, 20)).thenReturn(page);
+
+        mockMvc.perform(get("/api/v1/explore/recipes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].coverPhoto.mediaId").value(coverId.toString()))
+                .andExpect(jsonPath("$.items[0].coverPhoto.sha256").value(coverSha))
+                .andExpect(jsonPath("$.items[0].coverPhoto.url").value("https://cdn.example.com/cover.webp"))
+                .andExpect(jsonPath("$.items[0].ownerAvatar.mediaId").value(avatarId.toString()))
+                .andExpect(jsonPath("$.items[0].ownerAvatar.url").value("https://cdn.example.com/avatar.webp"));
     }
 }
