@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Value;
 
 @Value
-@Builder(toBuilder = true)
 public class CookingStep {
 
     public static final int MAX_INSTRUCTION_LENGTH = 2000;
@@ -19,9 +18,21 @@ public class CookingStep {
     String instruction;
     Integer durationSeconds;
     Temperature temperature;
+    MediaRef photo;
 
     public CookingStep(
             StepId id, int stepNumber, String instruction, Integer durationSeconds, Temperature temperature) {
+        this(id, stepNumber, instruction, durationSeconds, temperature, null);
+    }
+
+    @Builder(toBuilder = true)
+    public CookingStep(
+            StepId id,
+            int stepNumber,
+            String instruction,
+            Integer durationSeconds,
+            Temperature temperature,
+            MediaRef photo) {
         if (id == null) {
             throw new InvalidCookingStepException("Cooking step id must not be null");
         }
@@ -50,10 +61,11 @@ public class CookingStep {
         this.instruction = normInstruction;
         this.durationSeconds = durationSeconds;
         this.temperature = temperature;
+        this.photo = photo;
     }
 
     public String toCanonicalString() {
-        return stepNumber
+        String base = stepNumber
                 + "|"
                 + id.getValue()
                 + "|"
@@ -62,5 +74,9 @@ public class CookingStep {
                 + (durationSeconds != null ? durationSeconds : "")
                 + "|"
                 + (temperature != null ? temperature.toCanonicalString() : "");
+        if (photo == null) {
+            return base;
+        }
+        return base + "|PHOTO:" + photo.toCanonicalString();
     }
 }
