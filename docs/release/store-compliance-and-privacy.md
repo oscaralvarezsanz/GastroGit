@@ -8,9 +8,9 @@ This document maps every Apple App Store and Google Play compliance requirement 
 | --- | --- |
 | **Apple 5.1.1(v) In-App Account Deletion** | `SettingsScreen` -> `/settings/delete-account` (`DeleteAccountScreen`) -> `DELETE /api/v1/users/me` |
 | **Google Play External Web Account-Deletion URL** | Public route `/account-deletion` (`PublicAccountDeletionInfoScreen`) |
-| **Apple 1.2 / Play UGC Reporting** | `RecipeDetailScreen` overflow menu -> `ReportRecipeSheet` (`targetType: RECIPE`) and `PublicChefProfileScreen` overflow menu (`targetType: USER_PROFILE`, covering avatars even when a chef has no public recipes) -> `POST /api/v1/reports` |
+| **Apple 1.2 / Play UGC Reporting** | Recipes: `RecipeDetailScreen` overflow menu -> `ReportRecipeSheet` -> `POST /api/v1/reports` (`targetType: RECIPE`). Profiles/avatars: backend `POST /api/v1/reports` supports `targetType: USER_PROFILE` (without `recipeSlug`); the Flutter `PublicChefProfileScreen` "Report chef" action is scheduled for the Flutter media rollout prior to store submission |
 | **Apple 1.2 / Play User Blocking** | `PublicChefProfileScreen` (`Block @handle`) + `SettingsScreen` -> `/settings/blocked-users` (`BlockedChefsScreen`) -> `PUT/DELETE/GET /api/v1/users/me/blocks` + SQL filtering in `PostgresRecipeSearchRepository` |
-| **Optional User-Uploaded Photos & Avatars** | Direct pre-signed uploads to private Cloudflare R2 (`POST /api/v1/media/uploads`, `POST /api/v1/media/{mediaId}/confirm`, `PUT/DELETE /api/v1/users/me/avatar`); EXIF/GPS metadata stripped client-side before upload; encrypted in transit; purged via `media_deletion_outbox` on replacement, removal, moderation takedown, or account deletion |
+| **Optional User-Uploaded Photos & Avatars** | Backend live (gated behind `GASTROGIT_MEDIA_ENABLED`): direct pre-signed uploads to private Cloudflare R2 (`POST /api/v1/media/uploads`, `POST /api/v1/media/{mediaId}/confirm`, `PUT/DELETE /api/v1/users/me/avatar`), encrypted in transit, purged via `media_deletion_outbox` on replacement, removal, moderation takedown, or account deletion. Flutter photo pickers and client-side EXIF/GPS-stripping upload pipeline are scheduled for the Flutter media rollout prior to store submission |
 | **GDPR Personal Data Export** | `SettingsScreen` -> `DataExportSheet` -> `GET /api/v1/users/me/export` (includes `media` manifest with signed download URLs) |
 | **Public Privacy Policy & Terms** | `/privacy` (`PrivacyPolicyScreen`) and `/terms` (`TermsOfServiceScreen`) |
 | **No Third-Party Tracking / Zero ATT Prompt** | Self-contained `LoggingCrashReporter` with JWT/cookie redaction; zero ad/analytics SDKs |
@@ -20,14 +20,14 @@ This document maps every Apple App Store and Google Play compliance requirement 
 - **Data Linked to You:**
   - **Contact Info:** Email Address (Optional, used solely for account management; never used for tracking or marketing).
   - **Identifiers:** User ID (UUID), Handle.
-  - **User Content:** Recipes, branches, commit messages, content reports, and optional user-uploaded photos (recipe cover/step photos and chef profile avatars; EXIF/GPS metadata is stripped on the client prior to upload, stored in a private object bucket, encrypted in transit, and deleted on account deletion).
+  - **User Content:** Recipes, branches, commit messages, content reports, and (once the Flutter media rollout is enabled) optional user-uploaded photos — recipe cover/step photos and chef profile avatars. Backend storage uses a private object bucket encrypted in transit with deletion on account deletion; client-side EXIF/GPS stripping is part of the scheduled Flutter media rollout prior to store submission.
 - **Data Not Collected:** Location, Financial Info, Health & Fitness, Browsing History, Search History, Usage Data for Advertising, Diagnostics sent to third parties.
 - **Tracking:** **No** (no third-party advertising or cross-app tracking SDKs).
 
 ## 3. Google Play Data Safety Form Answers
 
 - **Does your app collect or share any of the required user data types?** Yes (Account info, user-generated recipes, and optional user-uploaded photos — recipe photos & profile pictures).
-- **Are user-uploaded photos optional and stripped of EXIF/GPS metadata?** Yes (users can use the app without uploading photos; images are resized, re-encoded, and EXIF/GPS-stripped client-side before upload).
+- **Are user-uploaded photos optional and stripped of EXIF/GPS metadata?** Yes (intended store declaration once the Flutter media rollout ships; users can use the app without uploading photos, and the planned client-side upload pipeline will resize, re-encode, and strip EXIF/GPS metadata before upload — backend R2 infrastructure is implemented on this branch, while the Flutter pickers and compression/EXIF-stripping pipeline land in the Flutter media rollout prior to store submission).
 - **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS/TLS in production for both API traffic and direct Cloudflare R2 pre-signed transfers).
 - **Do you provide a way for users to request that their data is deleted?** Yes (in-app at `/settings/delete-account` and on the web at `/account-deletion`). Account deletion immediately deletes user metadata and queues all user-uploaded photos in `media_deletion_outbox` for hard deletion from object storage.
 - **Data shared with third parties:** None.
@@ -38,7 +38,7 @@ When submitting to App Review / Play Review, provide the seeded demo credentials
 - **Handle:** `oscar`
 - **Password:** `CarbonaraSecret123!`
 - **Pre-seeded content:** `oscar/carbonara-clasica` (with `main` branch and multiple commits) and `oscar/cacio-e-pepe`.
-- **Notes for reviewers:** Users can browse public recipes without signing in, or sign in with the demo account to create recipes, commit changes, create branches, report public recipes or chef profiles/avatars, block chefs, export their GDPR JSON archive, or test account deletion (please register a fresh account if testing permanent deletion).
+- **Notes for reviewers:** Users can browse public recipes without signing in, or sign in with the demo account to create recipes, commit changes, create branches, report public recipes (and chef profiles/avatars once the Flutter media rollout ships), block chefs, export their GDPR JSON archive, or test account deletion (please register a fresh account if testing permanent deletion).
 
 ## 5. SQL Moderation Takedown Runbook
 
