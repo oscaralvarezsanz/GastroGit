@@ -93,6 +93,8 @@ Flutter Web (GitHub Pages) and local browser dev perform direct cross-origin `PU
 ```
 
 > **Note:** Never send GastroGit's `Authorization: Bearer ...` header on the direct `PUT` to R2 — doing so breaks SigV4 authentication and triggers a CORS/403 failure.
+>
+> **Note:** HTTP clients that restrict `Content-Length` (browsers / `fetch` / XHR / Flutter Web, and JDK `HttpClient`) should omit setting `Content-Length` manually and send the exact-length byte payload so the HTTP stack populates it automatically.
 
 ---
 

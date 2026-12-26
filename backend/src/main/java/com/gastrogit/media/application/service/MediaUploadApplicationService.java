@@ -146,6 +146,8 @@ public class MediaUploadApplicationService implements RequestMediaUploadPort, Co
                     .build();
         }
 
+        mediaAssetRepository.lockQuotaForUpdate();
+
         long totalActiveBytes = mediaAssetRepository.sumActiveBytesTotal();
         if (totalActiveBytes > maxTotalBytes - pending.getSizeBytes()) {
             throw new MediaQuotaExceededException(Scope.GLOBAL, "Global media storage quota exceeded");

@@ -20,6 +20,8 @@ public interface MediaAssetRepository {
 
     List<MediaAsset> findAllActiveByOwnerUserId(UUID ownerUserId);
 
+    void lockQuotaForUpdate();
+
     long sumActiveBytesTotal();
 
     long sumActiveBytesByOwnerUserId(UUID ownerUserId);

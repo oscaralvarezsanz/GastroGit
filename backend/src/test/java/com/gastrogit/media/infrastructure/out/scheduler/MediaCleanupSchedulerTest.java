@@ -11,7 +11,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Queue;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -70,5 +72,32 @@ class MediaCleanupSchedulerTest {
         } finally {
             TransactionSynchronizationManager.clearSynchronization();
         }
+    }
+
+    @Test
+    void shouldSkipTriggerDrainAfterCommitWhenCleanupDisabled() {
+        MediaCleanupScheduler disabledScheduler = new MediaCleanupScheduler(lifecyclePort, clock, false, Runnable::run);
+
+        disabledScheduler.triggerDrainAfterCommit();
+
+        verify(lifecyclePort, never()).drainDeletionOutbox(anyInt());
+    }
+
+    @Test
+    void shouldCoalesceOverlappingAsyncDrains() {
+        Queue<Runnable> queuedTasks = new ArrayDeque<>();
+        MediaCleanupScheduler queuedScheduler = new MediaCleanupScheduler(lifecyclePort, clock, true, queuedTasks::add);
+
+        queuedScheduler.triggerDrainAfterCommit();
+        queuedScheduler.triggerDrainAfterCommit();
+
+        assertThat(queuedTasks).hasSize(1);
+        queuedTasks.remove().run();
+        verify(lifecyclePort).drainDeletionOutbox(50);
+
+        queuedScheduler.triggerDrainAfterCommit();
+        assertThat(queuedTasks).hasSize(1);
+        queuedTasks.remove().run();
+        verify(lifecyclePort, org.mockito.Mockito.times(2)).drainDeletionOutbox(50);
     }
 }

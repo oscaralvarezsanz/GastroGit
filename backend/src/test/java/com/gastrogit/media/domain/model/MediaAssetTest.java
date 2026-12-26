@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.gastrogit.media.domain.exception.InvalidMediaException;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -207,7 +208,7 @@ class MediaAssetTest {
                         MediaPurpose.RECIPE_PHOTO,
                         "image/webp",
                         100_000L,
-                        VALID_SHA256.toUpperCase(),
+                        VALID_SHA256.toUpperCase(Locale.ROOT),
                         800,
                         600,
                         CREATED_AT))

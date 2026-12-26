@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -45,6 +46,7 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionOperations;
@@ -116,6 +118,7 @@ class MediaUploadApplicationServiceTest {
         assertThat(grant.getUrl()).isEqualTo(signedGetUrl.getUrl());
         assertThat(grant.getExpiresAt()).isEqualTo(signedGetUrl.getExpiresAt());
         assertThat(grant.getUploadUrl()).isNull();
+        verify(mediaAssetRepository, never()).lockQuotaForUpdate();
         verify(mediaAssetRepository, never()).save(any());
         verify(mediaStoragePort, never()).presignPut(anyString(), anyString(), anyLong(), any());
     }
@@ -139,7 +142,11 @@ class MediaUploadApplicationServiceTest {
         UploadGrant grant = service.requestUpload(command);
 
         ArgumentCaptor<MediaAsset> savedCaptor = ArgumentCaptor.forClass(MediaAsset.class);
-        verify(mediaAssetRepository).save(savedCaptor.capture());
+        InOrder inOrder = inOrder(mediaAssetRepository);
+        inOrder.verify(mediaAssetRepository).lockQuotaForUpdate();
+        inOrder.verify(mediaAssetRepository).sumActiveBytesTotal();
+        inOrder.verify(mediaAssetRepository).sumActiveBytesByOwnerUserId(ownerUserId);
+        inOrder.verify(mediaAssetRepository).save(savedCaptor.capture());
         MediaAsset saved = savedCaptor.getValue();
 
         assertThat(saved.getStatus()).isEqualTo(MediaStatus.PENDING);
@@ -166,6 +173,7 @@ class MediaUploadApplicationServiceTest {
 
         assertThatThrownBy(() -> service.requestUpload(command)).isInstanceOf(MediaUnavailableException.class);
 
+        verify(mediaAssetRepository, never()).lockQuotaForUpdate();
         verify(mediaAssetRepository, never()).save(any());
         verify(mediaStoragePort, never()).presignPut(anyString(), anyString(), anyLong(), any());
     }

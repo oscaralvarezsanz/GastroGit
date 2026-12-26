@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +33,7 @@ public class MediaCleanupScheduler implements MediaOutboxTriggerPort {
     private final Clock clock;
     private final boolean cleanupEnabled;
     private final Executor asyncExecutor;
+    private final AtomicBoolean draining = new AtomicBoolean(false);
 
     @Autowired
     public MediaCleanupScheduler(
@@ -119,6 +121,20 @@ public class MediaCleanupScheduler implements MediaOutboxTriggerPort {
     }
 
     private void dispatchAsyncDrain() {
-        asyncExecutor.execute(this::drainOutbox);
+        if (!cleanupEnabled || !draining.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            asyncExecutor.execute(() -> {
+                try {
+                    drainOutbox();
+                } finally {
+                    draining.set(false);
+                }
+            });
+        } catch (RuntimeException ex) {
+            draining.set(false);
+            throw ex;
+        }
     }
 }

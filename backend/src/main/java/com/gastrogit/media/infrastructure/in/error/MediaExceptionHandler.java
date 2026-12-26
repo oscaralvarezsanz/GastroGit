@@ -55,15 +55,11 @@ public class MediaExceptionHandler {
                     HttpStatus.INSUFFICIENT_STORAGE,
                     "Media Storage Quota Exceeded",
                     ex.getMessage(),
-                    "MEDIA_STORAGE_QUOTA_EXCEEDED",
+                    ex.errorCode(),
                     request);
         }
         return buildResponse(
-                HttpStatus.CONTENT_TOO_LARGE,
-                "Media Quota Exceeded",
-                ex.getMessage(),
-                "USER_MEDIA_QUOTA_EXCEEDED",
-                request);
+                HttpStatus.CONTENT_TOO_LARGE, "Media Quota Exceeded", ex.getMessage(), ex.errorCode(), request);
     }
 
     @ExceptionHandler(MediaUnavailableException.class)

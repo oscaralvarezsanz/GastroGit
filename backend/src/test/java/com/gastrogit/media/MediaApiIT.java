@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
@@ -128,6 +129,9 @@ class MediaApiIT {
         assertThat((String) JsonPath.read(grantResponse.body(), "$.status")).isEqualTo("PENDING");
         String coverMediaId = JsonPath.read(grantResponse.body(), "$.mediaId");
         String uploadUrl = JsonPath.read(grantResponse.body(), "$.uploadUrl");
+        assertThat(uploadUrl.toLowerCase(Locale.ROOT))
+                .doesNotContain("x-amz-checksum-")
+                .doesNotContain("x-amz-sdk-checksum-algorithm");
         Map<String, String> requiredHeaders = JsonPath.read(grantResponse.body(), "$.requiredHeaders");
         assertThat(requiredHeaders).containsEntry("Content-Type", "image/webp");
         assertThat(requiredHeaders).containsEntry("Content-Length", String.valueOf(coverBytes.length));
@@ -249,6 +253,9 @@ class MediaApiIT {
         assertThat(grantResponse.statusCode()).isEqualTo(201);
         String mediaId = JsonPath.read(grantResponse.body(), "$.mediaId");
         String uploadUrl = JsonPath.read(grantResponse.body(), "$.uploadUrl");
+        assertThat(uploadUrl.toLowerCase(Locale.ROOT))
+                .doesNotContain("x-amz-checksum-")
+                .doesNotContain("x-amz-sdk-checksum-algorithm");
         Map<String, String> requiredHeaders = JsonPath.read(grantResponse.body(), "$.requiredHeaders");
         String objectKey = findObjectKey(UUID.fromString(mediaId));
 

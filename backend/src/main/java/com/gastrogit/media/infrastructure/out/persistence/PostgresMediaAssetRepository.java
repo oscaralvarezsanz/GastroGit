@@ -19,6 +19,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PostgresMediaAssetRepository implements MediaAssetRepository {
 
+    private static final long QUOTA_ADVISORY_LOCK_KEY = 7_426_341_901L;
+
     private static final String SELECT_COLUMNS = """
             id, owner_user_id, purpose, status, object_key, content_type,
             size_bytes, sha256, width, height, created_at, confirmed_at
@@ -118,6 +120,15 @@ public class PostgresMediaAssetRepository implements MediaAssetRepository {
                 .param("ownerUserId", ownerUserId)
                 .query(PostgresMediaAssetRepository::mapRow)
                 .list();
+    }
+
+    @Override
+    public void lockQuotaForUpdate() {
+        jdbcClient
+                .sql("SELECT pg_advisory_xact_lock(:lockKey)")
+                .param("lockKey", QUOTA_ADVISORY_LOCK_KEY)
+                .query(Object.class)
+                .optional();
     }
 
     @Override

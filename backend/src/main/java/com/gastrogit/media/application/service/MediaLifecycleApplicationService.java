@@ -309,7 +309,7 @@ public class MediaLifecycleApplicationService implements ResolveMediaUrlPort, Ma
                 mediaDeletionOutboxRepository.recordFailure(entry.getId(), nextAttempts, nextAttemptAt, lastError);
                 if (nextAttempts >= OUTBOX_DEAD_LETTER_WARNING_ATTEMPTS) {
                     log.warn(
-                            "Media deletion outbox entry {} for objectKey={} exceeded {} attempts (lastError={})",
+                            "Media deletion outbox entry {} for objectKey={} reached {} attempts (lastError={})",
                             entry.getId(),
                             entry.getObjectKey(),
                             nextAttempts,
