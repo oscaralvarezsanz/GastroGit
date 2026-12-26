@@ -230,7 +230,6 @@ public class CommitPersistenceAdapter implements CommitRepository {
                 JOIN branches b ON b.id = r.default_branch_id
                 JOIN commits c ON c.id = b.head_commit_id
                 WHERE r.id IN (:recipeIds)
-                  AND c.snapshot ? 'coverPhoto'
                   AND c.snapshot -> 'coverPhoto' IS NOT NULL
                   AND jsonb_typeof(c.snapshot -> 'coverPhoto') = 'object'
                 """)

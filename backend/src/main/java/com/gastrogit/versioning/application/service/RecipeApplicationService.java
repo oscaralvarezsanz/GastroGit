@@ -79,7 +79,8 @@ public class RecipeApplicationService
                     "Recipe with slug '" + slug.getValue() + "' already exists for owner " + command.ownerId());
         }
 
-        Set<UUID> requestedMediaIds = command.initialSnapshot().referencedMediaIds();
+        Set<UUID> requestedMediaIds =
+                command.initialSnapshot() != null ? command.initialSnapshot().referencedMediaIds() : Set.of();
         RecipeSnapshot hydratedSnapshot = command.initialSnapshot();
         if (!requestedMediaIds.isEmpty()) {
             Map<UUID, ValidatedMediaMetadata> validatedMetadata =

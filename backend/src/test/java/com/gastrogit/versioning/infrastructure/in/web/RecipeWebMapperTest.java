@@ -601,5 +601,38 @@ class RecipeWebMapperTest {
         var summaryResponseMissing = mapper.toRecipeSummaryResponse(summaryMissingAvatarUrl);
         assertThat(summaryResponseMissing.getOwnerAvatar()).isNull();
         assertThat(summaryResponseMissing.getCoverPhoto().getUrl()).isNull();
+
+        Branch branch = Branch.builder()
+                .id(recipe.getDefaultBranchId())
+                .recipeId(recipe.getId())
+                .name(BranchName.MAIN)
+                .headCommitId(UUID.randomUUID())
+                .createdAt(recipe.getCreatedAt())
+                .build();
+        Commit headCommit = Commit.createRoot(
+                branch.getHeadCommitId(),
+                recipe.getId(),
+                recipe.getOwnerId(),
+                "Initial",
+                snapshot,
+                recipe.getCreatedAt());
+
+        RecipeDetailView detailWithMedia =
+                new RecipeDetailView(recipe, "oscar", branch, headCommit, coverPhoto, avatarId, signedUrls);
+        WebRecipeDetailResponse detailResponse = mapper.toRecipeDetailResponse(detailWithMedia);
+        assertThat(detailResponse.getCoverPhoto().getMediaId()).isEqualTo(coverId);
+        assertThat(detailResponse.getCoverPhoto().getUrl()).isEqualTo(URI.create("https://cdn.example.com/cover.webp"));
+        assertThat(detailResponse.getCoverPhoto().getExpiresAt()).isEqualTo(expiresAt.atOffset(ZoneOffset.UTC));
+        assertThat(detailResponse.getOwnerAvatar().getMediaId()).isEqualTo(avatarId);
+        assertThat(detailResponse.getOwnerAvatar().getUrl())
+                .isEqualTo(URI.create("https://cdn.example.com/avatar.webp"));
+
+        RecipeDetailView detailMissingMediaUrls =
+                new RecipeDetailView(recipe, "oscar", branch, headCommit, coverPhoto, avatarId, Map.of());
+        WebRecipeDetailResponse detailResponseMissing = mapper.toRecipeDetailResponse(detailMissingMediaUrls);
+        assertThat(detailResponseMissing.getOwnerAvatar()).isNull();
+        assertThat(detailResponseMissing.getCoverPhoto().getMediaId()).isEqualTo(coverId);
+        assertThat(detailResponseMissing.getCoverPhoto().getUrl()).isNull();
+        assertThat(detailResponseMissing.getCoverPhoto().getExpiresAt()).isNull();
     }
 }

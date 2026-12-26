@@ -95,7 +95,8 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
                 .findById(branch.getHeadCommitId())
                 .orElseThrow(() -> new CommitNotFoundException("Head commit not found: " + branch.getHeadCommitId()));
 
-        Set<UUID> requestedMediaIds = command.snapshot().referencedMediaIds();
+        Set<UUID> requestedMediaIds =
+                command.snapshot() != null ? command.snapshot().referencedMediaIds() : Set.of();
         Set<UUID> inheritedParentMediaIds = headCommit.getSnapshot().referencedMediaIds();
         RecipeSnapshot hydratedSnapshot = command.snapshot();
         if (!requestedMediaIds.isEmpty()) {
