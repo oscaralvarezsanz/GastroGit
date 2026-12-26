@@ -13,6 +13,8 @@ abstract class _$RecipeDetailResponseCWProxy {
 
   RecipeDetailResponse ownerHandle(String ownerHandle);
 
+  RecipeDetailResponse ownerAvatar(MediaRef? ownerAvatar);
+
   RecipeDetailResponse name(String name);
 
   RecipeDetailResponse slug(String slug);
@@ -27,6 +29,8 @@ abstract class _$RecipeDetailResponseCWProxy {
 
   RecipeDetailResponse headCommit(CommitSummaryResponse headCommit);
 
+  RecipeDetailResponse coverPhoto(MediaRef? coverPhoto);
+
   RecipeDetailResponse createdAt(DateTime createdAt);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `RecipeDetailResponse(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -39,6 +43,7 @@ abstract class _$RecipeDetailResponseCWProxy {
     String id,
     String ownerId,
     String ownerHandle,
+    MediaRef? ownerAvatar,
     String name,
     String slug,
     String? description,
@@ -46,6 +51,7 @@ abstract class _$RecipeDetailResponseCWProxy {
     String defaultBranchId,
     String defaultBranchName,
     CommitSummaryResponse headCommit,
+    MediaRef? coverPhoto,
     DateTime createdAt,
   });
 }
@@ -66,6 +72,10 @@ class _$RecipeDetailResponseCWProxyImpl
   @override
   RecipeDetailResponse ownerHandle(String ownerHandle) =>
       this(ownerHandle: ownerHandle);
+
+  @override
+  RecipeDetailResponse ownerAvatar(MediaRef? ownerAvatar) =>
+      this(ownerAvatar: ownerAvatar);
 
   @override
   RecipeDetailResponse name(String name) => this(name: name);
@@ -94,6 +104,10 @@ class _$RecipeDetailResponseCWProxyImpl
       this(headCommit: headCommit);
 
   @override
+  RecipeDetailResponse coverPhoto(MediaRef? coverPhoto) =>
+      this(coverPhoto: coverPhoto);
+
+  @override
   RecipeDetailResponse createdAt(DateTime createdAt) =>
       this(createdAt: createdAt);
 
@@ -108,6 +122,7 @@ class _$RecipeDetailResponseCWProxyImpl
     Object? id = const $CopyWithPlaceholder(),
     Object? ownerId = const $CopyWithPlaceholder(),
     Object? ownerHandle = const $CopyWithPlaceholder(),
+    Object? ownerAvatar = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
     Object? slug = const $CopyWithPlaceholder(),
     Object? description = const $CopyWithPlaceholder(),
@@ -115,6 +130,7 @@ class _$RecipeDetailResponseCWProxyImpl
     Object? defaultBranchId = const $CopyWithPlaceholder(),
     Object? defaultBranchName = const $CopyWithPlaceholder(),
     Object? headCommit = const $CopyWithPlaceholder(),
+    Object? coverPhoto = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
   }) {
     return RecipeDetailResponse(
@@ -130,6 +146,10 @@ class _$RecipeDetailResponseCWProxyImpl
           ? _value.ownerHandle
           // ignore: cast_nullable_to_non_nullable
           : ownerHandle as String,
+      ownerAvatar: ownerAvatar == const $CopyWithPlaceholder()
+          ? _value.ownerAvatar
+          // ignore: cast_nullable_to_non_nullable
+          : ownerAvatar as MediaRef?,
       name: name == const $CopyWithPlaceholder()
           ? _value.name
           // ignore: cast_nullable_to_non_nullable
@@ -158,6 +178,10 @@ class _$RecipeDetailResponseCWProxyImpl
           ? _value.headCommit
           // ignore: cast_nullable_to_non_nullable
           : headCommit as CommitSummaryResponse,
+      coverPhoto: coverPhoto == const $CopyWithPlaceholder()
+          ? _value.coverPhoto
+          // ignore: cast_nullable_to_non_nullable
+          : coverPhoto as MediaRef?,
       createdAt: createdAt == const $CopyWithPlaceholder()
           ? _value.createdAt
           // ignore: cast_nullable_to_non_nullable
@@ -199,6 +223,10 @@ RecipeDetailResponse _$RecipeDetailResponseFromJson(
     id: $checkedConvert('id', (v) => v as String),
     ownerId: $checkedConvert('ownerId', (v) => v as String),
     ownerHandle: $checkedConvert('ownerHandle', (v) => v as String),
+    ownerAvatar: $checkedConvert(
+      'ownerAvatar',
+      (v) => v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+    ),
     name: $checkedConvert('name', (v) => v as String),
     slug: $checkedConvert('slug', (v) => v as String),
     description: $checkedConvert('description', (v) => v as String?),
@@ -212,6 +240,10 @@ RecipeDetailResponse _$RecipeDetailResponseFromJson(
       'headCommit',
       (v) => CommitSummaryResponse.fromJson(v as Map<String, dynamic>),
     ),
+    coverPhoto: $checkedConvert(
+      'coverPhoto',
+      (v) => v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+    ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
   );
   return val;
@@ -223,6 +255,7 @@ Map<String, dynamic> _$RecipeDetailResponseToJson(
   'id': instance.id,
   'ownerId': instance.ownerId,
   'ownerHandle': instance.ownerHandle,
+  'ownerAvatar': ?instance.ownerAvatar?.toJson(),
   'name': instance.name,
   'slug': instance.slug,
   'description': ?instance.description,
@@ -230,6 +263,7 @@ Map<String, dynamic> _$RecipeDetailResponseToJson(
   'defaultBranchId': instance.defaultBranchId,
   'defaultBranchName': instance.defaultBranchName,
   'headCommit': instance.headCommit.toJson(),
+  'coverPhoto': ?instance.coverPhoto?.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
 };
 

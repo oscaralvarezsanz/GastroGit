@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:gastrogit_api/src/model/temperature.dart';
+import 'package:gastrogit_api/src/model/media_ref.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -28,6 +29,8 @@ class CookingStep {
     this.durationSeconds,
 
     this.temperature,
+
+    this.photo,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -48,6 +51,9 @@ class CookingStep {
   @JsonKey(name: r'temperature', required: false, includeIfNull: false)
   final Temperature? temperature;
 
+  @JsonKey(name: r'photo', required: false, includeIfNull: false)
+  final MediaRef? photo;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -56,7 +62,8 @@ class CookingStep {
           other.stepNumber == stepNumber &&
           other.instruction == instruction &&
           other.durationSeconds == durationSeconds &&
-          other.temperature == temperature;
+          other.temperature == temperature &&
+          other.photo == photo;
 
   @override
   int get hashCode =>
@@ -64,7 +71,8 @@ class CookingStep {
       stepNumber.hashCode +
       instruction.hashCode +
       (durationSeconds == null ? 0 : durationSeconds.hashCode) +
-      temperature.hashCode;
+      temperature.hashCode +
+      photo.hashCode;
 
   factory CookingStep.fromJson(Map<String, dynamic> json) =>
       _$CookingStepFromJson(json);

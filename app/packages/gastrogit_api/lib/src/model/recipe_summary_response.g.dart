@@ -13,6 +13,8 @@ abstract class _$RecipeSummaryResponseCWProxy {
 
   RecipeSummaryResponse ownerHandle(String ownerHandle);
 
+  RecipeSummaryResponse ownerAvatar(MediaRef? ownerAvatar);
+
   RecipeSummaryResponse name(String name);
 
   RecipeSummaryResponse slug(String slug);
@@ -22,6 +24,8 @@ abstract class _$RecipeSummaryResponseCWProxy {
   RecipeSummaryResponse visibility(RecipeVisibility visibility);
 
   RecipeSummaryResponse defaultBranchId(String defaultBranchId);
+
+  RecipeSummaryResponse coverPhoto(MediaRef? coverPhoto);
 
   RecipeSummaryResponse createdAt(DateTime createdAt);
 
@@ -35,11 +39,13 @@ abstract class _$RecipeSummaryResponseCWProxy {
     String id,
     String ownerId,
     String ownerHandle,
+    MediaRef? ownerAvatar,
     String name,
     String slug,
     String? description,
     RecipeVisibility visibility,
     String defaultBranchId,
+    MediaRef? coverPhoto,
     DateTime createdAt,
   });
 }
@@ -62,6 +68,10 @@ class _$RecipeSummaryResponseCWProxyImpl
       this(ownerHandle: ownerHandle);
 
   @override
+  RecipeSummaryResponse ownerAvatar(MediaRef? ownerAvatar) =>
+      this(ownerAvatar: ownerAvatar);
+
+  @override
   RecipeSummaryResponse name(String name) => this(name: name);
 
   @override
@@ -80,6 +90,10 @@ class _$RecipeSummaryResponseCWProxyImpl
       this(defaultBranchId: defaultBranchId);
 
   @override
+  RecipeSummaryResponse coverPhoto(MediaRef? coverPhoto) =>
+      this(coverPhoto: coverPhoto);
+
+  @override
   RecipeSummaryResponse createdAt(DateTime createdAt) =>
       this(createdAt: createdAt);
 
@@ -94,11 +108,13 @@ class _$RecipeSummaryResponseCWProxyImpl
     Object? id = const $CopyWithPlaceholder(),
     Object? ownerId = const $CopyWithPlaceholder(),
     Object? ownerHandle = const $CopyWithPlaceholder(),
+    Object? ownerAvatar = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
     Object? slug = const $CopyWithPlaceholder(),
     Object? description = const $CopyWithPlaceholder(),
     Object? visibility = const $CopyWithPlaceholder(),
     Object? defaultBranchId = const $CopyWithPlaceholder(),
+    Object? coverPhoto = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
   }) {
     return RecipeSummaryResponse(
@@ -114,6 +130,10 @@ class _$RecipeSummaryResponseCWProxyImpl
           ? _value.ownerHandle
           // ignore: cast_nullable_to_non_nullable
           : ownerHandle as String,
+      ownerAvatar: ownerAvatar == const $CopyWithPlaceholder()
+          ? _value.ownerAvatar
+          // ignore: cast_nullable_to_non_nullable
+          : ownerAvatar as MediaRef?,
       name: name == const $CopyWithPlaceholder()
           ? _value.name
           // ignore: cast_nullable_to_non_nullable
@@ -134,6 +154,10 @@ class _$RecipeSummaryResponseCWProxyImpl
           ? _value.defaultBranchId
           // ignore: cast_nullable_to_non_nullable
           : defaultBranchId as String,
+      coverPhoto: coverPhoto == const $CopyWithPlaceholder()
+          ? _value.coverPhoto
+          // ignore: cast_nullable_to_non_nullable
+          : coverPhoto as MediaRef?,
       createdAt: createdAt == const $CopyWithPlaceholder()
           ? _value.createdAt
           // ignore: cast_nullable_to_non_nullable
@@ -173,6 +197,10 @@ RecipeSummaryResponse _$RecipeSummaryResponseFromJson(
     id: $checkedConvert('id', (v) => v as String),
     ownerId: $checkedConvert('ownerId', (v) => v as String),
     ownerHandle: $checkedConvert('ownerHandle', (v) => v as String),
+    ownerAvatar: $checkedConvert(
+      'ownerAvatar',
+      (v) => v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+    ),
     name: $checkedConvert('name', (v) => v as String),
     slug: $checkedConvert('slug', (v) => v as String),
     description: $checkedConvert('description', (v) => v as String?),
@@ -181,6 +209,10 @@ RecipeSummaryResponse _$RecipeSummaryResponseFromJson(
       (v) => $enumDecode(_$RecipeVisibilityEnumMap, v),
     ),
     defaultBranchId: $checkedConvert('defaultBranchId', (v) => v as String),
+    coverPhoto: $checkedConvert(
+      'coverPhoto',
+      (v) => v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+    ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
   );
   return val;
@@ -192,11 +224,13 @@ Map<String, dynamic> _$RecipeSummaryResponseToJson(
   'id': instance.id,
   'ownerId': instance.ownerId,
   'ownerHandle': instance.ownerHandle,
+  'ownerAvatar': ?instance.ownerAvatar?.toJson(),
   'name': instance.name,
   'slug': instance.slug,
   'description': ?instance.description,
   'visibility': _$RecipeVisibilityEnumMap[instance.visibility]!,
   'defaultBranchId': instance.defaultBranchId,
+  'coverPhoto': ?instance.coverPhoto?.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
 };
 

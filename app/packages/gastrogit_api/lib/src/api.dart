@@ -11,6 +11,7 @@ import 'package:gastrogit_api/src/api/branches_api.dart';
 import 'package:gastrogit_api/src/api/commits_api.dart';
 import 'package:gastrogit_api/src/api/explore_api.dart';
 import 'package:gastrogit_api/src/api/identity_api.dart';
+import 'package:gastrogit_api/src/api/media_api.dart';
 import 'package:gastrogit_api/src/api/recipes_api.dart';
 
 class GastrogitApi {
@@ -158,6 +159,12 @@ class GastrogitApi {
   /// by doing that all interceptors will not be executed
   IdentityApi getIdentityApi() {
     return IdentityApi(dio);
+  }
+
+  /// Get MediaApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  MediaApi getMediaApi() {
+    return MediaApi(dio);
   }
 
   /// Get RecipesApi instance, base route and serializer can be overridden by a given but be careful,

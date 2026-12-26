@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:gastrogit_api/src/model/media_ref.dart';
 import 'package:gastrogit_api/src/model/recipe_visibility.dart';
 import 'package:gastrogit_api/src/model/commit_summary_response.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
@@ -26,6 +27,8 @@ class RecipeDetailResponse {
 
     required this.ownerHandle,
 
+    this.ownerAvatar,
+
     required this.name,
 
     required this.slug,
@@ -40,6 +43,8 @@ class RecipeDetailResponse {
 
     required this.headCommit,
 
+    this.coverPhoto,
+
     required this.createdAt,
   });
 
@@ -51,6 +56,9 @@ class RecipeDetailResponse {
 
   @JsonKey(name: r'ownerHandle', required: true, includeIfNull: false)
   final String ownerHandle;
+
+  @JsonKey(name: r'ownerAvatar', required: false, includeIfNull: false)
+  final MediaRef? ownerAvatar;
 
   @JsonKey(name: r'name', required: true, includeIfNull: false)
   final String name;
@@ -73,6 +81,9 @@ class RecipeDetailResponse {
   @JsonKey(name: r'headCommit', required: true, includeIfNull: false)
   final CommitSummaryResponse headCommit;
 
+  @JsonKey(name: r'coverPhoto', required: false, includeIfNull: false)
+  final MediaRef? coverPhoto;
+
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
   final DateTime createdAt;
 
@@ -83,6 +94,7 @@ class RecipeDetailResponse {
           other.id == id &&
           other.ownerId == ownerId &&
           other.ownerHandle == ownerHandle &&
+          other.ownerAvatar == ownerAvatar &&
           other.name == name &&
           other.slug == slug &&
           other.description == description &&
@@ -90,6 +102,7 @@ class RecipeDetailResponse {
           other.defaultBranchId == defaultBranchId &&
           other.defaultBranchName == defaultBranchName &&
           other.headCommit == headCommit &&
+          other.coverPhoto == coverPhoto &&
           other.createdAt == createdAt;
 
   @override
@@ -97,6 +110,7 @@ class RecipeDetailResponse {
       id.hashCode +
       ownerId.hashCode +
       ownerHandle.hashCode +
+      ownerAvatar.hashCode +
       name.hashCode +
       slug.hashCode +
       (description == null ? 0 : description.hashCode) +
@@ -104,6 +118,7 @@ class RecipeDetailResponse {
       defaultBranchId.hashCode +
       defaultBranchName.hashCode +
       headCommit.hashCode +
+      coverPhoto.hashCode +
       createdAt.hashCode;
 
   factory RecipeDetailResponse.fromJson(Map<String, dynamic> json) =>

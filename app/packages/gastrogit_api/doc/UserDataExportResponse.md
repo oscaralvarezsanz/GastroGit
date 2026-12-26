@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **user** | [**UserProfileResponse**](UserProfileResponse.md) |  | 
 **blockedHandles** | **List&lt;String&gt;** |  | 
 **recipes** | [**List&lt;ExportedRecipe&gt;**](ExportedRecipe.md) |  | 
+**media** | [**List&lt;ExportedMediaAsset&gt;**](ExportedMediaAsset.md) |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

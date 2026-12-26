@@ -15,6 +15,8 @@ abstract class _$UserDataExportResponseCWProxy {
 
   UserDataExportResponse recipes(List<ExportedRecipe> recipes);
 
+  UserDataExportResponse media(List<ExportedMediaAsset>? media);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `UserDataExportResponse(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -26,6 +28,7 @@ abstract class _$UserDataExportResponseCWProxy {
     UserProfileResponse user,
     List<String> blockedHandles,
     List<ExportedRecipe> recipes,
+    List<ExportedMediaAsset>? media,
   });
 }
 
@@ -52,6 +55,10 @@ class _$UserDataExportResponseCWProxyImpl
       this(recipes: recipes);
 
   @override
+  UserDataExportResponse media(List<ExportedMediaAsset>? media) =>
+      this(media: media);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `UserDataExportResponse(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -63,6 +70,7 @@ class _$UserDataExportResponseCWProxyImpl
     Object? user = const $CopyWithPlaceholder(),
     Object? blockedHandles = const $CopyWithPlaceholder(),
     Object? recipes = const $CopyWithPlaceholder(),
+    Object? media = const $CopyWithPlaceholder(),
   }) {
     return UserDataExportResponse(
       exportedAt: exportedAt == const $CopyWithPlaceholder()
@@ -81,6 +89,10 @@ class _$UserDataExportResponseCWProxyImpl
           ? _value.recipes
           // ignore: cast_nullable_to_non_nullable
           : recipes as List<ExportedRecipe>,
+      media: media == const $CopyWithPlaceholder()
+          ? _value.media
+          // ignore: cast_nullable_to_non_nullable
+          : media as List<ExportedMediaAsset>?,
     );
   }
 }
@@ -122,6 +134,12 @@ UserDataExportResponse _$UserDataExportResponseFromJson(
           .map((e) => ExportedRecipe.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    media: $checkedConvert(
+      'media',
+      (v) => (v as List<dynamic>?)
+          ?.map((e) => ExportedMediaAsset.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
   );
   return val;
 });
@@ -133,4 +151,5 @@ Map<String, dynamic> _$UserDataExportResponseToJson(
   'user': instance.user.toJson(),
   'blockedHandles': instance.blockedHandles,
   'recipes': instance.recipes.map((e) => e.toJson()).toList(),
+  'media': ?instance.media?.map((e) => e.toJson()).toList(),
 };

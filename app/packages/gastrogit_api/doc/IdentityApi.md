@@ -10,8 +10,9 @@ All URIs are relative to *http://localhost:8080*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**blockUser**](IdentityApi.md#blockuser) | **PUT** /api/v1/users/me/blocks/{handle} | Block a chef by handle (idempotent)
-[**createContentReport**](IdentityApi.md#createcontentreport) | **POST** /api/v1/reports | Report a public recipe for moderation review
+[**createContentReport**](IdentityApi.md#createcontentreport) | **POST** /api/v1/reports | Report a public recipe or chef profile for moderation review
 [**deleteCurrentUser**](IdentityApi.md#deletecurrentuser) | **DELETE** /api/v1/users/me | Delete authenticated user account and all personal data
+[**deleteCurrentUserAvatar**](IdentityApi.md#deletecurrentuseravatar) | **DELETE** /api/v1/users/me/avatar | Remove the authenticated user profile picture
 [**exportMyData**](IdentityApi.md#exportmydata) | **GET** /api/v1/users/me/export | Export all personal data for the authenticated user (GDPR)
 [**getClientPolicy**](IdentityApi.md#getclientpolicy) | **GET** /api/v1/meta/client-policy | Get client compatibility version policy
 [**getCurrentUser**](IdentityApi.md#getcurrentuser) | **GET** /api/v1/users/me | Get current authenticated user profile
@@ -22,6 +23,7 @@ Method | HTTP request | Description
 [**refreshAccessToken**](IdentityApi.md#refreshaccesstoken) | **POST** /api/v1/auth/refresh | Refresh access token using rotating refresh token
 [**register**](IdentityApi.md#register) | **POST** /api/v1/auth/register | Register a new user
 [**unblockUser**](IdentityApi.md#unblockuser) | **DELETE** /api/v1/users/me/blocks/{handle} | Unblock a chef by handle (idempotent)
+[**updateCurrentUserAvatar**](IdentityApi.md#updatecurrentuseravatar) | **PUT** /api/v1/users/me/avatar | Set or replace the authenticated user profile picture
 
 
 # **blockUser**
@@ -67,7 +69,7 @@ No authorization required
 # **createContentReport**
 > ContentReportResponse createContentReport(createContentReportRequest)
 
-Report a public recipe for moderation review
+Report a public recipe or chef profile for moderation review
 
 ### Example
 ```dart
@@ -120,6 +122,42 @@ try {
     api.deleteCurrentUser();
 } on DioException catch (e) {
     print('Exception when calling IdentityApi->deleteCurrentUser: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deleteCurrentUserAvatar**
+> deleteCurrentUserAvatar()
+
+Remove the authenticated user profile picture
+
+### Example
+```dart
+import 'package:gastrogit_api/api.dart';
+
+final api = GastrogitApi().getIdentityApi();
+
+try {
+    api.deleteCurrentUserAvatar();
+} on DioException catch (e) {
+    print('Exception when calling IdentityApi->deleteCurrentUserAvatar: $e\n');
 }
 ```
 
@@ -534,6 +572,47 @@ No authorization required
 
  - **Content-Type**: Not defined
  - **Accept**: application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateCurrentUserAvatar**
+> UserProfileResponse updateCurrentUserAvatar(updateAvatarRequest)
+
+Set or replace the authenticated user profile picture
+
+### Example
+```dart
+import 'package:gastrogit_api/api.dart';
+
+final api = GastrogitApi().getIdentityApi();
+final UpdateAvatarRequest updateAvatarRequest = ; // UpdateAvatarRequest | 
+
+try {
+    final response = api.updateCurrentUserAvatar(updateAvatarRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling IdentityApi->updateCurrentUserAvatar: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **updateAvatarRequest** | [**UpdateAvatarRequest**](UpdateAvatarRequest.md)|  | 
+
+### Return type
+
+[**UserProfileResponse**](UserProfileResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

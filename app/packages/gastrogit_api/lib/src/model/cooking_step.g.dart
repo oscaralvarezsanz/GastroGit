@@ -17,6 +17,8 @@ abstract class _$CookingStepCWProxy {
 
   CookingStep temperature(Temperature? temperature);
 
+  CookingStep photo(MediaRef? photo);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `CookingStep(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -29,6 +31,7 @@ abstract class _$CookingStepCWProxy {
     String instruction,
     int? durationSeconds,
     Temperature? temperature,
+    MediaRef? photo,
   });
 }
 
@@ -56,6 +59,9 @@ class _$CookingStepCWProxyImpl implements _$CookingStepCWProxy {
       this(temperature: temperature);
 
   @override
+  CookingStep photo(MediaRef? photo) => this(photo: photo);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `CookingStep(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -68,6 +74,7 @@ class _$CookingStepCWProxyImpl implements _$CookingStepCWProxy {
     Object? instruction = const $CopyWithPlaceholder(),
     Object? durationSeconds = const $CopyWithPlaceholder(),
     Object? temperature = const $CopyWithPlaceholder(),
+    Object? photo = const $CopyWithPlaceholder(),
   }) {
     return CookingStep(
       id: id == const $CopyWithPlaceholder()
@@ -90,6 +97,10 @@ class _$CookingStepCWProxyImpl implements _$CookingStepCWProxy {
           ? _value.temperature
           // ignore: cast_nullable_to_non_nullable
           : temperature as Temperature?,
+      photo: photo == const $CopyWithPlaceholder()
+          ? _value.photo
+          // ignore: cast_nullable_to_non_nullable
+          : photo as MediaRef?,
     );
   }
 }
@@ -122,6 +133,10 @@ CookingStep _$CookingStepFromJson(Map<String, dynamic> json) => $checkedCreate(
         (v) =>
             v == null ? null : Temperature.fromJson(v as Map<String, dynamic>),
       ),
+      photo: $checkedConvert(
+        'photo',
+        (v) => v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+      ),
     );
     return val;
   },
@@ -134,4 +149,5 @@ Map<String, dynamic> _$CookingStepToJson(CookingStep instance) =>
       'instruction': instance.instruction,
       'durationSeconds': ?instance.durationSeconds,
       'temperature': ?instance.temperature?.toJson(),
+      'photo': ?instance.photo?.toJson(),
     };

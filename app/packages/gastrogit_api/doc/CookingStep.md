@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **instruction** | **String** |  | 
 **durationSeconds** | **int** |  | [optional] 
 **temperature** | [**Temperature**](Temperature.md) |  | [optional] 
+**photo** | [**MediaRef**](MediaRef.md) |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

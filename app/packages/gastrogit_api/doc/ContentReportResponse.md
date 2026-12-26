@@ -9,8 +9,9 @@ import 'package:gastrogit_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **String** |  | 
+**targetType** | [**ReportTargetType**](ReportTargetType.md) |  | [optional] 
 **ownerHandle** | **String** |  | 
-**recipeSlug** | **String** |  | 
+**recipeSlug** | **String** |  | [optional] 
 **reason** | [**ReportReason**](ReportReason.md) |  | 
 **details** | **String** |  | [optional] 
 **status** | [**ReportStatus**](ReportStatus.md) |  | 

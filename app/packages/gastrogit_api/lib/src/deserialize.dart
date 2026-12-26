@@ -10,12 +10,17 @@ import 'package:gastrogit_api/src/model/cooking_step.dart';
 import 'package:gastrogit_api/src/model/create_branch_request.dart';
 import 'package:gastrogit_api/src/model/create_commit_request.dart';
 import 'package:gastrogit_api/src/model/create_content_report_request.dart';
+import 'package:gastrogit_api/src/model/create_media_upload_request.dart';
 import 'package:gastrogit_api/src/model/create_recipe_request.dart';
 import 'package:gastrogit_api/src/model/exported_branch.dart';
 import 'package:gastrogit_api/src/model/exported_commit.dart';
+import 'package:gastrogit_api/src/model/exported_media_asset.dart';
 import 'package:gastrogit_api/src/model/exported_recipe.dart';
 import 'package:gastrogit_api/src/model/field_error.dart';
 import 'package:gastrogit_api/src/model/login_request.dart';
+import 'package:gastrogit_api/src/model/media_asset_response.dart';
+import 'package:gastrogit_api/src/model/media_ref.dart';
+import 'package:gastrogit_api/src/model/media_upload_grant_response.dart';
 import 'package:gastrogit_api/src/model/problem_details.dart';
 import 'package:gastrogit_api/src/model/public_user_profile_response.dart';
 import 'package:gastrogit_api/src/model/quantity.dart';
@@ -27,6 +32,7 @@ import 'package:gastrogit_api/src/model/recipe_summary_response.dart';
 import 'package:gastrogit_api/src/model/refresh_request.dart';
 import 'package:gastrogit_api/src/model/register_request.dart';
 import 'package:gastrogit_api/src/model/temperature.dart';
+import 'package:gastrogit_api/src/model/update_avatar_request.dart';
 import 'package:gastrogit_api/src/model/update_visibility_request.dart';
 import 'package:gastrogit_api/src/model/user_data_export_response.dart';
 import 'package:gastrogit_api/src/model/user_profile_response.dart';
@@ -87,6 +93,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateContentReportRequest':
       return CreateContentReportRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreateMediaUploadRequest':
+      return CreateMediaUploadRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CreateRecipeRequest':
       return CreateRecipeRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -97,6 +106,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ExportedCommit':
       return ExportedCommit.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ExportedMediaAsset':
+      return ExportedMediaAsset.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ExportedRecipe':
       return ExportedRecipe.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -104,6 +116,16 @@ ReturnType deserialize<ReturnType, BaseType>(
       return FieldError.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'LoginRequest':
       return LoginRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'MediaAssetResponse':
+      return MediaAssetResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'MediaPurpose':
+    case 'MediaRef':
+      return MediaRef.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'MediaStatus':
+    case 'MediaUploadGrantResponse':
+      return MediaUploadGrantResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ProblemDetails':
       return ProblemDetails.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -136,9 +158,13 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ReportReason':
     case 'ReportStatus':
+    case 'ReportTargetType':
     case 'Temperature':
       return Temperature.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'TemperatureUnit':
+    case 'UpdateAvatarRequest':
+      return UpdateAvatarRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'UpdateVisibilityRequest':
       return UpdateVisibilityRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:gastrogit_api/src/model/media_ref.dart';
 import 'package:gastrogit_api/src/model/recipe_visibility.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -25,6 +26,8 @@ class RecipeSummaryResponse {
 
     required this.ownerHandle,
 
+    this.ownerAvatar,
+
     required this.name,
 
     required this.slug,
@@ -34,6 +37,8 @@ class RecipeSummaryResponse {
     required this.visibility,
 
     required this.defaultBranchId,
+
+    this.coverPhoto,
 
     required this.createdAt,
   });
@@ -46,6 +51,9 @@ class RecipeSummaryResponse {
 
   @JsonKey(name: r'ownerHandle', required: true, includeIfNull: false)
   final String ownerHandle;
+
+  @JsonKey(name: r'ownerAvatar', required: false, includeIfNull: false)
+  final MediaRef? ownerAvatar;
 
   @JsonKey(name: r'name', required: true, includeIfNull: false)
   final String name;
@@ -62,6 +70,9 @@ class RecipeSummaryResponse {
   @JsonKey(name: r'defaultBranchId', required: true, includeIfNull: false)
   final String defaultBranchId;
 
+  @JsonKey(name: r'coverPhoto', required: false, includeIfNull: false)
+  final MediaRef? coverPhoto;
+
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
   final DateTime createdAt;
 
@@ -72,11 +83,13 @@ class RecipeSummaryResponse {
           other.id == id &&
           other.ownerId == ownerId &&
           other.ownerHandle == ownerHandle &&
+          other.ownerAvatar == ownerAvatar &&
           other.name == name &&
           other.slug == slug &&
           other.description == description &&
           other.visibility == visibility &&
           other.defaultBranchId == defaultBranchId &&
+          other.coverPhoto == coverPhoto &&
           other.createdAt == createdAt;
 
   @override
@@ -84,11 +97,13 @@ class RecipeSummaryResponse {
       id.hashCode +
       ownerId.hashCode +
       ownerHandle.hashCode +
+      ownerAvatar.hashCode +
       name.hashCode +
       slug.hashCode +
       (description == null ? 0 : description.hashCode) +
       visibility.hashCode +
       defaultBranchId.hashCode +
+      coverPhoto.hashCode +
       createdAt.hashCode;
 
   factory RecipeSummaryResponse.fromJson(Map<String, dynamic> json) =>
