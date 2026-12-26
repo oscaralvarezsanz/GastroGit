@@ -55,8 +55,12 @@ public class MediaController implements MediaApi {
         if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
             throw new MediaAuthenticationException("Authentication required");
         }
+        String subject = jwt.getSubject();
+        if (subject == null) {
+            throw new MediaAuthenticationException("Invalid subject claim in access token");
+        }
         try {
-            return UUID.fromString(jwt.getSubject());
+            return UUID.fromString(subject);
         } catch (IllegalArgumentException e) {
             throw new MediaAuthenticationException("Invalid subject claim in access token", e);
         }

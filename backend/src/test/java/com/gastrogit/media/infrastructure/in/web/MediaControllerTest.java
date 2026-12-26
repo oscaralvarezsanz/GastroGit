@@ -174,4 +174,27 @@ class MediaControllerTest {
         verify(requestMediaUploadPort, never()).requestUpload(any());
         verify(confirmMediaUploadPort, never()).confirmUpload(any(), any());
     }
+
+    @Test
+    void shouldThrowMediaAuthenticationExceptionWhenJwtSubjectIsNull() {
+        Jwt jwt = mock(Jwt.class);
+        when(jwt.getSubject()).thenReturn(null);
+        Authentication auth = mock(Authentication.class);
+        when(auth.getPrincipal()).thenReturn(jwt);
+        SecurityContext context = mock(SecurityContext.class);
+        when(context.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(context);
+
+        WebCreateMediaUploadRequest request =
+                new WebCreateMediaUploadRequest(WebMediaPurpose.RECIPE_PHOTO, "image/webp", 12345L, SHA256);
+
+        assertThatThrownBy(() -> controller.requestMediaUpload(request))
+                .isInstanceOf(MediaAuthenticationException.class)
+                .hasMessageContaining("Invalid subject claim");
+        assertThatThrownBy(() -> controller.confirmMediaUpload(mediaId))
+                .isInstanceOf(MediaAuthenticationException.class)
+                .hasMessageContaining("Invalid subject claim");
+        verify(requestMediaUploadPort, never()).requestUpload(any());
+        verify(confirmMediaUploadPort, never()).confirmUpload(any(), any());
+    }
 }
