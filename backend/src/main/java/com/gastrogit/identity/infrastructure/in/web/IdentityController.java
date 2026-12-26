@@ -6,6 +6,7 @@ import com.gastrogit.api.generated.model.WebClientPolicyResponse;
 import com.gastrogit.api.generated.model.WebContentReportResponse;
 import com.gastrogit.api.generated.model.WebCreateContentReportRequest;
 import com.gastrogit.api.generated.model.WebLoginRequest;
+import com.gastrogit.api.generated.model.WebMediaRef;
 import com.gastrogit.api.generated.model.WebPublicUserProfileResponse;
 import com.gastrogit.api.generated.model.WebRefreshRequest;
 import com.gastrogit.api.generated.model.WebRegisterRequest;
@@ -288,12 +289,8 @@ public class IdentityController implements IdentityApi {
         UUID userId = extractAuthenticatedUserId();
         UserDataExport export = exportUserDataPort.exportUserData(userId);
         WebUserDataExportResponse response = identityWebMapper.toUserDataExportResponse(export);
-        UUID avatarMediaId = export.getUser().getAvatarMediaId();
-        if (avatarMediaId != null && response.getUser() != null) {
-            Map<UUID, SignedMediaUrl> resolvedUrls =
-                    resolveMediaUrlPort.resolveReadableUrls(Set.of(avatarMediaId), CacheVisibility.PRIVATE);
-            response.getUser()
-                    .setAvatar(identityWebMapper.toAvatarMediaRef(avatarMediaId, resolvedUrls.get(avatarMediaId)));
+        if (response.getUser() != null) {
+            response.getUser().setAvatar(resolveAvatar(export.getUser().getAvatarMediaId(), CacheVisibility.PRIVATE));
         }
         return ResponseEntity.ok(response);
     }
@@ -301,38 +298,31 @@ public class IdentityController implements IdentityApi {
     private WebAuthResponse toAuthResponseWithAvatar(AuthTokens tokens) {
         WebAuthResponse response = identityWebMapper.toAuthResponse(tokens);
         User user = tokens.getUser();
-        if (user != null && user.getAvatarMediaId() != null && response.getUser() != null) {
-            UUID avatarMediaId = user.getAvatarMediaId();
-            Map<UUID, SignedMediaUrl> resolvedUrls =
-                    resolveMediaUrlPort.resolveReadableUrls(Set.of(avatarMediaId), CacheVisibility.PRIVATE);
-            response.getUser()
-                    .setAvatar(identityWebMapper.toAvatarMediaRef(avatarMediaId, resolvedUrls.get(avatarMediaId)));
+        if (user != null && response.getUser() != null) {
+            response.getUser().setAvatar(resolveAvatar(user.getAvatarMediaId(), CacheVisibility.PRIVATE));
         }
         return response;
     }
 
     private WebUserProfileResponse toUserProfileWithAvatar(User user, CacheVisibility visibility) {
         WebUserProfileResponse response = identityWebMapper.toUserProfileResponse(user);
-        UUID avatarMediaId = user.getAvatarMediaId();
-        if (avatarMediaId == null) {
-            return response;
-        }
-        Map<UUID, SignedMediaUrl> resolvedUrls =
-                resolveMediaUrlPort.resolveReadableUrls(Set.of(avatarMediaId), visibility);
-        response.setAvatar(identityWebMapper.toAvatarMediaRef(avatarMediaId, resolvedUrls.get(avatarMediaId)));
+        response.setAvatar(resolveAvatar(user.getAvatarMediaId(), visibility));
         return response;
     }
 
     private WebPublicUserProfileResponse toPublicUserProfileWithAvatar(User user, CacheVisibility visibility) {
         WebPublicUserProfileResponse response = identityWebMapper.toPublicUserProfileResponse(user);
-        UUID avatarMediaId = user.getAvatarMediaId();
+        response.setAvatar(resolveAvatar(user.getAvatarMediaId(), visibility));
+        return response;
+    }
+
+    private WebMediaRef resolveAvatar(UUID avatarMediaId, CacheVisibility visibility) {
         if (avatarMediaId == null) {
-            return response;
+            return null;
         }
         Map<UUID, SignedMediaUrl> resolvedUrls =
                 resolveMediaUrlPort.resolveReadableUrls(Set.of(avatarMediaId), visibility);
-        response.setAvatar(identityWebMapper.toAvatarMediaRef(avatarMediaId, resolvedUrls.get(avatarMediaId)));
-        return response;
+        return identityWebMapper.toAvatarMediaRef(avatarMediaId, resolvedUrls.get(avatarMediaId));
     }
 
     private UUID extractAuthenticatedUserId() {

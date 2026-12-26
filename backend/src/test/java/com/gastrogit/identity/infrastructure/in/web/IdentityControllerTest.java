@@ -238,6 +238,49 @@ class IdentityControllerTest {
     }
 
     @Test
+    void shouldHandleMixedAvatarsWhenListingBlockedUsers() {
+        UUID avatar1 = UUID.randomUUID();
+        User blockedWithAvatar = User.builder()
+                .id(UUID.randomUUID())
+                .handle(UserHandle.of("chef1"))
+                .displayName("Chef One")
+                .passwordHash("hashed")
+                .createdAt(now)
+                .avatarMediaId(avatar1)
+                .build();
+        User blockedWithoutAvatar = User.builder()
+                .id(UUID.randomUUID())
+                .handle(UserHandle.of("chef2"))
+                .displayName("Chef Two")
+                .passwordHash("hashed")
+                .createdAt(now)
+                .avatarMediaId(null) // no avatar set
+                .build();
+        when(manageUserBlockPort.listBlockedUsers(userId)).thenReturn(List.of(blockedWithAvatar, blockedWithoutAvatar));
+        when(resolveMediaUrlPort.resolveReadableUrls(Set.of(avatar1), CacheVisibility.PUBLIC))
+                .thenReturn(Map.of(avatar1, new SignedMediaUrl("https://cdn.gastrogit.test/1.webp", expiresAt)));
+
+        ResponseEntity<List<WebPublicUserProfileResponse>> response = controller.listBlockedUsers();
+
+        assertThat(response.getBody()).hasSize(2);
+        assertThat(response.getBody().get(0).getAvatar()).isNotNull();
+        assertThat(response.getBody().get(0).getAvatar().getUrl())
+                .isEqualTo(URI.create("https://cdn.gastrogit.test/1.webp"));
+        assertThat(response.getBody().get(1).getAvatar()).isNull();
+        verify(resolveMediaUrlPort).resolveReadableUrls(Set.of(avatar1), CacheVisibility.PUBLIC);
+    }
+
+    @Test
+    void shouldSkipMediaResolutionWhenBlockedUsersListIsEmpty() {
+        when(manageUserBlockPort.listBlockedUsers(userId)).thenReturn(List.of());
+
+        ResponseEntity<List<WebPublicUserProfileResponse>> response = controller.listBlockedUsers();
+
+        assertThat(response.getBody()).isEmpty();
+        verify(resolveMediaUrlPort, never()).resolveReadableUrls(any(), any());
+    }
+
+    @Test
     void shouldAttachAvatarOnLoginAndExportData() {
         AuthTokens tokens = AuthTokens.builder()
                 .accessToken("jwt-token")
