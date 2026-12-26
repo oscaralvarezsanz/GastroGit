@@ -15,9 +15,19 @@ public class UserDataExport {
     User user;
     List<String> blockedHandles;
     List<ExportedRecipeData> recipes;
+    List<ExportedMediaData> media;
 
     public UserDataExport(
             Instant exportedAt, User user, List<String> blockedHandles, List<ExportedRecipeData> recipes) {
+        this(exportedAt, user, blockedHandles, recipes, List.of());
+    }
+
+    public UserDataExport(
+            Instant exportedAt,
+            User user,
+            List<String> blockedHandles,
+            List<ExportedRecipeData> recipes,
+            List<ExportedMediaData> media) {
         if (exportedAt == null) {
             throw new InvalidUserException("exportedAt must not be null");
         }
@@ -28,6 +38,7 @@ public class UserDataExport {
         this.user = user;
         this.blockedHandles = blockedHandles == null ? List.of() : List.copyOf(blockedHandles);
         this.recipes = recipes == null ? List.of() : List.copyOf(recipes);
+        this.media = media == null ? List.of() : List.copyOf(media);
     }
 
     public record ExportedRecipeData(
@@ -56,4 +67,14 @@ public class UserDataExport {
             String message,
             String snapshotJson,
             Instant createdAt) {}
+
+    public record ExportedMediaData(
+            UUID id,
+            String purpose,
+            String contentType,
+            long sizeBytes,
+            String sha256,
+            Instant createdAt,
+            String downloadUrl,
+            Instant downloadUrlExpiresAt) {}
 }

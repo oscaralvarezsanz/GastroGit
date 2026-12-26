@@ -21,6 +21,7 @@ public class ContentReport {
     String details;
     ReportStatus status;
     Instant createdAt;
+    ReportTargetType targetType;
 
     public ContentReport(
             UUID id,
@@ -32,20 +33,47 @@ public class ContentReport {
             String details,
             ReportStatus status,
             Instant createdAt) {
+        this(
+                id,
+                reporterUserId,
+                targetRecipeId,
+                targetOwnerHandle,
+                targetRecipeSlug,
+                reason,
+                details,
+                status,
+                createdAt,
+                ReportTargetType.RECIPE);
+    }
+
+    public ContentReport(
+            UUID id,
+            UUID reporterUserId,
+            UUID targetRecipeId,
+            String targetOwnerHandle,
+            String targetRecipeSlug,
+            ReportReason reason,
+            String details,
+            ReportStatus status,
+            Instant createdAt,
+            ReportTargetType targetType) {
+        ReportTargetType resolvedTargetType = targetType == null ? ReportTargetType.RECIPE : targetType;
         if (id == null) {
             throw new InvalidUserException("Report id must not be null");
         }
         if (reporterUserId == null) {
             throw new InvalidUserException("Reporter user id must not be null");
         }
-        if (targetRecipeId == null) {
-            throw new InvalidUserException("Target recipe id must not be null");
-        }
         if (targetOwnerHandle == null || targetOwnerHandle.isBlank()) {
             throw new InvalidUserException("Target owner handle must not be null or blank");
         }
-        if (targetRecipeSlug == null || targetRecipeSlug.isBlank()) {
-            throw new InvalidUserException("Target recipe slug must not be null or blank");
+        if (resolvedTargetType == ReportTargetType.RECIPE) {
+            if (targetRecipeId == null) {
+                throw new InvalidUserException("Target recipe id must not be null");
+            }
+            if (targetRecipeSlug == null || targetRecipeSlug.isBlank()) {
+                throw new InvalidUserException("Target recipe slug must not be null or blank");
+            }
         }
         if (reason == null) {
             throw new InvalidUserException("Report reason must not be null");
@@ -75,12 +103,15 @@ public class ContentReport {
 
         this.id = id;
         this.reporterUserId = reporterUserId;
-        this.targetRecipeId = targetRecipeId;
+        this.targetRecipeId = resolvedTargetType == ReportTargetType.RECIPE ? targetRecipeId : null;
         this.targetOwnerHandle = targetOwnerHandle.trim();
-        this.targetRecipeSlug = targetRecipeSlug.trim();
+        this.targetRecipeSlug = resolvedTargetType == ReportTargetType.RECIPE
+                ? targetRecipeSlug.trim()
+                : (targetRecipeSlug == null || targetRecipeSlug.isBlank() ? null : targetRecipeSlug.trim());
         this.reason = reason;
         this.details = normalizedDetails;
         this.status = status;
         this.createdAt = createdAt;
+        this.targetType = resolvedTargetType;
     }
 }

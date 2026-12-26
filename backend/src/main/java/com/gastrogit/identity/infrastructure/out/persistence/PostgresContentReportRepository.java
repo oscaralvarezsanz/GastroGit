@@ -43,11 +43,11 @@ public class PostgresContentReportRepository implements ContentReportRepository 
     public ContentReport save(ContentReport report) {
         String sql = """
                 INSERT INTO content_reports (
-                    id, reporter_user_id, target_repo_id, target_owner_handle,
+                    id, reporter_user_id, target_type, target_repo_id, target_owner_handle,
                     target_recipe_slug, reason, details, status, created_at
                 )
                 VALUES (
-                    :id, :reporterUserId, :targetRepoId, :targetOwnerHandle,
+                    :id, :reporterUserId, :targetType, :targetRepoId, :targetOwnerHandle,
                     :targetRecipeSlug, :reason, :details, :status, :createdAt
                 )
                 """;
@@ -55,6 +55,7 @@ public class PostgresContentReportRepository implements ContentReportRepository 
                 .sql(sql)
                 .param("id", report.getId())
                 .param("reporterUserId", report.getReporterUserId())
+                .param("targetType", report.getTargetType().name())
                 .param("targetRepoId", report.getTargetRecipeId())
                 .param("targetOwnerHandle", report.getTargetOwnerHandle())
                 .param("targetRecipeSlug", report.getTargetRecipeSlug())

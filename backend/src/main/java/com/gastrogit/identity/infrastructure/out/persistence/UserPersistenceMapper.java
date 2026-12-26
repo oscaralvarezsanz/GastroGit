@@ -22,6 +22,7 @@ public interface UserPersistenceMapper {
                 .email(entity.getEmail())
                 .passwordHash(entity.getPasswordHash())
                 .createdAt(entity.getCreatedAt())
+                .avatarMediaId(entity.getAvatarMediaId())
                 .build();
     }
 }

@@ -30,16 +30,31 @@ public class UserJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "avatar_media_id")
+    private UUID avatarMediaId;
+
     public UserJpaEntity() {}
 
     public UserJpaEntity(
             UUID id, String handle, String displayName, String email, String passwordHash, Instant createdAt) {
+        this(id, handle, displayName, email, passwordHash, createdAt, null);
+    }
+
+    public UserJpaEntity(
+            UUID id,
+            String handle,
+            String displayName,
+            String email,
+            String passwordHash,
+            Instant createdAt,
+            UUID avatarMediaId) {
         this.id = id;
         this.handle = handle;
         this.displayName = displayName;
         this.email = email;
         this.passwordHash = passwordHash;
         this.createdAt = createdAt;
+        this.avatarMediaId = avatarMediaId;
     }
 
     public UUID getId() {
@@ -88,5 +103,13 @@ public class UserJpaEntity {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public UUID getAvatarMediaId() {
+        return avatarMediaId;
+    }
+
+    public void setAvatarMediaId(UUID avatarMediaId) {
+        this.avatarMediaId = avatarMediaId;
     }
 }

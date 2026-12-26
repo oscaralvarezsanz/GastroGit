@@ -7,7 +7,9 @@ import com.gastrogit.identity.application.port.out.UserRepository;
 import com.gastrogit.identity.domain.exception.UserNotFoundException;
 import com.gastrogit.identity.domain.model.User;
 import com.gastrogit.identity.domain.model.UserDataExport;
+import com.gastrogit.identity.domain.model.UserDataExport.ExportedMediaData;
 import com.gastrogit.identity.domain.model.UserDataExport.ExportedRecipeData;
+import com.gastrogit.media.application.port.in.ManageMediaLifecyclePort;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -20,14 +22,17 @@ public class UserDataExportApplicationService implements ExportUserDataPort {
     private final UserRepository userRepository;
     private final UserBlockRepository userBlockRepository;
     private final UserDataExportRepository userDataExportRepository;
+    private final ManageMediaLifecyclePort manageMediaLifecyclePort;
 
     public UserDataExportApplicationService(
             UserRepository userRepository,
             UserBlockRepository userBlockRepository,
-            UserDataExportRepository userDataExportRepository) {
+            UserDataExportRepository userDataExportRepository,
+            ManageMediaLifecyclePort manageMediaLifecyclePort) {
         this.userRepository = userRepository;
         this.userBlockRepository = userBlockRepository;
         this.userDataExportRepository = userDataExportRepository;
+        this.manageMediaLifecyclePort = manageMediaLifecyclePort;
     }
 
     @Override
@@ -42,12 +47,24 @@ public class UserDataExportApplicationService implements ExportUserDataPort {
                 .toList();
 
         List<ExportedRecipeData> recipes = userDataExportRepository.findExportedRecipesByOwnerId(userId);
+        List<ExportedMediaData> media = manageMediaLifecyclePort.exportUserMedia(userId).stream()
+                .map(asset -> new ExportedMediaData(
+                        asset.getId(),
+                        asset.getPurpose().name(),
+                        asset.getContentType(),
+                        asset.getSizeBytes(),
+                        asset.getSha256(),
+                        asset.getCreatedAt(),
+                        asset.getDownloadUrl(),
+                        asset.getDownloadUrlExpiresAt()))
+                .toList();
 
         return UserDataExport.builder()
                 .exportedAt(Instant.now())
                 .user(user)
                 .blockedHandles(blockedHandles)
                 .recipes(recipes)
+                .media(media)
                 .build();
     }
 }

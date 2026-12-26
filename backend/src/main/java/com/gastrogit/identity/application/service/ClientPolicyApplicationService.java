@@ -13,8 +13,9 @@ public class ClientPolicyApplicationService implements GetClientPolicyPort {
     public ClientPolicyApplicationService(
             @Value("${gastrogit.client-policy.api-version:1.0.0}") String apiVersion,
             @Value("${gastrogit.client-policy.min-supported-app-version:0.0.1}") String minSupportedAppVersion,
-            @Value("${gastrogit.client-policy.latest-app-version:1.0.0}") String latestAppVersion) {
-        this.clientPolicy = new ClientPolicy(apiVersion, minSupportedAppVersion, latestAppVersion);
+            @Value("${gastrogit.client-policy.latest-app-version:1.0.0}") String latestAppVersion,
+            @Value("${gastrogit.media.enabled:false}") boolean mediaEnabled) {
+        this.clientPolicy = new ClientPolicy(apiVersion, minSupportedAppVersion, latestAppVersion, mediaEnabled);
     }
 
     @Override
