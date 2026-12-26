@@ -7,6 +7,7 @@ import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
@@ -16,6 +17,7 @@ import com.gastrogit.kitchen.domain.model.Unit;
 import com.gastrogit.versioning.domain.model.CommitHash;
 import com.gastrogit.versioning.infrastructure.out.persistence.json.RecipeSnapshotJsonCodec;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -176,5 +178,115 @@ class RecipeSnapshotJsonCodecTest {
         assertThatThrownBy(() -> codec.fromJson(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> codec.fromJson("   ")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> codec.fromJson("{ not valid json }")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldRoundTripSnapshotWithCoverPhotoAndStepPhoto() {
+        UUID coverId = UUID.randomUUID();
+        UUID stepPhotoId = UUID.randomUUID();
+        String coverSha = "a".repeat(64);
+        String stepSha = "b".repeat(64);
+
+        MediaRef coverPhoto = new MediaRef(coverId, coverSha, 1600, 900, "Finished carbonara");
+        MediaRef stepPhoto = new MediaRef(stepPhotoId, stepSha, 1200, 800, "Crisped guanciale");
+
+        RecipeIngredient guanciale = RecipeIngredient.builder()
+                .slug(IngredientSlug.of("guanciale"))
+                .name("Guanciale")
+                .quantity(Quantity.of("150", Unit.GRAM))
+                .build();
+
+        CookingStep step = CookingStep.builder()
+                .id(StepId.of("crisp-guanciale"))
+                .stepNumber(1)
+                .instruction("Crisp guanciale until golden")
+                .photo(stepPhoto)
+                .build();
+
+        CookingMetadata metadata = CookingMetadata.builder()
+                .servings(4)
+                .prepTimeMinutes(10)
+                .cookTimeMinutes(15)
+                .difficulty(Difficulty.MEDIUM)
+                .build();
+
+        RecipeSnapshot original = RecipeSnapshot.builder()
+                .ingredients(List.of(guanciale))
+                .steps(List.of(step))
+                .metadata(metadata)
+                .coverPhoto(coverPhoto)
+                .build();
+
+        String json = codec.toJson(original);
+        RecipeSnapshot reloaded = codec.fromJson(json);
+
+        assertThat(reloaded.getCoverPhoto()).isEqualTo(coverPhoto);
+        assertThat(reloaded.getSteps().get(0).getPhoto()).isEqualTo(stepPhoto);
+        assertThat(reloaded).isEqualTo(original);
+        assertThat(reloaded.calculateHash()).isEqualTo(original.calculateHash());
+    }
+
+    @Test
+    void shouldDeserializeLegacyJsonWithoutCoverPhotoOrStepPhotoAsNull() {
+        String legacyJson = """
+                {
+                  "ingredients": [
+                    {
+                      "slug": "spaghetti",
+                      "name": "Spaghetti",
+                      "quantity": { "amount": "320", "unit": "g" },
+                      "preparation": null,
+                      "optional": false,
+                      "anchor": true
+                    }
+                  ],
+                  "steps": [
+                    {
+                      "id": "boil-pasta",
+                      "stepNumber": 1,
+                      "instruction": "Boil spaghetti in salted water",
+                      "durationSeconds": 480,
+                      "temperature": { "degrees": 100, "unit": "C" }
+                    }
+                  ],
+                  "metadata": {
+                    "servings": 4,
+                    "prepTimeMinutes": 5,
+                    "cookTimeMinutes": 10,
+                    "difficulty": "EASY",
+                    "notes": null
+                  }
+                }
+                """;
+
+        RecipeSnapshot reloaded = codec.fromJson(legacyJson);
+
+        assertThat(reloaded.getCoverPhoto()).isNull();
+        assertThat(reloaded.getSteps()).hasSize(1);
+        assertThat(reloaded.getSteps().get(0).getPhoto()).isNull();
+        assertThat(reloaded.getIngredients()).hasSize(1);
+    }
+
+    @Test
+    void shouldDeserializeCoverPhotoMediaRefFromJson() {
+        UUID mediaId = UUID.randomUUID();
+        String sha256 = "c".repeat(64);
+        String mediaJson = """
+                {
+                  "mediaId": "%s",
+                  "sha256": "%s",
+                  "width": 1024,
+                  "height": 768,
+                  "altText": "Plated dish"
+                }
+                """.formatted(mediaId, sha256);
+
+        MediaRef ref = codec.mediaRefFromJson(mediaJson);
+
+        assertThat(ref.getMediaId()).isEqualTo(mediaId);
+        assertThat(ref.getSha256()).isEqualTo(sha256);
+        assertThat(ref.getWidth()).isEqualTo(1024);
+        assertThat(ref.getHeight()).isEqualTo(768);
+        assertThat(ref.getAltText()).isEqualTo("Plated dish");
     }
 }

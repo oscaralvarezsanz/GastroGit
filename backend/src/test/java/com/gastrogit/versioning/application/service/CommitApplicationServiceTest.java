@@ -17,11 +17,17 @@ import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
 import com.gastrogit.kitchen.domain.model.StepId;
 import com.gastrogit.kitchen.domain.model.Unit;
+import com.gastrogit.media.application.port.in.ManageMediaLifecyclePort;
+import com.gastrogit.media.application.port.in.ResolveMediaUrlPort;
+import com.gastrogit.media.domain.model.CacheVisibility;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
+import com.gastrogit.media.domain.model.ValidatedMediaMetadata;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort.CommitResult;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort.CreateCommitCommand;
 import com.gastrogit.versioning.application.port.in.GetCommitHistoryPort.CommitHistoryPage;
@@ -45,7 +51,9 @@ import com.gastrogit.versioning.domain.model.RecipeSlug;
 import com.gastrogit.versioning.domain.model.RecipeVisibility;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -58,9 +66,16 @@ class CommitApplicationServiceTest {
     private final BranchRepository branchRepository = mock(BranchRepository.class);
     private final CommitRepository commitRepository = mock(CommitRepository.class);
     private final GetUserProfilePort getUserProfilePort = mock(GetUserProfilePort.class);
+    private final ManageMediaLifecyclePort manageMediaLifecyclePort = mock(ManageMediaLifecyclePort.class);
+    private final ResolveMediaUrlPort resolveMediaUrlPort = mock(ResolveMediaUrlPort.class);
 
-    private final CommitApplicationService service =
-            new CommitApplicationService(recipeRepository, branchRepository, commitRepository, getUserProfilePort);
+    private final CommitApplicationService service = new CommitApplicationService(
+            recipeRepository,
+            branchRepository,
+            commitRepository,
+            getUserProfilePort,
+            manageMediaLifecyclePort,
+            resolveMediaUrlPort);
 
     private UUID ownerId;
     private UUID otherUserId;
@@ -407,5 +422,200 @@ class CommitApplicationServiceTest {
         assertThat(page.items().get(0).commit().getId()).isEqualTo(c2.getId());
         assertThat(page.hasMore()).isTrue();
         assertThat(page.nextCursor()).isNotNull();
+    }
+
+    @Test
+    void shouldPassParentCommitMediaIdsAsInheritedWhenValidatingChildCommit() {
+        UUID parentMediaId = UUID.randomUUID();
+        String parentSha = "a".repeat(64);
+        MediaRef parentCover = new MediaRef(parentMediaId, parentSha, 1200, 800, "Inherited cover");
+        RecipeSnapshot parentSnapshotWithPhoto =
+                initialSnapshot.toBuilder().coverPhoto(parentCover).build();
+        Commit parentWithPhoto = Commit.createRoot(
+                rootCommitId, recipeId, ownerId, "Root with photo", parentSnapshotWithPhoto, Instant.now());
+        Branch branchAtParent = Branch.create(mainBranchId, recipeId, BranchName.MAIN, parentWithPhoto, Instant.now());
+
+        RecipeSnapshot childSnapshot = modifiedSnapshot.toBuilder()
+                .coverPhoto(MediaRef.forReference(parentMediaId, "Inherited cover"))
+                .build();
+        SignedMediaUrl signedUrl =
+                new SignedMediaUrl("https://cdn.example.com/parent.webp", Instant.parse("2026-10-26T22:00:00Z"));
+
+        when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
+        when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.MAIN)).thenReturn(Optional.of(branchAtParent));
+        when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(parentWithPhoto));
+        when(manageMediaLifecyclePort.validateRecipeMediaRefs(ownerId, Set.of(parentMediaId), Set.of(parentMediaId)))
+                .thenReturn(Map.of(
+                        parentMediaId,
+                        ValidatedMediaMetadata.builder()
+                                .mediaId(parentMediaId)
+                                .sha256(parentSha)
+                                .width(1200)
+                                .height(800)
+                                .build()));
+        when(commitRepository.findByRecipeIdAndHash(eq(recipeId), any(CommitHash.class)))
+                .thenReturn(Optional.empty());
+        when(commitRepository.saveChild(any(Commit.class))).thenAnswer(i -> i.getArgument(0));
+        when(branchRepository.updateHeadCas(eq(branchAtParent), eq(rootCommitId), any(UUID.class)))
+                .thenAnswer(i -> branchAtParent.toBuilder()
+                        .headCommitId(i.getArgument(2))
+                        .build());
+        when(resolveMediaUrlPort.resolveReadableUrls(Set.of(parentMediaId), CacheVisibility.PUBLIC))
+                .thenReturn(Map.of(parentMediaId, signedUrl));
+
+        CreateCommitCommand command = new CreateCommitCommand(
+                ownerHandleStr, recipeSlugStr, ownerId, "main", rootCommitId, "Keep photo, edit grams", childSnapshot);
+
+        CommitResult result = service.createCommit(command);
+
+        verify(manageMediaLifecyclePort).validateRecipeMediaRefs(ownerId, Set.of(parentMediaId), Set.of(parentMediaId));
+        assertThat(result.commit().getSnapshot().getCoverPhoto().getSha256()).isEqualTo(parentSha);
+        assertThat(result.signedMediaUrls()).containsEntry(parentMediaId, signedUrl);
+    }
+
+    @Test
+    void shouldAllowPhotoOnlyChangeAsValidNewCommit() {
+        UUID newMediaId = UUID.randomUUID();
+        String newSha = "d".repeat(64);
+        RecipeSnapshot photoOnlySnapshot = initialSnapshot.toBuilder()
+                .coverPhoto(MediaRef.forReference(newMediaId, "New hero photo"))
+                .build();
+
+        when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
+        when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.MAIN)).thenReturn(Optional.of(mainBranch));
+        when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
+        when(manageMediaLifecyclePort.validateRecipeMediaRefs(ownerId, Set.of(newMediaId), Set.of()))
+                .thenReturn(Map.of(
+                        newMediaId,
+                        ValidatedMediaMetadata.builder()
+                                .mediaId(newMediaId)
+                                .sha256(newSha)
+                                .width(1600)
+                                .height(900)
+                                .build()));
+        when(commitRepository.findByRecipeIdAndHash(eq(recipeId), any(CommitHash.class)))
+                .thenReturn(Optional.empty());
+        when(commitRepository.saveChild(any(Commit.class))).thenAnswer(i -> i.getArgument(0));
+        when(branchRepository.updateHeadCas(eq(mainBranch), eq(rootCommitId), any(UUID.class)))
+                .thenAnswer(i ->
+                        mainBranch.toBuilder().headCommitId(i.getArgument(2)).build());
+        when(resolveMediaUrlPort.resolveReadableUrls(Set.of(newMediaId), CacheVisibility.PUBLIC))
+                .thenReturn(Map.of());
+
+        CreateCommitCommand command = new CreateCommitCommand(
+                ownerHandleStr, recipeSlugStr, ownerId, "main", rootCommitId, "Add cover photo", photoOnlySnapshot);
+
+        CommitResult result = service.createCommit(command);
+
+        assertThat(result.commit().getHash()).isNotEqualTo(rootCommit.getHash());
+        assertThat(result.commit().getSnapshot().getCoverPhoto().getSha256()).isEqualTo(newSha);
+        verify(commitRepository).saveChild(any(Commit.class));
+    }
+
+    @Test
+    void shouldAttachCommitMediaRefsOnNewChildCommit() {
+        UUID newMediaId = UUID.randomUUID();
+        String newSha = "e".repeat(64);
+        RecipeSnapshot childSnapshot = modifiedSnapshot.toBuilder()
+                .coverPhoto(MediaRef.forReference(newMediaId, "Updated photo"))
+                .build();
+
+        when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
+        when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.MAIN)).thenReturn(Optional.of(mainBranch));
+        when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
+        when(manageMediaLifecyclePort.validateRecipeMediaRefs(ownerId, Set.of(newMediaId), Set.of()))
+                .thenReturn(Map.of(
+                        newMediaId,
+                        ValidatedMediaMetadata.builder()
+                                .mediaId(newMediaId)
+                                .sha256(newSha)
+                                .width(1000)
+                                .height(1000)
+                                .build()));
+        when(commitRepository.findByRecipeIdAndHash(eq(recipeId), any(CommitHash.class)))
+                .thenReturn(Optional.empty());
+        when(commitRepository.saveChild(any(Commit.class))).thenAnswer(i -> i.getArgument(0));
+        when(branchRepository.updateHeadCas(eq(mainBranch), eq(rootCommitId), any(UUID.class)))
+                .thenAnswer(i ->
+                        mainBranch.toBuilder().headCommitId(i.getArgument(2)).build());
+        when(resolveMediaUrlPort.resolveReadableUrls(Set.of(newMediaId), CacheVisibility.PUBLIC))
+                .thenReturn(Map.of());
+
+        CreateCommitCommand command = new CreateCommitCommand(
+                ownerHandleStr, recipeSlugStr, ownerId, "main", rootCommitId, "Add photo and guanciale", childSnapshot);
+
+        CommitResult result = service.createCommit(command);
+
+        verify(manageMediaLifecyclePort).attachCommitMediaRefs(result.commit().getId(), Set.of(newMediaId));
+    }
+
+    @Test
+    void shouldSkipAttachCommitMediaRefsWhenReusingExistingCommit() {
+        UUID newMediaId = UUID.randomUUID();
+        String newSha = "9".repeat(64);
+        RecipeSnapshot unhydratedChild = modifiedSnapshot.toBuilder()
+                .coverPhoto(MediaRef.forReference(newMediaId, "Reused photo"))
+                .build();
+        RecipeSnapshot hydratedChild = modifiedSnapshot.toBuilder()
+                .coverPhoto(new MediaRef(newMediaId, newSha, 800, 600, "Reused photo"))
+                .build();
+        Commit existingCommit = Commit.createChild(
+                UUID.randomUUID(), recipeId, ownerId, rootCommit, "Earlier", hydratedChild, Instant.now());
+
+        when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
+        when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(publicRecipe));
+        when(branchRepository.findByRecipeIdAndName(recipeId, BranchName.MAIN)).thenReturn(Optional.of(mainBranch));
+        when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(rootCommit));
+        when(manageMediaLifecyclePort.validateRecipeMediaRefs(ownerId, Set.of(newMediaId), Set.of()))
+                .thenReturn(Map.of(
+                        newMediaId,
+                        ValidatedMediaMetadata.builder()
+                                .mediaId(newMediaId)
+                                .sha256(newSha)
+                                .width(800)
+                                .height(600)
+                                .build()));
+        when(commitRepository.findByRecipeIdAndHash(eq(recipeId), eq(existingCommit.getHash())))
+                .thenReturn(Optional.of(existingCommit));
+        when(branchRepository.updateHeadCas(eq(mainBranch), eq(rootCommitId), eq(existingCommit.getId())))
+                .thenReturn(mainBranch.toBuilder()
+                        .headCommitId(existingCommit.getId())
+                        .build());
+        when(resolveMediaUrlPort.resolveReadableUrls(Set.of(newMediaId), CacheVisibility.PUBLIC))
+                .thenReturn(Map.of());
+
+        CreateCommitCommand command = new CreateCommitCommand(
+                ownerHandleStr, recipeSlugStr, ownerId, "main", rootCommitId, "Duplicate", unhydratedChild);
+
+        CommitResult result = service.createCommit(command);
+
+        assertThat(result.reusedExistingCommit()).isTrue();
+        verify(commitRepository, never()).saveChild(any());
+        verify(manageMediaLifecyclePort, never()).attachCommitMediaRefs(any(), any());
+    }
+
+    @Test
+    void shouldReturnCommitWithNullUrlWhenMediaAssetWasDeleted() {
+        UUID deletedMediaId = UUID.randomUUID();
+        RecipeSnapshot snapshotWithDeletedMedia = initialSnapshot.toBuilder()
+                .coverPhoto(new MediaRef(deletedMediaId, "7".repeat(64), 1200, 800, "Gone photo"))
+                .build();
+        Commit commitWithDeletedMedia =
+                Commit.createRoot(rootCommitId, recipeId, ownerId, "Root", snapshotWithDeletedMedia, Instant.now());
+
+        when(getUserProfilePort.getByHandle(ownerHandleStr)).thenReturn(ownerUser);
+        when(recipeRepository.findByOwnerIdAndSlug(ownerId, recipeSlug)).thenReturn(Optional.of(privateRecipe));
+        when(commitRepository.findById(rootCommitId)).thenReturn(Optional.of(commitWithDeletedMedia));
+        when(resolveMediaUrlPort.resolveReadableUrls(Set.of(deletedMediaId), CacheVisibility.PRIVATE))
+                .thenReturn(Map.of());
+
+        CommitView view = service.getCommit(ownerHandleStr, recipeSlugStr, rootCommitId.toString(), ownerId);
+
+        assertThat(view.commit()).isEqualTo(commitWithDeletedMedia);
+        assertThat(view.signedMediaUrls()).isEmpty();
+        verify(resolveMediaUrlPort).resolveReadableUrls(Set.of(deletedMediaId), CacheVisibility.PRIVATE);
     }
 }

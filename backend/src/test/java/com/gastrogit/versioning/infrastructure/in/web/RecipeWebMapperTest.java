@@ -7,6 +7,7 @@ import com.gastrogit.api.generated.model.WebCookingMetadata;
 import com.gastrogit.api.generated.model.WebCookingStep;
 import com.gastrogit.api.generated.model.WebCreateRecipeRequest;
 import com.gastrogit.api.generated.model.WebDifficulty;
+import com.gastrogit.api.generated.model.WebMediaRef;
 import com.gastrogit.api.generated.model.WebQuantity;
 import com.gastrogit.api.generated.model.WebRecipeDetailResponse;
 import com.gastrogit.api.generated.model.WebRecipeIngredient;
@@ -21,6 +22,7 @@ import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
 import com.gastrogit.kitchen.domain.model.MeasuredQuantity;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
@@ -28,6 +30,7 @@ import com.gastrogit.kitchen.domain.model.StepId;
 import com.gastrogit.kitchen.domain.model.TemperatureUnit;
 import com.gastrogit.kitchen.domain.model.Unit;
 import com.gastrogit.kitchen.domain.model.UnmeasuredQuantity;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
 import com.gastrogit.versioning.application.port.in.CreateRecipePort.CreateRecipeCommand;
 import com.gastrogit.versioning.application.port.in.CreateRecipePort.RecipeDetailView;
 import com.gastrogit.versioning.application.port.in.ListRecipesPort.RecipePage;
@@ -39,9 +42,12 @@ import com.gastrogit.versioning.domain.model.CommitHash;
 import com.gastrogit.versioning.domain.model.Recipe;
 import com.gastrogit.versioning.domain.model.RecipeVisibility;
 import java.math.BigDecimal;
+import java.net.URI;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -485,5 +491,115 @@ class RecipeWebMapperTest {
         assertThat(response.getName()).isEqualTo("exp/pepper");
         assertThat(response.getHeadCommitId()).isEqualTo(headCommitId);
         assertThat(response.getCreatedAt()).isEqualTo(now.atOffset(ZoneOffset.UTC));
+    }
+
+    @Test
+    void shouldIgnoreUntrustedSha256WidthHeightUrlOnInputMediaRef() {
+        UUID coverId = UUID.randomUUID();
+        UUID stepPhotoId = UUID.randomUUID();
+        String forgedSha = "f".repeat(64);
+
+        WebMediaRef forgedCover = new WebMediaRef(coverId)
+                .sha256(forgedSha)
+                .width(1234)
+                .height(987)
+                .altText("  Final   dish ")
+                .url(URI.create("https://evil.example.com/cover.webp"))
+                .expiresAt(OffsetDateTime.parse("2030-01-01T00:00:00Z"));
+        WebMediaRef forgedStepPhoto = new WebMediaRef(stepPhotoId)
+                .sha256(forgedSha)
+                .width(500)
+                .height(400)
+                .altText("Mixing eggs")
+                .url(URI.create("https://evil.example.com/step.webp"));
+
+        WebRecipeIngredient ingredient = new WebRecipeIngredient("Egg", new WebQuantity("unit").amount(BigDecimal.ONE));
+        WebCookingStep step = new WebCookingStep("step-1", 1, "Mix eggs").photo(forgedStepPhoto);
+        WebCookingMetadata metadata = new WebCookingMetadata(2, 5, 10, WebDifficulty.EASY);
+        WebRecipeSnapshot webSnapshot =
+                new WebRecipeSnapshot(List.of(ingredient), List.of(step), metadata).coverPhoto(forgedCover);
+
+        RecipeSnapshot domain = mapper.toDomain(webSnapshot);
+
+        assertThat(domain.getCoverPhoto()).isEqualTo(MediaRef.forReference(coverId, "Final dish"));
+        assertThat(domain.getCoverPhoto().getSha256()).isNull();
+        assertThat(domain.getCoverPhoto().getWidth()).isNull();
+        assertThat(domain.getCoverPhoto().getHeight()).isNull();
+        assertThat(domain.getSteps().get(0).getPhoto()).isEqualTo(MediaRef.forReference(stepPhotoId, "Mixing eggs"));
+        assertThat(domain.getSteps().get(0).getPhoto().getSha256()).isNull();
+    }
+
+    @Test
+    void shouldPopulateSignedUrlAndExpiresAtWhenPresentAndNullWhenMissing() {
+        UUID coverId = UUID.randomUUID();
+        UUID deletedStepPhotoId = UUID.randomUUID();
+        UUID avatarId = UUID.randomUUID();
+        String coverSha = "a".repeat(64);
+        String stepSha = "b".repeat(64);
+        Instant expiresAt = Instant.parse("2026-12-26T22:00:00Z");
+
+        MediaRef coverPhoto = new MediaRef(coverId, coverSha, 1600, 900, "Hero shot");
+        MediaRef deletedStepPhoto = new MediaRef(deletedStepPhotoId, stepSha, 800, 600, "Deleted step");
+        RecipeSnapshot snapshot = RecipeSnapshot.builder()
+                .ingredients(List.of(RecipeIngredient.builder()
+                        .name("Egg")
+                        .quantity(Quantity.of(1, Unit.UNIT))
+                        .build()))
+                .steps(List.of(CookingStep.builder()
+                        .id(StepId.of("step-1"))
+                        .stepNumber(1)
+                        .instruction("Whisk")
+                        .photo(deletedStepPhoto)
+                        .build()))
+                .metadata(CookingMetadata.builder()
+                        .servings(2)
+                        .prepTimeMinutes(5)
+                        .cookTimeMinutes(5)
+                        .difficulty(Difficulty.EASY)
+                        .build())
+                .coverPhoto(coverPhoto)
+                .build();
+
+        Map<UUID, SignedMediaUrl> signedUrls = Map.of(
+                coverId, new SignedMediaUrl("https://cdn.example.com/cover.webp", expiresAt),
+                avatarId, new SignedMediaUrl("https://cdn.example.com/avatar.webp", expiresAt));
+
+        WebRecipeSnapshot webSnapshot = mapper.toSnapshotResponse(snapshot, signedUrls);
+
+        assertThat(webSnapshot.getCoverPhoto().getMediaId()).isEqualTo(coverId);
+        assertThat(webSnapshot.getCoverPhoto().getSha256()).isEqualTo(coverSha);
+        assertThat(webSnapshot.getCoverPhoto().getWidth()).isEqualTo(1600);
+        assertThat(webSnapshot.getCoverPhoto().getHeight()).isEqualTo(900);
+        assertThat(webSnapshot.getCoverPhoto().getAltText()).isEqualTo("Hero shot");
+        assertThat(webSnapshot.getCoverPhoto().getUrl()).isEqualTo(URI.create("https://cdn.example.com/cover.webp"));
+        assertThat(webSnapshot.getCoverPhoto().getExpiresAt()).isEqualTo(expiresAt.atOffset(ZoneOffset.UTC));
+
+        WebMediaRef stepWebPhoto = webSnapshot.getSteps().get(0).getPhoto();
+        assertThat(stepWebPhoto.getMediaId()).isEqualTo(deletedStepPhotoId);
+        assertThat(stepWebPhoto.getSha256()).isEqualTo(stepSha);
+        assertThat(stepWebPhoto.getUrl()).isNull();
+        assertThat(stepWebPhoto.getExpiresAt()).isNull();
+
+        Recipe recipe = Recipe.builder()
+                .id(UUID.randomUUID())
+                .ownerId(UUID.randomUUID())
+                .name("Pasta")
+                .visibility(RecipeVisibility.PUBLIC)
+                .defaultBranchId(UUID.randomUUID())
+                .createdAt(Instant.parse("2026-10-26T20:00:00Z"))
+                .build();
+        RecipeSummaryView summaryWithAvatar = new RecipeSummaryView(recipe, "oscar", coverPhoto, avatarId, signedUrls);
+        var summaryResponse = mapper.toRecipeSummaryResponse(summaryWithAvatar);
+        assertThat(summaryResponse.getCoverPhoto().getUrl())
+                .isEqualTo(URI.create("https://cdn.example.com/cover.webp"));
+        assertThat(summaryResponse.getOwnerAvatar().getMediaId()).isEqualTo(avatarId);
+        assertThat(summaryResponse.getOwnerAvatar().getUrl())
+                .isEqualTo(URI.create("https://cdn.example.com/avatar.webp"));
+
+        RecipeSummaryView summaryMissingAvatarUrl =
+                new RecipeSummaryView(recipe, "oscar", coverPhoto, avatarId, Map.of());
+        var summaryResponseMissing = mapper.toRecipeSummaryResponse(summaryMissingAvatarUrl);
+        assertThat(summaryResponseMissing.getOwnerAvatar()).isNull();
+        assertThat(summaryResponseMissing.getCoverPhoto().getUrl()).isNull();
     }
 }

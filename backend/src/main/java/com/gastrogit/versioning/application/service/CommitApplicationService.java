@@ -3,6 +3,11 @@ package com.gastrogit.versioning.application.service;
 import com.gastrogit.identity.application.port.in.GetUserProfilePort;
 import com.gastrogit.identity.domain.exception.UserNotFoundException;
 import com.gastrogit.identity.domain.model.User;
+import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
+import com.gastrogit.media.application.port.in.ManageMediaLifecyclePort;
+import com.gastrogit.media.application.port.in.ResolveMediaUrlPort;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
+import com.gastrogit.media.domain.model.ValidatedMediaMetadata;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort;
 import com.gastrogit.versioning.application.port.in.GetCommitHistoryPort;
 import com.gastrogit.versioning.application.port.in.GetCommitPort;
@@ -25,7 +30,9 @@ import com.gastrogit.versioning.domain.model.Recipe;
 import com.gastrogit.versioning.domain.model.RecipeSlug;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
@@ -41,16 +48,22 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
     private final BranchRepository branchRepository;
     private final CommitRepository commitRepository;
     private final GetUserProfilePort getUserProfilePort;
+    private final ManageMediaLifecyclePort manageMediaLifecyclePort;
+    private final ResolveMediaUrlPort resolveMediaUrlPort;
 
     public CommitApplicationService(
             RecipeRepository recipeRepository,
             BranchRepository branchRepository,
             CommitRepository commitRepository,
-            GetUserProfilePort getUserProfilePort) {
+            GetUserProfilePort getUserProfilePort,
+            ManageMediaLifecyclePort manageMediaLifecyclePort,
+            ResolveMediaUrlPort resolveMediaUrlPort) {
         this.recipeRepository = recipeRepository;
         this.branchRepository = branchRepository;
         this.commitRepository = commitRepository;
         this.getUserProfilePort = getUserProfilePort;
+        this.manageMediaLifecyclePort = manageMediaLifecyclePort;
+        this.resolveMediaUrlPort = resolveMediaUrlPort;
     }
 
     @Override
@@ -82,26 +95,39 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
                 .findById(branch.getHeadCommitId())
                 .orElseThrow(() -> new CommitNotFoundException("Head commit not found: " + branch.getHeadCommitId()));
 
+        Set<UUID> requestedMediaIds = command.snapshot().referencedMediaIds();
+        Set<UUID> inheritedParentMediaIds = headCommit.getSnapshot().referencedMediaIds();
+        RecipeSnapshot hydratedSnapshot = command.snapshot();
+        if (!requestedMediaIds.isEmpty()) {
+            Map<UUID, ValidatedMediaMetadata> validatedMetadata = manageMediaLifecyclePort.validateRecipeMediaRefs(
+                    command.authorId(), requestedMediaIds, inheritedParentMediaIds);
+            hydratedSnapshot = RecipeApplicationService.hydrateSnapshot(command.snapshot(), validatedMetadata);
+        }
+
         UUID newCommitId = UUID.randomUUID();
         Instant now = Instant.now();
         Commit candidate = Commit.createChild(
-                newCommitId,
-                recipe.getId(),
-                command.authorId(),
-                headCommit,
-                command.message(),
-                command.snapshot(),
-                now);
+                newCommitId, recipe.getId(), command.authorId(), headCommit, command.message(), hydratedSnapshot, now);
 
         Optional<Commit> existingCommitOpt =
                 commitRepository.findByRecipeIdAndHash(recipe.getId(), candidate.getHash());
         boolean reusedExistingCommit = existingCommitOpt.isPresent();
         Commit resolvedCommit = existingCommitOpt.orElseGet(() -> commitRepository.saveChild(candidate));
 
+        if (!reusedExistingCommit && !requestedMediaIds.isEmpty()) {
+            manageMediaLifecyclePort.attachCommitMediaRefs(resolvedCommit.getId(), requestedMediaIds);
+        }
+
         Branch updatedBranch =
                 branchRepository.updateHeadCas(branch, command.expectedHeadCommitId(), resolvedCommit.getId());
 
-        return new CommitResult(resolvedCommit, owner.getHandle().getValue(), updatedBranch, reusedExistingCommit);
+        Map<UUID, SignedMediaUrl> signedUrls = RecipeApplicationService.resolveUrls(
+                resolveMediaUrlPort,
+                resolvedCommit.getSnapshot().referencedMediaIds(),
+                RecipeApplicationService.toCacheVisibility(recipe.getVisibility()));
+
+        return new CommitResult(
+                resolvedCommit, owner.getHandle().getValue(), updatedBranch, reusedExistingCommit, signedUrls);
     }
 
     @Override
@@ -139,7 +165,12 @@ public class CommitApplicationService implements CreateCommitPort, GetCommitPort
             }
         }
 
-        return new CommitView(commit, owner.getHandle().getValue());
+        Map<UUID, SignedMediaUrl> signedUrls = RecipeApplicationService.resolveUrls(
+                resolveMediaUrlPort,
+                commit.getSnapshot().referencedMediaIds(),
+                RecipeApplicationService.toCacheVisibility(recipe.getVisibility()));
+
+        return new CommitView(commit, owner.getHandle().getValue(), signedUrls);
     }
 
     private Optional<UUID> tryParseUuid(String value) {

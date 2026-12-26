@@ -12,6 +12,7 @@ import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
@@ -22,6 +23,7 @@ import com.gastrogit.versioning.domain.model.Commit;
 import com.gastrogit.versioning.infrastructure.out.persistence.json.RecipeSnapshotJsonCodec;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -256,5 +258,29 @@ class CommitPersistenceAdapterTest {
         assertThat(result).containsExactly(commit);
         verify(statementSpec).param("offset", 0);
         verify(statementSpec).param("limit", 10);
+    }
+
+    @Test
+    void shouldReturnEmptyMapWhenFindingCoverPhotosForEmptyRecipeIds() {
+        Map<UUID, MediaRef> result = adapter.findDefaultBranchHeadCoverPhotos(List.of());
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldBatchFetchDefaultBranchHeadCoverPhotos() {
+        UUID mediaId = UUID.randomUUID();
+        MediaRef coverPhoto = new MediaRef(mediaId, "a".repeat(64), 1200, 800, "Cover");
+        List<UUID> recipeIds = List.of(recipeId);
+
+        when(jdbc.sql(anyString())).thenReturn(statementSpec);
+        when(statementSpec.param(eq("recipeIds"), eq(recipeIds))).thenReturn(statementSpec);
+        when(statementSpec.query(any(RowMapper.class))).thenReturn(mappedQuerySpec);
+        when(mappedQuerySpec.list()).thenReturn(List.of(Map.entry(recipeId, coverPhoto)));
+
+        Map<UUID, MediaRef> result = adapter.findDefaultBranchHeadCoverPhotos(recipeIds);
+
+        assertThat(result).containsEntry(recipeId, coverPhoto);
     }
 }

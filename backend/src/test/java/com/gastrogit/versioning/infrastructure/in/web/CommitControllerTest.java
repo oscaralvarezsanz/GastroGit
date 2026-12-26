@@ -12,6 +12,7 @@ import com.gastrogit.api.generated.model.WebCommitHistoryResponse;
 import com.gastrogit.api.generated.model.WebCreateCommitRequest;
 import com.gastrogit.api.generated.model.WebRecipeSnapshot;
 import com.gastrogit.identity.domain.exception.AuthenticationFailedException;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort.CommitResult;
 import com.gastrogit.versioning.application.port.in.CreateCommitPort.CreateCommitCommand;
@@ -25,6 +26,7 @@ import com.gastrogit.versioning.domain.model.BranchName;
 import com.gastrogit.versioning.domain.model.Commit;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,11 +84,14 @@ class CommitControllerTest {
 
         Commit commit = mock(Commit.class);
         Branch branch = mock(Branch.class);
-        CommitResult commitResult = new CommitResult(commit, "oscar", branch, false);
+        Map<UUID, SignedMediaUrl> signedUrls = Map.of(
+                UUID.randomUUID(),
+                new SignedMediaUrl("https://cdn.example.com/1.webp", Instant.parse("2026-12-26T22:00:00Z")));
+        CommitResult commitResult = new CommitResult(commit, "oscar", branch, false, signedUrls);
         WebCommitDetailResponse responseDto = new WebCommitDetailResponse();
 
         when(createCommitPort.createCommit(any())).thenReturn(commitResult);
-        when(recipeWebMapper.toCommitDetailResponse(commit)).thenReturn(responseDto);
+        when(recipeWebMapper.toCommitDetailResponse(commit, signedUrls)).thenReturn(responseDto);
 
         ResponseEntity<WebCommitDetailResponse> response = controller.createCommit("oscar", "carbonara", request);
 
@@ -113,11 +118,14 @@ class CommitControllerTest {
 
         Commit commit = mock(Commit.class);
         Branch branch = mock(Branch.class);
-        CommitResult commitResult = new CommitResult(commit, "oscar", branch, false);
+        Map<UUID, SignedMediaUrl> signedUrls = Map.of(
+                UUID.randomUUID(),
+                new SignedMediaUrl("https://cdn.example.com/2.webp", Instant.parse("2026-12-26T22:00:00Z")));
+        CommitResult commitResult = new CommitResult(commit, "oscar", branch, false, signedUrls);
         WebCommitDetailResponse responseDto = new WebCommitDetailResponse();
 
         when(createCommitPort.createCommit(any())).thenReturn(commitResult);
-        when(recipeWebMapper.toCommitDetailResponse(commit)).thenReturn(responseDto);
+        when(recipeWebMapper.toCommitDetailResponse(commit, signedUrls)).thenReturn(responseDto);
 
         ResponseEntity<WebCommitDetailResponse> response =
                 controller.createCommitOnBranch("oscar", "carbonara", "exp/more-pepper", request);
@@ -143,12 +151,15 @@ class CommitControllerTest {
     @DisplayName("Should get commit by reference successfully")
     void shouldGetCommitSuccessfully() {
         Commit commit = mock(Commit.class);
-        CommitView view = new CommitView(commit, "oscar");
+        Map<UUID, SignedMediaUrl> signedUrls = Map.of(
+                UUID.randomUUID(),
+                new SignedMediaUrl("https://cdn.example.com/3.webp", Instant.parse("2026-12-26T22:00:00Z")));
+        CommitView view = new CommitView(commit, "oscar", signedUrls);
         WebCommitDetailResponse responseDto = new WebCommitDetailResponse();
 
         when(getCommitPort.getCommit("oscar", "carbonara", "commit-ref-123", null))
                 .thenReturn(view);
-        when(recipeWebMapper.toCommitDetailResponse(commit)).thenReturn(responseDto);
+        when(recipeWebMapper.toCommitDetailResponse(commit, signedUrls)).thenReturn(responseDto);
 
         ResponseEntity<WebCommitDetailResponse> response = controller.getCommit("oscar", "carbonara", "commit-ref-123");
 

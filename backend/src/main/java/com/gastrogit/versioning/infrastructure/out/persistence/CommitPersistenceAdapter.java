@@ -1,5 +1,6 @@
 package com.gastrogit.versioning.infrastructure.out.persistence;
 
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
 import com.gastrogit.versioning.application.port.out.CommitRepository;
 import com.gastrogit.versioning.domain.exception.CommitNotFoundException;
@@ -11,7 +12,10 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -213,6 +217,41 @@ public class CommitPersistenceAdapter implements CommitRepository {
                 .param("limit", limit)
                 .query(this::mapCommit)
                 .list();
+    }
+
+    @Override
+    public Map<UUID, MediaRef> findDefaultBranchHeadCoverPhotos(Collection<UUID> recipeIds) {
+        if (recipeIds == null || recipeIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Map.Entry<UUID, MediaRef>> rows = jdbc.sql("""
+                SELECT r.id AS recipe_id, (c.snapshot -> 'coverPhoto')::text AS cover_photo_json
+                FROM repositories r
+                JOIN branches b ON b.id = r.default_branch_id
+                JOIN commits c ON c.id = b.head_commit_id
+                WHERE r.id IN (:recipeIds)
+                  AND c.snapshot ? 'coverPhoto'
+                  AND c.snapshot -> 'coverPhoto' IS NOT NULL
+                  AND jsonb_typeof(c.snapshot -> 'coverPhoto') = 'object'
+                """)
+                .param("recipeIds", recipeIds)
+                .query((rs, rowNum) -> {
+                    UUID recipeId = rs.getObject("recipe_id", UUID.class);
+                    String coverPhotoJson = rs.getString("cover_photo_json");
+                    MediaRef coverPhoto = coverPhotoJson != null && !coverPhotoJson.isBlank()
+                            ? jsonCodec.mediaRefFromJson(coverPhotoJson)
+                            : null;
+                    return coverPhoto != null ? Map.entry(recipeId, coverPhoto) : null;
+                })
+                .list();
+
+        Map<UUID, MediaRef> coverPhotos = new HashMap<>();
+        for (Map.Entry<UUID, MediaRef> row : rows) {
+            if (row != null && row.getKey() != null && row.getValue() != null) {
+                coverPhotos.put(row.getKey(), row.getValue());
+            }
+        }
+        return coverPhotos;
     }
 
     private Commit mapCommit(ResultSet rs, int rowNum) throws SQLException {
