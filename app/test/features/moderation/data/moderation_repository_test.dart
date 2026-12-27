@@ -197,6 +197,10 @@ void main() {
               id: 'u-1',
               handle: 'spam_chef',
               displayName: 'Spam Chef',
+              avatar: MediaRef(
+                mediaId: 'med-spam-avatar',
+                url: 'https://cdn.example.com/spam.webp',
+              ),
               createdAt: now,
             ),
           ],
@@ -211,6 +215,7 @@ void main() {
       expect(users, hasLength(1));
       expect(users.first.handle, 'spam_chef');
       expect(users.first.displayName, 'Spam Chef');
+      expect(users.first.avatar?.mediaId, 'med-spam-avatar');
     });
 
     test('blockUser and unblockUser call IdentityApi', () async {

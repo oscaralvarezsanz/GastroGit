@@ -245,6 +245,28 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
               ),
             ),
           );
+        case PhotoDelta():
+          final label = badge.from == null
+              ? '📷 Photo added'
+              : badge.to == null
+              ? '📷 Photo removed'
+              : '📷 Photo updated';
+          badges.add(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: context.colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+              ),
+              child: Text(
+                label,
+                style: context.text.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          );
       }
     }
 

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 
 part 'recipe_summary.freezed.dart';
 
@@ -9,11 +10,13 @@ class RecipeSummary with _$RecipeSummary {
     required String id,
     required String ownerId,
     required String ownerHandle,
+    MediaRefView? ownerAvatar,
     required String name,
     required String slug,
     String? description,
     required bool isPublic,
     String? defaultBranchId,
+    MediaRefView? coverPhoto,
     required DateTime createdAt,
   }) = _RecipeSummary;
 }

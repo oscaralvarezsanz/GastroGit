@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/core/network/dio_provider.dart';
+import 'package:gastrogit/core/network/media_ref_mapper.dart';
 import 'package:gastrogit/features/moderation/domain/client_policy_model.dart';
 import 'package:gastrogit/features/moderation/domain/data_export_archive.dart';
 import 'package:gastrogit/features/moderation/domain/report_reason_view.dart';
@@ -74,6 +75,7 @@ class ModerationRepository {
               handle: u.handle,
               displayName: u.displayName.isNotEmpty ? u.displayName : null,
               email: null,
+              avatar: u.avatar?.toDomain(),
               createdAt: u.createdAt,
             ),
           )

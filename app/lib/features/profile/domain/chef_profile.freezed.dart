@@ -21,6 +21,7 @@ mixin _$ChefProfile {
   String get handle => throw _privateConstructorUsedError;
   String? get displayName => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
+  MediaRefView? get avatar => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
 
   /// Create a copy of ChefProfile
@@ -42,8 +43,11 @@ abstract class $ChefProfileCopyWith<$Res> {
     String handle,
     String? displayName,
     String? email,
+    MediaRefView? avatar,
     DateTime createdAt,
   });
+
+  $MediaRefViewCopyWith<$Res>? get avatar;
 }
 
 /// @nodoc
@@ -65,6 +69,7 @@ class _$ChefProfileCopyWithImpl<$Res, $Val extends ChefProfile>
     Object? handle = null,
     Object? displayName = freezed,
     Object? email = freezed,
+    Object? avatar = freezed,
     Object? createdAt = null,
   }) {
     return _then(
@@ -85,6 +90,10 @@ class _$ChefProfileCopyWithImpl<$Res, $Val extends ChefProfile>
                 ? _value.email
                 : email // ignore: cast_nullable_to_non_nullable
                       as String?,
+            avatar: freezed == avatar
+                ? _value.avatar
+                : avatar // ignore: cast_nullable_to_non_nullable
+                      as MediaRefView?,
             createdAt: null == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -92,6 +101,20 @@ class _$ChefProfileCopyWithImpl<$Res, $Val extends ChefProfile>
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of ChefProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MediaRefViewCopyWith<$Res>? get avatar {
+    if (_value.avatar == null) {
+      return null;
+    }
+
+    return $MediaRefViewCopyWith<$Res>(_value.avatar!, (value) {
+      return _then(_value.copyWith(avatar: value) as $Val);
+    });
   }
 }
 
@@ -109,8 +132,12 @@ abstract class _$$ChefProfileImplCopyWith<$Res>
     String handle,
     String? displayName,
     String? email,
+    MediaRefView? avatar,
     DateTime createdAt,
   });
+
+  @override
+  $MediaRefViewCopyWith<$Res>? get avatar;
 }
 
 /// @nodoc
@@ -131,6 +158,7 @@ class __$$ChefProfileImplCopyWithImpl<$Res>
     Object? handle = null,
     Object? displayName = freezed,
     Object? email = freezed,
+    Object? avatar = freezed,
     Object? createdAt = null,
   }) {
     return _then(
@@ -151,6 +179,10 @@ class __$$ChefProfileImplCopyWithImpl<$Res>
             ? _value.email
             : email // ignore: cast_nullable_to_non_nullable
                   as String?,
+        avatar: freezed == avatar
+            ? _value.avatar
+            : avatar // ignore: cast_nullable_to_non_nullable
+                  as MediaRefView?,
         createdAt: null == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -168,6 +200,7 @@ class _$ChefProfileImpl implements _ChefProfile {
     required this.handle,
     this.displayName,
     this.email,
+    this.avatar,
     required this.createdAt,
   });
 
@@ -180,11 +213,13 @@ class _$ChefProfileImpl implements _ChefProfile {
   @override
   final String? email;
   @override
+  final MediaRefView? avatar;
+  @override
   final DateTime createdAt;
 
   @override
   String toString() {
-    return 'ChefProfile(id: $id, handle: $handle, displayName: $displayName, email: $email, createdAt: $createdAt)';
+    return 'ChefProfile(id: $id, handle: $handle, displayName: $displayName, email: $email, avatar: $avatar, createdAt: $createdAt)';
   }
 
   @override
@@ -197,13 +232,21 @@ class _$ChefProfileImpl implements _ChefProfile {
             (identical(other.displayName, displayName) ||
                 other.displayName == displayName) &&
             (identical(other.email, email) || other.email == email) &&
+            (identical(other.avatar, avatar) || other.avatar == avatar) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, handle, displayName, email, createdAt);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    handle,
+    displayName,
+    email,
+    avatar,
+    createdAt,
+  );
 
   /// Create a copy of ChefProfile
   /// with the given fields replaced by the non-null parameter values.
@@ -220,6 +263,7 @@ abstract class _ChefProfile implements ChefProfile {
     required final String handle,
     final String? displayName,
     final String? email,
+    final MediaRefView? avatar,
     required final DateTime createdAt,
   }) = _$ChefProfileImpl;
 
@@ -231,6 +275,8 @@ abstract class _ChefProfile implements ChefProfile {
   String? get displayName;
   @override
   String? get email;
+  @override
+  MediaRefView? get avatar;
   @override
   DateTime get createdAt;
 

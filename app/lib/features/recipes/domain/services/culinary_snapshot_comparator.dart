@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
@@ -159,7 +160,8 @@ enum TechniqueDeltaKind {
   tempChanged('🌡'),
   durationChanged('⏱'),
   reordered('↕'),
-  instructionRefined('✎');
+  instructionRefined('✎'),
+  photoChanged('📷');
 
   const TechniqueDeltaKind(this.symbol);
   final String symbol;
@@ -264,6 +266,29 @@ final class InstructionDelta extends TechniqueBadge {
 
   @override
   String toString() => 'InstructionDelta("$before" → "$after")';
+}
+
+@immutable
+final class PhotoDelta extends TechniqueBadge {
+  const PhotoDelta(this.from, this.to)
+    : super(kind: TechniqueDeltaKind.photoChanged, symbol: '📷');
+
+  final MediaRefView? from;
+  final MediaRefView? to;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PhotoDelta &&
+          runtimeType == other.runtimeType &&
+          from == other.from &&
+          to == other.to;
+
+  @override
+  int get hashCode => Object.hash(from, to);
+
+  @override
+  String toString() => 'PhotoDelta(${from?.mediaId} → ${to?.mediaId})';
 }
 
 /// Representation of a step technique delta between two snapshots.
@@ -389,14 +414,17 @@ class CulinaryVisualDiff {
     this.ingredientShifts = const [],
     this.techniqueDeltas = const [],
     this.metadataDeltas = const [],
+    this.coverPhotoChanged = false,
   });
 
   final List<IngredientShift> ingredientShifts;
   final List<TechniqueDelta> techniqueDeltas;
   final List<MetadataDelta> metadataDeltas;
+  final bool coverPhotoChanged;
 
   /// Returns `false` if and only if base and target snapshots have identical semantic content.
   bool get hasChanges =>
+      coverPhotoChanged ||
       ingredientShifts.isNotEmpty ||
       techniqueDeltas.isNotEmpty ||
       metadataDeltas.isNotEmpty;
@@ -439,11 +467,16 @@ abstract final class CulinarySnapshotComparator {
     return quantity.amount!;
   }
 
+  static bool _sameMedia(MediaRefView? a, MediaRefView? b) {
+    return a?.mediaId == b?.mediaId && (a?.altText ?? '') == (b?.altText ?? '');
+  }
+
   /// Compares [base] snapshot against [target] snapshot to compute the [CulinaryVisualDiff].
   static CulinaryVisualDiff compare(
     RecipeSnapshotView base,
     RecipeSnapshotView target,
   ) {
+    final coverPhotoChanged = !_sameMedia(base.coverPhoto, target.coverPhoto);
     final ingredientShifts = _compareIngredients(
       base.ingredients,
       target.ingredients,
@@ -455,6 +488,7 @@ abstract final class CulinarySnapshotComparator {
       ingredientShifts: ingredientShifts,
       techniqueDeltas: techniqueDeltas,
       metadataDeltas: metadataDeltas,
+      coverPhotoChanged: coverPhotoChanged,
     );
   }
 
@@ -630,6 +664,10 @@ abstract final class CulinarySnapshotComparator {
 
         if (baseStep.instruction != step.instruction) {
           badges.add(InstructionDelta(baseStep.instruction, step.instruction));
+        }
+
+        if (!_sameMedia(baseStep.photo, step.photo)) {
+          badges.add(PhotoDelta(baseStep.photo, step.photo));
         }
 
         if (badges.isNotEmpty) {

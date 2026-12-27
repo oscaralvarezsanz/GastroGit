@@ -1,3 +1,5 @@
+import 'package:gastrogit/core/network/media_ref_mapper.dart';
+import 'package:gastrogit/core/network/recipe_summary_mapper.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
@@ -16,23 +18,10 @@ import 'package:gastrogit/features/recipes/domain/services/slug_generators.dart'
 import 'package:gastrogit/features/recipes/domain/services/tasting_note_message_codec.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 
-/// Extension methods for bidirectional DTO <-> Domain Model mapping (ADR-018 §3).
-extension RecipeSummaryResponseMapper on RecipeSummaryResponse {
-  RecipeSummary toDomain() {
-    return RecipeSummary(
-      id: id,
-      ownerId: ownerId,
-      ownerHandle: ownerHandle,
-      name: name,
-      slug: slug,
-      description: description,
-      isPublic: visibility == RecipeVisibility.PUBLIC,
-      defaultBranchId: defaultBranchId,
-      createdAt: createdAt,
-    );
-  }
-}
+export 'package:gastrogit/core/network/media_ref_mapper.dart';
+export 'package:gastrogit/core/network/recipe_summary_mapper.dart';
 
+/// Extension methods for bidirectional DTO <-> Domain Model mapping (ADR-018 §3).
 extension RecipeDetailResponseMapper on RecipeDetailResponse {
   RecipeDetail toDomain() {
     return RecipeDetail(
@@ -40,11 +29,13 @@ extension RecipeDetailResponseMapper on RecipeDetailResponse {
         id: id,
         ownerId: ownerId,
         ownerHandle: ownerHandle,
+        ownerAvatar: ownerAvatar?.toDomain(),
         name: name,
         slug: slug,
         description: description,
         isPublic: visibility == RecipeVisibility.PUBLIC,
         defaultBranchId: defaultBranchId,
+        coverPhoto: coverPhoto?.toDomain(),
         createdAt: createdAt,
       ),
       defaultBranchName: defaultBranchName,
@@ -173,6 +164,7 @@ extension CookingStepMapper on CookingStep {
       instruction: instruction,
       durationSeconds: durationSeconds,
       temperature: temperature?.toDomain(),
+      photo: photo?.toDomain(),
     );
   }
 }
@@ -185,6 +177,7 @@ extension StepViewMapper on StepView {
       instruction: instruction,
       durationSeconds: durationSeconds,
       temperature: temperature?.toDto(),
+      photo: photo?.toDto(),
     );
   }
 }
@@ -222,6 +215,7 @@ extension RecipeSnapshotMapper on RecipeSnapshot {
       ingredients: ingredients.map((i) => i.toDomain()).toList(),
       steps: steps.map((s) => s.toDomain()).toList(),
       metadata: metadata.toDomain(),
+      coverPhoto: coverPhoto?.toDomain(),
     );
   }
 }
@@ -232,6 +226,7 @@ extension RecipeSnapshotViewMapper on RecipeSnapshotView {
       ingredients: ingredients.map((i) => i.toDto()).toList(),
       steps: steps.map((s) => s.toDto()).toList(),
       metadata: metadata.toDto(),
+      coverPhoto: coverPhoto?.toDto(),
     );
   }
 }

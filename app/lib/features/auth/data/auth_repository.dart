@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/network/dio_provider.dart';
+import 'package:gastrogit/core/network/media_ref_mapper.dart';
 import 'package:gastrogit/core/storage/http_cache_store.dart';
 import 'package:gastrogit/core/storage/token_storage.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
@@ -183,6 +184,7 @@ extension on UserProfileResponse {
       handle: handle,
       displayName: displayName.isNotEmpty ? displayName : null,
       email: email,
+      avatar: avatar?.toDomain(),
       createdAt: createdAt,
     );
   }
