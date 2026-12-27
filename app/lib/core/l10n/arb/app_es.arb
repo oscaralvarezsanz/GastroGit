@@ -775,5 +775,38 @@
   "mediaSourceRemove": "Eliminar foto",
   "@mediaSourceRemove": {
     "description": "Opción para eliminar la foto actual"
+  },
+  "recipeEditorCoverPhotoLabel": "Foto de portada (opcional)",
+  "@recipeEditorCoverPhotoLabel": {
+    "description": "Etiqueta del selector de foto de portada en el editor de recetas"
+  },
+  "recipeEditorAddCoverPhoto": "Añadir foto de portada",
+  "@recipeEditorAddCoverPhoto": {
+    "description": "Etiqueta de estado vacío para añadir la foto de portada de la receta"
+  },
+  "recipeEditorAddStepPhoto": "Añadir foto del paso",
+  "@recipeEditorAddStepPhoto": {
+    "description": "Etiqueta de estado vacío para añadir una foto a un paso de cocina"
+  },
+  "recipeEditorCameraPermissionDenied": "Permiso de cámara denegado. Actívalo en Ajustes o elige una foto de la galería.",
+  "@recipeEditorCameraPermissionDenied": {
+    "description": "Aviso cuando se deniega el permiso de cámara o galería"
+  },
+  "recipeEditorPhotoPickFailed": "No se pudo abrir la foto seleccionada.",
+  "@recipeEditorPhotoPickFailed": {
+    "description": "Aviso cuando falla la selección o lectura de una foto"
+  },
+  "recipeEditorPhotoCountLimit": "Puedes adjuntar hasta {max} fotos por receta.",
+  "@recipeEditorPhotoCountLimit": {
+    "description": "Error cuando se supera el límite de fotos por snapshot de receta",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeEditorWaitForUploads": "Espera a que terminen las subidas de fotos antes de guardar.",
+  "@recipeEditorWaitForUploads": {
+    "description": "Mensaje de ayuda mientras hay subidas de fotos en curso"
   }
 }

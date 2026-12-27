@@ -1826,5 +1826,38 @@
   "mediaSourceRemove": "Remove photo",
   "@mediaSourceRemove": {
     "description": "Option to remove the current photo in the photo source sheet"
+  },
+  "recipeEditorCoverPhotoLabel": "Cover photo (optional)",
+  "@recipeEditorCoverPhotoLabel": {
+    "description": "Label above the recipe cover photo picker in the recipe editor"
+  },
+  "recipeEditorAddCoverPhoto": "Add cover photo",
+  "@recipeEditorAddCoverPhoto": {
+    "description": "Empty state label for adding a recipe cover photo"
+  },
+  "recipeEditorAddStepPhoto": "Add step photo",
+  "@recipeEditorAddStepPhoto": {
+    "description": "Empty state label for adding a photo to a cooking step"
+  },
+  "recipeEditorCameraPermissionDenied": "Camera permission denied. Enable it in Settings or choose from your gallery.",
+  "@recipeEditorCameraPermissionDenied": {
+    "description": "Warning message shown when camera or photo library permission is denied"
+  },
+  "recipeEditorPhotoPickFailed": "Could not open the selected photo.",
+  "@recipeEditorPhotoPickFailed": {
+    "description": "Warning message shown when picking or reading a photo fails"
+  },
+  "recipeEditorPhotoCountLimit": "You can attach up to {max} photos per recipe.",
+  "@recipeEditorPhotoCountLimit": {
+    "description": "Error message shown when attempting to exceed the per-snapshot photo limit",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeEditorWaitForUploads": "Wait for photo uploads to finish before saving.",
+  "@recipeEditorWaitForUploads": {
+    "description": "Helper message shown while recipe photos are still uploading"
   }
 }

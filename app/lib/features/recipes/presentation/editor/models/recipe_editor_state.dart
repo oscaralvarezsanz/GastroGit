@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
@@ -6,6 +8,26 @@ import 'package:gastrogit/features/recipes/domain/services/culinary_snapshot_com
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_validation.dart';
 
 part 'recipe_editor_state.freezed.dart';
+
+/// Upload lifecycle status for an individual recipe photo slot.
+enum PhotoUploadStatus { idle, uploading, error }
+
+/// Tracks progress, failure details, and retry source bytes for a photo slot.
+@freezed
+class PhotoUploadSlotState with _$PhotoUploadSlotState {
+  const factory PhotoUploadSlotState({
+    @Default(PhotoUploadStatus.idle) PhotoUploadStatus status,
+    double? progress,
+    String? errorMessage,
+    Uint8List? lastSourceBytes,
+  }) = _PhotoUploadSlotState;
+
+  const PhotoUploadSlotState._();
+
+  bool get isUploading => status == PhotoUploadStatus.uploading;
+  bool get hasError => status == PhotoUploadStatus.error;
+  bool get isIdle => status == PhotoUploadStatus.idle;
+}
 
 /// State of the Recipe Editor and Commit Composer.
 @freezed
@@ -22,6 +44,9 @@ class RecipeEditorState with _$RecipeEditorState {
     required RecipeSnapshotView draftSnapshot,
     String? expectedHeadCommitId,
     @Default('main') String activeBranchName,
+    @Default(PhotoUploadSlotState()) PhotoUploadSlotState coverUploadStatus,
+    @Default(<String, PhotoUploadSlotState>{})
+    Map<String, PhotoUploadSlotState> stepUploadStatuses,
     @Default(false) bool isSubmitting,
     String? errorMessage,
     @Default(false) bool hasConflict,
@@ -37,6 +62,11 @@ class RecipeEditorState with _$RecipeEditorState {
 
   /// True if the working snapshot has culinary modifications vs base commit.
   bool get hasChanges => isCreateMode ? true : (diff?.hasChanges ?? false);
+
+  /// True while the cover photo or any step photo upload is in-flight.
+  bool get hasActiveUploads =>
+      coverUploadStatus.isUploading ||
+      stepUploadStatuses.values.any((slot) => slot.isUploading);
 
   /// Unreferenced ingredients across step instructions.
   List<IngredientView> get unusedIngredients =>
@@ -58,6 +88,7 @@ class RecipeEditorState with _$RecipeEditorState {
   /// Whether the chef can trigger submission.
   bool get canSubmit {
     if (isSubmitting) return false;
+    if (hasActiveUploads) return false;
     if (!isValid) return false;
     if (isCreateMode) return true;
     return hasChanges && whatChanged.trim().isNotEmpty;

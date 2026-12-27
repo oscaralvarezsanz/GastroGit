@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
+import 'package:gastrogit/core/media/media_upload_service.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_segmented_control.dart';
@@ -10,9 +12,12 @@ import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/photo_picker_tile.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
 import 'package:gastrogit/features/recipes/data/commits_repository.dart';
 import 'package:gastrogit/features/recipes/data/recipes_repository.dart';
@@ -29,6 +34,7 @@ import 'package:gastrogit/features/recipes/presentation/editor/widgets/non_fast_
 import 'package:gastrogit/features/recipes/presentation/editor/widgets/tasting_note_commit_card.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
+import 'package:image_picker/image_picker.dart';
 
 class _FakeRecipesRepo implements RecipesRepository {
   late RecipeDetail recipeDetail;
@@ -193,18 +199,26 @@ void main() {
     fakeCommitsRepo = _FakeCommitsRepo()..commitDetail = testCommit;
   });
 
-  Widget buildScreen({required RecipeEditorArgs args}) {
+  Widget buildScreen({
+    required RecipeEditorArgs args,
+    bool mediaEnabled = true,
+    ImagePicker? imagePicker,
+    MediaUploadService? uploadService,
+  }) {
     return ProviderScope(
       overrides: [
         recipesRepositoryProvider.overrideWithValue(fakeRecipesRepo),
         branchesRepositoryProvider.overrideWithValue(fakeBranchesRepo),
         commitsRepositoryProvider.overrideWithValue(fakeCommitsRepo),
+        mediaEnabledProvider.overrideWithValue(mediaEnabled),
+        if (uploadService != null)
+          mediaUploadServiceProvider.overrideWithValue(uploadService),
       ],
       child: MaterialApp(
         theme: GastroTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: RecipeEditorScreen(args: args),
+        home: RecipeEditorScreen(args: args, imagePicker: imagePicker),
       ),
     );
   }
@@ -433,5 +447,139 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'hides PhotoPickerTile controls when mediaEnabledProvider is false',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+            mediaEnabled: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PhotoPickerTile), findsNothing);
+        expect(find.text('Add cover photo'), findsNothing);
+        expect(find.text('Add step photo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'shows cover and step PhotoPickerTile controls when mediaEnabledProvider is true',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+            mediaEnabled: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PhotoPickerTile), findsNWidgets(2));
+        expect(find.text('Add cover photo'), findsOneWidget);
+        expect(find.text('Add step photo'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'shows localized warning snackbar when camera permission is denied',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final fakePicker = _FakePermissionDeniedPicker();
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+            mediaEnabled: true,
+            imagePicker: fakePicker,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Add cover photo'));
+        await tester.pumpAndSettle();
+
+        // In widget tests (non-web), showPhotoSourceSheet displays "Take photo".
+        await tester.tap(find.text('Take photo'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Camera permission denied. Enable it in Settings or choose from your gallery.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'shows inherited cover photo and caption when editing commit with coverPhoto',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        fakeCommitsRepo.commitDetail = testCommit.copyWith(
+          snapshot: testSnapshot.copyWith(
+            coverPhoto: const MediaRefView(
+              mediaId: 'cover-existing',
+              altText: 'Loaded cover caption',
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+            mediaEnabled: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Loaded cover caption'), findsOneWidget);
+        expect(find.text('Replace photo'), findsOneWidget);
+      },
+    );
   });
+}
+
+class _FakePermissionDeniedPicker extends ImagePicker {
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    throw PlatformException(
+      code: 'camera_access_denied',
+      message: 'User denied camera access',
+    );
+  }
 }

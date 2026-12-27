@@ -2335,6 +2335,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove photo'**
   String get mediaSourceRemove;
+
+  /// Label above the recipe cover photo picker in the recipe editor
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo (optional)'**
+  String get recipeEditorCoverPhotoLabel;
+
+  /// Empty state label for adding a recipe cover photo
+  ///
+  /// In en, this message translates to:
+  /// **'Add cover photo'**
+  String get recipeEditorAddCoverPhoto;
+
+  /// Empty state label for adding a photo to a cooking step
+  ///
+  /// In en, this message translates to:
+  /// **'Add step photo'**
+  String get recipeEditorAddStepPhoto;
+
+  /// Warning message shown when camera or photo library permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission denied. Enable it in Settings or choose from your gallery.'**
+  String get recipeEditorCameraPermissionDenied;
+
+  /// Warning message shown when picking or reading a photo fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the selected photo.'**
+  String get recipeEditorPhotoPickFailed;
+
+  /// Error message shown when attempting to exceed the per-snapshot photo limit
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach up to {max} photos per recipe.'**
+  String recipeEditorPhotoCountLimit(int max);
+
+  /// Helper message shown while recipe photos are still uploading
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for photo uploads to finish before saving.'**
+  String get recipeEditorWaitForUploads;
 }
 
 class _AppLocalizationsDelegate

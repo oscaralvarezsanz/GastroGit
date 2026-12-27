@@ -13,7 +13,9 @@ import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/create_variant_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/branches/variant_switcher_sheet.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
+import 'package:gastrogit/design_system/domain/gastro_network_image.dart';
 import 'package:gastrogit/design_system/domain/ingredient_row.dart';
+import 'package:gastrogit/design_system/domain/photo_lightbox.dart';
 import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/design_system/domain/visibility_badge.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
@@ -185,12 +187,41 @@ class RecipeDetailScreen extends ConsumerWidget {
               data: (state) {
                 final isExpanded = MediaQuery.sizeOf(context).width >= 1024;
                 final scaledSnapshot = state.scaledSnapshot;
+                final heroCoverPhoto =
+                    state.recipe.summary.coverPhoto ??
+                    state.headCommit.snapshot.coverPhoto;
 
-                // Header widget: friendly title above RecipeAddress
+                // Header widget: optional hero photo + friendly title above RecipeAddress
                 final headerWidget = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (heroCoverPhoto != null) ...[
+                      AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: GastroNetworkImage(
+                          media: heroCoverPhoto,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          borderRadius: context.tokens.radius.mdBorder,
+                          onTap: () => PhotoLightbox.show(
+                            context,
+                            media: heroCoverPhoto,
+                          ),
+                        ),
+                      ),
+                      if (heroCoverPhoto.altText != null &&
+                          heroCoverPhoto.altText!.trim().isNotEmpty) ...[
+                        const SizedBox(height: GastroSpacing.xsValue),
+                        Text(
+                          heroCoverPhoto.altText!.trim(),
+                          style: context.text.bodySmall?.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: GastroSpacing.mdValue),
+                    ],
                     Text(
                       state.recipe.summary.name,
                       style: const TextStyle(
@@ -224,6 +255,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                       children: [
                         ChefChip(
                           handle: owner,
+                          avatar: state.recipe.summary.ownerAvatar,
                           onTap: () => context.push(AppRoutes.user(owner)),
                         ),
                         VisibilityBadge(

@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
+import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
+import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_segmented_control.dart';
 import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/components/navigation/gg_floating_top_bar.dart';
@@ -14,9 +17,12 @@ import 'package:gastrogit/design_system/components/states/gg_loading_indicator.d
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/formatters/branch_label_formatter.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
+import 'package:gastrogit/design_system/domain/photo_picker_tile.dart';
+import 'package:gastrogit/design_system/domain/photo_source_sheet.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
 import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_detail.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
@@ -28,12 +34,14 @@ import 'package:gastrogit/features/recipes/presentation/editor/widgets/ingredien
 import 'package:gastrogit/features/recipes/presentation/editor/widgets/non_fast_forward_recovery_sheet.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/widgets/tasting_note_commit_card.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/culinary_visual_diff_card.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Screen for creating a recipe or recording a new iteration commit (ADR-011, ADR-016, ADR-019).
 class RecipeEditorScreen extends ConsumerStatefulWidget {
-  const RecipeEditorScreen({required this.args, super.key});
+  const RecipeEditorScreen({required this.args, this.imagePicker, super.key});
 
   final RecipeEditorArgs args;
+  final ImagePicker? imagePicker;
 
   @override
   ConsumerState<RecipeEditorScreen> createState() => _RecipeEditorScreenState();
@@ -85,6 +93,54 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       if (res is Ok<CommitDetail, AppFailure> && mounted) {
         unawaited(Navigator.of(context).maybePop());
       }
+    }
+  }
+
+  Future<void> _pickAndUploadPhoto({
+    required bool hasExistingPhoto,
+    required Future<void> Function(Uint8List bytes) onPicked,
+    required VoidCallback onRemove,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await showPhotoSourceSheet(
+      context,
+      showRemove: hasExistingPhoto,
+    );
+    if (!mounted || choice == null) return;
+    if (choice == PhotoSourceChoice.remove) {
+      onRemove();
+      return;
+    }
+
+    final source = choice == PhotoSourceChoice.camera
+        ? ImageSource.camera
+        : ImageSource.gallery;
+    final picker = widget.imagePicker ?? ImagePicker();
+    try {
+      final file = await picker.pickImage(source: source);
+      if (!mounted || file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      await onPicked(bytes);
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      final isPermissionDenied =
+          error.code == 'camera_access_denied' ||
+          error.code == 'photo_access_denied';
+      showGgSnackbar(
+        context,
+        message: isPermissionDenied
+            ? l10n.recipeEditorCameraPermissionDenied
+            : l10n.recipeEditorPhotoPickFailed,
+        tone: GgTone.warning,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showGgSnackbar(
+        context,
+        message: l10n.recipeEditorPhotoPickFailed,
+        tone: GgTone.warning,
+      );
     }
   }
 
@@ -223,6 +279,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
   Widget _buildFormContent(BuildContext context, RecipeEditorState state) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final mediaEnabled = ref.watch(mediaEnabledProvider);
     final controller = ref.read(
       recipeEditorControllerProvider(widget.args).notifier,
     );
@@ -328,6 +385,38 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                     ),
                   ],
                   onChanged: controller.updateVisibility,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: GastroSpacing.xlValue),
+        ],
+
+        // Cover Photo (Create & Edit modes, policy-gated)
+        if (mediaEnabled) ...[
+          GgCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.recipeEditorCoverPhotoLabel,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: GastroSpacing.smValue),
+                PhotoPickerTile(
+                  media: state.draftSnapshot.coverPhoto,
+                  isUploading: state.coverUploadStatus.isUploading,
+                  uploadProgress: state.coverUploadStatus.progress,
+                  errorMessage: state.coverUploadStatus.errorMessage,
+                  emptyLabel: l10n.recipeEditorAddCoverPhoto,
+                  onPickTap: () => _pickAndUploadPhoto(
+                    hasExistingPhoto: state.draftSnapshot.coverPhoto != null,
+                    onPicked: controller.attachCoverPhoto,
+                    onRemove: controller.removeCoverPhoto,
+                  ),
+                  onRemoveTap: controller.removeCoverPhoto,
+                  onRetryTap: controller.retryCoverPhoto,
+                  onAltTextChanged: controller.updateCoverAltText,
                 ),
               ],
             ),
@@ -490,12 +579,34 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
               availableIngredients: state.draftSnapshot.ingredients,
               canMoveUp: i > 0,
               canMoveDown: i < state.draftSnapshot.steps.length - 1,
+              showPhotoPicker: mediaEnabled,
+              photoUploadStatus:
+                  state.stepUploadStatuses[state.draftSnapshot.steps[i].id],
               onChanged: (updated) => controller.updateStep(i, updated),
               onDelete: () => controller.removeStep(i),
               onMoveUp: i > 0 ? () => controller.reorderSteps(i, i - 1) : null,
               onMoveDown: i < state.draftSnapshot.steps.length - 1
                   ? () => controller.reorderSteps(i, i + 2)
                   : null,
+              onPickPhoto: mediaEnabled
+                  ? () {
+                      final step = state.draftSnapshot.steps[i];
+                      _pickAndUploadPhoto(
+                        hasExistingPhoto: step.photo != null,
+                        onPicked: (bytes) =>
+                            controller.attachStepPhoto(step.id, bytes),
+                        onRemove: () => controller.removeStepPhoto(step.id),
+                      );
+                    }
+                  : null,
+              onRemovePhoto: () =>
+                  controller.removeStepPhoto(state.draftSnapshot.steps[i].id),
+              onRetryPhoto: () =>
+                  controller.retryStepPhoto(state.draftSnapshot.steps[i].id),
+              onPhotoAltTextChanged: (val) => controller.updateStepAltText(
+                state.draftSnapshot.steps[i].id,
+                val,
+              ),
             ),
           ),
         ],
@@ -504,6 +615,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
   }
 
   Widget _buildStagingContent(BuildContext context, RecipeEditorState state) {
+    final l10n = AppLocalizations.of(context);
     final controller = ref.read(
       recipeEditorControllerProvider(widget.args).notifier,
     );
@@ -522,6 +634,18 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                 : state.expectedHeadCommitId,
           ),
           const SizedBox(height: GastroSpacing.lgValue),
+        ],
+
+        if (state.hasActiveUploads) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: GastroSpacing.smValue),
+            child: Text(
+              l10n.recipeEditorWaitForUploads,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
         ],
 
         // Tasting Note Commit Card

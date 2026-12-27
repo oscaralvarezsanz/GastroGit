@@ -1445,4 +1445,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mediaSourceRemove => 'Eliminar foto';
+
+  @override
+  String get recipeEditorCoverPhotoLabel => 'Foto de portada (opcional)';
+
+  @override
+  String get recipeEditorAddCoverPhoto => 'Añadir foto de portada';
+
+  @override
+  String get recipeEditorAddStepPhoto => 'Añadir foto del paso';
+
+  @override
+  String get recipeEditorCameraPermissionDenied =>
+      'Permiso de cámara denegado. Actívalo en Ajustes o elige una foto de la galería.';
+
+  @override
+  String get recipeEditorPhotoPickFailed =>
+      'No se pudo abrir la foto seleccionada.';
+
+  @override
+  String recipeEditorPhotoCountLimit(int max) {
+    return 'Puedes adjuntar hasta $max fotos por receta.';
+  }
+
+  @override
+  String get recipeEditorWaitForUploads =>
+      'Espera a que terminen las subidas de fotos antes de guardar.';
 }

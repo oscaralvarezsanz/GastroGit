@@ -10,7 +10,9 @@ import 'package:gastrogit/design_system/components/navigation/gg_floating_top_ba
 import 'package:gastrogit/design_system/components/states/gg_error_state.dart';
 import 'package:gastrogit/design_system/components/states/gg_loading_indicator.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
+import 'package:gastrogit/design_system/domain/gastro_network_image.dart';
 import 'package:gastrogit/design_system/domain/ingredient_row.dart';
+import 'package:gastrogit/design_system/domain/photo_lightbox.dart';
 import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
@@ -116,10 +118,37 @@ class CommitDetailScreen extends ConsumerWidget {
                         ],
                       );
 
+                      final coverPhoto = commit.snapshot.coverPhoto;
                       final rightColumn = Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _buildSnapshotPreviewHeader(context),
+                          if (coverPhoto != null) ...[
+                            const SizedBox(height: GastroSpacing.smValue),
+                            AspectRatio(
+                              aspectRatio: 16 / 9,
+                              child: GastroNetworkImage(
+                                media: coverPhoto,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                borderRadius: context.tokens.radius.mdBorder,
+                                onTap: () => PhotoLightbox.show(
+                                  context,
+                                  media: coverPhoto,
+                                ),
+                              ),
+                            ),
+                            if (coverPhoto.altText != null &&
+                                coverPhoto.altText!.trim().isNotEmpty) ...[
+                              const SizedBox(height: GastroSpacing.xsValue),
+                              Text(
+                                coverPhoto.altText!.trim(),
+                                style: context.text.bodySmall?.copyWith(
+                                  color: context.colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
                           const SizedBox(height: GastroSpacing.smValue),
                           CookingMetadataBar(
                             metadata: state.scaledSnapshot.metadata,

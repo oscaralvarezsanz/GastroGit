@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
+import 'package:gastrogit/design_system/domain/gastro_network_image.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/photo_lightbox.dart';
 import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
@@ -344,6 +347,50 @@ void main() {
             .dy;
         final addressDy = tester.getTopLeft(find.byType(RecipeAddress)).dy;
         expect(headlineDy, lessThan(addressDy));
+      },
+    );
+
+    testWidgets(
+      'renders tappable hero cover photo with caption from commit snapshot',
+      (tester) async {
+        const cover = MediaRefView(
+          mediaId: 'commit-cover-1',
+          altText: 'Carbonara commit snapshot photo',
+        );
+        final commitWithCover = rootCommitDetail.copyWith(
+          snapshot: rootSnapshot.copyWith(coverPhoto: cover),
+        );
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara',
+            commitHash: 'root1234567',
+          ),
+        ).thenAnswer((_) async => Ok(commitWithCover));
+
+        await tester.pumpGastro(
+          const CommitDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara',
+            hash: 'root1234567',
+          ),
+          size: const Size(1200, 900),
+          overrides: [
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        final imageFinder = find.byType(GastroNetworkImage);
+        expect(imageFinder, findsOneWidget);
+        expect(tester.widget<GastroNetworkImage>(imageFinder).media, cover);
+        expect(find.text('Carbonara commit snapshot photo'), findsOneWidget);
+
+        await tester.tap(imageFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PhotoLightbox), findsOneWidget);
       },
     );
   });
