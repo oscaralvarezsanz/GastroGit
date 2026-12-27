@@ -5,13 +5,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
@@ -20,14 +23,19 @@ import com.gastrogit.kitchen.domain.model.Unit;
 import com.gastrogit.versioning.domain.exception.CommitNotFoundException;
 import com.gastrogit.versioning.domain.model.Commit;
 import com.gastrogit.versioning.infrastructure.out.persistence.json.RecipeSnapshotJsonCodec;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.jdbc.core.RowMapper;
@@ -256,5 +264,53 @@ class CommitPersistenceAdapterTest {
         assertThat(result).containsExactly(commit);
         verify(statementSpec).param("offset", 0);
         verify(statementSpec).param("limit", 10);
+    }
+
+    @Test
+    void shouldReturnEmptyMapWhenFindingCoverPhotosForEmptyRecipeIds() {
+        Map<UUID, MediaRef> result = adapter.findDefaultBranchHeadCoverPhotos(List.of());
+
+        assertThat(result).isEmpty();
+        verifyNoInteractions(jdbc);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldBatchFetchDefaultBranchHeadCoverPhotos() throws SQLException {
+        UUID mediaId = UUID.randomUUID();
+        String coverJson = "{\"mediaId\":\"" + mediaId + "\"}";
+        MediaRef coverPhoto = new MediaRef(mediaId, "a".repeat(64), 1200, 800, "Cover");
+        List<UUID> recipeIds = List.of(recipeId);
+        ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<RowMapper<Map.Entry<UUID, MediaRef>>> mapperCaptor = ArgumentCaptor.forClass(RowMapper.class);
+
+        when(jdbc.sql(sqlCaptor.capture())).thenReturn(statementSpec);
+        when(statementSpec.param(eq("recipeIds"), eq(recipeIds))).thenReturn(statementSpec);
+        when(statementSpec.query(mapperCaptor.capture())).thenReturn(mappedQuerySpec);
+        when(mappedQuerySpec.list()).thenReturn(Arrays.asList(Map.entry(recipeId, coverPhoto), null));
+        when(jsonCodec.mediaRefFromJson(coverJson)).thenReturn(coverPhoto);
+
+        Map<UUID, MediaRef> result = adapter.findDefaultBranchHeadCoverPhotos(recipeIds);
+
+        assertThat(result).containsOnly(Map.entry(recipeId, coverPhoto));
+        String executedSql = sqlCaptor.getValue();
+        assertThat(executedSql).doesNotContain("?");
+        assertThat(executedSql).contains("jsonb_typeof(c.snapshot -> 'coverPhoto') = 'object'");
+
+        RowMapper<Map.Entry<UUID, MediaRef>> rowMapper = mapperCaptor.getValue();
+        ResultSet validRs = mock(ResultSet.class);
+        when(validRs.getObject("recipe_id", UUID.class)).thenReturn(recipeId);
+        when(validRs.getString("cover_photo_json")).thenReturn(coverJson);
+        assertThat(rowMapper.mapRow(validRs, 0)).isEqualTo(Map.entry(recipeId, coverPhoto));
+
+        ResultSet nullJsonRs = mock(ResultSet.class);
+        when(nullJsonRs.getObject("recipe_id", UUID.class)).thenReturn(UUID.randomUUID());
+        when(nullJsonRs.getString("cover_photo_json")).thenReturn(null);
+        assertThat(rowMapper.mapRow(nullJsonRs, 1)).isNull();
+
+        ResultSet blankJsonRs = mock(ResultSet.class);
+        when(blankJsonRs.getObject("recipe_id", UUID.class)).thenReturn(UUID.randomUUID());
+        when(blankJsonRs.getString("cover_photo_json")).thenReturn("   ");
+        assertThat(rowMapper.mapRow(blankJsonRs, 2)).isNull();
     }
 }

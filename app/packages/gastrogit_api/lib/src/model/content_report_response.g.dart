@@ -9,9 +9,11 @@ part of 'content_report_response.dart';
 abstract class _$ContentReportResponseCWProxy {
   ContentReportResponse id(String id);
 
+  ContentReportResponse targetType(ReportTargetType? targetType);
+
   ContentReportResponse ownerHandle(String ownerHandle);
 
-  ContentReportResponse recipeSlug(String recipeSlug);
+  ContentReportResponse recipeSlug(String? recipeSlug);
 
   ContentReportResponse reason(ReportReason reason);
 
@@ -29,8 +31,9 @@ abstract class _$ContentReportResponseCWProxy {
   /// ````
   ContentReportResponse call({
     String id,
+    ReportTargetType? targetType,
     String ownerHandle,
-    String recipeSlug,
+    String? recipeSlug,
     ReportReason reason,
     String? details,
     ReportStatus status,
@@ -49,11 +52,15 @@ class _$ContentReportResponseCWProxyImpl
   ContentReportResponse id(String id) => this(id: id);
 
   @override
+  ContentReportResponse targetType(ReportTargetType? targetType) =>
+      this(targetType: targetType);
+
+  @override
   ContentReportResponse ownerHandle(String ownerHandle) =>
       this(ownerHandle: ownerHandle);
 
   @override
-  ContentReportResponse recipeSlug(String recipeSlug) =>
+  ContentReportResponse recipeSlug(String? recipeSlug) =>
       this(recipeSlug: recipeSlug);
 
   @override
@@ -78,6 +85,7 @@ class _$ContentReportResponseCWProxyImpl
   /// ````
   ContentReportResponse call({
     Object? id = const $CopyWithPlaceholder(),
+    Object? targetType = const $CopyWithPlaceholder(),
     Object? ownerHandle = const $CopyWithPlaceholder(),
     Object? recipeSlug = const $CopyWithPlaceholder(),
     Object? reason = const $CopyWithPlaceholder(),
@@ -90,6 +98,10 @@ class _$ContentReportResponseCWProxyImpl
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as String,
+      targetType: targetType == const $CopyWithPlaceholder()
+          ? _value.targetType
+          // ignore: cast_nullable_to_non_nullable
+          : targetType as ReportTargetType?,
       ownerHandle: ownerHandle == const $CopyWithPlaceholder()
           ? _value.ownerHandle
           // ignore: cast_nullable_to_non_nullable
@@ -97,7 +109,7 @@ class _$ContentReportResponseCWProxyImpl
       recipeSlug: recipeSlug == const $CopyWithPlaceholder()
           ? _value.recipeSlug
           // ignore: cast_nullable_to_non_nullable
-          : recipeSlug as String,
+          : recipeSlug as String?,
       reason: reason == const $CopyWithPlaceholder()
           ? _value.reason
           // ignore: cast_nullable_to_non_nullable
@@ -134,19 +146,16 @@ ContentReportResponse _$ContentReportResponseFromJson(
 ) => $checkedCreate('ContentReportResponse', json, ($checkedConvert) {
   $checkKeys(
     json,
-    requiredKeys: const [
-      'id',
-      'ownerHandle',
-      'recipeSlug',
-      'reason',
-      'status',
-      'createdAt',
-    ],
+    requiredKeys: const ['id', 'ownerHandle', 'reason', 'status', 'createdAt'],
   );
   final val = ContentReportResponse(
     id: $checkedConvert('id', (v) => v as String),
+    targetType: $checkedConvert(
+      'targetType',
+      (v) => $enumDecodeNullable(_$ReportTargetTypeEnumMap, v),
+    ),
     ownerHandle: $checkedConvert('ownerHandle', (v) => v as String),
-    recipeSlug: $checkedConvert('recipeSlug', (v) => v as String),
+    recipeSlug: $checkedConvert('recipeSlug', (v) => v as String?),
     reason: $checkedConvert(
       'reason',
       (v) => $enumDecode(_$ReportReasonEnumMap, v),
@@ -165,12 +174,18 @@ Map<String, dynamic> _$ContentReportResponseToJson(
   ContentReportResponse instance,
 ) => <String, dynamic>{
   'id': instance.id,
+  'targetType': ?_$ReportTargetTypeEnumMap[instance.targetType],
   'ownerHandle': instance.ownerHandle,
-  'recipeSlug': instance.recipeSlug,
+  'recipeSlug': ?instance.recipeSlug,
   'reason': _$ReportReasonEnumMap[instance.reason]!,
   'details': ?instance.details,
   'status': _$ReportStatusEnumMap[instance.status]!,
   'createdAt': instance.createdAt.toIso8601String(),
+};
+
+const _$ReportTargetTypeEnumMap = {
+  ReportTargetType.RECIPE: 'RECIPE',
+  ReportTargetType.USER_PROFILE: 'USER_PROFILE',
 };
 
 const _$ReportReasonEnumMap = {

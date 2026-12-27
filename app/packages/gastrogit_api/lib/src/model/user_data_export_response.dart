@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:gastrogit_api/src/model/exported_media_asset.dart';
 import 'package:gastrogit_api/src/model/user_profile_response.dart';
 import 'package:gastrogit_api/src/model/exported_recipe.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
@@ -27,6 +28,8 @@ class UserDataExportResponse {
     required this.blockedHandles,
 
     required this.recipes,
+
+    this.media,
   });
 
   @JsonKey(name: r'exportedAt', required: true, includeIfNull: false)
@@ -41,6 +44,9 @@ class UserDataExportResponse {
   @JsonKey(name: r'recipes', required: true, includeIfNull: false)
   final List<ExportedRecipe> recipes;
 
+  @JsonKey(name: r'media', required: false, includeIfNull: false)
+  final List<ExportedMediaAsset>? media;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -48,14 +54,16 @@ class UserDataExportResponse {
           other.exportedAt == exportedAt &&
           other.user == user &&
           other.blockedHandles == blockedHandles &&
-          other.recipes == recipes;
+          other.recipes == recipes &&
+          other.media == media;
 
   @override
   int get hashCode =>
       exportedAt.hashCode +
       user.hashCode +
       blockedHandles.hashCode +
-      recipes.hashCode;
+      recipes.hashCode +
+      media.hashCode;
 
   factory UserDataExportResponse.fromJson(Map<String, dynamic> json) =>
       _$UserDataExportResponseFromJson(json);

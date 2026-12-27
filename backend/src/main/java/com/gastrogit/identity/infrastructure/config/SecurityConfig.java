@@ -151,6 +151,9 @@ public class SecurityConfig {
                         // Protected recipe mutations and listing mine
                         .requestMatchers("/api/v1/recipes", "/api/v1/recipes/**")
                         .authenticated()
+                        // Protected media upload and confirmation endpoints
+                        .requestMatchers("/api/v1/media/**")
+                        .authenticated()
                         .anyRequest()
                         .authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults())

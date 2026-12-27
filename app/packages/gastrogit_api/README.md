@@ -79,8 +79,9 @@ Class | Method | HTTP request | Description
 [*CommitsApi*](doc/CommitsApi.md) | [**getRecipeHistory**](doc/CommitsApi.md#getrecipehistory) | **GET** /api/v1/recipes/{ownerHandle}/{recipeSlug}/history | Get recipe commit history and branches
 [*ExploreApi*](doc/ExploreApi.md) | [**exploreRecipes**](doc/ExploreApi.md#explorerecipes) | **GET** /api/v1/explore/recipes | Explore public recipes
 [*IdentityApi*](doc/IdentityApi.md) | [**blockUser**](doc/IdentityApi.md#blockuser) | **PUT** /api/v1/users/me/blocks/{handle} | Block a chef by handle (idempotent)
-[*IdentityApi*](doc/IdentityApi.md) | [**createContentReport**](doc/IdentityApi.md#createcontentreport) | **POST** /api/v1/reports | Report a public recipe for moderation review
+[*IdentityApi*](doc/IdentityApi.md) | [**createContentReport**](doc/IdentityApi.md#createcontentreport) | **POST** /api/v1/reports | Report a public recipe or chef profile for moderation review
 [*IdentityApi*](doc/IdentityApi.md) | [**deleteCurrentUser**](doc/IdentityApi.md#deletecurrentuser) | **DELETE** /api/v1/users/me | Delete authenticated user account and all personal data
+[*IdentityApi*](doc/IdentityApi.md) | [**deleteCurrentUserAvatar**](doc/IdentityApi.md#deletecurrentuseravatar) | **DELETE** /api/v1/users/me/avatar | Remove the authenticated user profile picture
 [*IdentityApi*](doc/IdentityApi.md) | [**exportMyData**](doc/IdentityApi.md#exportmydata) | **GET** /api/v1/users/me/export | Export all personal data for the authenticated user (GDPR)
 [*IdentityApi*](doc/IdentityApi.md) | [**getClientPolicy**](doc/IdentityApi.md#getclientpolicy) | **GET** /api/v1/meta/client-policy | Get client compatibility version policy
 [*IdentityApi*](doc/IdentityApi.md) | [**getCurrentUser**](doc/IdentityApi.md#getcurrentuser) | **GET** /api/v1/users/me | Get current authenticated user profile
@@ -91,6 +92,9 @@ Class | Method | HTTP request | Description
 [*IdentityApi*](doc/IdentityApi.md) | [**refreshAccessToken**](doc/IdentityApi.md#refreshaccesstoken) | **POST** /api/v1/auth/refresh | Refresh access token using rotating refresh token
 [*IdentityApi*](doc/IdentityApi.md) | [**register**](doc/IdentityApi.md#register) | **POST** /api/v1/auth/register | Register a new user
 [*IdentityApi*](doc/IdentityApi.md) | [**unblockUser**](doc/IdentityApi.md#unblockuser) | **DELETE** /api/v1/users/me/blocks/{handle} | Unblock a chef by handle (idempotent)
+[*IdentityApi*](doc/IdentityApi.md) | [**updateCurrentUserAvatar**](doc/IdentityApi.md#updatecurrentuseravatar) | **PUT** /api/v1/users/me/avatar | Set or replace the authenticated user profile picture
+[*MediaApi*](doc/MediaApi.md) | [**confirmMediaUpload**](doc/MediaApi.md#confirmmediaupload) | **POST** /api/v1/media/{mediaId}/confirm | Verify and confirm a direct upload to object storage
+[*MediaApi*](doc/MediaApi.md) | [**requestMediaUpload**](doc/MediaApi.md#requestmediaupload) | **POST** /api/v1/media/uploads | Request a pre-signed upload URL or reuse an existing identical READY asset
 [*RecipesApi*](doc/RecipesApi.md) | [**createRecipe**](doc/RecipesApi.md#createrecipe) | **POST** /api/v1/recipes | Create a recipe atomically with initial root commit and main branch
 [*RecipesApi*](doc/RecipesApi.md) | [**deleteRecipe**](doc/RecipesApi.md#deleterecipe) | **DELETE** /api/v1/recipes/{ownerHandle}/{recipeSlug} | Delete a recipe (owner only)
 [*RecipesApi*](doc/RecipesApi.md) | [**getRecipe**](doc/RecipesApi.md#getrecipe) | **GET** /api/v1/recipes/{ownerHandle}/{recipeSlug} | Get recipe details by chef handle and slug
@@ -113,13 +117,20 @@ Class | Method | HTTP request | Description
  - [CreateBranchRequest](doc/CreateBranchRequest.md)
  - [CreateCommitRequest](doc/CreateCommitRequest.md)
  - [CreateContentReportRequest](doc/CreateContentReportRequest.md)
+ - [CreateMediaUploadRequest](doc/CreateMediaUploadRequest.md)
  - [CreateRecipeRequest](doc/CreateRecipeRequest.md)
  - [Difficulty](doc/Difficulty.md)
  - [ExportedBranch](doc/ExportedBranch.md)
  - [ExportedCommit](doc/ExportedCommit.md)
+ - [ExportedMediaAsset](doc/ExportedMediaAsset.md)
  - [ExportedRecipe](doc/ExportedRecipe.md)
  - [FieldError](doc/FieldError.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [MediaAssetResponse](doc/MediaAssetResponse.md)
+ - [MediaPurpose](doc/MediaPurpose.md)
+ - [MediaRef](doc/MediaRef.md)
+ - [MediaStatus](doc/MediaStatus.md)
+ - [MediaUploadGrantResponse](doc/MediaUploadGrantResponse.md)
  - [ProblemDetails](doc/ProblemDetails.md)
  - [PublicUserProfileResponse](doc/PublicUserProfileResponse.md)
  - [Quantity](doc/Quantity.md)
@@ -133,8 +144,10 @@ Class | Method | HTTP request | Description
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ReportReason](doc/ReportReason.md)
  - [ReportStatus](doc/ReportStatus.md)
+ - [ReportTargetType](doc/ReportTargetType.md)
  - [Temperature](doc/Temperature.md)
  - [TemperatureUnit](doc/TemperatureUnit.md)
+ - [UpdateAvatarRequest](doc/UpdateAvatarRequest.md)
  - [UpdateVisibilityRequest](doc/UpdateVisibilityRequest.md)
  - [UserDataExportResponse](doc/UserDataExportResponse.md)
  - [UserProfileResponse](doc/UserProfileResponse.md)

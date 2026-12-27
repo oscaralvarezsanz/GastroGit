@@ -136,6 +136,7 @@ class ErrorHandlingContractTest {
                 "invalid-quantity",
                 "invalid-ingredient",
                 "invalid-cooking-step",
+                "invalid-media-ref",
                 "invalid-recipe-snapshot",
                 "invalid-recipe",
                 "invalid-commit",

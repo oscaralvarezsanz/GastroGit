@@ -15,6 +15,8 @@ abstract class _$UserProfileResponseCWProxy {
 
   UserProfileResponse email(String? email);
 
+  UserProfileResponse avatar(MediaRef? avatar);
+
   UserProfileResponse createdAt(DateTime createdAt);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `UserProfileResponse(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -28,6 +30,7 @@ abstract class _$UserProfileResponseCWProxy {
     String handle,
     String displayName,
     String? email,
+    MediaRef? avatar,
     DateTime createdAt,
   });
 }
@@ -52,6 +55,9 @@ class _$UserProfileResponseCWProxyImpl implements _$UserProfileResponseCWProxy {
   UserProfileResponse email(String? email) => this(email: email);
 
   @override
+  UserProfileResponse avatar(MediaRef? avatar) => this(avatar: avatar);
+
+  @override
   UserProfileResponse createdAt(DateTime createdAt) =>
       this(createdAt: createdAt);
 
@@ -67,6 +73,7 @@ class _$UserProfileResponseCWProxyImpl implements _$UserProfileResponseCWProxy {
     Object? handle = const $CopyWithPlaceholder(),
     Object? displayName = const $CopyWithPlaceholder(),
     Object? email = const $CopyWithPlaceholder(),
+    Object? avatar = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
   }) {
     return UserProfileResponse(
@@ -86,6 +93,10 @@ class _$UserProfileResponseCWProxyImpl implements _$UserProfileResponseCWProxy {
           ? _value.email
           // ignore: cast_nullable_to_non_nullable
           : email as String?,
+      avatar: avatar == const $CopyWithPlaceholder()
+          ? _value.avatar
+          // ignore: cast_nullable_to_non_nullable
+          : avatar as MediaRef?,
       createdAt: createdAt == const $CopyWithPlaceholder()
           ? _value.createdAt
           // ignore: cast_nullable_to_non_nullable
@@ -116,6 +127,11 @@ UserProfileResponse _$UserProfileResponseFromJson(Map<String, dynamic> json) =>
         handle: $checkedConvert('handle', (v) => v as String),
         displayName: $checkedConvert('displayName', (v) => v as String),
         email: $checkedConvert('email', (v) => v as String?),
+        avatar: $checkedConvert(
+          'avatar',
+          (v) =>
+              v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+        ),
         createdAt: $checkedConvert(
           'createdAt',
           (v) => DateTime.parse(v as String),
@@ -131,5 +147,6 @@ Map<String, dynamic> _$UserProfileResponseToJson(
   'handle': instance.handle,
   'displayName': instance.displayName,
   'email': ?instance.email,
+  'avatar': ?instance.avatar?.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
 };

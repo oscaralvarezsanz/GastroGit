@@ -2,6 +2,7 @@ package com.gastrogit.versioning.infrastructure.in.error;
 
 import com.gastrogit.kitchen.domain.exception.InvalidCookingStepException;
 import com.gastrogit.kitchen.domain.exception.InvalidIngredientException;
+import com.gastrogit.kitchen.domain.exception.InvalidMediaRefException;
 import com.gastrogit.kitchen.domain.exception.InvalidQuantityException;
 import com.gastrogit.kitchen.domain.exception.InvalidRecipeSnapshotException;
 import com.gastrogit.versioning.domain.exception.BranchNotFoundException;
@@ -36,6 +37,7 @@ public class VersioningTestController {
             case "invalid-quantity" -> throw new InvalidQuantityException("Amount cannot be negative");
             case "invalid-ingredient" -> throw new InvalidIngredientException("Ingredient name must not be blank");
             case "invalid-cooking-step" -> throw new InvalidCookingStepException("Instruction must not be blank");
+            case "invalid-media-ref" -> throw new InvalidMediaRefException("Photo alt text must not contain '|'");
             case "invalid-recipe-snapshot" ->
                 throw new InvalidRecipeSnapshotException("Snapshot must contain at least one ingredient");
             case "invalid-recipe" -> throw new InvalidRecipeException("Recipe name must not be blank");

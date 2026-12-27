@@ -9,6 +9,20 @@ servers:
   - url: http://localhost:8080
     description: Local development server
 
+tags:
+  - name: Identity
+    description: Authentication, user profiles, avatars, moderation reports, blocks, and GDPR export
+  - name: Recipes
+    description: Recipe CRUD and visibility management
+  - name: Commits
+    description: Immutable recipe snapshots and commit history
+  - name: Branches
+    description: Recipe branch management
+  - name: Explore
+    description: Public recipe discovery
+  - name: Media
+    description: Direct pre-signed media uploads and confirmation
+
 paths:
   # ============================================================================
   # Auth & Users (IdentityApi)
@@ -179,6 +193,64 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
 
+  /api/v1/users/me/avatar:
+    put:
+      tags:
+        - Identity
+      summary: Set or replace the authenticated user profile picture
+      operationId: updateCurrentUserAvatar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAvatarRequest'
+      responses:
+        '200':
+          description: Profile picture updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '400':
+          description: Invalid avatar media asset (wrong purpose or not READY)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Media asset does not belong to authenticated user
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Media asset not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    delete:
+      tags:
+        - Identity
+      summary: Remove the authenticated user profile picture
+      operationId: deleteCurrentUserAvatar
+      responses:
+        '204':
+          description: Profile picture removed successfully
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
   /api/v1/users/{handle}:
     get:
       tags:
@@ -224,7 +296,7 @@ paths:
     post:
       tags:
         - Identity
-      summary: Report a public recipe for moderation review
+      summary: Report a public recipe or chef profile for moderation review
       operationId: createContentReport
       requestBody:
         required: true
@@ -252,7 +324,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
         '404':
-          description: Target recipe not found or private
+          description: Target recipe or chef not found or private
           content:
             application/problem+json:
               schema:
@@ -1054,6 +1126,123 @@ paths:
               schema:
                 $ref: '#/components/schemas/RecipePageResponse'
 
+  # ============================================================================
+  # Media (MediaApi)
+  # ============================================================================
+  /api/v1/media/uploads:
+    post:
+      tags:
+        - Media
+      summary: Request a pre-signed upload URL or reuse an existing identical READY asset
+      operationId: requestMediaUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMediaUploadRequest'
+      responses:
+        '200':
+          description: Identical READY media asset already owned by caller (deduplicated)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaUploadGrantResponse'
+        '201':
+          description: Pending media asset created with pre-signed PUT upload grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaUploadGrantResponse'
+        '400':
+          description: Validation error (unsupported content type, size, or dimensions)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '413':
+          description: Per-user media storage quota exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Media upload rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Media storage unavailable or disabled
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '507':
+          description: Global media storage quota exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/v1/media/{mediaId}/confirm:
+    post:
+      tags:
+        - Media
+      summary: Verify and confirm a direct upload to object storage
+      operationId: confirmMediaUpload
+      parameters:
+        - in: path
+          name: mediaId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Identifier of the pending media asset
+      responses:
+        '200':
+          description: Upload verified and media asset marked READY
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaAssetResponse'
+        '400':
+          description: Invalid or missing uploaded object content
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Access denied (caller does not own media asset)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Media asset not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Media storage unavailable or disabled
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
 # ============================================================================
 # Schemas
 # ============================================================================
@@ -1194,6 +1383,8 @@ components:
           type: string
           format: email
           example: oscar@example.com
+        avatar:
+          $ref: '#/components/schemas/MediaRef'
         createdAt:
           type: string
           format: date-time
@@ -1215,6 +1406,8 @@ components:
         displayName:
           type: string
           example: Oscar
+        avatar:
+          $ref: '#/components/schemas/MediaRef'
         createdAt:
           type: string
           format: date-time
@@ -1238,6 +1431,233 @@ components:
         refreshToken:
           type: string
           description: Rotating refresh token (when not set in HTTP-only cookie)
+
+    # --------------------------------------------------------------------------
+    # Media Models
+    # --------------------------------------------------------------------------
+    MediaPurpose:
+      type: string
+      enum:
+        - AVATAR
+        - RECIPE_PHOTO
+
+    MediaStatus:
+      type: string
+      enum:
+        - PENDING
+        - READY
+        - DELETED
+
+    MediaRef:
+      type: object
+      required:
+        - mediaId
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+        sha256:
+          type: string
+          minLength: 64
+          maxLength: 64
+          pattern: '^[0-9a-f]{64}$'
+          nullable: true
+          description: Content SHA-256 hex digest populated authoritatively by the backend
+        width:
+          type: integer
+          minimum: 1
+          maximum: 4096
+          nullable: true
+        height:
+          type: integer
+          minimum: 1
+          maximum: 4096
+          nullable: true
+        altText:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: Optional accessible caption/alt text (pipe character '|' disallowed)
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: Time-bucketed pre-signed GET URL, or null when deleted or unavailable
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Expiration timestamp of the signed GET URL
+
+    CreateMediaUploadRequest:
+      type: object
+      required:
+        - purpose
+        - contentType
+        - sizeBytes
+        - sha256
+      properties:
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        contentType:
+          type: string
+          maxLength: 64
+          pattern: '^image/(webp|jpeg|png)$'
+          example: image/webp
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 2097152
+          example: 245760
+        sha256:
+          type: string
+          minLength: 64
+          maxLength: 64
+          pattern: '^[0-9a-f]{64}$'
+        width:
+          type: integer
+          minimum: 1
+          maximum: 2048
+          nullable: true
+        height:
+          type: integer
+          minimum: 1
+          maximum: 2048
+          nullable: true
+
+    MediaUploadGrantResponse:
+      type: object
+      required:
+        - mediaId
+        - status
+        - alreadyExists
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/MediaStatus'
+        alreadyExists:
+          type: boolean
+          description: True when an identical READY asset owned by the caller was reused
+        uploadUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Pre-signed S3/R2 PUT URL (present when alreadyExists is false)
+        requiredHeaders:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+          description: Exact HTTP headers that must be included in the direct PUT upload
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: Time-bucketed pre-signed GET URL (present when alreadyExists is true)
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Expiration timestamp of uploadUrl or signed GET url
+
+    MediaAssetResponse:
+      type: object
+      required:
+        - mediaId
+        - purpose
+        - status
+        - contentType
+        - sizeBytes
+        - sha256
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        status:
+          $ref: '#/components/schemas/MediaStatus'
+        contentType:
+          type: string
+          example: image/webp
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 1
+        sha256:
+          type: string
+          minLength: 64
+          maxLength: 64
+          pattern: '^[0-9a-f]{64}$'
+        width:
+          type: integer
+          minimum: 1
+          maximum: 4096
+          nullable: true
+        height:
+          type: integer
+          minimum: 1
+          maximum: 4096
+          nullable: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    UpdateAvatarRequest:
+      type: object
+      required:
+        - mediaId
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+
+    ExportedMediaAsset:
+      type: object
+      required:
+        - id
+        - purpose
+        - contentType
+        - sizeBytes
+        - sha256
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        contentType:
+          type: string
+          example: image/webp
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 1
+        sha256:
+          type: string
+          minLength: 64
+          maxLength: 64
+          pattern: '^[0-9a-f]{64}$'
+        createdAt:
+          type: string
+          format: date-time
+        downloadUrl:
+          type: string
+          format: uri
+          nullable: true
+        downloadUrlExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
 
     # --------------------------------------------------------------------------
     # Kitchen Models (Snapshot)
@@ -1339,6 +1759,8 @@ components:
           example: 600
         temperature:
           $ref: '#/components/schemas/Temperature'
+        photo:
+          $ref: '#/components/schemas/MediaRef'
 
     CookingMetadata:
       type: object
@@ -1390,6 +1812,8 @@ components:
             $ref: '#/components/schemas/CookingStep'
         metadata:
           $ref: '#/components/schemas/CookingMetadata'
+        coverPhoto:
+          $ref: '#/components/schemas/MediaRef'
 
     # --------------------------------------------------------------------------
     # Versioning & API DTOs
@@ -1596,6 +2020,8 @@ components:
         ownerHandle:
           type: string
           example: oscar
+        ownerAvatar:
+          $ref: '#/components/schemas/MediaRef'
         name:
           type: string
           example: Carbonara Clásica
@@ -1611,6 +2037,8 @@ components:
         defaultBranchId:
           type: string
           format: uuid
+        coverPhoto:
+          $ref: '#/components/schemas/MediaRef'
         createdAt:
           type: string
           format: date-time
@@ -1638,6 +2066,8 @@ components:
         ownerHandle:
           type: string
           example: oscar
+        ownerAvatar:
+          $ref: '#/components/schemas/MediaRef'
         name:
           type: string
           example: Carbonara Clásica
@@ -1658,6 +2088,8 @@ components:
           example: main
         headCommit:
           $ref: '#/components/schemas/CommitSummaryResponse'
+        coverPhoto:
+          $ref: '#/components/schemas/MediaRef'
         createdAt:
           type: string
           format: date-time
@@ -1724,6 +2156,16 @@ components:
         latestAppVersion:
           type: string
           example: '1.0.0'
+        mediaEnabled:
+          type: boolean
+          default: false
+          description: Whether direct media upload and rendering via object storage is enabled
+
+    ReportTargetType:
+      type: string
+      enum:
+        - RECIPE
+        - USER_PROFILE
 
     ReportReason:
       type: string
@@ -1744,9 +2186,13 @@ components:
       type: object
       required:
         - ownerHandle
-        - recipeSlug
         - reason
       properties:
+        targetType:
+          allOf:
+            - $ref: '#/components/schemas/ReportTargetType'
+          default: RECIPE
+          description: Target type being reported (defaults to RECIPE when omitted)
         ownerHandle:
           type: string
           minLength: 3
@@ -1754,9 +2200,11 @@ components:
           example: oscar
         recipeSlug:
           type: string
+          nullable: true
           minLength: 1
           maxLength: 100
           example: carbonara-clasica
+          description: Recipe slug (required when targetType is RECIPE)
         reason:
           $ref: '#/components/schemas/ReportReason'
         details:
@@ -1769,7 +2217,6 @@ components:
       required:
         - id
         - ownerHandle
-        - recipeSlug
         - reason
         - status
         - createdAt
@@ -1777,11 +2224,14 @@ components:
         id:
           type: string
           format: uuid
+        targetType:
+          $ref: '#/components/schemas/ReportTargetType'
         ownerHandle:
           type: string
           example: oscar
         recipeSlug:
           type: string
+          nullable: true
           example: carbonara-clasica
         reason:
           $ref: '#/components/schemas/ReportReason'
@@ -1898,3 +2348,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExportedRecipe'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportedMediaAsset'

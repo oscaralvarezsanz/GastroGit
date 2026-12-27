@@ -24,8 +24,20 @@ public class User {
     String email;
     String passwordHash;
     Instant createdAt;
+    UUID avatarMediaId;
 
     public User(UUID id, UserHandle handle, String displayName, String email, String passwordHash, Instant createdAt) {
+        this(id, handle, displayName, email, passwordHash, createdAt, null);
+    }
+
+    public User(
+            UUID id,
+            UserHandle handle,
+            String displayName,
+            String email,
+            String passwordHash,
+            Instant createdAt,
+            UUID avatarMediaId) {
         if (id == null) {
             throw new InvalidUserException("User id must not be null");
         }
@@ -64,6 +76,7 @@ public class User {
         this.email = resolvedEmail;
         this.passwordHash = passwordHash;
         this.createdAt = createdAt;
+        this.avatarMediaId = avatarMediaId;
     }
 
     public static void validateRawPassword(String rawPassword) {

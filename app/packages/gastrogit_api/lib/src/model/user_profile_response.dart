@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:gastrogit_api/src/model/media_ref.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -26,6 +27,8 @@ class UserProfileResponse {
 
     this.email,
 
+    this.avatar,
+
     required this.createdAt,
   });
 
@@ -41,6 +44,9 @@ class UserProfileResponse {
   @JsonKey(name: r'email', required: false, includeIfNull: false)
   final String? email;
 
+  @JsonKey(name: r'avatar', required: false, includeIfNull: false)
+  final MediaRef? avatar;
+
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
   final DateTime createdAt;
 
@@ -52,6 +58,7 @@ class UserProfileResponse {
           other.handle == handle &&
           other.displayName == displayName &&
           other.email == email &&
+          other.avatar == avatar &&
           other.createdAt == createdAt;
 
   @override
@@ -60,6 +67,7 @@ class UserProfileResponse {
       handle.hashCode +
       displayName.hashCode +
       email.hashCode +
+      avatar.hashCode +
       createdAt.hashCode;
 
   factory UserProfileResponse.fromJson(Map<String, dynamic> json) =>

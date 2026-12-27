@@ -76,7 +76,8 @@ public class CommitController implements CommitsApi {
 
         CommitResult result = createCommitPort.createCommit(command);
         meterRegistry.counter("gastrogit.commits.created").increment();
-        return ResponseEntity.status(HttpStatus.CREATED).body(recipeWebMapper.toCommitDetailResponse(result.commit()));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(recipeWebMapper.toCommitDetailResponse(result.commit(), result.signedMediaUrls()));
     }
 
     @Override
@@ -96,14 +97,15 @@ public class CommitController implements CommitsApi {
 
         CommitResult result = createCommitPort.createCommit(command);
         meterRegistry.counter("gastrogit.commits.created").increment();
-        return ResponseEntity.status(HttpStatus.CREATED).body(recipeWebMapper.toCommitDetailResponse(result.commit()));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(recipeWebMapper.toCommitDetailResponse(result.commit(), result.signedMediaUrls()));
     }
 
     @Override
     public ResponseEntity<WebCommitDetailResponse> getCommit(String ownerHandle, String recipeSlug, String commitRef) {
         UUID requesterId = extractOptionalUserId();
         CommitView view = getCommitPort.getCommit(ownerHandle, recipeSlug, commitRef, requesterId);
-        return ResponseEntity.ok(recipeWebMapper.toCommitDetailResponse(view.commit()));
+        return ResponseEntity.ok(recipeWebMapper.toCommitDetailResponse(view.commit(), view.signedMediaUrls()));
     }
 
     @Override

@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:gastrogit_api/src/model/report_reason.dart';
 import 'package:gastrogit_api/src/model/report_status.dart';
+import 'package:gastrogit_api/src/model/report_target_type.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -22,9 +23,11 @@ class ContentReportResponse {
   ContentReportResponse({
     required this.id,
 
+    this.targetType,
+
     required this.ownerHandle,
 
-    required this.recipeSlug,
+    this.recipeSlug,
 
     required this.reason,
 
@@ -38,11 +41,14 @@ class ContentReportResponse {
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
 
+  @JsonKey(name: r'targetType', required: false, includeIfNull: false)
+  final ReportTargetType? targetType;
+
   @JsonKey(name: r'ownerHandle', required: true, includeIfNull: false)
   final String ownerHandle;
 
-  @JsonKey(name: r'recipeSlug', required: true, includeIfNull: false)
-  final String recipeSlug;
+  @JsonKey(name: r'recipeSlug', required: false, includeIfNull: false)
+  final String? recipeSlug;
 
   @JsonKey(name: r'reason', required: true, includeIfNull: false)
   final ReportReason reason;
@@ -61,6 +67,7 @@ class ContentReportResponse {
       identical(this, other) ||
       other is ContentReportResponse &&
           other.id == id &&
+          other.targetType == targetType &&
           other.ownerHandle == ownerHandle &&
           other.recipeSlug == recipeSlug &&
           other.reason == reason &&
@@ -71,8 +78,9 @@ class ContentReportResponse {
   @override
   int get hashCode =>
       id.hashCode +
+      targetType.hashCode +
       ownerHandle.hashCode +
-      recipeSlug.hashCode +
+      (recipeSlug == null ? 0 : recipeSlug.hashCode) +
       reason.hashCode +
       (details == null ? 0 : details.hashCode) +
       status.hashCode +

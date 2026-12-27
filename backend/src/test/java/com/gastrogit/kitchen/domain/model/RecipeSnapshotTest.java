@@ -7,6 +7,7 @@ import com.gastrogit.kitchen.domain.exception.InvalidRecipeSnapshotException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -382,5 +383,145 @@ class RecipeSnapshotTest {
                         .build())
                 .isInstanceOf(InvalidRecipeSnapshotException.class)
                 .hasMessage("Cooking steps must be numbered contiguously starting at 1, expected 1 but got 2");
+    }
+
+    @Test
+    void shouldProduceIdenticalV1HashWhenNoPhotosAttached() {
+        List<RecipeIngredient> ingredientList = List.of(spaghetti, guanciale, pecorino, eggYolk, pepper);
+        List<CookingStep> stepList = List.of(step1, step2, step3);
+
+        RecipeSnapshot threeArgSnapshot = new RecipeSnapshot(ingredientList, stepList, metadata);
+        RecipeSnapshot fourArgSnapshot = new RecipeSnapshot(ingredientList, stepList, metadata, null);
+
+        assertThat(fourArgSnapshot.toCanonicalString()).isEqualTo(threeArgSnapshot.toCanonicalString());
+        assertThat(fourArgSnapshot.calculateHash()).isEqualTo(threeArgSnapshot.calculateHash());
+        assertThat(fourArgSnapshot.toCanonicalString())
+                .isEqualTo(
+                        "v1\nMETA|4|10|15|MEDIUM|Authentic Roman Carbonara\nING|black-pepper|Black Pepper|to_taste|coarsely ground|opt=false|anchor=false\nING|egg-yolk|Egg Yolk|4:unit||opt=false|anchor=false\nING|guanciale|Guanciale|150:g|cut into strips|opt=false|anchor=false\nING|pecorino-romano|Pecorino Romano|50:g|finely grated|opt=false|anchor=false\nING|spaghetti|Spaghetti|320:g||opt=false|anchor=true\nSTEP|1|render-guanciale|Crisp guanciale over medium-low heat|480|\nSTEP|2|boil-pasta|Boil spaghetti in salted water|540|100:C\nSTEP|3|emulsify|Toss pasta off heat with rendered fat and egg-pecorino mixture||");
+        assertThat(fourArgSnapshot.toCanonicalString()).doesNotContain("COVER|").doesNotContain("|PHOTO:");
+    }
+
+    @Test
+    void shouldChangeCommitHashWhenOnlyCoverPhotoOrAltTextChanges() {
+        UUID coverMediaId = UUID.randomUUID();
+        String sha256A = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        String sha256B = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
+
+        MediaRef coverA = MediaRef.builder()
+                .mediaId(coverMediaId)
+                .sha256(sha256A)
+                .width(1200)
+                .height(800)
+                .altText("Finished carbonara")
+                .build();
+
+        RecipeSnapshot base = RecipeSnapshot.builder()
+                .ingredients(List.of(spaghetti, guanciale))
+                .steps(List.of(step1))
+                .metadata(metadata)
+                .coverPhoto(coverA)
+                .build();
+
+        MediaRef coverDifferentAltText =
+                coverA.toBuilder().altText("Plated carbonara").build();
+        RecipeSnapshot changedAltText =
+                base.toBuilder().coverPhoto(coverDifferentAltText).build();
+
+        MediaRef coverDifferentSha = coverA.toBuilder().sha256(sha256B).build();
+        RecipeSnapshot changedCoverPhoto =
+                base.toBuilder().coverPhoto(coverDifferentSha).build();
+
+        assertThat(changedAltText.calculateHash()).isNotEqualTo(base.calculateHash());
+        assertThat(changedCoverPhoto.calculateHash()).isNotEqualTo(base.calculateHash());
+        assertThat(base.toCanonicalString())
+                .endsWith("\nCOVER|" + coverMediaId + "|" + sha256A + "|Finished carbonara");
+    }
+
+    @Test
+    void shouldRejectSnapshotWithMoreThan15Photos() {
+        String sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        MediaRef cover = MediaRef.builder()
+                .mediaId(UUID.randomUUID())
+                .sha256(sha256)
+                .altText("Cover")
+                .build();
+
+        List<CookingStep> fifteenStepsWithPhotos = new ArrayList<>();
+        for (int i = 1; i <= 15; i++) {
+            fifteenStepsWithPhotos.add(CookingStep.builder()
+                    .id(StepId.of("step-" + i))
+                    .stepNumber(i)
+                    .instruction("Step " + i)
+                    .photo(MediaRef.builder()
+                            .mediaId(UUID.randomUUID())
+                            .sha256(sha256)
+                            .altText("Step photo " + i)
+                            .build())
+                    .build());
+        }
+
+        // 15 step photos without cover is allowed
+        RecipeSnapshot maxAllowed = RecipeSnapshot.builder()
+                .ingredients(List.of(spaghetti))
+                .steps(fifteenStepsWithPhotos)
+                .metadata(metadata)
+                .coverPhoto(null)
+                .build();
+        assertThat(maxAllowed.referencedMediaIds()).hasSize(15);
+
+        // 1 cover + 15 step photos = 16 -> rejected
+        assertThatThrownBy(() -> RecipeSnapshot.builder()
+                        .ingredients(List.of(spaghetti))
+                        .steps(fifteenStepsWithPhotos)
+                        .metadata(metadata)
+                        .coverPhoto(cover)
+                        .build())
+                .isInstanceOf(InvalidRecipeSnapshotException.class)
+                .hasMessageContaining("15");
+    }
+
+    @Test
+    void shouldReturnDistinctReferencedMediaIds() {
+        UUID sharedMediaId = UUID.randomUUID();
+        UUID step2MediaId = UUID.randomUUID();
+        String sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+        MediaRef cover = MediaRef.builder()
+                .mediaId(sharedMediaId)
+                .sha256(sha256)
+                .altText("Cover")
+                .build();
+        MediaRef step1Photo = MediaRef.builder()
+                .mediaId(sharedMediaId)
+                .sha256(sha256)
+                .altText("Same image on step 1")
+                .build();
+        MediaRef step2Photo = MediaRef.builder()
+                .mediaId(step2MediaId)
+                .sha256(sha256)
+                .altText("Different image on step 2")
+                .build();
+
+        CookingStep stepWithSharedPhoto = step1.toBuilder().photo(step1Photo).build();
+        CookingStep stepWithSecondPhoto = step2.toBuilder().photo(step2Photo).build();
+
+        RecipeSnapshot snapshotWithCoverAndSteps = RecipeSnapshot.builder()
+                .ingredients(List.of(spaghetti, guanciale))
+                .steps(List.of(stepWithSharedPhoto, stepWithSecondPhoto))
+                .metadata(metadata)
+                .coverPhoto(cover)
+                .build();
+
+        assertThat(snapshotWithCoverAndSteps.referencedMediaIds())
+                .containsExactlyInAnyOrder(sharedMediaId, step2MediaId);
+
+        RecipeSnapshot snapshotWithSameIdOnly = RecipeSnapshot.builder()
+                .ingredients(List.of(spaghetti, guanciale))
+                .steps(List.of(stepWithSharedPhoto))
+                .metadata(metadata)
+                .coverPhoto(cover)
+                .build();
+
+        assertThat(snapshotWithSameIdOnly.referencedMediaIds()).containsExactly(sharedMediaId);
     }
 }

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.gastrogit.identity.domain.exception.AuthenticationFailedException;
 import com.gastrogit.identity.domain.exception.UserNotFoundException;
+import com.gastrogit.kitchen.domain.exception.InvalidMediaRefException;
 import com.gastrogit.versioning.domain.exception.BranchNotFoundException;
 import com.gastrogit.versioning.domain.exception.CommitNotFoundException;
 import com.gastrogit.versioning.domain.exception.RecipeNotFoundException;
@@ -82,5 +83,23 @@ class VersioningExceptionHandlerTest {
         ResponseEntity<ProblemDetail> commitResponse =
                 handler.handleNotFound(new CommitNotFoundException("Commit missing"), null);
         assertThat(commitResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("Should handle InvalidMediaRefException with 400 and VALIDATION_ERROR")
+    void shouldHandleInvalidMediaRefException() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getRequestURI()).thenReturn("/api/v1/recipes");
+
+        ResponseEntity<ProblemDetail> response = handler.handleValidationException(
+                new InvalidMediaRefException("Photo alt text must not contain '|'"), request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getTitle()).isEqualTo("Validation Error");
+        assertThat(response.getBody().getDetail()).isEqualTo("Photo alt text must not contain '|'");
+        assertThat(response.getBody().getProperties()).containsEntry("errorCode", "VALIDATION_ERROR");
+        assertThat(response.getBody().getInstance().toString()).isEqualTo("/api/v1/recipes");
     }
 }

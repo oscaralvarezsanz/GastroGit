@@ -13,6 +13,8 @@ abstract class _$ClientPolicyResponseCWProxy {
 
   ClientPolicyResponse latestAppVersion(String latestAppVersion);
 
+  ClientPolicyResponse mediaEnabled(bool? mediaEnabled);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `ClientPolicyResponse(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -23,6 +25,7 @@ abstract class _$ClientPolicyResponseCWProxy {
     String apiVersion,
     String minSupportedAppVersion,
     String latestAppVersion,
+    bool? mediaEnabled,
   });
 }
 
@@ -46,6 +49,10 @@ class _$ClientPolicyResponseCWProxyImpl
       this(latestAppVersion: latestAppVersion);
 
   @override
+  ClientPolicyResponse mediaEnabled(bool? mediaEnabled) =>
+      this(mediaEnabled: mediaEnabled);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `ClientPolicyResponse(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -56,6 +63,7 @@ class _$ClientPolicyResponseCWProxyImpl
     Object? apiVersion = const $CopyWithPlaceholder(),
     Object? minSupportedAppVersion = const $CopyWithPlaceholder(),
     Object? latestAppVersion = const $CopyWithPlaceholder(),
+    Object? mediaEnabled = const $CopyWithPlaceholder(),
   }) {
     return ClientPolicyResponse(
       apiVersion: apiVersion == const $CopyWithPlaceholder()
@@ -71,6 +79,10 @@ class _$ClientPolicyResponseCWProxyImpl
           ? _value.latestAppVersion
           // ignore: cast_nullable_to_non_nullable
           : latestAppVersion as String,
+      mediaEnabled: mediaEnabled == const $CopyWithPlaceholder()
+          ? _value.mediaEnabled
+          // ignore: cast_nullable_to_non_nullable
+          : mediaEnabled as bool?,
     );
   }
 }
@@ -104,6 +116,7 @@ ClientPolicyResponse _$ClientPolicyResponseFromJson(
       (v) => v as String,
     ),
     latestAppVersion: $checkedConvert('latestAppVersion', (v) => v as String),
+    mediaEnabled: $checkedConvert('mediaEnabled', (v) => v as bool? ?? false),
   );
   return val;
 });
@@ -114,4 +127,5 @@ Map<String, dynamic> _$ClientPolicyResponseToJson(
   'apiVersion': instance.apiVersion,
   'minSupportedAppVersion': instance.minSupportedAppVersion,
   'latestAppVersion': instance.latestAppVersion,
+  'mediaEnabled': ?instance.mediaEnabled,
 };

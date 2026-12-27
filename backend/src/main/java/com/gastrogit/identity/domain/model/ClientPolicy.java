@@ -14,11 +14,18 @@ public class ClientPolicy {
     String apiVersion;
     String minSupportedAppVersion;
     String latestAppVersion;
+    boolean mediaEnabled;
 
     public ClientPolicy(String apiVersion, String minSupportedAppVersion, String latestAppVersion) {
+        this(apiVersion, minSupportedAppVersion, latestAppVersion, false);
+    }
+
+    public ClientPolicy(
+            String apiVersion, String minSupportedAppVersion, String latestAppVersion, boolean mediaEnabled) {
         this.apiVersion = requireSemver(apiVersion, "apiVersion");
         this.minSupportedAppVersion = requireSemver(minSupportedAppVersion, "minSupportedAppVersion");
         this.latestAppVersion = requireSemver(latestAppVersion, "latestAppVersion");
+        this.mediaEnabled = mediaEnabled;
     }
 
     private static String requireSemver(String value, String fieldName) {

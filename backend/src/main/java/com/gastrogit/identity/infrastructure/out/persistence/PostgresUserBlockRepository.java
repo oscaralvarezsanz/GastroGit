@@ -51,7 +51,7 @@ public class PostgresUserBlockRepository implements UserBlockRepository {
     @Override
     public List<User> findBlockedUsersByBlockerId(UUID blockerUserId) {
         String sql = """
-                SELECT u.id, u.handle, u.display_name, u.email, u.password_hash, u.created_at
+                SELECT u.id, u.handle, u.display_name, u.email, u.password_hash, u.created_at, u.avatar_media_id
                 FROM user_blocks ub
                 JOIN users u ON u.id = ub.blocked_user_id
                 WHERE ub.blocker_user_id = :blockerUserId
@@ -67,6 +67,7 @@ public class PostgresUserBlockRepository implements UserBlockRepository {
                         .email(rs.getString("email"))
                         .passwordHash(rs.getString("password_hash"))
                         .createdAt(rs.getTimestamp("created_at").toInstant())
+                        .avatarMediaId(rs.getObject("avatar_media_id", UUID.class))
                         .build())
                 .list();
     }

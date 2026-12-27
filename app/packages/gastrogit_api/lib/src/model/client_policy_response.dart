@@ -23,6 +23,8 @@ class ClientPolicyResponse {
     required this.minSupportedAppVersion,
 
     required this.latestAppVersion,
+
+    this.mediaEnabled = false,
   });
 
   @JsonKey(name: r'apiVersion', required: true, includeIfNull: false)
@@ -38,19 +40,30 @@ class ClientPolicyResponse {
   @JsonKey(name: r'latestAppVersion', required: true, includeIfNull: false)
   final String latestAppVersion;
 
+  /// Whether direct media upload and rendering via object storage is enabled
+  @JsonKey(
+    defaultValue: false,
+    name: r'mediaEnabled',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? mediaEnabled;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ClientPolicyResponse &&
           other.apiVersion == apiVersion &&
           other.minSupportedAppVersion == minSupportedAppVersion &&
-          other.latestAppVersion == latestAppVersion;
+          other.latestAppVersion == latestAppVersion &&
+          other.mediaEnabled == mediaEnabled;
 
   @override
   int get hashCode =>
       apiVersion.hashCode +
       minSupportedAppVersion.hashCode +
-      latestAppVersion.hashCode;
+      latestAppVersion.hashCode +
+      mediaEnabled.hashCode;
 
   factory ClientPolicyResponse.fromJson(Map<String, dynamic> json) =>
       _$ClientPolicyResponseFromJson(json);

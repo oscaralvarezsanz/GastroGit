@@ -1,10 +1,12 @@
 package com.gastrogit.versioning.infrastructure.out.persistence.json;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
 import com.gastrogit.kitchen.domain.model.MeasuredQuantity;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
@@ -16,6 +18,7 @@ import com.gastrogit.kitchen.domain.model.UnmeasuredQuantity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
@@ -56,6 +59,18 @@ public class RecipeSnapshotJsonCodec {
         }
     }
 
+    public MediaRef mediaRefFromJson(String json) {
+        if (json == null || json.isBlank()) {
+            throw new IllegalArgumentException("JSON string must not be null or blank");
+        }
+        try {
+            MediaRefDocument document = objectMapper.readValue(json, MediaRefDocument.class);
+            return toMediaRef(document);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Failed to deserialise MediaRef from JSON", e);
+        }
+    }
+
     private SnapshotDocument toDocument(RecipeSnapshot snapshot) {
         List<IngredientDocument> ingredients = snapshot.getIngredients().stream()
                 .map(this::toIngredientDocument)
@@ -65,8 +80,9 @@ public class RecipeSnapshotJsonCodec {
                 snapshot.getSteps().stream().map(this::toStepDocument).toList();
 
         MetadataDocument metadata = toMetadataDocument(snapshot.getMetadata());
+        MediaRefDocument coverPhoto = toMediaRefDocument(snapshot.getCoverPhoto());
 
-        return new SnapshotDocument(ingredients, steps, metadata);
+        return new SnapshotDocument(ingredients, steps, metadata, coverPhoto);
     }
 
     private IngredientDocument toIngredientDocument(RecipeIngredient ingredient) {
@@ -99,7 +115,16 @@ public class RecipeSnapshotJsonCodec {
                 step.getStepNumber(),
                 step.getInstruction(),
                 step.getDurationSeconds(),
-                temperature);
+                temperature,
+                toMediaRefDocument(step.getPhoto()));
+    }
+
+    private MediaRefDocument toMediaRefDocument(MediaRef ref) {
+        if (ref == null) {
+            return null;
+        }
+        return new MediaRefDocument(
+                ref.getMediaId().toString(), ref.getSha256(), ref.getWidth(), ref.getHeight(), ref.getAltText());
     }
 
     private MetadataDocument toMetadataDocument(CookingMetadata metadata) {
@@ -136,6 +161,7 @@ public class RecipeSnapshotJsonCodec {
                 .ingredients(ingredients)
                 .steps(steps)
                 .metadata(metadata)
+                .coverPhoto(toMediaRef(document.coverPhoto()))
                 .build();
     }
 
@@ -176,7 +202,15 @@ public class RecipeSnapshotJsonCodec {
                 .instruction(stepDoc.instruction())
                 .durationSeconds(stepDoc.durationSeconds())
                 .temperature(temperature)
+                .photo(toMediaRef(stepDoc.photo()))
                 .build();
+    }
+
+    private MediaRef toMediaRef(MediaRefDocument doc) {
+        if (doc == null) {
+            return null;
+        }
+        return new MediaRef(UUID.fromString(doc.mediaId()), doc.sha256(), doc.width(), doc.height(), doc.altText());
     }
 
     private CookingMetadata toCookingMetadata(MetadataDocument metaDoc) {
@@ -192,8 +226,12 @@ public class RecipeSnapshotJsonCodec {
                 .build();
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SnapshotDocument(
-            List<IngredientDocument> ingredients, List<StepDocument> steps, MetadataDocument metadata) {}
+            List<IngredientDocument> ingredients,
+            List<StepDocument> steps,
+            MetadataDocument metadata,
+            MediaRefDocument coverPhoto) {}
 
     public record IngredientDocument(
             String slug,
@@ -205,8 +243,17 @@ public class RecipeSnapshotJsonCodec {
 
     public record QuantityDocument(String amount, String unit) {}
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StepDocument(
-            String id, int stepNumber, String instruction, Integer durationSeconds, TemperatureDocument temperature) {}
+            String id,
+            int stepNumber,
+            String instruction,
+            Integer durationSeconds,
+            TemperatureDocument temperature,
+            MediaRefDocument photo) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record MediaRefDocument(String mediaId, String sha256, Integer width, Integer height, String altText) {}
 
     public record TemperatureDocument(int degrees, String unit) {}
 

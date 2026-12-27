@@ -1,5 +1,6 @@
 package com.gastrogit.discovery.domain.model;
 
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.Builder;
@@ -16,5 +17,7 @@ public class DiscoveredRecipe {
     String slug;
     String description;
     UUID defaultBranchId;
+    MediaRef coverPhoto;
+    UUID ownerAvatarMediaId;
     Instant createdAt;
 }

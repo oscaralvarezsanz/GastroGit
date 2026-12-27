@@ -4,6 +4,7 @@ import com.gastrogit.identity.domain.exception.AuthenticationFailedException;
 import com.gastrogit.identity.domain.exception.UserNotFoundException;
 import com.gastrogit.kitchen.domain.exception.InvalidCookingStepException;
 import com.gastrogit.kitchen.domain.exception.InvalidIngredientException;
+import com.gastrogit.kitchen.domain.exception.InvalidMediaRefException;
 import com.gastrogit.kitchen.domain.exception.InvalidQuantityException;
 import com.gastrogit.kitchen.domain.exception.InvalidRecipeSnapshotException;
 import com.gastrogit.versioning.domain.exception.BranchNotFoundException;
@@ -54,6 +55,7 @@ public class VersioningExceptionHandler {
         InvalidQuantityException.class,
         InvalidIngredientException.class,
         InvalidCookingStepException.class,
+        InvalidMediaRefException.class,
         InvalidRecipeSnapshotException.class,
         InvalidRecipeException.class,
         InvalidCommitException.class,

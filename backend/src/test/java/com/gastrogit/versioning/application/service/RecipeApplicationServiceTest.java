@@ -16,11 +16,18 @@ import com.gastrogit.kitchen.domain.model.CookingMetadata;
 import com.gastrogit.kitchen.domain.model.CookingStep;
 import com.gastrogit.kitchen.domain.model.Difficulty;
 import com.gastrogit.kitchen.domain.model.IngredientSlug;
+import com.gastrogit.kitchen.domain.model.MediaRef;
 import com.gastrogit.kitchen.domain.model.Quantity;
 import com.gastrogit.kitchen.domain.model.RecipeIngredient;
 import com.gastrogit.kitchen.domain.model.RecipeSnapshot;
 import com.gastrogit.kitchen.domain.model.StepId;
 import com.gastrogit.kitchen.domain.model.Unit;
+import com.gastrogit.media.application.port.in.ManageMediaLifecyclePort;
+import com.gastrogit.media.application.port.in.ResolveMediaUrlPort;
+import com.gastrogit.media.domain.exception.MediaAccessDeniedException;
+import com.gastrogit.media.domain.model.CacheVisibility;
+import com.gastrogit.media.domain.model.SignedMediaUrl;
+import com.gastrogit.media.domain.model.ValidatedMediaMetadata;
 import com.gastrogit.versioning.application.port.in.CreateRecipePort.CreateRecipeCommand;
 import com.gastrogit.versioning.application.port.in.CreateRecipePort.RecipeDetailView;
 import com.gastrogit.versioning.application.port.in.ListRecipesPort.RecipePage;
@@ -41,7 +48,9 @@ import com.gastrogit.versioning.domain.model.RecipeSlug;
 import com.gastrogit.versioning.domain.model.RecipeVisibility;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -74,12 +83,23 @@ class RecipeApplicationServiceTest {
     @Mock
     private GetUserProfilePort getUserProfilePort;
 
+    @Mock
+    private ManageMediaLifecyclePort manageMediaLifecyclePort;
+
+    @Mock
+    private ResolveMediaUrlPort resolveMediaUrlPort;
+
     private RecipeApplicationService service;
 
     @BeforeEach
     void setUp() {
-        service =
-                new RecipeApplicationService(recipeRepository, branchRepository, commitRepository, getUserProfilePort);
+        service = new RecipeApplicationService(
+                recipeRepository,
+                branchRepository,
+                commitRepository,
+                getUserProfilePort,
+                manageMediaLifecyclePort,
+                resolveMediaUrlPort);
     }
 
     private RecipeSnapshot createSampleSnapshot() {
@@ -244,6 +264,115 @@ class RecipeApplicationServiceTest {
             assertThatThrownBy(() -> service.createRecipe(command))
                     .isInstanceOf(RecipeNotFoundException.class)
                     .hasMessageContaining("User not found: " + OWNER_ID);
+        }
+
+        @Test
+        void shouldHydrateAuthoritativeMediaMetadataAndAttachCommitMediaRefsOnCreateRecipe() {
+            UUID coverId = UUID.randomUUID();
+            UUID stepPhotoId = UUID.randomUUID();
+            UUID avatarId = UUID.randomUUID();
+            String forgedSha = "f".repeat(64);
+            String authoritativeCoverSha = "1".repeat(64);
+            String authoritativeStepSha = "2".repeat(64);
+
+            User ownerWithAvatar =
+                    OWNER_USER.toBuilder().avatarMediaId(avatarId).build();
+            RecipeSnapshot snapshotWithForgedMedia = createSampleSnapshot().toBuilder()
+                    .coverPhoto(new MediaRef(coverId, forgedSha, 10, 10, "Cover shot"))
+                    .steps(List.of(CookingStep.builder()
+                            .id(StepId.of("step-1"))
+                            .stepNumber(1)
+                            .instruction("Boil salted water and cook spaghetti.")
+                            .durationSeconds(600)
+                            .photo(new MediaRef(stepPhotoId, forgedSha, 20, 20, "Boiling pot"))
+                            .build()))
+                    .build();
+            CreateRecipeCommand command = new CreateRecipeCommand(
+                    OWNER_ID,
+                    "Spaghetti Carbonara",
+                    "Authentic Roman Carbonara",
+                    RecipeVisibility.PUBLIC,
+                    "Initial recipe commit",
+                    snapshotWithForgedMedia);
+
+            Map<UUID, ValidatedMediaMetadata> validated = Map.of(
+                    coverId,
+                    ValidatedMediaMetadata.builder()
+                            .mediaId(coverId)
+                            .sha256(authoritativeCoverSha)
+                            .width(1600)
+                            .height(900)
+                            .build(),
+                    stepPhotoId,
+                    ValidatedMediaMetadata.builder()
+                            .mediaId(stepPhotoId)
+                            .sha256(authoritativeStepSha)
+                            .width(1200)
+                            .height(800)
+                            .build());
+            SignedMediaUrl coverUrl =
+                    new SignedMediaUrl("https://cdn.example.com/cover.webp", Instant.parse("2026-10-26T21:00:00Z"));
+            SignedMediaUrl stepUrl =
+                    new SignedMediaUrl("https://cdn.example.com/step.webp", Instant.parse("2026-10-26T21:00:00Z"));
+            SignedMediaUrl avatarUrl =
+                    new SignedMediaUrl("https://cdn.example.com/avatar.webp", Instant.parse("2026-10-26T21:00:00Z"));
+
+            when(recipeRepository.existsByOwnerIdAndSlug(eq(OWNER_ID), any(RecipeSlug.class)))
+                    .thenReturn(false);
+            when(manageMediaLifecyclePort.validateRecipeMediaRefs(OWNER_ID, Set.of(coverId, stepPhotoId), Set.of()))
+                    .thenReturn(validated);
+            when(recipeRepository.save(any(Recipe.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(commitRepository.saveRoot(any(Commit.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(branchRepository.save(any(Branch.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(getUserProfilePort.getById(OWNER_ID)).thenReturn(ownerWithAvatar);
+            when(resolveMediaUrlPort.resolveReadableUrls(
+                            Set.of(coverId, stepPhotoId, avatarId), CacheVisibility.PUBLIC))
+                    .thenReturn(Map.of(coverId, coverUrl, stepPhotoId, stepUrl, avatarId, avatarUrl));
+
+            RecipeDetailView result = service.createRecipe(command);
+
+            ArgumentCaptor<Commit> commitCaptor = ArgumentCaptor.forClass(Commit.class);
+            verify(commitRepository).saveRoot(commitCaptor.capture());
+            Commit savedCommit = commitCaptor.getValue();
+            assertThat(savedCommit.getSnapshot().getCoverPhoto().getSha256()).isEqualTo(authoritativeCoverSha);
+            assertThat(savedCommit.getSnapshot().getCoverPhoto().getWidth()).isEqualTo(1600);
+            assertThat(savedCommit.getSnapshot().getCoverPhoto().getHeight()).isEqualTo(900);
+            assertThat(savedCommit.getSnapshot().getSteps().get(0).getPhoto().getSha256())
+                    .isEqualTo(authoritativeStepSha);
+            assertThat(savedCommit.getSnapshot().getSteps().get(0).getPhoto().getWidth())
+                    .isEqualTo(1200);
+            assertThat(savedCommit.getSnapshot().getSteps().get(0).getPhoto().getHeight())
+                    .isEqualTo(800);
+
+            verify(manageMediaLifecyclePort).attachCommitMediaRefs(savedCommit.getId(), Set.of(coverId, stepPhotoId));
+            assertThat(result.coverPhoto()).isEqualTo(savedCommit.getSnapshot().getCoverPhoto());
+            assertThat(result.ownerAvatarMediaId()).isEqualTo(avatarId);
+            assertThat(result.signedMediaUrls()).containsEntry(coverId, coverUrl);
+            assertThat(result.signedMediaUrls()).containsEntry(avatarId, avatarUrl);
+        }
+
+        @Test
+        void shouldRejectCreateRecipeWhenMediaAccessDenied() {
+            UUID foreignMediaId = UUID.randomUUID();
+            RecipeSnapshot snapshot = createSampleSnapshot().toBuilder()
+                    .coverPhoto(MediaRef.forReference(foreignMediaId, "Stolen photo"))
+                    .build();
+            CreateRecipeCommand command = new CreateRecipeCommand(
+                    OWNER_ID, "Stolen Recipe", "Nope", RecipeVisibility.PUBLIC, "commit", snapshot);
+
+            when(recipeRepository.existsByOwnerIdAndSlug(eq(OWNER_ID), any(RecipeSlug.class)))
+                    .thenReturn(false);
+            when(manageMediaLifecyclePort.validateRecipeMediaRefs(OWNER_ID, Set.of(foreignMediaId), Set.of()))
+                    .thenThrow(new MediaAccessDeniedException("Access denied to media asset: " + foreignMediaId));
+
+            assertThatThrownBy(() -> service.createRecipe(command))
+                    .isInstanceOf(MediaAccessDeniedException.class)
+                    .hasMessageContaining(foreignMediaId.toString());
+
+            verify(recipeRepository, never()).save(any());
+            verify(commitRepository, never()).saveRoot(any());
+            verify(branchRepository, never()).save(any());
+            verify(manageMediaLifecyclePort, never()).attachCommitMediaRefs(any(), any());
         }
     }
 
@@ -674,6 +803,74 @@ class RecipeApplicationServiceTest {
             assertThatThrownBy(() -> service.listUserRecipes("unknown", null, null, 10))
                     .isInstanceOf(RecipeNotFoundException.class)
                     .hasMessageContaining("User not found: unknown");
+        }
+
+        @Test
+        void shouldBatchResolveCoverPhotosAndOwnerAvatarOnListRecipes() {
+            UUID avatarId = UUID.randomUUID();
+            UUID coverId1 = UUID.randomUUID();
+            UUID coverId2 = UUID.randomUUID();
+            UUID recipeId1 = UUID.randomUUID();
+            UUID recipeId2 = UUID.randomUUID();
+            User ownerWithAvatar =
+                    OWNER_USER.toBuilder().avatarMediaId(avatarId).build();
+            Recipe r1 =
+                    createSampleRecipe(recipeId1, OWNER_ID, "Carbonara", RecipeVisibility.PUBLIC, UUID.randomUUID());
+            Recipe r2 =
+                    createSampleRecipe(recipeId2, OWNER_ID, "Amatriciana", RecipeVisibility.PUBLIC, UUID.randomUUID());
+            MediaRef cover1 = new MediaRef(coverId1, "1".repeat(64), 1200, 800, "Carbonara cover");
+            MediaRef cover2 = new MediaRef(coverId2, "2".repeat(64), 1200, 800, "Amatriciana cover");
+            SignedMediaUrl url1 =
+                    new SignedMediaUrl("https://cdn.example.com/1.webp", Instant.parse("2026-10-26T21:00:00Z"));
+            SignedMediaUrl url2 =
+                    new SignedMediaUrl("https://cdn.example.com/2.webp", Instant.parse("2026-10-26T21:00:00Z"));
+            SignedMediaUrl avatarUrl =
+                    new SignedMediaUrl("https://cdn.example.com/avatar.webp", Instant.parse("2026-10-26T21:00:00Z"));
+
+            when(getUserProfilePort.getByHandle(OWNER_HANDLE_STR)).thenReturn(ownerWithAvatar);
+            when(recipeRepository.findPublicByOwnerId(OWNER_ID, null, null, 11)).thenReturn(List.of(r1, r2));
+            when(commitRepository.findDefaultBranchHeadCoverPhotos(List.of(recipeId1, recipeId2)))
+                    .thenReturn(Map.of(recipeId1, cover1, recipeId2, cover2));
+            when(resolveMediaUrlPort.resolveReadableUrls(Set.of(coverId1, coverId2, avatarId), CacheVisibility.PUBLIC))
+                    .thenReturn(Map.of(coverId1, url1, coverId2, url2, avatarId, avatarUrl));
+
+            RecipePage page = service.listUserRecipes(OWNER_HANDLE_STR, OTHER_USER_ID, null, 10);
+
+            assertThat(page.items()).hasSize(2);
+            assertThat(page.items().get(0).coverPhoto()).isEqualTo(cover1);
+            assertThat(page.items().get(0).ownerAvatarMediaId()).isEqualTo(avatarId);
+            assertThat(page.items().get(0).signedMediaUrls()).containsEntry(coverId1, url1);
+            assertThat(page.items().get(1).coverPhoto()).isEqualTo(cover2);
+            assertThat(page.items().get(1).signedMediaUrls()).containsEntry(avatarId, avatarUrl);
+            verify(resolveMediaUrlPort, org.mockito.Mockito.times(1))
+                    .resolveReadableUrls(Set.of(coverId1, coverId2, avatarId), CacheVisibility.PUBLIC);
+        }
+
+        @Test
+        void shouldResolvePrivateCacheVisibilityWhenOwnerListsOwnRecipes() {
+            UUID avatarId = UUID.randomUUID();
+            UUID recipeId = UUID.randomUUID();
+            UUID coverId = UUID.randomUUID();
+            User ownerWithAvatar =
+                    OWNER_USER.toBuilder().avatarMediaId(avatarId).build();
+            Recipe r1 =
+                    createSampleRecipe(recipeId, OWNER_ID, "Secret Dish", RecipeVisibility.PRIVATE, UUID.randomUUID());
+            MediaRef cover = new MediaRef(coverId, "3".repeat(64), 800, 600, "Secret cover");
+            SignedMediaUrl signedCover =
+                    new SignedMediaUrl("https://cdn.example.com/private.webp", Instant.parse("2026-10-26T21:00:00Z"));
+
+            when(getUserProfilePort.getById(OWNER_ID)).thenReturn(ownerWithAvatar);
+            when(recipeRepository.findByOwnerId(OWNER_ID, null, null, 11)).thenReturn(List.of(r1));
+            when(commitRepository.findDefaultBranchHeadCoverPhotos(List.of(recipeId)))
+                    .thenReturn(Map.of(recipeId, cover));
+            when(resolveMediaUrlPort.resolveReadableUrls(Set.of(coverId, avatarId), CacheVisibility.PRIVATE))
+                    .thenReturn(Map.of(coverId, signedCover));
+
+            RecipePage page = service.listMyRecipes(OWNER_ID, null, 10);
+
+            assertThat(page.items()).hasSize(1);
+            assertThat(page.items().get(0).signedMediaUrls()).containsEntry(coverId, signedCover);
+            verify(resolveMediaUrlPort).resolveReadableUrls(Set.of(coverId, avatarId), CacheVisibility.PRIVATE);
         }
     }
 }

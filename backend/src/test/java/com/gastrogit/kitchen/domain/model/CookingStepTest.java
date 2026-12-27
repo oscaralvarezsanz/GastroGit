@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.gastrogit.kitchen.domain.exception.InvalidCookingStepException;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -167,5 +168,51 @@ class CookingStepTest {
                 .durationSeconds(604_800)
                 .build();
         assertThat(maxStep.getDurationSeconds()).isEqualTo(604_800);
+    }
+
+    @Test
+    void shouldProduceIdenticalV1CanonicalStringWhenPhotoIsNull() {
+        CookingStep stepWithFiveArgConstructor =
+                new CookingStep(StepId.of("render-guanciale"), 1, "Crisp guanciale over medium-low heat", 480, null);
+        CookingStep stepWithNullPhoto = CookingStep.builder()
+                .id(StepId.of("render-guanciale"))
+                .stepNumber(1)
+                .instruction("Crisp guanciale over medium-low heat")
+                .durationSeconds(480)
+                .temperature(null)
+                .photo(null)
+                .build();
+
+        assertThat(stepWithFiveArgConstructor.toCanonicalString())
+                .isEqualTo("1|render-guanciale|Crisp guanciale over medium-low heat|480|");
+        assertThat(stepWithNullPhoto.toCanonicalString()).isEqualTo(stepWithFiveArgConstructor.toCanonicalString());
+    }
+
+    @Test
+    void shouldAppendPhotoToCanonicalStringWhenPhotoIsPresent() {
+        UUID mediaId = UUID.randomUUID();
+        String sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        MediaRef photo = MediaRef.builder()
+                .mediaId(mediaId)
+                .sha256(sha256)
+                .width(800)
+                .height(600)
+                .altText("Crisp guanciale")
+                .build();
+
+        CookingStep step = CookingStep.builder()
+                .id(StepId.of("render-guanciale"))
+                .stepNumber(1)
+                .instruction("Crisp guanciale over medium-low heat")
+                .durationSeconds(480)
+                .photo(photo)
+                .build();
+
+        assertThat(step.toCanonicalString())
+                .isEqualTo("1|render-guanciale|Crisp guanciale over medium-low heat|480||PHOTO:"
+                        + mediaId
+                        + "|"
+                        + sha256
+                        + "|Crisp guanciale");
     }
 }

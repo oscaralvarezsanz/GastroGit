@@ -13,6 +13,8 @@ abstract class _$RecipeSnapshotCWProxy {
 
   RecipeSnapshot metadata(CookingMetadata metadata);
 
+  RecipeSnapshot coverPhoto(MediaRef? coverPhoto);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `RecipeSnapshot(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -23,6 +25,7 @@ abstract class _$RecipeSnapshotCWProxy {
     List<RecipeIngredient> ingredients,
     List<CookingStep> steps,
     CookingMetadata metadata,
+    MediaRef? coverPhoto,
   });
 }
 
@@ -43,6 +46,10 @@ class _$RecipeSnapshotCWProxyImpl implements _$RecipeSnapshotCWProxy {
   RecipeSnapshot metadata(CookingMetadata metadata) => this(metadata: metadata);
 
   @override
+  RecipeSnapshot coverPhoto(MediaRef? coverPhoto) =>
+      this(coverPhoto: coverPhoto);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `RecipeSnapshot(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -53,6 +60,7 @@ class _$RecipeSnapshotCWProxyImpl implements _$RecipeSnapshotCWProxy {
     Object? ingredients = const $CopyWithPlaceholder(),
     Object? steps = const $CopyWithPlaceholder(),
     Object? metadata = const $CopyWithPlaceholder(),
+    Object? coverPhoto = const $CopyWithPlaceholder(),
   }) {
     return RecipeSnapshot(
       ingredients: ingredients == const $CopyWithPlaceholder()
@@ -67,6 +75,10 @@ class _$RecipeSnapshotCWProxyImpl implements _$RecipeSnapshotCWProxy {
           ? _value.metadata
           // ignore: cast_nullable_to_non_nullable
           : metadata as CookingMetadata,
+      coverPhoto: coverPhoto == const $CopyWithPlaceholder()
+          ? _value.coverPhoto
+          // ignore: cast_nullable_to_non_nullable
+          : coverPhoto as MediaRef?,
     );
   }
 }
@@ -104,6 +116,11 @@ RecipeSnapshot _$RecipeSnapshotFromJson(Map<String, dynamic> json) =>
           'metadata',
           (v) => CookingMetadata.fromJson(v as Map<String, dynamic>),
         ),
+        coverPhoto: $checkedConvert(
+          'coverPhoto',
+          (v) =>
+              v == null ? null : MediaRef.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -113,4 +130,5 @@ Map<String, dynamic> _$RecipeSnapshotToJson(RecipeSnapshot instance) =>
       'ingredients': instance.ingredients.map((e) => e.toJson()).toList(),
       'steps': instance.steps.map((e) => e.toJson()).toList(),
       'metadata': instance.metadata.toJson(),
+      'coverPhoto': ?instance.coverPhoto?.toJson(),
     };
