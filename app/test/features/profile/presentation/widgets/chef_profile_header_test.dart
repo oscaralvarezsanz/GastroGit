@@ -6,6 +6,7 @@ import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_avatar.dart';
 import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:gastrogit/design_system/tokens/gastro_colors.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_header.dart';
 
@@ -185,9 +186,42 @@ void main() {
           find.byType(CircularProgressIndicator),
         );
         expect(indicator.value, closeTo(0.65, 0.001));
+        expect(indicator.color, GastroColors.dark.onSurface);
 
         await tester.tap(find.byType(GgAvatar), warnIfMissed: false);
         expect(avatarTapped, isFalse);
+      },
+    );
+
+    testWidgets(
+      'uses light spinner color over dark scrim in dark theme while uploading',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: GastroTheme.dark(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ChefProfileHeader(
+                profile: testProfile,
+                isOwnProfile: true,
+                onAvatarTap: () {},
+                isUploadingAvatar: true,
+                avatarUploadProgress: 0.4,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final indicator = tester.widget<CircularProgressIndicator>(
+          find.byType(CircularProgressIndicator),
+        );
+        expect(indicator.color, GastroColors.dark.onSurface);
+        expect(
+          indicator.color,
+          isNot(equals(GastroTheme.dark().colorScheme.onPrimary)),
+        );
       },
     );
   });

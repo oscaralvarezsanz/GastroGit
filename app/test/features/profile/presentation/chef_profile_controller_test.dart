@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -439,6 +440,134 @@ void main() {
             .read(chefProfileControllerProvider(null))
             .value!;
         expect(state.profile.avatar?.mediaId, 'old-avatar');
+        expect(state.isUpdatingAvatar, isFalse);
+        expect(state.avatarUploadProgress, isNull);
+      },
+    );
+
+    test(
+      'uploadAvatar returns null and skips state updates when disposed mid-upload',
+      () async {
+        final fakeProfileRepo = _FakeProfileRepository();
+        final mockUpload = _MockMediaUploadService();
+        final sourceBytes = Uint8List.fromList([7, 8, 9]);
+        final uploadCompleter =
+            Completer<Result<MediaUploadResult, AppFailure>>();
+        void Function(double)? capturedProgress;
+
+        when(
+          () => mockUpload.uploadBytes(
+            sourceBytes: sourceBytes,
+            purpose: MediaPurposeType.avatar,
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((invocation) {
+          capturedProgress =
+              invocation.namedArguments[#onProgress] as void Function(double)?;
+          return uploadCompleter.future;
+        });
+
+        final container = ProviderContainer(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(fakeProfileRepo),
+            mediaUploadServiceProvider.overrideWithValue(mockUpload),
+          ],
+        );
+
+        await container.read(chefProfileControllerProvider(null).future);
+        final controller = container.read(
+          chefProfileControllerProvider(null).notifier,
+        );
+
+        final uploadFuture = controller.uploadAvatar(sourceBytes);
+        capturedProgress?.call(0.25);
+        expect(
+          container
+              .read(chefProfileControllerProvider(null))
+              .value!
+              .avatarUploadProgress,
+          0.25,
+        );
+
+        container.dispose();
+        capturedProgress?.call(0.75);
+        uploadCompleter.complete(
+          const Ok(
+            MediaUploadResult(
+              mediaId: 'med-disposed',
+              sha256: 'deadbeef',
+              url: 'https://cdn.example.com/med-disposed.webp',
+            ),
+          ),
+        );
+
+        final res = await uploadFuture;
+        expect(res, isNull);
+        expect(fakeProfileRepo.lastUpdatedAvatarMediaId, isNull);
+      },
+    );
+
+    test(
+      'uploadAvatar failure on profileRepository.updateAvatar resets updating flag and preserves prior avatar',
+      () async {
+        final fakeProfileRepo = _FakeProfileRepository()
+          ..myProfileResult = Ok(
+            ChefProfile(
+              id: 'u1',
+              handle: 'oscar',
+              displayName: 'Oscar',
+              email: 'oscar@gastrogit.com',
+              avatar: const MediaRefView(mediaId: 'prior-avatar'),
+              createdAt: DateTime(2026, 1, 15),
+            ),
+          )
+          ..updateAvatarResult = const Err(
+            UnknownFailure(status: 500, detail: 'Avatar update failed'),
+          );
+        final mockUpload = _MockMediaUploadService();
+        final sourceBytes = Uint8List.fromList([10, 11, 12]);
+
+        when(
+          () => mockUpload.uploadBytes(
+            sourceBytes: sourceBytes,
+            purpose: MediaPurposeType.avatar,
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((invocation) async {
+          final onProgress =
+              invocation.namedArguments[#onProgress] as void Function(double)?;
+          onProgress?.call(1.0);
+          return const Ok(
+            MediaUploadResult(
+              mediaId: 'med-uploaded-but-api-failed',
+              sha256: 'abc',
+              url: 'https://cdn.example.com/med.webp',
+            ),
+          );
+        });
+
+        final container = ProviderContainer(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(fakeProfileRepo),
+            mediaUploadServiceProvider.overrideWithValue(mockUpload),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container.read(chefProfileControllerProvider(null).future);
+        final res = await container
+            .read(chefProfileControllerProvider(null).notifier)
+            .uploadAvatar(sourceBytes);
+
+        expect(res, isA<Err<ChefProfile, AppFailure>>());
+        expect(
+          fakeProfileRepo.lastUpdatedAvatarMediaId,
+          'med-uploaded-but-api-failed',
+        );
+        final state = container
+            .read(chefProfileControllerProvider(null))
+            .value!;
+        expect(state.profile.avatar?.mediaId, 'prior-avatar');
         expect(state.isUpdatingAvatar, isFalse);
         expect(state.avatarUploadProgress, isNull);
       },

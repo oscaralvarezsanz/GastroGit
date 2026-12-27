@@ -12,6 +12,7 @@ import 'package:gastrogit/design_system/components/feedback/gg_snackbar.dart';
 import 'package:gastrogit/design_system/components/gg_tone.dart';
 import 'package:gastrogit/design_system/domain/photo_source_sheet.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
+import 'package:gastrogit/design_system/tokens/gastro_colors.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
@@ -34,11 +35,10 @@ Future<void> showEditChefAvatarSheet(
   );
   if (!context.mounted || choice == null) return;
 
-  final controller = ref.read(
-    chefProfileControllerProvider(controllerHandle).notifier,
-  );
-
   if (choice == PhotoSourceChoice.remove) {
+    final controller = ref.read(
+      chefProfileControllerProvider(controllerHandle).notifier,
+    );
     final result = await controller.removeAvatar();
     if (!context.mounted || result == null) return;
     result.when(
@@ -66,6 +66,9 @@ Future<void> showEditChefAvatarSheet(
     if (!context.mounted || file == null) return;
     final bytes = await file.readAsBytes();
     if (!context.mounted) return;
+    final controller = ref.read(
+      chefProfileControllerProvider(controllerHandle).notifier,
+    );
     final result = await controller.uploadAvatar(bytes);
     if (!context.mounted || result == null) return;
     result.when(
@@ -306,7 +309,7 @@ class ChefProfileHeader extends StatelessWidget {
                     child: CircularProgressIndicator(
                       value: avatarUploadProgress,
                       strokeWidth: 2.5,
-                      color: cs.onPrimary,
+                      color: GastroColors.dark.onSurface,
                     ),
                   ),
                 ),

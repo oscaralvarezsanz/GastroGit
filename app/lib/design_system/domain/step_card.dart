@@ -185,10 +185,22 @@ class StepCard extends StatelessWidget {
       container: true,
       excludeSemantics: true,
       onTap: onTap,
-      child: stepRow,
+      child: Material(
+        color: Colors.transparent,
+        child: onTap != null
+            ? InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: stepRow,
+                ),
+              )
+            : stepRow,
+      ),
     );
 
-    final content = Container(
+    return Container(
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(context.tokens.radius.md),
@@ -233,17 +245,6 @@ class StepCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-
-    return Material(
-      color: Colors.transparent,
-      child: onTap != null
-          ? InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(context.tokens.radius.md),
-              child: content,
-            )
-          : content,
     );
   }
 
