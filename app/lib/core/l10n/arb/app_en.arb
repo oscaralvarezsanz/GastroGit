@@ -1757,5 +1757,74 @@
   "legalDeletionCtaGuest": "Sign in to Delete Your Account",
   "@legalDeletionCtaGuest": {
     "description": "CTA button on account deletion info screen when guest"
+  },
+  "mediaUnavailable": "Photo unavailable",
+  "@mediaUnavailable": {
+    "description": "Placeholder label when a media photo cannot be loaded or has been deleted"
+  },
+  "mediaLightboxClose": "Close photo",
+  "@mediaLightboxClose": {
+    "description": "Accessibility label and tooltip for closing the full-screen photo lightbox"
+  },
+  "mediaPickerAddPhoto": "Add photo",
+  "@mediaPickerAddPhoto": {
+    "description": "Empty state label for adding a photo in the photo picker tile"
+  },
+  "mediaPickerReplacePhoto": "Replace photo",
+  "@mediaPickerReplacePhoto": {
+    "description": "Button label for replacing an attached photo"
+  },
+  "mediaPickerRemovePhoto": "Remove photo",
+  "@mediaPickerRemovePhoto": {
+    "description": "Accessibility label and tooltip for removing an attached photo"
+  },
+  "mediaPickerUploading": "Uploading photo…",
+  "@mediaPickerUploading": {
+    "description": "Indeterminate upload status label in the photo picker tile"
+  },
+  "mediaPickerUploadingProgress": "Uploading… {percent}%",
+  "@mediaPickerUploadingProgress": {
+    "description": "Determinate upload status label with percentage in the photo picker tile",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerAltTextLabel": "Caption (optional)",
+  "@mediaPickerAltTextLabel": {
+    "description": "Field label for optional photo caption / alt text"
+  },
+  "mediaPickerAltTextHint": "Describe this photo for accessibility",
+  "@mediaPickerAltTextHint": {
+    "description": "Field hint for optional photo caption / alt text"
+  },
+  "mediaPickerAltTextTooLong": "Caption must be 200 characters or fewer",
+  "@mediaPickerAltTextTooLong": {
+    "description": "Validation error when photo caption exceeds 200 characters"
+  },
+  "mediaPickerAltTextPipeForbidden": "Character '|' is not allowed in captions",
+  "@mediaPickerAltTextPipeForbidden": {
+    "description": "Validation error when photo caption contains the pipe character"
+  },
+  "mediaSourceSheetTitle": "Photo options",
+  "@mediaSourceSheetTitle": {
+    "description": "Title of the bottom sheet for selecting a photo source"
+  },
+  "mediaSourceCamera": "Take photo",
+  "@mediaSourceCamera": {
+    "description": "Option to capture a photo using the device camera"
+  },
+  "mediaSourceGallery": "Choose from gallery",
+  "@mediaSourceGallery": {
+    "description": "Option to pick a photo from the device photo library"
+  },
+  "mediaSourceChooseFile": "Choose photo",
+  "@mediaSourceChooseFile": {
+    "description": "Option to pick a photo file on web"
+  },
+  "mediaSourceRemove": "Remove photo",
+  "@mediaSourceRemove": {
+    "description": "Option to remove the current photo in the photo source sheet"
   }
 }

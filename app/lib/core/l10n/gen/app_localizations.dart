@@ -2239,6 +2239,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to Delete Your Account'**
   String get legalDeletionCtaGuest;
+
+  /// Placeholder label when a media photo cannot be loaded or has been deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Photo unavailable'**
+  String get mediaUnavailable;
+
+  /// Accessibility label and tooltip for closing the full-screen photo lightbox
+  ///
+  /// In en, this message translates to:
+  /// **'Close photo'**
+  String get mediaLightboxClose;
+
+  /// Empty state label for adding a photo in the photo picker tile
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get mediaPickerAddPhoto;
+
+  /// Button label for replacing an attached photo
+  ///
+  /// In en, this message translates to:
+  /// **'Replace photo'**
+  String get mediaPickerReplacePhoto;
+
+  /// Accessibility label and tooltip for removing an attached photo
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get mediaPickerRemovePhoto;
+
+  /// Indeterminate upload status label in the photo picker tile
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo…'**
+  String get mediaPickerUploading;
+
+  /// Determinate upload status label with percentage in the photo picker tile
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent}%'**
+  String mediaPickerUploadingProgress(int percent);
+
+  /// Field label for optional photo caption / alt text
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get mediaPickerAltTextLabel;
+
+  /// Field hint for optional photo caption / alt text
+  ///
+  /// In en, this message translates to:
+  /// **'Describe this photo for accessibility'**
+  String get mediaPickerAltTextHint;
+
+  /// Validation error when photo caption exceeds 200 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Caption must be 200 characters or fewer'**
+  String get mediaPickerAltTextTooLong;
+
+  /// Validation error when photo caption contains the pipe character
+  ///
+  /// In en, this message translates to:
+  /// **'Character \'|\' is not allowed in captions'**
+  String get mediaPickerAltTextPipeForbidden;
+
+  /// Title of the bottom sheet for selecting a photo source
+  ///
+  /// In en, this message translates to:
+  /// **'Photo options'**
+  String get mediaSourceSheetTitle;
+
+  /// Option to capture a photo using the device camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get mediaSourceCamera;
+
+  /// Option to pick a photo from the device photo library
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get mediaSourceGallery;
+
+  /// Option to pick a photo file on web
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get mediaSourceChooseFile;
+
+  /// Option to remove the current photo in the photo source sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get mediaSourceRemove;
 }
 
 class _AppLocalizationsDelegate

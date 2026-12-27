@@ -1383,4 +1383,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalDeletionCtaGuest => 'Sign in to Delete Your Account';
+
+  @override
+  String get mediaUnavailable => 'Photo unavailable';
+
+  @override
+  String get mediaLightboxClose => 'Close photo';
+
+  @override
+  String get mediaPickerAddPhoto => 'Add photo';
+
+  @override
+  String get mediaPickerReplacePhoto => 'Replace photo';
+
+  @override
+  String get mediaPickerRemovePhoto => 'Remove photo';
+
+  @override
+  String get mediaPickerUploading => 'Uploading photo…';
+
+  @override
+  String mediaPickerUploadingProgress(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get mediaPickerAltTextLabel => 'Caption (optional)';
+
+  @override
+  String get mediaPickerAltTextHint => 'Describe this photo for accessibility';
+
+  @override
+  String get mediaPickerAltTextTooLong =>
+      'Caption must be 200 characters or fewer';
+
+  @override
+  String get mediaPickerAltTextPipeForbidden =>
+      'Character \'|\' is not allowed in captions';
+
+  @override
+  String get mediaSourceSheetTitle => 'Photo options';
+
+  @override
+  String get mediaSourceCamera => 'Take photo';
+
+  @override
+  String get mediaSourceGallery => 'Choose from gallery';
+
+  @override
+  String get mediaSourceChooseFile => 'Choose photo';
+
+  @override
+  String get mediaSourceRemove => 'Remove photo';
 }

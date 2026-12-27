@@ -706,5 +706,74 @@
   "legalDeletionAnonymisedTitle": "Qué se anonimiza para preservar el linaje",
   "legalDeletionAnonymisedBody": "Si otro chef creó un fork de tu receta pública, los commits que ya forman parte del DAG de Merkle de su fork permanecen intactos con el autor en null (\"deleted-chef\") para no corromper su historial.",
   "legalDeletionCtaAuthenticated": "Continuar para eliminar la cuenta",
-  "legalDeletionCtaGuest": "Inicia sesión para eliminar tu cuenta"
+  "legalDeletionCtaGuest": "Inicia sesión para eliminar tu cuenta",
+  "mediaUnavailable": "Foto no disponible",
+  "@mediaUnavailable": {
+    "description": "Texto de marcador cuando una foto no se puede cargar o fue eliminada"
+  },
+  "mediaLightboxClose": "Cerrar foto",
+  "@mediaLightboxClose": {
+    "description": "Etiqueta de accesibilidad para cerrar el visor de foto a pantalla completa"
+  },
+  "mediaPickerAddPhoto": "Añadir foto",
+  "@mediaPickerAddPhoto": {
+    "description": "Etiqueta de estado vacío para añadir una foto en el selector"
+  },
+  "mediaPickerReplacePhoto": "Cambiar foto",
+  "@mediaPickerReplacePhoto": {
+    "description": "Etiqueta de botón para reemplazar una foto adjunta"
+  },
+  "mediaPickerRemovePhoto": "Eliminar foto",
+  "@mediaPickerRemovePhoto": {
+    "description": "Etiqueta de accesibilidad para eliminar una foto adjunta"
+  },
+  "mediaPickerUploading": "Subiendo foto…",
+  "@mediaPickerUploading": {
+    "description": "Estado de subida indeterminada en el selector de fotos"
+  },
+  "mediaPickerUploadingProgress": "Subiendo… {percent}%",
+  "@mediaPickerUploadingProgress": {
+    "description": "Estado de subida con porcentaje en el selector de fotos",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerAltTextLabel": "Descripción (opcional)",
+  "@mediaPickerAltTextLabel": {
+    "description": "Etiqueta del campo de descripción opcional de la foto"
+  },
+  "mediaPickerAltTextHint": "Describe esta foto para accesibilidad",
+  "@mediaPickerAltTextHint": {
+    "description": "Sugerencia del campo de descripción opcional de la foto"
+  },
+  "mediaPickerAltTextTooLong": "La descripción debe tener 200 caracteres o menos",
+  "@mediaPickerAltTextTooLong": {
+    "description": "Error de validación cuando la descripción supera los 200 caracteres"
+  },
+  "mediaPickerAltTextPipeForbidden": "El carácter '|' no está permitido en la descripción",
+  "@mediaPickerAltTextPipeForbidden": {
+    "description": "Error de validación cuando la descripción contiene el carácter pipe"
+  },
+  "mediaSourceSheetTitle": "Opciones de foto",
+  "@mediaSourceSheetTitle": {
+    "description": "Título de la hoja inferior para elegir el origen de la foto"
+  },
+  "mediaSourceCamera": "Hacer foto",
+  "@mediaSourceCamera": {
+    "description": "Opción para hacer una foto con la cámara"
+  },
+  "mediaSourceGallery": "Elegir de la galería",
+  "@mediaSourceGallery": {
+    "description": "Opción para elegir una foto de la galería"
+  },
+  "mediaSourceChooseFile": "Elegir foto",
+  "@mediaSourceChooseFile": {
+    "description": "Opción para elegir un archivo de foto en web"
+  },
+  "mediaSourceRemove": "Eliminar foto",
+  "@mediaSourceRemove": {
+    "description": "Opción para eliminar la foto actual"
+  }
 }

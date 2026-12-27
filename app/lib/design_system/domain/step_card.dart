@@ -3,21 +3,26 @@ import '../../core/l10n/gen/app_localizations.dart';
 import '../theme/theme_context_ext.dart';
 import '../tokens/gastro_typography.dart';
 import 'formatters/duration_formatter.dart';
+import 'gastro_network_image.dart';
+import 'models/media_ref_view.dart';
 import 'models/step_view.dart';
 import 'models/temperature_view.dart';
+import 'photo_lightbox.dart';
 
-/// GastroGit card widget displaying a cooking step with optional timer & temperature (ADR-008, ADR-017 §8).
+/// GastroGit card widget displaying a cooking step with optional timer, temperature, and photo (ADR-008, ADR-017 §8).
 class StepCard extends StatelessWidget {
   const StepCard({
     super.key,
     required this.step,
     this.selected = false,
     this.onTap,
+    this.onPhotoTap,
   });
 
   final StepView step;
   final bool selected;
   final VoidCallback? onTap;
+  final ValueChanged<MediaRefView>? onPhotoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +30,9 @@ class StepCard extends StatelessWidget {
     final hasDuration = step.durationSeconds != null;
     final hasTemperature = step.temperature != null;
     final showMeta = hasDuration || hasTemperature;
+    final photo = step.photo;
+    final photoCaption = photo?.altText?.trim();
+    final hasPhotoCaption = photoCaption != null && photoCaption.isNotEmpty;
 
     final borderColor = selected
         ? context.colors.primary
@@ -52,13 +60,12 @@ class StepCard extends StatelessWidget {
     ];
     final semanticsLabel = semanticsParts.join(', ');
 
-    final content = Container(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(context.tokens.radius.md),
-        border: Border.all(color: borderColor, width: borderWidth),
-      ),
-      padding: const EdgeInsets.all(16),
+    final stepBody = Semantics(
+      label: semanticsLabel,
+      button: onTap != null,
+      selected: selected,
+      container: true,
+      excludeSemantics: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -147,22 +154,64 @@ class StepCard extends StatelessWidget {
       ),
     );
 
-    return Semantics(
-      label: semanticsLabel,
-      button: onTap != null,
-      selected: selected,
-      container: true,
-      excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: onTap != null
-            ? InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(context.tokens.radius.md),
-                child: content,
-              )
-            : content,
+    final content = Container(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(context.tokens.radius.md),
+        border: Border.all(color: borderColor, width: borderWidth),
       ),
+      padding: const EdgeInsets.all(16),
+      child: photo == null
+          ? stepBody
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                stepBody,
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.only(left: 46),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GastroNetworkImage(
+                        media: photo,
+                        width: double.infinity,
+                        height: 180,
+                        fit: BoxFit.cover,
+                        borderRadius: context.tokens.radius.smBorder,
+                        onTap: () {
+                          if (onPhotoTap != null) {
+                            onPhotoTap!(photo);
+                          } else {
+                            PhotoLightbox.show(context, media: photo);
+                          }
+                        },
+                      ),
+                      if (hasPhotoCaption) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          photoCaption,
+                          style: context.text.bodySmall?.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+
+    return Material(
+      color: Colors.transparent,
+      child: onTap != null
+          ? InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(context.tokens.radius.md),
+              child: content,
+            )
+          : content,
     );
   }
 

@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../theme/theme_context_ext.dart';
 import '../../tokens/gastro_contrast.dart';
@@ -11,6 +13,7 @@ class GgAvatar extends StatelessWidget {
     super.key,
     this.size = 40.0,
     this.imageUrl,
+    this.cacheKey,
   });
 
   /// The display name of the user.
@@ -24,6 +27,9 @@ class GgAvatar extends StatelessWidget {
 
   /// Optional remote image URL.
   final String? imageUrl;
+
+  /// Optional stable disk-cache key (e.g. mediaId) for mobile caching.
+  final String? cacheKey;
 
   /// Extracts up to 2 uppercase initials from [name].
   static String extractInitials(String name) {
@@ -62,7 +68,7 @@ class GgAvatar extends StatelessWidget {
     final fontSize = size * 0.4;
     final initials = extractInitials(name);
 
-    Widget content = Center(
+    final initialsContent = Center(
       child: Text(
         initials,
         style: TextStyle(
@@ -74,14 +80,27 @@ class GgAvatar extends StatelessWidget {
       ),
     );
 
+    Widget content = initialsContent;
     if (imageUrl != null && imageUrl!.isNotEmpty) {
-      content = Image.network(
-        imageUrl!,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => content,
-      );
+      if (!kIsWeb && cacheKey != null && cacheKey!.isNotEmpty) {
+        content = CachedNetworkImage(
+          imageUrl: imageUrl!,
+          cacheKey: cacheKey,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          placeholder: (context, _) => initialsContent,
+          errorWidget: (context, _, _) => initialsContent,
+        );
+      } else {
+        content = Image.network(
+          imageUrl!,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => initialsContent,
+        );
+      }
     }
 
     return Semantics(
