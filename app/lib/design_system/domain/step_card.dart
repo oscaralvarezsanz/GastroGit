@@ -169,7 +169,7 @@ class StepCard extends StatelessWidget {
                 stepBody,
                 const SizedBox(height: 12),
                 Padding(
-                  padding: const EdgeInsets.only(left: 46),
+                  padding: const EdgeInsetsDirectional.only(start: 46),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

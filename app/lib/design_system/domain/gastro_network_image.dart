@@ -70,6 +70,7 @@ class GastroNetworkImage extends StatelessWidget {
       label: semanticLabel,
       image: true,
       button: onTap != null,
+      onTap: onTap,
       child: ExcludeSemantics(child: content),
     );
   }

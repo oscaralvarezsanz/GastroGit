@@ -120,6 +120,8 @@ class _PhotoPickerTileState extends State<PhotoPickerTile> {
     return Semantics(
       button: true,
       label: label,
+      onTap: widget.onPickTap,
+      excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -129,7 +131,7 @@ class _PhotoPickerTileState extends State<PhotoPickerTile> {
             constraints: const BoxConstraints(minHeight: 120),
             padding: EdgeInsets.all(spacing.lg),
             decoration: BoxDecoration(
-              color: cs.surfaceVariant.withValues(alpha: 0.45),
+              color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
               borderRadius: radius.mdBorder,
               border: Border.all(color: cs.outlineVariant),
             ),
@@ -171,11 +173,12 @@ class _PhotoPickerTileState extends State<PhotoPickerTile> {
     return Semantics(
       liveRegion: true,
       label: statusText,
+      excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minHeight: 120),
         padding: EdgeInsets.all(spacing.lg),
         decoration: BoxDecoration(
-          color: cs.surfaceVariant.withValues(alpha: 0.45),
+          color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
           borderRadius: radius.mdBorder,
           border: Border.all(color: cs.outlineVariant),
         ),

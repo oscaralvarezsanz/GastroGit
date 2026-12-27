@@ -96,6 +96,7 @@ void main() {
           label: 'Plated carbonara',
           isImage: true,
           isButton: true,
+          hasTapAction: true,
         ),
       );
     });
