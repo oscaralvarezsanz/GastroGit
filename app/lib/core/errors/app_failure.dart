@@ -58,6 +58,12 @@ sealed class AppFailure {
       'NON_FAST_FORWARD' => NonFastForwardFailure(detail),
       'RESOURCE_CONFLICT' => ConflictFailure(detail),
       'RATE_LIMIT_EXCEEDED' => RateLimitedFailure(retryAfter, detail),
+      'USER_MEDIA_QUOTA_EXCEEDED' => MediaQuotaExceededFailure(detail),
+      'MEDIA_STORAGE_QUOTA_EXCEEDED' => MediaQuotaExceededFailure(detail),
+      'INVALID_MEDIA_CONTENT' => InvalidMediaFailure(detail),
+      'MEDIA_ACCESS_DENIED' => ForbiddenFailure(detail),
+      'MEDIA_NOT_FOUND' => NotFoundFailure(detail),
+      'MEDIA_UNAVAILABLE' => MediaUnavailableFailure(detail),
       _ => UnknownFailure(status: status, detail: detail),
     };
   }
@@ -127,6 +133,21 @@ class RateLimitedFailure extends AppFailure {
 
   @override
   int get hashCode => Object.hash(retryAfter, detail);
+}
+
+/// 413 USER_MEDIA_QUOTA_EXCEEDED or 507 MEDIA_STORAGE_QUOTA_EXCEEDED.
+class MediaQuotaExceededFailure extends AppFailure {
+  const MediaQuotaExceededFailure([super.detail]);
+}
+
+/// 400 INVALID_MEDIA_CONTENT.
+class InvalidMediaFailure extends AppFailure {
+  const InvalidMediaFailure([super.detail]);
+}
+
+/// 503 MEDIA_UNAVAILABLE.
+class MediaUnavailableFailure extends AppFailure {
+  const MediaUnavailableFailure([super.detail]);
 }
 
 /// Network connectivity failure or timeout.

@@ -9,7 +9,7 @@ part of 'chef_profile_controller.dart';
 // **************************************************************************
 
 String _$chefProfileControllerHash() =>
-    r'837552dcce63eeabe016001499f1652a66bcd1c8';
+    r'a3558abeaa42367680f9c913dbe96b2de0e10926';
 
 /// Copied from Dart SDK
 class _SystemHash {

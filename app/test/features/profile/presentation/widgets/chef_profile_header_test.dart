@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_avatar.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/theme/gastro_theme.dart';
+import 'package:gastrogit/design_system/tokens/gastro_colors.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_header.dart';
 
@@ -114,6 +116,112 @@ void main() {
 
         expect(find.byType(SnackBar), findsOneWidget);
         expect(find.text('Copied @oscar to clipboard'), findsOneWidget);
+      },
+    );
+
+    testWidgets('passes avatar url and mediaId to GgAvatar', (tester) async {
+      final profileWithAvatar = testProfile.copyWith(
+        avatar: const MediaRefView(
+          mediaId: 'med-oscar',
+          url: 'https://cdn.example.com/oscar.webp',
+        ),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          ChefProfileHeader(profile: profileWithAvatar, isOwnProfile: false),
+        ),
+      );
+      await tester.pump();
+
+      final avatar = tester.widget<GgAvatar>(find.byType(GgAvatar));
+      expect(avatar.imageUrl, 'https://cdn.example.com/oscar.webp');
+      expect(avatar.cacheKey, 'med-oscar');
+      expect(find.byIcon(Icons.camera_alt_outlined), findsNothing);
+    });
+
+    testWidgets('shows edit badge and handles tap when onAvatarTap is set', (
+      tester,
+    ) async {
+      var avatarTapped = false;
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          ChefProfileHeader(
+            profile: testProfile,
+            isOwnProfile: true,
+            onAvatarTap: () => avatarTapped = true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.camera_alt_outlined), findsOneWidget);
+      expect(find.bySemanticsLabel('Change profile photo'), findsOneWidget);
+
+      await tester.tap(find.byType(GgAvatar));
+      expect(avatarTapped, isTrue);
+    });
+
+    testWidgets(
+      'shows progress overlay and disables tap while uploading avatar',
+      (tester) async {
+        var avatarTapped = false;
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            ChefProfileHeader(
+              profile: testProfile,
+              isOwnProfile: true,
+              onAvatarTap: () => avatarTapped = true,
+              isUploadingAvatar: true,
+              avatarUploadProgress: 0.65,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.byIcon(Icons.camera_alt_outlined), findsNothing);
+        final indicator = tester.widget<CircularProgressIndicator>(
+          find.byType(CircularProgressIndicator),
+        );
+        expect(indicator.value, closeTo(0.65, 0.001));
+        expect(indicator.color, GastroColors.dark.onSurface);
+
+        await tester.tap(find.byType(GgAvatar), warnIfMissed: false);
+        expect(avatarTapped, isFalse);
+      },
+    );
+
+    testWidgets(
+      'uses light spinner color over dark scrim in dark theme while uploading',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: GastroTheme.dark(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ChefProfileHeader(
+                profile: testProfile,
+                isOwnProfile: true,
+                onAvatarTap: () {},
+                isUploadingAvatar: true,
+                avatarUploadProgress: 0.4,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final indicator = tester.widget<CircularProgressIndicator>(
+          find.byType(CircularProgressIndicator),
+        );
+        expect(indicator.color, GastroColors.dark.onSurface);
+        expect(
+          indicator.color,
+          isNot(equals(GastroTheme.dark().colorScheme.onPrimary)),
+        );
       },
     );
   });

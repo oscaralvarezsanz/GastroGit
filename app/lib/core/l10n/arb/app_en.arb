@@ -109,6 +109,18 @@
   "@errorGeneric": {
     "description": "Generic unexpected error message"
   },
+  "errorMediaQuotaExceeded": "Media storage limit reached. Delete an existing photo to upload a new one.",
+  "@errorMediaQuotaExceeded": {
+    "description": "Media quota exceeded error message"
+  },
+  "errorInvalidMedia": "This image file is not supported or could not be processed.",
+  "@errorInvalidMedia": {
+    "description": "Invalid media content error message"
+  },
+  "errorMediaUnavailable": "Photo uploads are temporarily unavailable. Please try again later.",
+  "@errorMediaUnavailable": {
+    "description": "Media storage unavailable error message"
+  },
   "emptyMyRecipes": "No recipes yet. Create your first recipe to get started.",
   "@emptyMyRecipes": {
     "description": "Empty state message for my recipes"
@@ -1438,6 +1450,18 @@
   "@profileRecipesSection": {
     "description": "Section header for recipes on chef profile"
   },
+  "profileEditAvatarSemantics": "Change profile photo",
+  "@profileEditAvatarSemantics": {
+    "description": "Accessibility label for tapping the own profile avatar to change or remove it"
+  },
+  "profileAvatarUpdatedSuccess": "Profile photo updated",
+  "@profileAvatarUpdatedSuccess": {
+    "description": "Snackbar confirmation after updating the chef profile picture"
+  },
+  "profileAvatarRemovedSuccess": "Profile photo removed",
+  "@profileAvatarRemovedSuccess": {
+    "description": "Snackbar confirmation after removing the chef profile picture"
+  },
   "forceUpdateTitle": "Time to upgrade your kitchen tools",
   "@forceUpdateTitle": {
     "description": "Headline on the force-update screen"
@@ -1516,6 +1540,26 @@
   "requireAuthReportPitch": "Create an account or sign in to submit moderation reports.",
   "@requireAuthReportPitch": {
     "description": "Prompt description when guest tries to report a recipe"
+  },
+  "actionReportChef": "Report chef",
+  "@actionReportChef": {
+    "description": "Menu action to report a public chef profile"
+  },
+  "reportChefTitle": "Report chef",
+  "@reportChefTitle": {
+    "description": "Title of the report chef profile bottom sheet"
+  },
+  "reportChefSubtitle": "Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.",
+  "@reportChefSubtitle": {
+    "description": "Subtitle explaining moderation review commitment for chef reports"
+  },
+  "reportChefDetailsHint": "Describe what is wrong with this profile...",
+  "@reportChefDetailsHint": {
+    "description": "Hint for report chef details text field"
+  },
+  "requireAuthReportChefTitle": "Sign in to report chefs",
+  "@requireAuthReportChefTitle": {
+    "description": "Prompt title when guest tries to report a chef profile"
   },
   "actionBlockChef": "Block @{handle}",
   "@actionBlockChef": {
@@ -1646,7 +1690,7 @@
   "@legalPrivacySection1Title": {
     "description": "Privacy Policy section 1 heading"
   },
-  "legalPrivacySection1Body": "We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.",
+  "legalPrivacySection1Body": "We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, the recipes, branches, and commits you author, and any optional photos you upload (recipe cover or step photos and profile picture). Uploaded photos have EXIF metadata stripped on your device before upload, are encrypted in transit, and are deleted when you delete your account.",
   "@legalPrivacySection1Body": {
     "description": "Privacy Policy section 1 body"
   },
@@ -1745,5 +1789,119 @@
   "legalDeletionCtaGuest": "Sign in to Delete Your Account",
   "@legalDeletionCtaGuest": {
     "description": "CTA button on account deletion info screen when guest"
+  },
+  "mediaUnavailable": "Photo unavailable",
+  "@mediaUnavailable": {
+    "description": "Placeholder label when a media photo cannot be loaded or has been deleted"
+  },
+  "mediaLightboxClose": "Close photo",
+  "@mediaLightboxClose": {
+    "description": "Accessibility label and tooltip for closing the full-screen photo lightbox"
+  },
+  "mediaPickerAddPhoto": "Add photo",
+  "@mediaPickerAddPhoto": {
+    "description": "Empty state label for adding a photo in the photo picker tile"
+  },
+  "mediaPickerReplacePhoto": "Replace photo",
+  "@mediaPickerReplacePhoto": {
+    "description": "Button label for replacing an attached photo"
+  },
+  "mediaPickerRemovePhoto": "Remove photo",
+  "@mediaPickerRemovePhoto": {
+    "description": "Accessibility label and tooltip for removing an attached photo"
+  },
+  "mediaPickerUploading": "Uploading photo…",
+  "@mediaPickerUploading": {
+    "description": "Indeterminate upload status label in the photo picker tile"
+  },
+  "mediaPickerUploadingProgress": "Uploading… {percent}%",
+  "@mediaPickerUploadingProgress": {
+    "description": "Determinate upload status label with percentage in the photo picker tile",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerAltTextLabel": "Caption (optional)",
+  "@mediaPickerAltTextLabel": {
+    "description": "Field label for optional photo caption / alt text"
+  },
+  "mediaPickerAltTextHint": "Describe this photo for accessibility",
+  "@mediaPickerAltTextHint": {
+    "description": "Field hint for optional photo caption / alt text"
+  },
+  "mediaPickerAltTextTooLong": "Caption must be 200 characters or fewer",
+  "@mediaPickerAltTextTooLong": {
+    "description": "Validation error when photo caption exceeds 200 characters"
+  },
+  "mediaPickerAltTextPipeForbidden": "Character '|' is not allowed in captions",
+  "@mediaPickerAltTextPipeForbidden": {
+    "description": "Validation error when photo caption contains the pipe character"
+  },
+  "mediaSourceSheetTitle": "Photo options",
+  "@mediaSourceSheetTitle": {
+    "description": "Title of the bottom sheet for selecting a photo source"
+  },
+  "mediaSourceCamera": "Take photo",
+  "@mediaSourceCamera": {
+    "description": "Option to capture a photo using the device camera"
+  },
+  "mediaSourceGallery": "Choose from gallery",
+  "@mediaSourceGallery": {
+    "description": "Option to pick a photo from the device photo library"
+  },
+  "mediaSourceChooseFile": "Choose photo",
+  "@mediaSourceChooseFile": {
+    "description": "Option to pick a photo file on web"
+  },
+  "mediaSourceRemove": "Remove photo",
+  "@mediaSourceRemove": {
+    "description": "Option to remove the current photo in the photo source sheet"
+  },
+  "recipeEditorCoverPhotoLabel": "Cover photo (optional)",
+  "@recipeEditorCoverPhotoLabel": {
+    "description": "Label above the recipe cover photo picker in the recipe editor"
+  },
+  "recipeEditorAddCoverPhoto": "Add cover photo",
+  "@recipeEditorAddCoverPhoto": {
+    "description": "Empty state label for adding a recipe cover photo"
+  },
+  "recipeEditorAddStepPhoto": "Add step photo",
+  "@recipeEditorAddStepPhoto": {
+    "description": "Empty state label for adding a photo to a cooking step"
+  },
+  "recipeEditorCameraPermissionDenied": "Camera permission denied. Enable it in Settings or choose from your gallery.",
+  "@recipeEditorCameraPermissionDenied": {
+    "description": "Warning message shown when camera or photo library permission is denied"
+  },
+  "recipeEditorPhotoLibraryPermissionDenied": "Photo library permission denied. Enable it in Settings to choose a photo.",
+  "@recipeEditorPhotoLibraryPermissionDenied": {
+    "description": "Warning message shown when photo library permission is denied"
+  },
+  "recipeEditorPhotoPickFailed": "Could not open the selected photo.",
+  "@recipeEditorPhotoPickFailed": {
+    "description": "Warning message shown when picking or reading a photo fails"
+  },
+  "recipeEditorPhotoCountLimit": "You can attach up to {max} photos per recipe.",
+  "@recipeEditorPhotoCountLimit": {
+    "description": "Error message shown when attempting to exceed the per-snapshot photo limit",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeEditorWaitForUploads": "Wait for photo uploads to finish before saving.",
+  "@recipeEditorWaitForUploads": {
+    "description": "Helper message shown while recipe photos are still uploading"
+  },
+  "recipeDiffCoverPhotoChanged": "Cover photo updated",
+  "@recipeDiffCoverPhotoChanged": {
+    "description": "Badge label in visual diff when the recipe cover photo or its caption changed"
+  },
+  "mediaViewPhoto": "View photo",
+  "@mediaViewPhoto": {
+    "description": "Fallback accessibility label for a tappable photo without alt text"
   }
 }

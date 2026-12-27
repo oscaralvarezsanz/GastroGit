@@ -10,6 +10,7 @@ import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_breakpoints.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
+import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
 import 'package:gastrogit/features/moderation/data/moderation_repository.dart';
 import 'package:gastrogit/features/moderation/domain/report_reason_view.dart';
 
@@ -20,6 +21,28 @@ Future<bool> showReportRecipeSheet(
   BuildContext context, {
   required String ownerHandle,
   required String recipeSlug,
+}) {
+  return _showReportSheet(
+    context,
+    ownerHandle: ownerHandle,
+    recipeSlug: recipeSlug,
+  );
+}
+
+/// Opens the UGC chef profile moderation report sheet (compact) or dialog (wide).
+///
+/// Returns `true` if the report was submitted successfully.
+Future<bool> showReportChefSheet(
+  BuildContext context, {
+  required String ownerHandle,
+}) {
+  return _showReportSheet(context, ownerHandle: ownerHandle, recipeSlug: null);
+}
+
+Future<bool> _showReportSheet(
+  BuildContext context, {
+  required String ownerHandle,
+  required String? recipeSlug,
 }) async {
   final l10n = context.l10n;
   final isCompact = WindowSize.of(context) == WindowSize.compact;
@@ -66,16 +89,16 @@ Future<bool> showReportRecipeSheet(
   return submitted ?? false;
 }
 
-/// Modal form allowing an authenticated chef to report a public recipe.
+/// Modal form allowing an authenticated chef to report a public recipe or chef profile.
 class ReportRecipeSheet extends ConsumerStatefulWidget {
   const ReportRecipeSheet({
     required this.ownerHandle,
-    required this.recipeSlug,
+    this.recipeSlug,
     super.key,
   });
 
   final String ownerHandle;
-  final String recipeSlug;
+  final String? recipeSlug;
 
   @override
   ConsumerState<ReportRecipeSheet> createState() => _ReportRecipeSheetState();
@@ -119,12 +142,19 @@ class _ReportRecipeSheetState extends ConsumerState<ReportRecipeSheet> {
     });
 
     final repo = ref.read(moderationRepositoryProvider);
-    final result = await repo.reportRecipe(
-      ownerHandle: widget.ownerHandle,
-      recipeSlug: widget.recipeSlug,
-      reason: _selectedReason,
-      details: _detailsController.text,
-    );
+    final slug = widget.recipeSlug;
+    final result = slug != null
+        ? await repo.reportRecipe(
+            ownerHandle: widget.ownerHandle,
+            recipeSlug: slug,
+            reason: _selectedReason,
+            details: _detailsController.text,
+          )
+        : await repo.reportUserProfile(
+            ownerHandle: widget.ownerHandle,
+            reason: _selectedReason,
+            details: _detailsController.text,
+          );
 
     if (!mounted) return;
     result.when(
@@ -144,22 +174,34 @@ class _ReportRecipeSheetState extends ConsumerState<ReportRecipeSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final isChefReport = widget.recipeSlug == null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l10n.reportRecipeTitle,
+          isChefReport ? l10n.reportChefTitle : l10n.reportRecipeTitle,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: GastroSpacing.xsValue),
-        RecipeAddress(ownerHandle: widget.ownerHandle, slug: widget.recipeSlug),
+        if (isChefReport)
+          Text(
+            '@${widget.ownerHandle}',
+            style: GastroTypography.mono.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          )
+        else
+          RecipeAddress(
+            ownerHandle: widget.ownerHandle,
+            slug: widget.recipeSlug!,
+          ),
         const SizedBox(height: GastroSpacing.smValue),
         Text(
-          l10n.reportRecipeSubtitle,
+          isChefReport ? l10n.reportChefSubtitle : l10n.reportRecipeSubtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -182,7 +224,9 @@ class _ReportRecipeSheetState extends ConsumerState<ReportRecipeSheet> {
         const SizedBox(height: GastroSpacing.smValue),
         GgTextField(
           label: l10n.reportDetailsLabel,
-          hint: l10n.reportDetailsHint,
+          hint: isChefReport
+              ? l10n.reportChefDetailsHint
+              : l10n.reportDetailsHint,
           helper: _selectedReason.requiresDetails
               ? l10n.reportDetailsRequiredHelper
               : null,

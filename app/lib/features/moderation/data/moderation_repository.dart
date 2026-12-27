@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/core/network/dio_provider.dart';
+import 'package:gastrogit/core/network/media_ref_mapper.dart';
 import 'package:gastrogit/features/moderation/domain/client_policy_model.dart';
 import 'package:gastrogit/features/moderation/domain/data_export_archive.dart';
 import 'package:gastrogit/features/moderation/domain/report_reason_view.dart';
@@ -29,6 +30,7 @@ class ModerationRepository {
         apiVersion: data.apiVersion,
         minSupportedAppVersion: data.minSupportedAppVersion,
         latestAppVersion: data.latestAppVersion,
+        mediaEnabled: data.mediaEnabled ?? false,
       );
     });
   }
@@ -45,12 +47,7 @@ class ModerationRepository {
       final request = CreateContentReportRequest(
         ownerHandle: ownerHandle,
         recipeSlug: recipeSlug,
-        reason: switch (reason) {
-          ReportReasonView.spam => ReportReason.SPAM,
-          ReportReasonView.inappropriate => ReportReason.INAPPROPRIATE,
-          ReportReasonView.copyright => ReportReason.COPYRIGHT,
-          ReportReasonView.other => ReportReason.OTHER,
-        },
+        reason: _mapReportReason(reason),
         details: (trimmedDetails != null && trimmedDetails.isNotEmpty)
             ? trimmedDetails
             : null,
@@ -59,6 +56,38 @@ class ModerationRepository {
         createContentReportRequest: request,
       );
     });
+  }
+
+  /// Submits a moderation report for a public chef profile.
+  Future<Result<void, AppFailure>> reportUserProfile({
+    required String ownerHandle,
+    required ReportReasonView reason,
+    String? details,
+  }) {
+    return guardApiCall(() async {
+      final trimmedDetails = details?.trim();
+      final request = CreateContentReportRequest(
+        targetType: ReportTargetType.USER_PROFILE,
+        ownerHandle: ownerHandle,
+        recipeSlug: null,
+        reason: _mapReportReason(reason),
+        details: (trimmedDetails != null && trimmedDetails.isNotEmpty)
+            ? trimmedDetails
+            : null,
+      );
+      await _identityApi.createContentReport(
+        createContentReportRequest: request,
+      );
+    });
+  }
+
+  ReportReason _mapReportReason(ReportReasonView reason) {
+    return switch (reason) {
+      ReportReasonView.spam => ReportReason.SPAM,
+      ReportReasonView.inappropriate => ReportReason.INAPPROPRIATE,
+      ReportReasonView.copyright => ReportReason.COPYRIGHT,
+      ReportReasonView.other => ReportReason.OTHER,
+    };
   }
 
   /// Lists all chefs currently blocked by the authenticated user.
@@ -73,6 +102,7 @@ class ModerationRepository {
               handle: u.handle,
               displayName: u.displayName.isNotEmpty ? u.displayName : null,
               email: null,
+              avatar: u.avatar?.toDomain(),
               createdAt: u.createdAt,
             ),
           )

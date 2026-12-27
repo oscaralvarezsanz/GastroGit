@@ -245,6 +245,28 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
               ),
             ),
           );
+        case PhotoDelta():
+          final label = badge.from == null
+              ? '📷 Photo added'
+              : badge.to == null
+              ? '📷 Photo removed'
+              : '📷 Photo updated';
+          badges.add(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: context.colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(context.tokens.radius.sm),
+              ),
+              child: Text(
+                label,
+                style: context.text.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          );
       }
     }
 
@@ -400,6 +422,52 @@ class _CulinaryVisualDiffCardState extends State<CulinaryVisualDiffCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Cover Photo Changed
+                  if (diff.coverPhotoChanged) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(
+                          context.tokens.radius.sm,
+                        ),
+                        border: Border(
+                          left: BorderSide(
+                            color: context.colors.primary,
+                            width: 3.5,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.photo_camera_outlined,
+                            size: 16,
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: GastroSpacing.xsValue),
+                          Flexible(
+                            child: Text(
+                              l10n.recipeDiffCoverPhotoChanged,
+                              style: context.text.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: context.colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (diff.ingredientShifts.isNotEmpty ||
+                        diff.techniqueDeltas.isNotEmpty ||
+                        diff.metadataDeltas.isNotEmpty)
+                      const SizedBox(height: GastroSpacing.mdValue),
+                  ],
+
                   // Ingredient Shifts
                   if (diff.ingredientShifts.isNotEmpty) ...[
                     Text(

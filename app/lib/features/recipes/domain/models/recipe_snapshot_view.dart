@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'cooking_metadata_view.dart';
 
@@ -12,5 +13,6 @@ class RecipeSnapshotView with _$RecipeSnapshotView {
     required List<IngredientView> ingredients,
     required List<StepView> steps,
     required CookingMetadataView metadata,
+    MediaRefView? coverPhoto,
   }) = _RecipeSnapshotView;
 }

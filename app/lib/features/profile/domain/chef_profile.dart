@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 
 part 'chef_profile.freezed.dart';
 
@@ -10,6 +11,7 @@ class ChefProfile with _$ChefProfile {
     required String handle,
     String? displayName,
     String? email,
+    MediaRefView? avatar,
     required DateTime createdAt,
   }) = _ChefProfile;
 }

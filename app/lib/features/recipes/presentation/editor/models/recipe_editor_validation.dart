@@ -3,6 +3,9 @@ import 'package:gastrogit/features/recipes/domain/services/slug_generators.dart'
 
 /// Pure domain validator for recipe editor snapshot invariants (ADR-006..ADR-009).
 abstract final class RecipeEditorValidation {
+  static const int maxPhotosPerSnapshot = 15;
+  static const int maxAltTextLength = 200;
+
   /// Validates [snapshot] according to culinary domain rules.
   /// If [isCreate] is true, checks that [recipeName] is non-empty.
   static List<String> validateSnapshot(
@@ -11,6 +14,18 @@ abstract final class RecipeEditorValidation {
     String? recipeName,
   }) {
     final errors = <String>[];
+
+    void validatePhotoAltText(String? altText, String label) {
+      if (altText == null) return;
+      if (altText.length > maxAltTextLength) {
+        errors.add(
+          'Alt text must be at most $maxAltTextLength characters ($label)',
+        );
+      }
+      if (altText.contains('|')) {
+        errors.add("Character '|' is not allowed in photo alt text ($label)");
+      }
+    }
 
     if (isCreate) {
       if (recipeName == null || recipeName.trim().isEmpty) {
@@ -99,8 +114,20 @@ abstract final class RecipeEditorValidation {
             "Character '|' is not allowed in step instructions (Step ${step.number})",
           );
         }
+        validatePhotoAltText(step.photo?.altText, 'Step ${step.number}');
       }
     }
+
+    // Media invariants
+    final photoCount =
+        (snapshot.coverPhoto != null ? 1 : 0) +
+        snapshot.steps.where((s) => s.photo != null).length;
+    if (photoCount > maxPhotosPerSnapshot) {
+      errors.add(
+        'At most $maxPhotosPerSnapshot photos are allowed per recipe snapshot (found $photoCount)',
+      );
+    }
+    validatePhotoAltText(snapshot.coverPhoto?.altText, 'cover photo');
 
     // Metadata invariants
     final meta = snapshot.metadata;

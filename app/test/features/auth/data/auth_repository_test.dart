@@ -4,6 +4,7 @@ import 'package:gastrogit/core/storage/http_cache_store.dart';
 import 'package:gastrogit/core/storage/token_storage.dart';
 import 'package:gastrogit/features/auth/data/auth_repository.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
+import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit_api/gastrogit_api.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -25,6 +26,10 @@ void main() {
     handle: 'oscar',
     displayName: 'Oscar Álvarez',
     email: 'oscar@gastrogit.com',
+    avatar: MediaRef(
+      mediaId: 'med-oscar-avatar',
+      url: 'https://cdn.example.com/oscar.webp',
+    ),
     createdAt: DateTime.utc(2026, 10, 22),
   );
 
@@ -83,6 +88,11 @@ void main() {
       );
 
       expect(user.handle, 'oscar');
+      expect(user.avatar?.mediaId, 'med-oscar-avatar');
+      expect(
+        AuthenticatedUser.fromJson(user.toJson()).avatar?.mediaId,
+        'med-oscar-avatar',
+      );
       verify(
         () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
       ).called(1);
@@ -149,6 +159,11 @@ void main() {
       );
 
       expect(user.handle, 'oscar');
+      expect(user.avatar?.mediaId, 'med-oscar-avatar');
+      expect(
+        AuthenticatedUser.fromJson(user.toJson()).avatar?.mediaId,
+        'med-oscar-avatar',
+      );
       verify(
         () => mockTokenStorage.setAccessToken('jwt-access-token-123'),
       ).called(1);

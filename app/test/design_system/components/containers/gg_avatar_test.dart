@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/design_system/components/containers/gg_avatar.dart';
@@ -85,5 +86,43 @@ void main() {
         matchesSemantics(label: 'Julia Child'),
       );
     });
+
+    testWidgets(
+      'renders initials when imageUrl is null even if cacheKey is set',
+      (tester) async {
+        await tester.pumpGastro(
+          const GgAvatar(
+            name: 'Samin Nosrat',
+            seed: 'samin',
+            cacheKey: 'avatar-1',
+          ),
+        );
+
+        expect(find.text('SN'), findsOneWidget);
+        expect(find.byType(CachedNetworkImage), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'uses CachedNetworkImage with cacheKey when imageUrl and cacheKey are set',
+      (tester) async {
+        await tester.pumpGastro(
+          const GgAvatar(
+            name: 'Samin Nosrat',
+            seed: 'samin',
+            imageUrl: 'https://cdn.example.com/samin.webp',
+            cacheKey: 'avatar-99',
+          ),
+          disableAnimations: true,
+          settle: false,
+        );
+
+        final cached = tester.widget<CachedNetworkImage>(
+          find.byType(CachedNetworkImage),
+        );
+        expect(cached.imageUrl, 'https://cdn.example.com/samin.webp');
+        expect(cached.cacheKey, 'avatar-99');
+      },
+    );
   });
 }

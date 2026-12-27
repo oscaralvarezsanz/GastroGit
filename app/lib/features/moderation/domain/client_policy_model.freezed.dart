@@ -20,6 +20,7 @@ mixin _$ClientPolicyModel {
   String get apiVersion => throw _privateConstructorUsedError;
   String get minSupportedAppVersion => throw _privateConstructorUsedError;
   String get latestAppVersion => throw _privateConstructorUsedError;
+  bool get mediaEnabled => throw _privateConstructorUsedError;
 
   /// Create a copy of ClientPolicyModel
   /// with the given fields replaced by the non-null parameter values.
@@ -39,6 +40,7 @@ abstract class $ClientPolicyModelCopyWith<$Res> {
     String apiVersion,
     String minSupportedAppVersion,
     String latestAppVersion,
+    bool mediaEnabled,
   });
 }
 
@@ -60,6 +62,7 @@ class _$ClientPolicyModelCopyWithImpl<$Res, $Val extends ClientPolicyModel>
     Object? apiVersion = null,
     Object? minSupportedAppVersion = null,
     Object? latestAppVersion = null,
+    Object? mediaEnabled = null,
   }) {
     return _then(
       _value.copyWith(
@@ -75,6 +78,10 @@ class _$ClientPolicyModelCopyWithImpl<$Res, $Val extends ClientPolicyModel>
                 ? _value.latestAppVersion
                 : latestAppVersion // ignore: cast_nullable_to_non_nullable
                       as String,
+            mediaEnabled: null == mediaEnabled
+                ? _value.mediaEnabled
+                : mediaEnabled // ignore: cast_nullable_to_non_nullable
+                      as bool,
           )
           as $Val,
     );
@@ -94,6 +101,7 @@ abstract class _$$ClientPolicyModelImplCopyWith<$Res>
     String apiVersion,
     String minSupportedAppVersion,
     String latestAppVersion,
+    bool mediaEnabled,
   });
 }
 
@@ -114,6 +122,7 @@ class __$$ClientPolicyModelImplCopyWithImpl<$Res>
     Object? apiVersion = null,
     Object? minSupportedAppVersion = null,
     Object? latestAppVersion = null,
+    Object? mediaEnabled = null,
   }) {
     return _then(
       _$ClientPolicyModelImpl(
@@ -129,6 +138,10 @@ class __$$ClientPolicyModelImplCopyWithImpl<$Res>
             ? _value.latestAppVersion
             : latestAppVersion // ignore: cast_nullable_to_non_nullable
                   as String,
+        mediaEnabled: null == mediaEnabled
+            ? _value.mediaEnabled
+            : mediaEnabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
       ),
     );
   }
@@ -141,6 +154,7 @@ class _$ClientPolicyModelImpl implements _ClientPolicyModel {
     required this.apiVersion,
     required this.minSupportedAppVersion,
     required this.latestAppVersion,
+    this.mediaEnabled = false,
   });
 
   @override
@@ -149,10 +163,13 @@ class _$ClientPolicyModelImpl implements _ClientPolicyModel {
   final String minSupportedAppVersion;
   @override
   final String latestAppVersion;
+  @override
+  @JsonKey()
+  final bool mediaEnabled;
 
   @override
   String toString() {
-    return 'ClientPolicyModel(apiVersion: $apiVersion, minSupportedAppVersion: $minSupportedAppVersion, latestAppVersion: $latestAppVersion)';
+    return 'ClientPolicyModel(apiVersion: $apiVersion, minSupportedAppVersion: $minSupportedAppVersion, latestAppVersion: $latestAppVersion, mediaEnabled: $mediaEnabled)';
   }
 
   @override
@@ -165,7 +182,9 @@ class _$ClientPolicyModelImpl implements _ClientPolicyModel {
             (identical(other.minSupportedAppVersion, minSupportedAppVersion) ||
                 other.minSupportedAppVersion == minSupportedAppVersion) &&
             (identical(other.latestAppVersion, latestAppVersion) ||
-                other.latestAppVersion == latestAppVersion));
+                other.latestAppVersion == latestAppVersion) &&
+            (identical(other.mediaEnabled, mediaEnabled) ||
+                other.mediaEnabled == mediaEnabled));
   }
 
   @override
@@ -174,6 +193,7 @@ class _$ClientPolicyModelImpl implements _ClientPolicyModel {
     apiVersion,
     minSupportedAppVersion,
     latestAppVersion,
+    mediaEnabled,
   );
 
   /// Create a copy of ClientPolicyModel
@@ -193,6 +213,7 @@ abstract class _ClientPolicyModel implements ClientPolicyModel {
     required final String apiVersion,
     required final String minSupportedAppVersion,
     required final String latestAppVersion,
+    final bool mediaEnabled,
   }) = _$ClientPolicyModelImpl;
 
   @override
@@ -201,6 +222,8 @@ abstract class _ClientPolicyModel implements ClientPolicyModel {
   String get minSupportedAppVersion;
   @override
   String get latestAppVersion;
+  @override
+  bool get mediaEnabled;
 
   /// Create a copy of ClientPolicyModel
   /// with the given fields replaced by the non-null parameter values.

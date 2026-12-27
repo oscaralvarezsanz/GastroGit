@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/cooking_metadata_view.dart';
@@ -206,6 +207,148 @@ void main() {
         final errors = RecipeEditorValidation.validateSnapshot(snapshot);
         expect(errors.any((e) => e.contains('Total time')), isTrue);
       });
+
+      test('allows exactly 15 photos across cover and steps', () {
+        final steps = List.generate(
+          14,
+          (i) => StepView(
+            id: 'step-${i + 1}',
+            number: i + 1,
+            instruction: 'Step ${i + 1}',
+            photo: MediaRefView(mediaId: 'med-step-${i + 1}'),
+          ),
+        );
+        final snapshot = validSnapshot.copyWith(
+          coverPhoto: const MediaRefView(mediaId: 'med-cover'),
+          steps: steps,
+        );
+
+        final errors = RecipeEditorValidation.validateSnapshot(snapshot);
+        expect(errors, isEmpty);
+      });
+
+      test('fails when total photos exceed 15', () {
+        final stepsWithCover = List.generate(
+          15,
+          (i) => StepView(
+            id: 'step-${i + 1}',
+            number: i + 1,
+            instruction: 'Step ${i + 1}',
+            photo: MediaRefView(mediaId: 'med-step-${i + 1}'),
+          ),
+        );
+        final overLimitWithCover = validSnapshot.copyWith(
+          coverPhoto: const MediaRefView(mediaId: 'med-cover'),
+          steps: stepsWithCover,
+        );
+        expect(
+          RecipeEditorValidation.validateSnapshot(
+            overLimitWithCover,
+          ).any((e) => e.contains('15')),
+          isTrue,
+        );
+
+        final sixteenSteps = List.generate(
+          16,
+          (i) => StepView(
+            id: 'step-${i + 1}',
+            number: i + 1,
+            instruction: 'Step ${i + 1}',
+            photo: MediaRefView(mediaId: 'med-step-${i + 1}'),
+          ),
+        );
+        final overLimitStepsOnly = validSnapshot.copyWith(steps: sixteenSteps);
+        expect(
+          RecipeEditorValidation.validateSnapshot(
+            overLimitStepsOnly,
+          ).any((e) => e.contains('15')),
+          isTrue,
+        );
+      });
+
+      test(
+        'validates altText max length 200 and forbids pipe on coverPhoto',
+        () {
+          final exact200 = validSnapshot.copyWith(
+            coverPhoto: MediaRefView(
+              mediaId: 'med-cover',
+              altText: List.filled(200, 'a').join(),
+            ),
+          );
+          expect(RecipeEditorValidation.validateSnapshot(exact200), isEmpty);
+
+          final tooLong = validSnapshot.copyWith(
+            coverPhoto: MediaRefView(
+              mediaId: 'med-cover',
+              altText: List.filled(201, 'a').join(),
+            ),
+          );
+          expect(
+            RecipeEditorValidation.validateSnapshot(
+              tooLong,
+            ).any((e) => e.contains('200')),
+            isTrue,
+          );
+
+          final withPipe = validSnapshot.copyWith(
+            coverPhoto: const MediaRefView(
+              mediaId: 'med-cover',
+              altText: 'Crispy | golden',
+            ),
+          );
+          expect(
+            RecipeEditorValidation.validateSnapshot(
+              withPipe,
+            ).any((e) => e.contains("'|'")),
+            isTrue,
+          );
+        },
+      );
+
+      test(
+        'validates altText max length 200 and forbids pipe on step photos',
+        () {
+          final tooLong = validSnapshot.copyWith(
+            steps: [
+              StepView(
+                id: 'step-1',
+                number: 1,
+                instruction: 'Mix well',
+                photo: MediaRefView(
+                  mediaId: 'med-step-1',
+                  altText: List.filled(201, 'b').join(),
+                ),
+              ),
+            ],
+          );
+          expect(
+            RecipeEditorValidation.validateSnapshot(
+              tooLong,
+            ).any((e) => e.contains('200')),
+            isTrue,
+          );
+
+          final withPipe = validSnapshot.copyWith(
+            steps: const [
+              StepView(
+                id: 'step-1',
+                number: 1,
+                instruction: 'Mix well',
+                photo: MediaRefView(
+                  mediaId: 'med-step-1',
+                  altText: 'Left | right',
+                ),
+              ),
+            ],
+          );
+          expect(
+            RecipeEditorValidation.validateSnapshot(
+              withPipe,
+            ).any((e) => e.contains("'|'")),
+            isTrue,
+          );
+        },
+      );
     },
   );
 }

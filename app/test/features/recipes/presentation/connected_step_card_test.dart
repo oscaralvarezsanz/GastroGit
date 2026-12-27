@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gastrogit/design_system/domain/gastro_network_image.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/photo_lightbox.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/connected_step_card.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -110,6 +113,45 @@ void main() {
 
       // Displays fallback raw slug
       expect(find.textContaining('@unknown-spice'), findsOneWidget);
+      expect(find.byType(GastroNetworkImage), findsNothing);
     });
+
+    testWidgets(
+      'renders inline tappable GastroNetworkImage and caption when step.photo is present',
+      (tester) async {
+        const photo = MediaRefView(
+          mediaId: 'step-photo-1',
+          altText: 'Crispy golden guanciale strips',
+        );
+        const photoStep = StepView(
+          id: 'step-3',
+          number: 3,
+          instruction: 'Crisp @guanciale in pan',
+          photo: photo,
+        );
+
+        await tester.pumpGastro(
+          const Scaffold(
+            body: SingleChildScrollView(
+              child: ConnectedStepCard(
+                step: photoStep,
+                currentIngredients: [guanciale],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final imageFinder = find.byType(GastroNetworkImage);
+        expect(imageFinder, findsOneWidget);
+        expect(tester.widget<GastroNetworkImage>(imageFinder).media, photo);
+        expect(find.text('Crispy golden guanciale strips'), findsOneWidget);
+
+        await tester.tap(imageFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PhotoLightbox), findsOneWidget);
+      },
+    );
   });
 }

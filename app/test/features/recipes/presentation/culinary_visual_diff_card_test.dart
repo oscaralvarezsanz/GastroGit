@@ -108,5 +108,25 @@ void main() {
 
       expect(find.text('Ingredient Shifts'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders cover photo updated badge when coverPhotoChanged is true alone',
+      (tester) async {
+        await tester.pumpGastro(
+          const Scaffold(
+            body: CulinaryVisualDiffCard(
+              diff: CulinaryVisualDiff(coverPhotoChanged: true),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Cover photo updated'), findsOneWidget);
+        expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
+        expect(find.text('Ingredient Shifts'), findsNothing);
+        expect(find.text('Technique Deltas'), findsNothing);
+        expect(find.text('Recipe Details'), findsNothing);
+      },
+    );
   });
 }

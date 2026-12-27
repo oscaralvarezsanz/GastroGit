@@ -109,6 +109,18 @@
   "@errorGeneric": {
     "description": "Mensaje de error genérico inesperado"
   },
+  "errorMediaQuotaExceeded": "Se ha alcanzado el límite de almacenamiento multimedia. Elimina una foto existente para subir una nueva.",
+  "@errorMediaQuotaExceeded": {
+    "description": "Mensaje de error de límite de almacenamiento multimedia alcanzado"
+  },
+  "errorInvalidMedia": "Este archivo de imagen no es compatible o no se pudo procesar.",
+  "@errorInvalidMedia": {
+    "description": "Mensaje de error de contenido multimedia no válido"
+  },
+  "errorMediaUnavailable": "La subida de fotos no está disponible temporalmente. Inténtalo de nuevo más tarde.",
+  "@errorMediaUnavailable": {
+    "description": "Mensaje de error de servicio multimedia no disponible"
+  },
   "emptyMyRecipes": "Aún no tienes recetas. Crea tu primera receta para empezar.",
   "@emptyMyRecipes": {
     "description": "Mensaje de estado vacío para mis recetas"
@@ -631,6 +643,9 @@
   "profileNotFoundTitle": "Chef no encontrado",
   "profileNotFoundMessage": "El chef @{handle} no existe o puede haber sido eliminado.",
   "profileRecipesSection": "Recetas",
+  "profileEditAvatarSemantics": "Cambiar foto de perfil",
+  "profileAvatarUpdatedSuccess": "Foto de perfil actualizada",
+  "profileAvatarRemovedSuccess": "Foto de perfil eliminada",
   "forceUpdateTitle": "Es hora de actualizar tus utensilios",
   "forceUpdateMessage": "Tu versión de la app (v{currentVersion}) ya no es compatible. Actualiza al menos a la v{minVersion} (última: v{latestVersion}) para continuar.",
   "forceUpdateRetry": "Volver a comprobar",
@@ -648,6 +663,11 @@
   "reportSuccess": "Reporte enviado. Gracias por ayudar a mantener GastroGit seguro.",
   "requireAuthReportTitle": "Inicia sesión para reportar recetas",
   "requireAuthReportPitch": "Crea una cuenta o inicia sesión para enviar reportes de moderación.",
+  "actionReportChef": "Reportar chef",
+  "reportChefTitle": "Reportar chef",
+  "reportChefSubtitle": "Ayuda a mantener la cocina de GastroGit segura y respetuosa. Revisamos los reportes en un plazo de 24 horas.",
+  "reportChefDetailsHint": "Describe qué problema tiene este perfil...",
+  "requireAuthReportChefTitle": "Inicia sesión para reportar chefs",
   "actionBlockChef": "Bloquear a @{handle}",
   "actionUnblock": "Desbloquear",
   "blockChefDialogTitle": "¿Bloquear a @{handle}?",
@@ -670,7 +690,7 @@
   "legalPrivacyTitle": "Política de privacidad",
   "legalPrivacyUpdated": "Vigente para GastroGit MVP • Cero rastreo de terceros",
   "legalPrivacySection1Title": "1. Datos que recopilamos",
-  "legalPrivacySection1Body": "Solo almacenamos la información necesaria para operar tu repositorio de recetas: tu @handle único, nombre visible opcional, correo electrónico para recuperación y las recetas, variantes y commits que creas.",
+  "legalPrivacySection1Body": "Solo almacenamos la información necesaria para operar tu repositorio de recetas: tu @handle único, nombre visible opcional, correo electrónico para recuperación, las recetas, variantes y commits que creas, y las fotos opcionales que subas (fotos de portada o pasos de receta y tu foto de perfil). A las fotos subidas se les eliminan los metadatos EXIF en tu dispositivo antes de subirlas, se cifran en tránsito y se eliminan cuando borras tu cuenta.",
   "legalPrivacySection2Title": "2. Autenticación y cookies",
   "legalPrivacySection2Body": "Los tokens de acceso se mantienen estrictamente en memoria. Los refresh tokens rotativos se guardan en el Keychain/Keystore cifrado en móvil, o en una cookie HttpOnly SameSite=Strict en web.",
   "legalPrivacySection3Title": "3. Cero rastreo o redes publicitarias",
@@ -694,5 +714,119 @@
   "legalDeletionAnonymisedTitle": "Qué se anonimiza para preservar el linaje",
   "legalDeletionAnonymisedBody": "Si otro chef creó un fork de tu receta pública, los commits que ya forman parte del DAG de Merkle de su fork permanecen intactos con el autor en null (\"deleted-chef\") para no corromper su historial.",
   "legalDeletionCtaAuthenticated": "Continuar para eliminar la cuenta",
-  "legalDeletionCtaGuest": "Inicia sesión para eliminar tu cuenta"
+  "legalDeletionCtaGuest": "Inicia sesión para eliminar tu cuenta",
+  "mediaUnavailable": "Foto no disponible",
+  "@mediaUnavailable": {
+    "description": "Texto de marcador cuando una foto no se puede cargar o fue eliminada"
+  },
+  "mediaLightboxClose": "Cerrar foto",
+  "@mediaLightboxClose": {
+    "description": "Etiqueta de accesibilidad para cerrar el visor de foto a pantalla completa"
+  },
+  "mediaPickerAddPhoto": "Añadir foto",
+  "@mediaPickerAddPhoto": {
+    "description": "Etiqueta de estado vacío para añadir una foto en el selector"
+  },
+  "mediaPickerReplacePhoto": "Cambiar foto",
+  "@mediaPickerReplacePhoto": {
+    "description": "Etiqueta de botón para reemplazar una foto adjunta"
+  },
+  "mediaPickerRemovePhoto": "Eliminar foto",
+  "@mediaPickerRemovePhoto": {
+    "description": "Etiqueta de accesibilidad para eliminar una foto adjunta"
+  },
+  "mediaPickerUploading": "Subiendo foto…",
+  "@mediaPickerUploading": {
+    "description": "Estado de subida indeterminada en el selector de fotos"
+  },
+  "mediaPickerUploadingProgress": "Subiendo… {percent}%",
+  "@mediaPickerUploadingProgress": {
+    "description": "Estado de subida con porcentaje en el selector de fotos",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerAltTextLabel": "Descripción (opcional)",
+  "@mediaPickerAltTextLabel": {
+    "description": "Etiqueta del campo de descripción opcional de la foto"
+  },
+  "mediaPickerAltTextHint": "Describe esta foto para accesibilidad",
+  "@mediaPickerAltTextHint": {
+    "description": "Sugerencia del campo de descripción opcional de la foto"
+  },
+  "mediaPickerAltTextTooLong": "La descripción debe tener 200 caracteres o menos",
+  "@mediaPickerAltTextTooLong": {
+    "description": "Error de validación cuando la descripción supera los 200 caracteres"
+  },
+  "mediaPickerAltTextPipeForbidden": "El carácter '|' no está permitido en la descripción",
+  "@mediaPickerAltTextPipeForbidden": {
+    "description": "Error de validación cuando la descripción contiene el carácter pipe"
+  },
+  "mediaSourceSheetTitle": "Opciones de foto",
+  "@mediaSourceSheetTitle": {
+    "description": "Título de la hoja inferior para elegir el origen de la foto"
+  },
+  "mediaSourceCamera": "Hacer foto",
+  "@mediaSourceCamera": {
+    "description": "Opción para hacer una foto con la cámara"
+  },
+  "mediaSourceGallery": "Elegir de la galería",
+  "@mediaSourceGallery": {
+    "description": "Opción para elegir una foto de la galería"
+  },
+  "mediaSourceChooseFile": "Elegir foto",
+  "@mediaSourceChooseFile": {
+    "description": "Opción para elegir un archivo de foto en web"
+  },
+  "mediaSourceRemove": "Eliminar foto",
+  "@mediaSourceRemove": {
+    "description": "Opción para eliminar la foto actual"
+  },
+  "recipeEditorCoverPhotoLabel": "Foto de portada (opcional)",
+  "@recipeEditorCoverPhotoLabel": {
+    "description": "Etiqueta del selector de foto de portada en el editor de recetas"
+  },
+  "recipeEditorAddCoverPhoto": "Añadir foto de portada",
+  "@recipeEditorAddCoverPhoto": {
+    "description": "Etiqueta de estado vacío para añadir la foto de portada de la receta"
+  },
+  "recipeEditorAddStepPhoto": "Añadir foto del paso",
+  "@recipeEditorAddStepPhoto": {
+    "description": "Etiqueta de estado vacío para añadir una foto a un paso de cocina"
+  },
+  "recipeEditorCameraPermissionDenied": "Permiso de cámara denegado. Actívalo en Ajustes o elige una foto de la galería.",
+  "@recipeEditorCameraPermissionDenied": {
+    "description": "Aviso cuando se deniega el permiso de cámara o galería"
+  },
+  "recipeEditorPhotoLibraryPermissionDenied": "Permiso de galería denegado. Actívalo en Ajustes para elegir una foto.",
+  "@recipeEditorPhotoLibraryPermissionDenied": {
+    "description": "Aviso cuando se deniega el permiso de galería"
+  },
+  "recipeEditorPhotoPickFailed": "No se pudo abrir la foto seleccionada.",
+  "@recipeEditorPhotoPickFailed": {
+    "description": "Aviso cuando falla la selección o lectura de una foto"
+  },
+  "recipeEditorPhotoCountLimit": "Puedes adjuntar hasta {max} fotos por receta.",
+  "@recipeEditorPhotoCountLimit": {
+    "description": "Error cuando se supera el límite de fotos por snapshot de receta",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeEditorWaitForUploads": "Espera a que terminen las subidas de fotos antes de guardar.",
+  "@recipeEditorWaitForUploads": {
+    "description": "Mensaje de ayuda mientras hay subidas de fotos en curso"
+  },
+  "recipeDiffCoverPhotoChanged": "Foto de portada actualizada",
+  "@recipeDiffCoverPhotoChanged": {
+    "description": "Etiqueta en la comparación visual cuando cambia la foto de portada o su descripción"
+  },
+  "mediaViewPhoto": "Ver foto",
+  "@mediaViewPhoto": {
+    "description": "Etiqueta de accesibilidad alternativa para una foto táctil sin texto alternativo"
+  }
 }

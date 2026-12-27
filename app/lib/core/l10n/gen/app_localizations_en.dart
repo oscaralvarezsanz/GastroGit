@@ -93,6 +93,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'An unexpected error occurred.';
 
   @override
+  String get errorMediaQuotaExceeded =>
+      'Media storage limit reached. Delete an existing photo to upload a new one.';
+
+  @override
+  String get errorInvalidMedia =>
+      'This image file is not supported or could not be processed.';
+
+  @override
+  String get errorMediaUnavailable =>
+      'Photo uploads are temporarily unavailable. Please try again later.';
+
+  @override
   String get emptyMyRecipes =>
       'No recipes yet. Create your first recipe to get started.';
 
@@ -1140,6 +1152,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRecipesSection => 'Recipes';
 
   @override
+  String get profileEditAvatarSemantics => 'Change profile photo';
+
+  @override
+  String get profileAvatarUpdatedSuccess => 'Profile photo updated';
+
+  @override
+  String get profileAvatarRemovedSuccess => 'Profile photo removed';
+
+  @override
   String get forceUpdateTitle => 'Time to upgrade your kitchen tools';
 
   @override
@@ -1199,6 +1220,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get requireAuthReportPitch =>
       'Create an account or sign in to submit moderation reports.';
+
+  @override
+  String get actionReportChef => 'Report chef';
+
+  @override
+  String get reportChefTitle => 'Report chef';
+
+  @override
+  String get reportChefSubtitle =>
+      'Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.';
+
+  @override
+  String get reportChefDetailsHint =>
+      'Describe what is wrong with this profile...';
+
+  @override
+  String get requireAuthReportChefTitle => 'Sign in to report chefs';
 
   @override
   String actionBlockChef(String handle) {
@@ -1284,7 +1322,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacySection1Body =>
-      'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.';
+      'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, the recipes, branches, and commits you author, and any optional photos you upload (recipe cover or step photos and profile picture). Uploaded photos have EXIF metadata stripped on your device before upload, are encrypted in transit, and are deleted when you delete your account.';
 
   @override
   String get legalPrivacySection2Title => '2. Authentication & Cookies';
@@ -1371,4 +1409,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalDeletionCtaGuest => 'Sign in to Delete Your Account';
+
+  @override
+  String get mediaUnavailable => 'Photo unavailable';
+
+  @override
+  String get mediaLightboxClose => 'Close photo';
+
+  @override
+  String get mediaPickerAddPhoto => 'Add photo';
+
+  @override
+  String get mediaPickerReplacePhoto => 'Replace photo';
+
+  @override
+  String get mediaPickerRemovePhoto => 'Remove photo';
+
+  @override
+  String get mediaPickerUploading => 'Uploading photo…';
+
+  @override
+  String mediaPickerUploadingProgress(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get mediaPickerAltTextLabel => 'Caption (optional)';
+
+  @override
+  String get mediaPickerAltTextHint => 'Describe this photo for accessibility';
+
+  @override
+  String get mediaPickerAltTextTooLong =>
+      'Caption must be 200 characters or fewer';
+
+  @override
+  String get mediaPickerAltTextPipeForbidden =>
+      'Character \'|\' is not allowed in captions';
+
+  @override
+  String get mediaSourceSheetTitle => 'Photo options';
+
+  @override
+  String get mediaSourceCamera => 'Take photo';
+
+  @override
+  String get mediaSourceGallery => 'Choose from gallery';
+
+  @override
+  String get mediaSourceChooseFile => 'Choose photo';
+
+  @override
+  String get mediaSourceRemove => 'Remove photo';
+
+  @override
+  String get recipeEditorCoverPhotoLabel => 'Cover photo (optional)';
+
+  @override
+  String get recipeEditorAddCoverPhoto => 'Add cover photo';
+
+  @override
+  String get recipeEditorAddStepPhoto => 'Add step photo';
+
+  @override
+  String get recipeEditorCameraPermissionDenied =>
+      'Camera permission denied. Enable it in Settings or choose from your gallery.';
+
+  @override
+  String get recipeEditorPhotoLibraryPermissionDenied =>
+      'Photo library permission denied. Enable it in Settings to choose a photo.';
+
+  @override
+  String get recipeEditorPhotoPickFailed =>
+      'Could not open the selected photo.';
+
+  @override
+  String recipeEditorPhotoCountLimit(int max) {
+    return 'You can attach up to $max photos per recipe.';
+  }
+
+  @override
+  String get recipeEditorWaitForUploads =>
+      'Wait for photo uploads to finish before saving.';
+
+  @override
+  String get recipeDiffCoverPhotoChanged => 'Cover photo updated';
+
+  @override
+  String get mediaViewPhoto => 'View photo';
 }

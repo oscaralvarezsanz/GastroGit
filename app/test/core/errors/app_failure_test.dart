@@ -80,6 +80,75 @@ void main() {
             30,
           ),
         );
+
+        expect(
+          AppFailure.fromErrorCode(
+            'USER_MEDIA_QUOTA_EXCEEDED',
+            detail: 'User quota exceeded',
+          ),
+          isA<MediaQuotaExceededFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'User quota exceeded',
+          ),
+        );
+
+        expect(
+          AppFailure.fromErrorCode(
+            'MEDIA_STORAGE_QUOTA_EXCEEDED',
+            detail: 'Storage quota exceeded',
+          ),
+          isA<MediaQuotaExceededFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'Storage quota exceeded',
+          ),
+        );
+
+        expect(
+          AppFailure.fromErrorCode(
+            'INVALID_MEDIA_CONTENT',
+            detail: 'Unsupported media type',
+          ),
+          isA<InvalidMediaFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'Unsupported media type',
+          ),
+        );
+
+        expect(
+          AppFailure.fromErrorCode(
+            'MEDIA_ACCESS_DENIED',
+            detail: 'Not your media',
+          ),
+          isA<ForbiddenFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'Not your media',
+          ),
+        );
+
+        expect(
+          AppFailure.fromErrorCode('MEDIA_NOT_FOUND', detail: 'Missing media'),
+          isA<NotFoundFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'Missing media',
+          ),
+        );
+
+        expect(
+          AppFailure.fromErrorCode(
+            'MEDIA_UNAVAILABLE',
+            detail: 'Storage offline',
+          ),
+          isA<MediaUnavailableFailure>().having(
+            (f) => f.detail,
+            'detail',
+            'Storage offline',
+          ),
+        );
       },
     );
 
@@ -113,6 +182,9 @@ void main() {
         const NonFastForwardFailure(),
         const ConflictFailure('conflict'),
         const RateLimitedFailure(Duration(seconds: 45)),
+        const MediaQuotaExceededFailure(),
+        const InvalidMediaFailure(),
+        const MediaUnavailableFailure(),
         const NetworkFailure(),
         const UnknownFailure(status: 500),
       ];

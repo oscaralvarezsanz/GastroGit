@@ -67,6 +67,16 @@ class _FakeModerationRepository implements ModerationRepository {
   }
 
   @override
+  Future<Result<void, AppFailure>> reportUserProfile({
+    required String ownerHandle,
+    required ReportReasonView reason,
+    String? details,
+  }) async {
+    reportCalls++;
+    return const Ok(null);
+  }
+
+  @override
   Future<Result<List<ChefProfile>, AppFailure>> listBlockedUsers() async =>
       Ok(List.unmodifiable(blocked));
 

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/design_system/components/containers/gg_avatar.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -40,6 +41,37 @@ void main() {
       await tester.tap(find.byType(ChefChip));
       await tester.pump();
       expect(tapped, isTrue);
+    });
+
+    testWidgets('passes avatar media URL and cacheKey to GgAvatar', (
+      tester,
+    ) async {
+      const avatar = MediaRefView(
+        mediaId: 'avatar-42',
+        url: 'https://cdn.example.com/avatar.webp',
+      );
+
+      await tester.pumpGastro(
+        const ChefChip(handle: 'oscar', avatar: avatar),
+        settle: false,
+      );
+
+      final ggAvatar = tester.widget<GgAvatar>(find.byType(GgAvatar));
+      expect(ggAvatar.imageUrl, 'https://cdn.example.com/avatar.webp');
+      expect(ggAvatar.cacheKey, 'avatar-42');
+    });
+
+    testWidgets('ignores avatar media when author is deleted', (tester) async {
+      const avatar = MediaRefView(
+        mediaId: 'avatar-42',
+        url: 'https://cdn.example.com/avatar.webp',
+      );
+
+      await tester.pumpGastro(const ChefChip(avatar: avatar));
+
+      final ggAvatar = tester.widget<GgAvatar>(find.byType(GgAvatar));
+      expect(ggAvatar.imageUrl, isNull);
+      expect(ggAvatar.cacheKey, isNull);
     });
   });
 }
