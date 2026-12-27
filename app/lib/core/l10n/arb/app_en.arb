@@ -1450,6 +1450,18 @@
   "@profileRecipesSection": {
     "description": "Section header for recipes on chef profile"
   },
+  "profileEditAvatarSemantics": "Change profile photo",
+  "@profileEditAvatarSemantics": {
+    "description": "Accessibility label for tapping the own profile avatar to change or remove it"
+  },
+  "profileAvatarUpdatedSuccess": "Profile photo updated",
+  "@profileAvatarUpdatedSuccess": {
+    "description": "Snackbar confirmation after updating the chef profile picture"
+  },
+  "profileAvatarRemovedSuccess": "Profile photo removed",
+  "@profileAvatarRemovedSuccess": {
+    "description": "Snackbar confirmation after removing the chef profile picture"
+  },
   "forceUpdateTitle": "Time to upgrade your kitchen tools",
   "@forceUpdateTitle": {
     "description": "Headline on the force-update screen"
@@ -1528,6 +1540,26 @@
   "requireAuthReportPitch": "Create an account or sign in to submit moderation reports.",
   "@requireAuthReportPitch": {
     "description": "Prompt description when guest tries to report a recipe"
+  },
+  "actionReportChef": "Report chef",
+  "@actionReportChef": {
+    "description": "Menu action to report a public chef profile"
+  },
+  "reportChefTitle": "Report chef",
+  "@reportChefTitle": {
+    "description": "Title of the report chef profile bottom sheet"
+  },
+  "reportChefSubtitle": "Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.",
+  "@reportChefSubtitle": {
+    "description": "Subtitle explaining moderation review commitment for chef reports"
+  },
+  "reportChefDetailsHint": "Describe what is wrong with this profile...",
+  "@reportChefDetailsHint": {
+    "description": "Hint for report chef details text field"
+  },
+  "requireAuthReportChefTitle": "Sign in to report chefs",
+  "@requireAuthReportChefTitle": {
+    "description": "Prompt title when guest tries to report a chef profile"
   },
   "actionBlockChef": "Block @{handle}",
   "@actionBlockChef": {
@@ -1658,7 +1690,7 @@
   "@legalPrivacySection1Title": {
     "description": "Privacy Policy section 1 heading"
   },
-  "legalPrivacySection1Body": "We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.",
+  "legalPrivacySection1Body": "We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, the recipes, branches, and commits you author, and any optional photos you upload (recipe cover or step photos and profile picture). Uploaded photos have EXIF metadata stripped on your device before upload, are encrypted in transit, and are deleted when you delete your account.",
   "@legalPrivacySection1Body": {
     "description": "Privacy Policy section 1 body"
   },

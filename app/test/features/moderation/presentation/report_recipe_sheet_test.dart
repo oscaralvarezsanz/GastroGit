@@ -95,4 +95,71 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('showReportChefSheet submits user profile report', (
+    tester,
+  ) async {
+    when(
+      () => mockRepo.reportUserProfile(
+        ownerHandle: any(named: 'ownerHandle'),
+        reason: any(named: 'reason'),
+        details: any(named: 'details'),
+      ),
+    ).thenAnswer((_) async => const Ok<void, AppFailure>(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [moderationRepositoryProvider.overrideWithValue(mockRepo)],
+        child: MaterialApp(
+          theme: GastroTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () =>
+                      showReportChefSheet(context, ownerHandle: 'mario'),
+                  child: const Text('Open Chef Report'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open Chef Report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report chef'), findsOneWidget);
+    expect(find.text('@mario'), findsOneWidget);
+
+    await tester.tap(find.text('Other reason'));
+    await tester.pumpAndSettle();
+
+    final submitButtonFinder = find.widgetWithText(GgButton, 'Submit report');
+    expect(tester.widget<GgButton>(submitButtonFinder).onPressed, isNull);
+
+    await tester.enterText(find.byType(TextField), 'Impersonation account');
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<GgButton>(submitButtonFinder).onPressed, isNotNull);
+
+    await tester.tap(submitButtonFinder);
+    await tester.pumpAndSettle();
+
+    verify(
+      () => mockRepo.reportUserProfile(
+        ownerHandle: 'mario',
+        reason: ReportReasonView.other,
+        details: 'Impersonation account',
+      ),
+    ).called(1);
+
+    expect(
+      find.text('Report submitted. Thank you for helping keep GastroGit safe.'),
+      findsOneWidget,
+    );
+  });
 }

@@ -27,16 +27,36 @@ class ProfileRepository {
   Future<Result<ChefProfile, AppFailure>> getMyProfile() {
     return guardApiCall(() async {
       final response = await _identityApi.getCurrentUser();
-      final data = response.data!;
-      return ChefProfile(
-        id: data.id,
-        handle: data.handle,
-        displayName: data.displayName.isNotEmpty ? data.displayName : null,
-        email: data.email,
-        avatar: data.avatar?.toDomain(),
-        createdAt: data.createdAt,
-      );
+      return _mapUserProfile(response.data!);
     });
+  }
+
+  /// Sets or replaces the authenticated chef's profile picture.
+  Future<Result<ChefProfile, AppFailure>> updateAvatar(String mediaId) {
+    return guardApiCall(() async {
+      final response = await _identityApi.updateCurrentUserAvatar(
+        updateAvatarRequest: UpdateAvatarRequest(mediaId: mediaId),
+      );
+      return _mapUserProfile(response.data!);
+    });
+  }
+
+  /// Removes the authenticated chef's profile picture.
+  Future<Result<void, AppFailure>> removeAvatar() {
+    return guardApiCall(() async {
+      await _identityApi.deleteCurrentUserAvatar();
+    });
+  }
+
+  ChefProfile _mapUserProfile(UserProfileResponse data) {
+    return ChefProfile(
+      id: data.id,
+      handle: data.handle,
+      displayName: data.displayName.isNotEmpty ? data.displayName : null,
+      email: data.email,
+      avatar: data.avatar?.toDomain(),
+      createdAt: data.createdAt,
+    );
   }
 
   /// Fetches the public profile of a chef by [handle].

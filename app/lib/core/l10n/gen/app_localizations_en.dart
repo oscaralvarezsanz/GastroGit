@@ -1152,6 +1152,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRecipesSection => 'Recipes';
 
   @override
+  String get profileEditAvatarSemantics => 'Change profile photo';
+
+  @override
+  String get profileAvatarUpdatedSuccess => 'Profile photo updated';
+
+  @override
+  String get profileAvatarRemovedSuccess => 'Profile photo removed';
+
+  @override
   String get forceUpdateTitle => 'Time to upgrade your kitchen tools';
 
   @override
@@ -1211,6 +1220,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get requireAuthReportPitch =>
       'Create an account or sign in to submit moderation reports.';
+
+  @override
+  String get actionReportChef => 'Report chef';
+
+  @override
+  String get reportChefTitle => 'Report chef';
+
+  @override
+  String get reportChefSubtitle =>
+      'Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.';
+
+  @override
+  String get reportChefDetailsHint =>
+      'Describe what is wrong with this profile...';
+
+  @override
+  String get requireAuthReportChefTitle => 'Sign in to report chefs';
 
   @override
   String actionBlockChef(String handle) {
@@ -1296,7 +1322,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacySection1Body =>
-      'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.';
+      'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, the recipes, branches, and commits you author, and any optional photos you upload (recipe cover or step photos and profile picture). Uploaded photos have EXIF metadata stripped on your device before upload, are encrypted in transit, and are deleted when you delete your account.';
 
   @override
   String get legalPrivacySection2Title => '2. Authentication & Cookies';

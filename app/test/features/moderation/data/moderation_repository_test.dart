@@ -186,6 +186,56 @@ void main() {
       expect(captured.reason, ReportReason.OTHER);
       expect(captured.details, 'Duplicate spam');
     });
+
+    test(
+      'reportUserProfile submits USER_PROFILE target with null recipeSlug',
+      () async {
+        when(
+          () => mockIdentityApi.createContentReport(
+            createContentReportRequest: any(
+              named: 'createContentReportRequest',
+            ),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            data: ContentReportResponse(
+              id: 'rep-2',
+              targetType: ReportTargetType.USER_PROFILE,
+              ownerHandle: 'spam_chef',
+              recipeSlug: null,
+              reason: ReportReason.INAPPROPRIATE,
+              details: 'Abusive bio',
+              status: ReportStatus.OPEN,
+              createdAt: now,
+            ),
+            statusCode: 201,
+            requestOptions: RequestOptions(path: '/api/v1/reports'),
+          ),
+        );
+
+        final result = await repository.reportUserProfile(
+          ownerHandle: 'spam_chef',
+          reason: ReportReasonView.inappropriate,
+          details: '  Abusive bio  ',
+        );
+
+        expect(result.isOk, isTrue);
+        final captured =
+            verify(
+                  () => mockIdentityApi.createContentReport(
+                    createContentReportRequest: captureAny(
+                      named: 'createContentReportRequest',
+                    ),
+                  ),
+                ).captured.single
+                as CreateContentReportRequest;
+        expect(captured.targetType, ReportTargetType.USER_PROFILE);
+        expect(captured.ownerHandle, 'spam_chef');
+        expect(captured.recipeSlug, isNull);
+        expect(captured.reason, ReportReason.INAPPROPRIATE);
+        expect(captured.details, 'Abusive bio');
+      },
+    );
   });
 
   group('ModerationRepository blocks', () {

@@ -1156,6 +1156,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileRecipesSection => 'Recetas';
 
   @override
+  String get profileEditAvatarSemantics => 'Cambiar foto de perfil';
+
+  @override
+  String get profileAvatarUpdatedSuccess => 'Foto de perfil actualizada';
+
+  @override
+  String get profileAvatarRemovedSuccess => 'Foto de perfil eliminada';
+
+  @override
   String get forceUpdateTitle => 'Es hora de actualizar tus utensilios';
 
   @override
@@ -1216,6 +1225,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get requireAuthReportPitch =>
       'Crea una cuenta o inicia sesión para enviar reportes de moderación.';
+
+  @override
+  String get actionReportChef => 'Reportar chef';
+
+  @override
+  String get reportChefTitle => 'Reportar chef';
+
+  @override
+  String get reportChefSubtitle =>
+      'Ayuda a mantener la cocina de GastroGit segura y respetuosa. Revisamos los reportes en un plazo de 24 horas.';
+
+  @override
+  String get reportChefDetailsHint =>
+      'Describe qué problema tiene este perfil...';
+
+  @override
+  String get requireAuthReportChefTitle => 'Inicia sesión para reportar chefs';
 
   @override
   String actionBlockChef(String handle) {
@@ -1302,7 +1328,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacySection1Body =>
-      'Solo almacenamos la información necesaria para operar tu repositorio de recetas: tu @handle único, nombre visible opcional, correo electrónico para recuperación y las recetas, variantes y commits que creas.';
+      'Solo almacenamos la información necesaria para operar tu repositorio de recetas: tu @handle único, nombre visible opcional, correo electrónico para recuperación, las recetas, variantes y commits que creas, y las fotos opcionales que subas (fotos de portada o pasos de receta y tu foto de perfil). A las fotos subidas se les eliminan los metadatos EXIF en tu dispositivo antes de subirlas, se cifran en tránsito y se eliminan cuando borras tu cuenta.';
 
   @override
   String get legalPrivacySection2Title => '2. Autenticación y cookies';

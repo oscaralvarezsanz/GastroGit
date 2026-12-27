@@ -1852,6 +1852,24 @@ abstract class AppLocalizations {
   /// **'Recipes'**
   String get profileRecipesSection;
 
+  /// Accessibility label for tapping the own profile avatar to change or remove it
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get profileEditAvatarSemantics;
+
+  /// Snackbar confirmation after updating the chef profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profileAvatarUpdatedSuccess;
+
+  /// Snackbar confirmation after removing the chef profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get profileAvatarRemovedSuccess;
+
   /// Headline on the force-update screen
   ///
   /// In en, this message translates to:
@@ -1957,6 +1975,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create an account or sign in to submit moderation reports.'**
   String get requireAuthReportPitch;
+
+  /// Menu action to report a public chef profile
+  ///
+  /// In en, this message translates to:
+  /// **'Report chef'**
+  String get actionReportChef;
+
+  /// Title of the report chef profile bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Report chef'**
+  String get reportChefTitle;
+
+  /// Subtitle explaining moderation review commitment for chef reports
+  ///
+  /// In en, this message translates to:
+  /// **'Help keep the GastroGit kitchen welcoming and safe. Reports are reviewed within 24 hours.'**
+  String get reportChefSubtitle;
+
+  /// Hint for report chef details text field
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what is wrong with this profile...'**
+  String get reportChefDetailsHint;
+
+  /// Prompt title when guest tries to report a chef profile
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to report chefs'**
+  String get requireAuthReportChefTitle;
 
   /// Button label to block a chef
   ///
@@ -2093,7 +2141,7 @@ abstract class AppLocalizations {
   /// Privacy Policy section 1 body
   ///
   /// In en, this message translates to:
-  /// **'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, and the recipes, branches, and commits you author.'**
+  /// **'We store only the information required to run your recipe repository: your unique @handle, optional display name, email address for account recovery, the recipes, branches, and commits you author, and any optional photos you upload (recipe cover or step photos and profile picture). Uploaded photos have EXIF metadata stripped on your device before upload, are encrypted in transit, and are deleted when you delete your account.'**
   String get legalPrivacySection1Body;
 
   /// Privacy Policy section 2 heading

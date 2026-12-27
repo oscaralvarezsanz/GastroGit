@@ -60,98 +60,132 @@ class StepCard extends StatelessWidget {
     ];
     final semanticsLabel = semanticsParts.join(', ');
 
+    final stepRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 32 px Fraunces numeral circle
+        Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.colors.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            '${step.number}',
+            style: TextStyle(
+              fontFamily: GastroTypography.fontFamilyFraunces,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              color: context.colors.onPrimaryContainer,
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        // Instruction and optional meta row
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                step.instruction,
+                style: context.text.bodyLarge?.copyWith(
+                  color: context.colors.onSurface,
+                ),
+              ),
+              if (showMeta) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    if (hasDuration) ...[
+                      Icon(
+                        Icons.timer_rounded,
+                        size: 16,
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        DurationFormatter.format(step.durationSeconds!, l10n),
+                        style: context.tokens.tabular.copyWith(
+                          fontSize: 13,
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    if (hasDuration && hasTemperature)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          '·',
+                          style: TextStyle(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    if (hasTemperature) ...[
+                      Icon(
+                        Icons.thermostat_rounded,
+                        size: 16,
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatTemperature(step.temperature!),
+                        style: context.tokens.tabular.copyWith(
+                          fontSize: 13,
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
+    if (photo == null) {
+      final card = Container(
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(context.tokens.radius.md),
+          border: Border.all(color: borderColor, width: borderWidth),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: stepRow,
+      );
+
+      return Semantics(
+        label: semanticsLabel,
+        button: onTap != null,
+        selected: selected,
+        container: true,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: Material(
+          color: Colors.transparent,
+          child: onTap != null
+              ? InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(context.tokens.radius.md),
+                  child: card,
+                )
+              : card,
+        ),
+      );
+    }
+
     final stepBody = Semantics(
       label: semanticsLabel,
       button: onTap != null,
       selected: selected,
       container: true,
       excludeSemantics: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 32 px Fraunces numeral circle
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: context.colors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '${step.number}',
-              style: TextStyle(
-                fontFamily: GastroTypography.fontFamilyFraunces,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                color: context.colors.onPrimaryContainer,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          // Instruction and optional meta row
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  step.instruction,
-                  style: context.text.bodyLarge?.copyWith(
-                    color: context.colors.onSurface,
-                  ),
-                ),
-                if (showMeta) ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      if (hasDuration) ...[
-                        Icon(
-                          Icons.timer_rounded,
-                          size: 16,
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          DurationFormatter.format(step.durationSeconds!, l10n),
-                          style: context.tokens.tabular.copyWith(
-                            fontSize: 13,
-                            color: context.colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      if (hasDuration && hasTemperature)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(
-                            '·',
-                            style: TextStyle(
-                              color: context.colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      if (hasTemperature) ...[
-                        Icon(
-                          Icons.thermostat_rounded,
-                          size: 16,
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _formatTemperature(step.temperature!),
-                          style: context.tokens.tabular.copyWith(
-                            fontSize: 13,
-                            color: context.colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
+      onTap: onTap,
+      child: stepRow,
     );
 
     final content = Container(
@@ -161,46 +195,44 @@ class StepCard extends StatelessWidget {
         border: Border.all(color: borderColor, width: borderWidth),
       ),
       padding: const EdgeInsets.all(16),
-      child: photo == null
-          ? stepBody
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          stepBody,
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 46),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                stepBody,
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 46),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GastroNetworkImage(
-                        media: photo,
-                        width: double.infinity,
-                        height: 180,
-                        fit: BoxFit.cover,
-                        borderRadius: context.tokens.radius.smBorder,
-                        onTap: () {
-                          if (onPhotoTap != null) {
-                            onPhotoTap!(photo);
-                          } else {
-                            PhotoLightbox.show(context, media: photo);
-                          }
-                        },
-                      ),
-                      if (hasPhotoCaption) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          photoCaption,
-                          style: context.text.bodySmall?.copyWith(
-                            color: context.colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                GastroNetworkImage(
+                  media: photo,
+                  width: double.infinity,
+                  height: 180,
+                  fit: BoxFit.cover,
+                  borderRadius: context.tokens.radius.smBorder,
+                  onTap: () {
+                    if (onPhotoTap != null) {
+                      onPhotoTap!(photo);
+                    } else {
+                      PhotoLightbox.show(context, media: photo);
+                    }
+                  },
                 ),
+                if (hasPhotoCaption) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    photoCaption,
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
+          ),
+        ],
+      ),
     );
 
     return Material(

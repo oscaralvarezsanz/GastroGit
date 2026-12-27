@@ -22,6 +22,8 @@ mixin _$ChefProfileState {
   String? get nextCursor => throw _privateConstructorUsedError;
   bool get hasMore => throw _privateConstructorUsedError;
   bool get isLoadingMore => throw _privateConstructorUsedError;
+  bool get isUpdatingAvatar => throw _privateConstructorUsedError;
+  double? get avatarUploadProgress => throw _privateConstructorUsedError;
   AppFailure? get loadMoreFailure => throw _privateConstructorUsedError;
   RecipeVisibilityFilter get filter => throw _privateConstructorUsedError;
 
@@ -45,6 +47,8 @@ abstract class $ChefProfileStateCopyWith<$Res> {
     String? nextCursor,
     bool hasMore,
     bool isLoadingMore,
+    bool isUpdatingAvatar,
+    double? avatarUploadProgress,
     AppFailure? loadMoreFailure,
     RecipeVisibilityFilter filter,
   });
@@ -72,6 +76,8 @@ class _$ChefProfileStateCopyWithImpl<$Res, $Val extends ChefProfileState>
     Object? nextCursor = freezed,
     Object? hasMore = null,
     Object? isLoadingMore = null,
+    Object? isUpdatingAvatar = null,
+    Object? avatarUploadProgress = freezed,
     Object? loadMoreFailure = freezed,
     Object? filter = null,
   }) {
@@ -97,6 +103,14 @@ class _$ChefProfileStateCopyWithImpl<$Res, $Val extends ChefProfileState>
                 ? _value.isLoadingMore
                 : isLoadingMore // ignore: cast_nullable_to_non_nullable
                       as bool,
+            isUpdatingAvatar: null == isUpdatingAvatar
+                ? _value.isUpdatingAvatar
+                : isUpdatingAvatar // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            avatarUploadProgress: freezed == avatarUploadProgress
+                ? _value.avatarUploadProgress
+                : avatarUploadProgress // ignore: cast_nullable_to_non_nullable
+                      as double?,
             loadMoreFailure: freezed == loadMoreFailure
                 ? _value.loadMoreFailure
                 : loadMoreFailure // ignore: cast_nullable_to_non_nullable
@@ -136,6 +150,8 @@ abstract class _$$ChefProfileStateImplCopyWith<$Res>
     String? nextCursor,
     bool hasMore,
     bool isLoadingMore,
+    bool isUpdatingAvatar,
+    double? avatarUploadProgress,
     AppFailure? loadMoreFailure,
     RecipeVisibilityFilter filter,
   });
@@ -163,6 +179,8 @@ class __$$ChefProfileStateImplCopyWithImpl<$Res>
     Object? nextCursor = freezed,
     Object? hasMore = null,
     Object? isLoadingMore = null,
+    Object? isUpdatingAvatar = null,
+    Object? avatarUploadProgress = freezed,
     Object? loadMoreFailure = freezed,
     Object? filter = null,
   }) {
@@ -188,6 +206,14 @@ class __$$ChefProfileStateImplCopyWithImpl<$Res>
             ? _value.isLoadingMore
             : isLoadingMore // ignore: cast_nullable_to_non_nullable
                   as bool,
+        isUpdatingAvatar: null == isUpdatingAvatar
+            ? _value.isUpdatingAvatar
+            : isUpdatingAvatar // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        avatarUploadProgress: freezed == avatarUploadProgress
+            ? _value.avatarUploadProgress
+            : avatarUploadProgress // ignore: cast_nullable_to_non_nullable
+                  as double?,
         loadMoreFailure: freezed == loadMoreFailure
             ? _value.loadMoreFailure
             : loadMoreFailure // ignore: cast_nullable_to_non_nullable
@@ -210,6 +236,8 @@ class _$ChefProfileStateImpl extends _ChefProfileState {
     this.nextCursor,
     this.hasMore = false,
     this.isLoadingMore = false,
+    this.isUpdatingAvatar = false,
+    this.avatarUploadProgress,
     this.loadMoreFailure,
     this.filter = RecipeVisibilityFilter.all,
   }) : _recipes = recipes,
@@ -235,6 +263,11 @@ class _$ChefProfileStateImpl extends _ChefProfileState {
   @JsonKey()
   final bool isLoadingMore;
   @override
+  @JsonKey()
+  final bool isUpdatingAvatar;
+  @override
+  final double? avatarUploadProgress;
+  @override
   final AppFailure? loadMoreFailure;
   @override
   @JsonKey()
@@ -242,7 +275,7 @@ class _$ChefProfileStateImpl extends _ChefProfileState {
 
   @override
   String toString() {
-    return 'ChefProfileState(profile: $profile, recipes: $recipes, nextCursor: $nextCursor, hasMore: $hasMore, isLoadingMore: $isLoadingMore, loadMoreFailure: $loadMoreFailure, filter: $filter)';
+    return 'ChefProfileState(profile: $profile, recipes: $recipes, nextCursor: $nextCursor, hasMore: $hasMore, isLoadingMore: $isLoadingMore, isUpdatingAvatar: $isUpdatingAvatar, avatarUploadProgress: $avatarUploadProgress, loadMoreFailure: $loadMoreFailure, filter: $filter)';
   }
 
   @override
@@ -257,6 +290,10 @@ class _$ChefProfileStateImpl extends _ChefProfileState {
             (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
             (identical(other.isLoadingMore, isLoadingMore) ||
                 other.isLoadingMore == isLoadingMore) &&
+            (identical(other.isUpdatingAvatar, isUpdatingAvatar) ||
+                other.isUpdatingAvatar == isUpdatingAvatar) &&
+            (identical(other.avatarUploadProgress, avatarUploadProgress) ||
+                other.avatarUploadProgress == avatarUploadProgress) &&
             (identical(other.loadMoreFailure, loadMoreFailure) ||
                 other.loadMoreFailure == loadMoreFailure) &&
             (identical(other.filter, filter) || other.filter == filter));
@@ -270,6 +307,8 @@ class _$ChefProfileStateImpl extends _ChefProfileState {
     nextCursor,
     hasMore,
     isLoadingMore,
+    isUpdatingAvatar,
+    avatarUploadProgress,
     loadMoreFailure,
     filter,
   );
@@ -293,6 +332,8 @@ abstract class _ChefProfileState extends ChefProfileState {
     final String? nextCursor,
     final bool hasMore,
     final bool isLoadingMore,
+    final bool isUpdatingAvatar,
+    final double? avatarUploadProgress,
     final AppFailure? loadMoreFailure,
     final RecipeVisibilityFilter filter,
   }) = _$ChefProfileStateImpl;
@@ -308,6 +349,10 @@ abstract class _ChefProfileState extends ChefProfileState {
   bool get hasMore;
   @override
   bool get isLoadingMore;
+  @override
+  bool get isUpdatingAvatar;
+  @override
+  double? get avatarUploadProgress;
   @override
   AppFailure? get loadMoreFailure;
   @override

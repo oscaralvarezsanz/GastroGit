@@ -47,12 +47,7 @@ class ModerationRepository {
       final request = CreateContentReportRequest(
         ownerHandle: ownerHandle,
         recipeSlug: recipeSlug,
-        reason: switch (reason) {
-          ReportReasonView.spam => ReportReason.SPAM,
-          ReportReasonView.inappropriate => ReportReason.INAPPROPRIATE,
-          ReportReasonView.copyright => ReportReason.COPYRIGHT,
-          ReportReasonView.other => ReportReason.OTHER,
-        },
+        reason: _mapReportReason(reason),
         details: (trimmedDetails != null && trimmedDetails.isNotEmpty)
             ? trimmedDetails
             : null,
@@ -61,6 +56,38 @@ class ModerationRepository {
         createContentReportRequest: request,
       );
     });
+  }
+
+  /// Submits a moderation report for a public chef profile.
+  Future<Result<void, AppFailure>> reportUserProfile({
+    required String ownerHandle,
+    required ReportReasonView reason,
+    String? details,
+  }) {
+    return guardApiCall(() async {
+      final trimmedDetails = details?.trim();
+      final request = CreateContentReportRequest(
+        targetType: ReportTargetType.USER_PROFILE,
+        ownerHandle: ownerHandle,
+        recipeSlug: null,
+        reason: _mapReportReason(reason),
+        details: (trimmedDetails != null && trimmedDetails.isNotEmpty)
+            ? trimmedDetails
+            : null,
+      );
+      await _identityApi.createContentReport(
+        createContentReportRequest: request,
+      );
+    });
+  }
+
+  ReportReason _mapReportReason(ReportReasonView reason) {
+    return switch (reason) {
+      ReportReasonView.spam => ReportReason.SPAM,
+      ReportReasonView.inappropriate => ReportReason.INAPPROPRIATE,
+      ReportReasonView.copyright => ReportReason.COPYRIGHT,
+      ReportReasonView.other => ReportReason.OTHER,
+    };
   }
 
   /// Lists all chefs currently blocked by the authenticated user.

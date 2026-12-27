@@ -15,15 +15,20 @@ import 'package:gastrogit/design_system/layout/max_width_box.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/guest_prompt_view.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
 import 'package:gastrogit/features/profile/presentation/chef_profile_controller.dart';
 import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_header.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/controllers/my_recipes_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/recipe_card.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Screen representing the signed-in chef's profile tab (ADR-014, ADR-018, ADR-019).
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({this.imagePicker, super.key});
+
+  /// Optional [ImagePicker] override for testing avatar upload flows.
+  final ImagePicker? imagePicker;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -136,6 +141,7 @@ class ProfileScreen extends ConsumerWidget {
     ChefProfileState state,
   ) {
     final l10n = context.l10n;
+    final mediaEnabled = ref.watch(mediaEnabledProvider);
     final filtered = state.filteredRecipes;
 
     return NotificationListener<ScrollNotification>(
@@ -166,6 +172,17 @@ class ProfileScreen extends ConsumerWidget {
                         isOwnProfile: true,
                         onSettingsTap: () => context.push(AppRoutes.settings),
                         onNewRecipeTap: () => context.push(AppRoutes.newRecipe),
+                        onAvatarTap: mediaEnabled
+                            ? () => showEditChefAvatarSheet(
+                                context,
+                                ref,
+                                controllerHandle: null,
+                                hasExistingAvatar: state.profile.avatar != null,
+                                imagePicker: imagePicker,
+                              )
+                            : null,
+                        isUploadingAvatar: state.isUpdatingAvatar,
+                        avatarUploadProgress: state.avatarUploadProgress,
                         recipeCount: state.recipes.length,
                       ),
                       const SizedBox(height: GastroSpacing.xlValue),

@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/media/media_purpose_type.dart';
+import 'package:gastrogit/core/media/media_upload_service.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
+import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
@@ -20,6 +25,8 @@ class ChefProfileState with _$ChefProfileState {
     String? nextCursor,
     @Default(false) bool hasMore,
     @Default(false) bool isLoadingMore,
+    @Default(false) bool isUpdatingAvatar,
+    double? avatarUploadProgress,
     AppFailure? loadMoreFailure,
     @Default(RecipeVisibilityFilter.all) RecipeVisibilityFilter filter,
   }) = _ChefProfileState;
@@ -45,8 +52,12 @@ class ChefProfileState with _$ChefProfileState {
 /// When [handle] is provided, fetches the public profile and public recipes for that chef.
 @riverpod
 class ChefProfileController extends _$ChefProfileController {
+  bool _disposed = false;
+
   @override
   FutureOr<ChefProfileState> build([String? handle]) async {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     return _fetchInitial(handle);
   }
 
@@ -149,5 +160,141 @@ class ChefProfileController extends _$ChefProfileController {
         );
       },
     );
+  }
+
+  /// Uploads a new profile picture and updates both profile and auth state.
+  ///
+  /// Returns `null` when profile data is not loaded or another avatar mutation
+  /// is already in flight.
+  Future<Result<ChefProfile, AppFailure>?> uploadAvatar(
+    Uint8List sourceBytes,
+  ) async {
+    final current = state.asData?.value;
+    if (current == null || current.isUpdatingAvatar) {
+      return null;
+    }
+
+    state = AsyncValue.data(
+      current.copyWith(isUpdatingAvatar: true, avatarUploadProgress: null),
+    );
+
+    final uploadResult = await ref
+        .read(mediaUploadServiceProvider)
+        .uploadBytes(
+          sourceBytes: sourceBytes,
+          purpose: MediaPurposeType.avatar,
+          onProgress: (progress) {
+            if (_disposed) return;
+            final latest = state.asData?.value;
+            if (latest != null && latest.isUpdatingAvatar) {
+              state = AsyncValue.data(
+                latest.copyWith(avatarUploadProgress: progress),
+              );
+            }
+          },
+        );
+
+    final MediaUploadResult uploaded;
+    switch (uploadResult) {
+      case Ok(:final value):
+        uploaded = value;
+      case Err(:final error):
+        if (!_disposed) {
+          final latest = state.asData?.value ?? current;
+          state = AsyncValue.data(
+            latest.copyWith(
+              isUpdatingAvatar: false,
+              avatarUploadProgress: null,
+            ),
+          );
+        }
+        return Err(error);
+    }
+
+    final updateResult = await ref
+        .read(profileRepositoryProvider)
+        .updateAvatar(uploaded.mediaId);
+
+    switch (updateResult) {
+      case Ok(:final value):
+        if (!_disposed) {
+          final latest = state.asData?.value ?? current;
+          state = AsyncValue.data(
+            latest.copyWith(
+              profile: value,
+              isUpdatingAvatar: false,
+              avatarUploadProgress: null,
+            ),
+          );
+          ref.read(authControllerProvider.notifier).updateAvatar(value.avatar);
+          ref.invalidate(
+            chefProfileControllerProvider(handle == null ? value.handle : null),
+          );
+        }
+        return Ok(value);
+      case Err(:final error):
+        if (!_disposed) {
+          final latest = state.asData?.value ?? current;
+          state = AsyncValue.data(
+            latest.copyWith(
+              isUpdatingAvatar: false,
+              avatarUploadProgress: null,
+            ),
+          );
+        }
+        return Err(error);
+    }
+  }
+
+  /// Removes the authenticated chef's profile picture and clears auth state.
+  ///
+  /// Returns `null` when profile data is not loaded or another avatar mutation
+  /// is already in flight.
+  Future<Result<void, AppFailure>?> removeAvatar() async {
+    final current = state.asData?.value;
+    if (current == null || current.isUpdatingAvatar) {
+      return null;
+    }
+
+    state = AsyncValue.data(
+      current.copyWith(isUpdatingAvatar: true, avatarUploadProgress: null),
+    );
+
+    final removeResult = await ref
+        .read(profileRepositoryProvider)
+        .removeAvatar();
+
+    switch (removeResult) {
+      case Ok():
+        if (!_disposed) {
+          final latest = state.asData?.value ?? current;
+          final updatedProfile = latest.profile.copyWith(avatar: null);
+          state = AsyncValue.data(
+            latest.copyWith(
+              profile: updatedProfile,
+              isUpdatingAvatar: false,
+              avatarUploadProgress: null,
+            ),
+          );
+          ref.read(authControllerProvider.notifier).updateAvatar(null);
+          ref.invalidate(
+            chefProfileControllerProvider(
+              handle == null ? updatedProfile.handle : null,
+            ),
+          );
+        }
+        return const Ok<void, AppFailure>(null);
+      case Err(:final error):
+        if (!_disposed) {
+          final latest = state.asData?.value ?? current;
+          state = AsyncValue.data(
+            latest.copyWith(
+              isUpdatingAvatar: false,
+              avatarUploadProgress: null,
+            ),
+          );
+        }
+        return Err(error);
+    }
   }
 }
