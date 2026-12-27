@@ -29,13 +29,18 @@ part 'recipe_editor_controller.g.dart';
 @riverpod
 class RecipeEditorController extends _$RecipeEditorController {
   bool _disposed = false;
+  int _generation = 0;
   int _coverUploadToken = 0;
   final Map<String, int> _stepUploadTokens = {};
 
   @override
   FutureOr<RecipeEditorState> build(RecipeEditorArgs args) async {
     _disposed = false;
-    ref.onDispose(() => _disposed = true);
+    _generation++;
+    ref.onDispose(() {
+      _disposed = true;
+      _generation++;
+    });
     if (args.isCreate) {
       return const RecipeEditorState(
         isCreateMode: true,
@@ -259,6 +264,8 @@ class RecipeEditorController extends _$RecipeEditorController {
       snapshot.steps.where((step) => step.photo != null).length;
 
   Future<void> attachCoverPhoto(Uint8List bytes) async {
+    if (_disposed) return;
+    final gen = _generation;
     final s = state.valueOrNull;
     if (s == null) return;
     if (s.draftSnapshot.coverPhoto == null &&
@@ -268,8 +275,7 @@ class RecipeEditorController extends _$RecipeEditorController {
         (cur) => cur.copyWith(
           coverUploadStatus: PhotoUploadSlotState(
             status: PhotoUploadStatus.error,
-            errorMessage:
-                'At most ${RecipeEditorValidation.maxPhotosPerSnapshot} photos are allowed per recipe snapshot.',
+            isPhotoLimitError: true,
             lastSourceBytes: bytes,
           ),
         ),
@@ -293,7 +299,9 @@ class RecipeEditorController extends _$RecipeEditorController {
       sourceBytes: bytes,
       purpose: MediaPurposeType.recipePhoto,
       onProgress: (progress) {
-        if (_disposed || token != _coverUploadToken) return;
+        if (_disposed || gen != _generation || token != _coverUploadToken) {
+          return;
+        }
         state = state.whenData(
           (cur) => cur.copyWith(
             coverUploadStatus: cur.coverUploadStatus.copyWith(
@@ -305,7 +313,7 @@ class RecipeEditorController extends _$RecipeEditorController {
       },
     );
 
-    if (_disposed || token != _coverUploadToken) return;
+    if (_disposed || gen != _generation || token != _coverUploadToken) return;
     switch (res) {
       case Ok(:final value):
         state = state.whenData(
@@ -328,7 +336,7 @@ class RecipeEditorController extends _$RecipeEditorController {
           (cur) => cur.copyWith(
             coverUploadStatus: PhotoUploadSlotState(
               status: PhotoUploadStatus.error,
-              errorMessage: error.detail,
+              errorFailure: error,
               lastSourceBytes: bytes,
             ),
           ),
@@ -365,6 +373,8 @@ class RecipeEditorController extends _$RecipeEditorController {
   }
 
   Future<void> attachStepPhoto(String stepId, Uint8List bytes) async {
+    if (_disposed) return;
+    final gen = _generation;
     final s = state.valueOrNull;
     if (s == null) return;
     final stepIndex = s.draftSnapshot.steps.indexWhere((st) => st.id == stepId);
@@ -379,8 +389,7 @@ class RecipeEditorController extends _$RecipeEditorController {
             ...cur.stepUploadStatuses,
             stepId: PhotoUploadSlotState(
               status: PhotoUploadStatus.error,
-              errorMessage:
-                  'At most ${RecipeEditorValidation.maxPhotosPerSnapshot} photos are allowed per recipe snapshot.',
+              isPhotoLimitError: true,
               lastSourceBytes: bytes,
             ),
           },
@@ -409,7 +418,11 @@ class RecipeEditorController extends _$RecipeEditorController {
       sourceBytes: bytes,
       purpose: MediaPurposeType.recipePhoto,
       onProgress: (progress) {
-        if (_disposed || _stepUploadTokens[stepId] != token) return;
+        if (_disposed ||
+            gen != _generation ||
+            _stepUploadTokens[stepId] != token) {
+          return;
+        }
         state = state.whenData((cur) {
           final existing =
               cur.stepUploadStatuses[stepId] ?? const PhotoUploadSlotState();
@@ -426,7 +439,9 @@ class RecipeEditorController extends _$RecipeEditorController {
       },
     );
 
-    if (_disposed || _stepUploadTokens[stepId] != token) return;
+    if (_disposed || gen != _generation || _stepUploadTokens[stepId] != token) {
+      return;
+    }
     switch (res) {
       case Ok(:final value):
         state = state.whenData((cur) {
@@ -456,7 +471,7 @@ class RecipeEditorController extends _$RecipeEditorController {
               ...cur.stepUploadStatuses,
               stepId: PhotoUploadSlotState(
                 status: PhotoUploadStatus.error,
-                errorMessage: error.detail,
+                errorFailure: error,
                 lastSourceBytes: bytes,
               ),
             },

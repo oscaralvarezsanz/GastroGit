@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/errors/app_failure_l10n.dart';
+import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/media/media_purpose_type.dart';
 import 'package:gastrogit/core/media/media_upload_service.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
@@ -616,7 +619,11 @@ void main() {
 
         var s = container.read(recipeEditorControllerProvider(args)).value!;
         expect(s.coverUploadStatus.status, PhotoUploadStatus.error);
-        expect(s.coverUploadStatus.errorMessage, isNotNull);
+        expect(
+          s.coverUploadStatus.errorFailure,
+          const NetworkFailure('Upload timed out'),
+        );
+        expect(s.coverUploadStatus.isPhotoLimitError, isFalse);
 
         shouldFail = false;
         await notifier.retryCoverPhoto();
@@ -695,5 +702,178 @@ void main() {
       expect(done.canSubmit, isTrue);
       expect(done.draftSnapshot.steps.first.photo?.mediaId, 'step-photo-ok');
     });
+
+    test(
+      'stores typed AppFailure when detail is null and resolves localized message',
+      () async {
+        fakeUploadService.handler = (bytes, purpose, onProgress) async {
+          return const Err(NetworkFailure());
+        };
+        final l10n = lookupAppLocalizations(const Locale('en'));
+
+        const args = RecipeEditorArgs(
+          owner: 'oscar',
+          slug: 'classic-carbonara',
+        );
+        await container.read(recipeEditorControllerProvider(args).future);
+        final notifier = container.read(
+          recipeEditorControllerProvider(args).notifier,
+        );
+
+        await notifier.attachCoverPhoto(Uint8List.fromList([1, 2, 3]));
+        final coverSlot = container
+            .read(recipeEditorControllerProvider(args))
+            .value!
+            .coverUploadStatus;
+        expect(coverSlot.hasError, isTrue);
+        expect(coverSlot.errorFailure, const NetworkFailure());
+        expect(coverSlot.errorFailure!.detail, isNull);
+        expect(coverSlot.isPhotoLimitError, isFalse);
+        expect(coverSlot.errorFailure!.message(l10n), l10n.errorNetwork);
+        expect(coverSlot.errorFailure!.message(l10n), isNotEmpty);
+
+        await notifier.attachStepPhoto('step-1', Uint8List.fromList([4, 5, 6]));
+        final stepSlot = container
+            .read(recipeEditorControllerProvider(args))
+            .value!
+            .stepUploadStatuses['step-1']!;
+        expect(stepSlot.hasError, isTrue);
+        expect(stepSlot.errorFailure, const NetworkFailure());
+        expect(stepSlot.isPhotoLimitError, isFalse);
+        expect(stepSlot.errorFailure!.message(l10n), l10n.errorNetwork);
+      },
+    );
+
+    test(
+      'sets and clears isPhotoLimitError when snapshot photo limit is reached',
+      () async {
+        final fullSteps = List.generate(
+          15,
+          (i) => StepView(
+            id: 'step-${i + 1}',
+            number: i + 1,
+            instruction: 'Step ${i + 1}',
+            photo: MediaRefView(mediaId: 'med-${i + 1}'),
+          ),
+        );
+        fakeCommitsRepo.commitDetail = testCommit.copyWith(
+          snapshot: snapshot.copyWith(steps: fullSteps),
+        );
+
+        const args = RecipeEditorArgs(
+          owner: 'oscar',
+          slug: 'classic-carbonara',
+        );
+        await container.read(recipeEditorControllerProvider(args).future);
+        final notifier = container.read(
+          recipeEditorControllerProvider(args).notifier,
+        );
+
+        await notifier.attachCoverPhoto(Uint8List.fromList([1, 2, 3]));
+        var s = container.read(recipeEditorControllerProvider(args)).value!;
+        expect(s.coverUploadStatus.hasError, isTrue);
+        expect(s.coverUploadStatus.isPhotoLimitError, isTrue);
+        expect(s.coverUploadStatus.errorFailure, isNull);
+
+        notifier.removeCoverPhoto();
+        s = container.read(recipeEditorControllerProvider(args)).value!;
+        expect(s.coverUploadStatus.isIdle, isTrue);
+        expect(s.coverUploadStatus.isPhotoLimitError, isFalse);
+      },
+    );
+
+    test(
+      'ignores stale cover and step uploads after controller invalidation/rebuild',
+      () async {
+        final coverCompleter =
+            Completer<Result<MediaUploadResult, AppFailure>>();
+        final stepCompleter =
+            Completer<Result<MediaUploadResult, AppFailure>>();
+        void Function(double progress)? staleCoverProgress;
+        void Function(double progress)? staleStepProgress;
+        var callIndex = 0;
+
+        fakeUploadService.handler = (bytes, purpose, onProgress) {
+          callIndex++;
+          if (callIndex == 1) {
+            staleCoverProgress = onProgress;
+            return coverCompleter.future;
+          }
+          staleStepProgress = onProgress;
+          return stepCompleter.future;
+        };
+
+        const args = RecipeEditorArgs(
+          owner: 'oscar',
+          slug: 'classic-carbonara',
+        );
+        final sub = container.listen(
+          recipeEditorControllerProvider(args),
+          (_, _) {},
+        );
+        addTearDown(sub.close);
+
+        await container.read(recipeEditorControllerProvider(args).future);
+        final notifier = container.read(
+          recipeEditorControllerProvider(args).notifier,
+        );
+
+        final staleCoverFuture = notifier.attachCoverPhoto(
+          Uint8List.fromList([1, 2, 3]),
+        );
+        final staleStepFuture = notifier.attachStepPhoto(
+          'step-1',
+          Uint8List.fromList([4, 5, 6]),
+        );
+
+        // Invalidate and rebuild controller while both uploads are in-flight.
+        container.invalidate(recipeEditorControllerProvider(args));
+        final rebuiltState = await container.read(
+          recipeEditorControllerProvider(args).future,
+        );
+        expect(rebuiltState.draftSnapshot.coverPhoto, isNull);
+        expect(rebuiltState.coverUploadStatus.isIdle, isTrue);
+        expect(rebuiltState.stepUploadStatuses, isEmpty);
+
+        // Fire stale progress callbacks and complete stale futures.
+        staleCoverProgress?.call(0.6);
+        staleStepProgress?.call(0.8);
+
+        final midState = container
+            .read(recipeEditorControllerProvider(args))
+            .value!;
+        expect(midState.coverUploadStatus.isIdle, isTrue);
+        expect(midState.coverUploadStatus.progress, isNull);
+        expect(midState.stepUploadStatuses, isEmpty);
+
+        coverCompleter.complete(
+          const Ok(
+            MediaUploadResult(
+              mediaId: 'stale-cover',
+              sha256: 'sha-stale-cover',
+              url: 'https://cdn.example.com/stale-cover.webp',
+            ),
+          ),
+        );
+        stepCompleter.complete(
+          const Ok(
+            MediaUploadResult(
+              mediaId: 'stale-step',
+              sha256: 'sha-stale-step',
+              url: 'https://cdn.example.com/stale-step.webp',
+            ),
+          ),
+        );
+        await Future.wait([staleCoverFuture, staleStepFuture]);
+
+        final afterState = container
+            .read(recipeEditorControllerProvider(args))
+            .value!;
+        expect(afterState.draftSnapshot.coverPhoto, isNull);
+        expect(afterState.coverUploadStatus.isIdle, isTrue);
+        expect(afterState.draftSnapshot.steps.first.photo, isNull);
+        expect(afterState.stepUploadStatuses, isEmpty);
+      },
+    );
   });
 }

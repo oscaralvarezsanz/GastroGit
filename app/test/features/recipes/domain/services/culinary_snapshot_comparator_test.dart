@@ -372,5 +372,49 @@ void main() {
         expect(altDiff.techniqueDeltas.single.badges.single, isA<PhotoDelta>());
       },
     );
+
+    test(
+      'ignores whitespace-only altText differences on cover and step photos',
+      () {
+        const base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [],
+          coverPhoto: MediaRefView(mediaId: 'cover-1', altText: null),
+          steps: [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: MediaRefView(
+                mediaId: 'step-1',
+                altText: 'Creamy emulsion',
+              ),
+            ),
+          ],
+        );
+
+        const target = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [],
+          coverPhoto: MediaRefView(mediaId: 'cover-1', altText: '   '),
+          steps: [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: MediaRefView(
+                mediaId: 'step-1',
+                altText: '  Creamy emulsion  ',
+              ),
+            ),
+          ],
+        );
+
+        final diff = CulinarySnapshotComparator.compare(base, target);
+        expect(diff.coverPhotoChanged, isFalse);
+        expect(diff.techniqueDeltas, isEmpty);
+        expect(diff.hasChanges, isFalse);
+      },
+    );
   });
 }

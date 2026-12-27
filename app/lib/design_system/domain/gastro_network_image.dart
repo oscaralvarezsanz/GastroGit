@@ -37,7 +37,9 @@ class GastroNetworkImage extends StatelessWidget {
 
     final semanticLabel = hasAlt
         ? trimmedAlt
-        : (isUnavailable ? l10n.mediaUnavailable : null);
+        : (isUnavailable
+              ? l10n.mediaUnavailable
+              : (onTap != null ? l10n.mediaViewPhoto : null));
 
     Widget content = isUnavailable
         ? _UnavailablePlaceholder(

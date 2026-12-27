@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/errors/app_failure_l10n.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
@@ -27,6 +28,7 @@ import 'package:gastrogit/features/recipes/domain/models/commit_detail.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_detail.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_state.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_validation.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/recipe_editor_controller.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/widgets/connected_step_editor_card.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/widgets/ingredient_coverage_bar.dart';
@@ -403,7 +405,11 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                   media: state.draftSnapshot.coverPhoto,
                   isUploading: state.coverUploadStatus.isUploading,
                   uploadProgress: state.coverUploadStatus.progress,
-                  errorMessage: state.coverUploadStatus.errorMessage,
+                  errorMessage: state.coverUploadStatus.isPhotoLimitError
+                      ? l10n.recipeEditorPhotoCountLimit(
+                          RecipeEditorValidation.maxPhotosPerSnapshot,
+                        )
+                      : state.coverUploadStatus.errorFailure?.message(l10n),
                   emptyLabel: l10n.recipeEditorAddCoverPhoto,
                   onPickTap: () => _pickAndUploadPhoto(
                     hasExistingPhoto: state.draftSnapshot.coverPhoto != null,

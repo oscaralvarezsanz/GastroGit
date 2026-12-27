@@ -1895,5 +1895,13 @@
   "recipeEditorWaitForUploads": "Wait for photo uploads to finish before saving.",
   "@recipeEditorWaitForUploads": {
     "description": "Helper message shown while recipe photos are still uploading"
+  },
+  "recipeDiffCoverPhotoChanged": "Cover photo updated",
+  "@recipeDiffCoverPhotoChanged": {
+    "description": "Badge label in visual diff when the recipe cover photo or its caption changed"
+  },
+  "mediaViewPhoto": "View photo",
+  "@mediaViewPhoto": {
+    "description": "Fallback accessibility label for a tappable photo without alt text"
   }
 }

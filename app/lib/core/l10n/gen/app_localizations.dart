@@ -2431,6 +2431,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wait for photo uploads to finish before saving.'**
   String get recipeEditorWaitForUploads;
+
+  /// Badge label in visual diff when the recipe cover photo or its caption changed
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo updated'**
+  String get recipeDiffCoverPhotoChanged;
+
+  /// Fallback accessibility label for a tappable photo without alt text
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get mediaViewPhoto;
 }
 
 class _AppLocalizationsDelegate

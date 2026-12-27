@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/l10n/gen/app_localizations.dart';
+import 'package:gastrogit/core/media/media_purpose_type.dart';
 import 'package:gastrogit/core/media/media_upload_service.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_button.dart';
@@ -605,7 +606,92 @@ void main() {
         expect(find.text('Replace photo'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'shows localized error message and Retry button when NetworkFailure has null detail',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final fakeUploadService = _FakeFailingUploadService(
+          const NetworkFailure(),
+        );
+        final fakePicker = _FakeBytesPicker(Uint8List.fromList([1, 2, 3]));
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+            mediaEnabled: true,
+            imagePicker: fakePicker,
+            uploadService: fakeUploadService,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Add cover photo'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Take photo'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Unable to connect. Please check your network connection.'),
+          findsOneWidget,
+        );
+        expect(find.widgetWithText(GgButton, 'Retry'), findsOneWidget);
+
+        await tester.tap(find.text('Add step photo'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Take photo'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Unable to connect. Please check your network connection.'),
+          findsNWidgets(2),
+        );
+        expect(find.widgetWithText(GgButton, 'Retry'), findsNWidgets(2));
+      },
+    );
   });
+}
+
+class _FakeFailingUploadService implements MediaUploadService {
+  _FakeFailingUploadService(this.failure);
+
+  final AppFailure failure;
+
+  @override
+  Future<Result<MediaUploadResult, AppFailure>> uploadBytes({
+    required Uint8List sourceBytes,
+    required MediaPurposeType purpose,
+    void Function(double progress)? onProgress,
+  }) async {
+    return Err(failure);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeBytesPicker extends ImagePicker {
+  _FakeBytesPicker(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    return XFile.fromData(bytes, name: 'photo.jpg', mimeType: 'image/jpeg');
+  }
 }
 
 class _FakePermissionDeniedPicker extends ImagePicker {

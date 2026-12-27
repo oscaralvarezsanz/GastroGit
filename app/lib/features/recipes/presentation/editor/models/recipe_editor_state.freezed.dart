@@ -19,7 +19,8 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$PhotoUploadSlotState {
   PhotoUploadStatus get status => throw _privateConstructorUsedError;
   double? get progress => throw _privateConstructorUsedError;
-  String? get errorMessage => throw _privateConstructorUsedError;
+  AppFailure? get errorFailure => throw _privateConstructorUsedError;
+  bool get isPhotoLimitError => throw _privateConstructorUsedError;
   Uint8List? get lastSourceBytes => throw _privateConstructorUsedError;
 
   /// Create a copy of PhotoUploadSlotState
@@ -39,7 +40,8 @@ abstract class $PhotoUploadSlotStateCopyWith<$Res> {
   $Res call({
     PhotoUploadStatus status,
     double? progress,
-    String? errorMessage,
+    AppFailure? errorFailure,
+    bool isPhotoLimitError,
     Uint8List? lastSourceBytes,
   });
 }
@@ -64,7 +66,8 @@ class _$PhotoUploadSlotStateCopyWithImpl<
   $Res call({
     Object? status = null,
     Object? progress = freezed,
-    Object? errorMessage = freezed,
+    Object? errorFailure = freezed,
+    Object? isPhotoLimitError = null,
     Object? lastSourceBytes = freezed,
   }) {
     return _then(
@@ -77,10 +80,14 @@ class _$PhotoUploadSlotStateCopyWithImpl<
                 ? _value.progress
                 : progress // ignore: cast_nullable_to_non_nullable
                       as double?,
-            errorMessage: freezed == errorMessage
-                ? _value.errorMessage
-                : errorMessage // ignore: cast_nullable_to_non_nullable
-                      as String?,
+            errorFailure: freezed == errorFailure
+                ? _value.errorFailure
+                : errorFailure // ignore: cast_nullable_to_non_nullable
+                      as AppFailure?,
+            isPhotoLimitError: null == isPhotoLimitError
+                ? _value.isPhotoLimitError
+                : isPhotoLimitError // ignore: cast_nullable_to_non_nullable
+                      as bool,
             lastSourceBytes: freezed == lastSourceBytes
                 ? _value.lastSourceBytes
                 : lastSourceBytes // ignore: cast_nullable_to_non_nullable
@@ -103,7 +110,8 @@ abstract class _$$PhotoUploadSlotStateImplCopyWith<$Res>
   $Res call({
     PhotoUploadStatus status,
     double? progress,
-    String? errorMessage,
+    AppFailure? errorFailure,
+    bool isPhotoLimitError,
     Uint8List? lastSourceBytes,
   });
 }
@@ -124,7 +132,8 @@ class __$$PhotoUploadSlotStateImplCopyWithImpl<$Res>
   $Res call({
     Object? status = null,
     Object? progress = freezed,
-    Object? errorMessage = freezed,
+    Object? errorFailure = freezed,
+    Object? isPhotoLimitError = null,
     Object? lastSourceBytes = freezed,
   }) {
     return _then(
@@ -137,10 +146,14 @@ class __$$PhotoUploadSlotStateImplCopyWithImpl<$Res>
             ? _value.progress
             : progress // ignore: cast_nullable_to_non_nullable
                   as double?,
-        errorMessage: freezed == errorMessage
-            ? _value.errorMessage
-            : errorMessage // ignore: cast_nullable_to_non_nullable
-                  as String?,
+        errorFailure: freezed == errorFailure
+            ? _value.errorFailure
+            : errorFailure // ignore: cast_nullable_to_non_nullable
+                  as AppFailure?,
+        isPhotoLimitError: null == isPhotoLimitError
+            ? _value.isPhotoLimitError
+            : isPhotoLimitError // ignore: cast_nullable_to_non_nullable
+                  as bool,
         lastSourceBytes: freezed == lastSourceBytes
             ? _value.lastSourceBytes
             : lastSourceBytes // ignore: cast_nullable_to_non_nullable
@@ -156,7 +169,8 @@ class _$PhotoUploadSlotStateImpl extends _PhotoUploadSlotState {
   const _$PhotoUploadSlotStateImpl({
     this.status = PhotoUploadStatus.idle,
     this.progress,
-    this.errorMessage,
+    this.errorFailure,
+    this.isPhotoLimitError = false,
     this.lastSourceBytes,
   }) : super._();
 
@@ -166,13 +180,16 @@ class _$PhotoUploadSlotStateImpl extends _PhotoUploadSlotState {
   @override
   final double? progress;
   @override
-  final String? errorMessage;
+  final AppFailure? errorFailure;
+  @override
+  @JsonKey()
+  final bool isPhotoLimitError;
   @override
   final Uint8List? lastSourceBytes;
 
   @override
   String toString() {
-    return 'PhotoUploadSlotState(status: $status, progress: $progress, errorMessage: $errorMessage, lastSourceBytes: $lastSourceBytes)';
+    return 'PhotoUploadSlotState(status: $status, progress: $progress, errorFailure: $errorFailure, isPhotoLimitError: $isPhotoLimitError, lastSourceBytes: $lastSourceBytes)';
   }
 
   @override
@@ -183,8 +200,10 @@ class _$PhotoUploadSlotStateImpl extends _PhotoUploadSlotState {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.progress, progress) ||
                 other.progress == progress) &&
-            (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage) &&
+            (identical(other.errorFailure, errorFailure) ||
+                other.errorFailure == errorFailure) &&
+            (identical(other.isPhotoLimitError, isPhotoLimitError) ||
+                other.isPhotoLimitError == isPhotoLimitError) &&
             const DeepCollectionEquality().equals(
               other.lastSourceBytes,
               lastSourceBytes,
@@ -196,7 +215,8 @@ class _$PhotoUploadSlotStateImpl extends _PhotoUploadSlotState {
     runtimeType,
     status,
     progress,
-    errorMessage,
+    errorFailure,
+    isPhotoLimitError,
     const DeepCollectionEquality().hash(lastSourceBytes),
   );
 
@@ -217,7 +237,8 @@ abstract class _PhotoUploadSlotState extends PhotoUploadSlotState {
   const factory _PhotoUploadSlotState({
     final PhotoUploadStatus status,
     final double? progress,
-    final String? errorMessage,
+    final AppFailure? errorFailure,
+    final bool isPhotoLimitError,
     final Uint8List? lastSourceBytes,
   }) = _$PhotoUploadSlotStateImpl;
   const _PhotoUploadSlotState._() : super._();
@@ -227,7 +248,9 @@ abstract class _PhotoUploadSlotState extends PhotoUploadSlotState {
   @override
   double? get progress;
   @override
-  String? get errorMessage;
+  AppFailure? get errorFailure;
+  @override
+  bool get isPhotoLimitError;
   @override
   Uint8List? get lastSourceBytes;
 

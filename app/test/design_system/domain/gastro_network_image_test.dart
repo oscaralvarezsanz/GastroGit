@@ -129,5 +129,46 @@ void main() {
         expect(cachedImage.cacheKey, 'media-123');
       },
     );
+
+    testWidgets(
+      'uses fallback View photo label when tappable and altText is empty',
+      (tester) async {
+        var tapped = false;
+        const media = MediaRefView(
+          mediaId: 'm-tap-no-alt',
+          url: 'https://cdn.example.com/no-alt.webp',
+          altText: '   ',
+        );
+
+        await tester.pumpGastro(
+          Center(
+            child: SizedBox(
+              width: 240,
+              height: 160,
+              child: GastroNetworkImage(
+                media: media,
+                onTap: () => tapped = true,
+              ),
+            ),
+          ),
+          disableAnimations: true,
+          settle: false,
+        );
+
+        expect(
+          tester.getSemantics(find.byType(GastroNetworkImage)),
+          matchesSemantics(
+            label: 'View photo',
+            isImage: true,
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
+
+        await tester.tap(find.byType(GastroNetworkImage));
+        await tester.pump();
+        expect(tapped, isTrue);
+      },
+    );
   });
 }

@@ -1501,4 +1501,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recipeEditorWaitForUploads =>
       'Espera a que terminen las subidas de fotos antes de guardar.';
+
+  @override
+  String get recipeDiffCoverPhotoChanged => 'Foto de portada actualizada';
+
+  @override
+  String get mediaViewPhoto => 'Ver foto';
 }

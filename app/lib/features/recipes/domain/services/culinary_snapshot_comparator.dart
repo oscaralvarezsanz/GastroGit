@@ -468,7 +468,8 @@ abstract final class CulinarySnapshotComparator {
   }
 
   static bool _sameMedia(MediaRefView? a, MediaRefView? b) {
-    return a?.mediaId == b?.mediaId && (a?.altText ?? '') == (b?.altText ?? '');
+    return a?.mediaId == b?.mediaId &&
+        (a?.altText?.trim() ?? '') == (b?.altText?.trim() ?? '');
   }
 
   /// Compares [base] snapshot against [target] snapshot to compute the [CulinaryVisualDiff].

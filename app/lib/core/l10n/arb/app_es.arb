@@ -820,5 +820,13 @@
   "recipeEditorWaitForUploads": "Espera a que terminen las subidas de fotos antes de guardar.",
   "@recipeEditorWaitForUploads": {
     "description": "Mensaje de ayuda mientras hay subidas de fotos en curso"
+  },
+  "recipeDiffCoverPhotoChanged": "Foto de portada actualizada",
+  "@recipeDiffCoverPhotoChanged": {
+    "description": "Etiqueta en la comparación visual cuando cambia la foto de portada o su descripción"
+  },
+  "mediaViewPhoto": "Ver foto",
+  "@mediaViewPhoto": {
+    "description": "Etiqueta de accesibilidad alternativa para una foto táctil sin texto alternativo"
   }
 }

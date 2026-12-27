@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_snapshot_view.dart';
 import 'package:gastrogit/features/recipes/domain/services/connected_step_parser.dart';
@@ -18,7 +19,8 @@ class PhotoUploadSlotState with _$PhotoUploadSlotState {
   const factory PhotoUploadSlotState({
     @Default(PhotoUploadStatus.idle) PhotoUploadStatus status,
     double? progress,
-    String? errorMessage,
+    AppFailure? errorFailure,
+    @Default(false) bool isPhotoLimitError,
     Uint8List? lastSourceBytes,
   }) = _PhotoUploadSlotState;
 
