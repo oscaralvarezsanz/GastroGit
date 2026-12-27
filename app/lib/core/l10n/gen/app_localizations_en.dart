@@ -93,6 +93,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'An unexpected error occurred.';
 
   @override
+  String get errorMediaQuotaExceeded =>
+      'Media storage limit reached. Delete an existing photo to upload a new one.';
+
+  @override
+  String get errorInvalidMedia =>
+      'This image file is not supported or could not be processed.';
+
+  @override
+  String get errorMediaUnavailable =>
+      'Photo uploads are temporarily unavailable. Please try again later.';
+
+  @override
   String get emptyMyRecipes =>
       'No recipes yet. Create your first recipe to get started.';
 

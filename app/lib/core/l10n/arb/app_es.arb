@@ -109,6 +109,18 @@
   "@errorGeneric": {
     "description": "Mensaje de error genérico inesperado"
   },
+  "errorMediaQuotaExceeded": "Se ha alcanzado el límite de almacenamiento multimedia. Elimina una foto existente para subir una nueva.",
+  "@errorMediaQuotaExceeded": {
+    "description": "Mensaje de error de límite de almacenamiento multimedia alcanzado"
+  },
+  "errorInvalidMedia": "Este archivo de imagen no es compatible o no se pudo procesar.",
+  "@errorInvalidMedia": {
+    "description": "Mensaje de error de contenido multimedia no válido"
+  },
+  "errorMediaUnavailable": "La subida de fotos no está disponible temporalmente. Inténtalo de nuevo más tarde.",
+  "@errorMediaUnavailable": {
+    "description": "Mensaje de error de servicio multimedia no disponible"
+  },
   "emptyMyRecipes": "Aún no tienes recetas. Crea tu primera receta para empezar.",
   "@emptyMyRecipes": {
     "description": "Mensaje de estado vacío para mis recetas"

@@ -29,6 +29,7 @@ class ModerationRepository {
         apiVersion: data.apiVersion,
         minSupportedAppVersion: data.minSupportedAppVersion,
         latestAppVersion: data.latestAppVersion,
+        mediaEnabled: data.mediaEnabled ?? false,
       );
     });
   }

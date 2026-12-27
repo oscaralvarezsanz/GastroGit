@@ -47,5 +47,9 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>GastroGit uses your photo library so you can attach dish photos to your recipes and profile picture.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>GastroGit uses your camera so you can take photos of your dishes and profile picture.</string>
 	</dict>
 </plist>

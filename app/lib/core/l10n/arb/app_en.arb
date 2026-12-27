@@ -109,6 +109,18 @@
   "@errorGeneric": {
     "description": "Generic unexpected error message"
   },
+  "errorMediaQuotaExceeded": "Media storage limit reached. Delete an existing photo to upload a new one.",
+  "@errorMediaQuotaExceeded": {
+    "description": "Media quota exceeded error message"
+  },
+  "errorInvalidMedia": "This image file is not supported or could not be processed.",
+  "@errorInvalidMedia": {
+    "description": "Invalid media content error message"
+  },
+  "errorMediaUnavailable": "Photo uploads are temporarily unavailable. Please try again later.",
+  "@errorMediaUnavailable": {
+    "description": "Media storage unavailable error message"
+  },
   "emptyMyRecipes": "No recipes yet. Create your first recipe to get started.",
   "@emptyMyRecipes": {
     "description": "Empty state message for my recipes"

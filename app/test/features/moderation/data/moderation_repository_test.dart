@@ -58,6 +58,88 @@ void main() {
         ),
       );
     });
+
+    test('maps mediaEnabled true from ClientPolicyResponse', () async {
+      when(() => mockIdentityApi.getClientPolicy()).thenAnswer(
+        (_) async => Response(
+          data: ClientPolicyResponse(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: true,
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/meta/client-policy'),
+        ),
+      );
+
+      final result = await repository.getClientPolicy();
+      expect(
+        result,
+        const Ok<ClientPolicyModel, AppFailure>(
+          ClientPolicyModel(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: true,
+          ),
+        ),
+      );
+    });
+
+    test('maps mediaEnabled false from ClientPolicyResponse', () async {
+      when(() => mockIdentityApi.getClientPolicy()).thenAnswer(
+        (_) async => Response(
+          data: ClientPolicyResponse(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: false,
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/meta/client-policy'),
+        ),
+      );
+
+      final result = await repository.getClientPolicy();
+      expect(
+        result,
+        const Ok<ClientPolicyModel, AppFailure>(
+          ClientPolicyModel(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+          ),
+        ),
+      );
+    });
+
+    test('maps null mediaEnabled to false', () async {
+      when(() => mockIdentityApi.getClientPolicy()).thenAnswer(
+        (_) async => Response(
+          data: ClientPolicyResponse(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: null,
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/meta/client-policy'),
+        ),
+      );
+
+      final result = await repository.getClientPolicy();
+      expect(
+        result,
+        const Ok<ClientPolicyModel, AppFailure>(
+          ClientPolicyModel(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+          ),
+        ),
+      );
+    });
   });
 
   group('ModerationRepository.reportRecipe', () {

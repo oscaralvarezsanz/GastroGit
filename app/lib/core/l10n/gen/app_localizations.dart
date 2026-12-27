@@ -254,6 +254,24 @@ abstract class AppLocalizations {
   /// **'An unexpected error occurred.'**
   String get errorGeneric;
 
+  /// Media quota exceeded error message
+  ///
+  /// In en, this message translates to:
+  /// **'Media storage limit reached. Delete an existing photo to upload a new one.'**
+  String get errorMediaQuotaExceeded;
+
+  /// Invalid media content error message
+  ///
+  /// In en, this message translates to:
+  /// **'This image file is not supported or could not be processed.'**
+  String get errorInvalidMedia;
+
+  /// Media storage unavailable error message
+  ///
+  /// In en, this message translates to:
+  /// **'Photo uploads are temporarily unavailable. Please try again later.'**
+  String get errorMediaUnavailable;
+
   /// Empty state message for my recipes
   ///
   /// In en, this message translates to:
