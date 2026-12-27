@@ -188,8 +188,10 @@ class RecipeDetailScreen extends ConsumerWidget {
                 final isExpanded = MediaQuery.sizeOf(context).width >= 1024;
                 final scaledSnapshot = state.scaledSnapshot;
                 final heroCoverPhoto =
-                    state.recipe.summary.coverPhoto ??
-                    state.headCommit.snapshot.coverPhoto;
+                    state.headCommit.snapshot.coverPhoto ??
+                    (state.activeBranch.isDefault
+                        ? state.recipe.summary.coverPhoto
+                        : null);
 
                 // Header widget: optional hero photo + friendly title above RecipeAddress
                 final headerWidget = Column(

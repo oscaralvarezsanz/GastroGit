@@ -124,16 +124,12 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       await onPicked(bytes);
     } on PlatformException catch (error) {
       if (!mounted) return;
-      final isPermissionDenied =
-          error.code == 'camera_access_denied' ||
-          error.code == 'photo_access_denied';
-      showGgSnackbar(
-        context,
-        message: isPermissionDenied
-            ? l10n.recipeEditorCameraPermissionDenied
-            : l10n.recipeEditorPhotoPickFailed,
-        tone: GgTone.warning,
-      );
+      final message = switch (error.code) {
+        'camera_access_denied' => l10n.recipeEditorCameraPermissionDenied,
+        'photo_access_denied' => l10n.recipeEditorPhotoLibraryPermissionDenied,
+        _ => l10n.recipeEditorPhotoPickFailed,
+      };
+      showGgSnackbar(context, message: message, tone: GgTone.warning);
     } catch (_) {
       if (!mounted) return;
       showGgSnackbar(
@@ -575,6 +571,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: GastroSpacing.mdValue),
             child: ConnectedStepEditorCard(
+              key: ValueKey(state.draftSnapshot.steps[i].id),
               step: state.draftSnapshot.steps[i],
               availableIngredients: state.draftSnapshot.ingredients,
               canMoveUp: i > 0,

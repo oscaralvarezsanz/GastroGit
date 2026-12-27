@@ -1843,6 +1843,10 @@
   "@recipeEditorCameraPermissionDenied": {
     "description": "Warning message shown when camera or photo library permission is denied"
   },
+  "recipeEditorPhotoLibraryPermissionDenied": "Photo library permission denied. Enable it in Settings to choose a photo.",
+  "@recipeEditorPhotoLibraryPermissionDenied": {
+    "description": "Warning message shown when photo library permission is denied"
+  },
   "recipeEditorPhotoPickFailed": "Could not open the selected photo.",
   "@recipeEditorPhotoPickFailed": {
     "description": "Warning message shown when picking or reading a photo fails"

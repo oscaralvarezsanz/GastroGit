@@ -591,6 +591,15 @@ class RecipeEditorController extends _$RecipeEditorController {
       return const Err(ValidationFailure([], 'Editor state not ready'));
     }
 
+    if (s.hasActiveUploads) {
+      return const Err(
+        ValidationFailure(
+          [],
+          'Wait for photo uploads to finish before saving.',
+        ),
+      );
+    }
+
     if (!s.canSubmit) {
       return const Err(
         ValidationFailure(

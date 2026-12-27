@@ -1460,6 +1460,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Permiso de cámara denegado. Actívalo en Ajustes o elige una foto de la galería.';
 
   @override
+  String get recipeEditorPhotoLibraryPermissionDenied =>
+      'Permiso de galería denegado. Actívalo en Ajustes para elegir una foto.';
+
+  @override
   String get recipeEditorPhotoPickFailed =>
       'No se pudo abrir la foto seleccionada.';
 

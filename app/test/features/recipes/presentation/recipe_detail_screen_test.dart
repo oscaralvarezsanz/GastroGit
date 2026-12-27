@@ -501,5 +501,153 @@ void main() {
         expect(find.text('Snapshot cover dish'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'non-default branch uses branch snapshot coverPhoto instead of summary coverPhoto',
+      (tester) async {
+        const defaultCover = MediaRefView(
+          mediaId: 'default-cover',
+          altText: 'Default main branch dish',
+        );
+        const variantCover = MediaRefView(
+          mediaId: 'variant-cover',
+          altText: 'Spicier variant dish',
+        );
+        const variantBranch = BranchView(
+          name: 'exp/spicier',
+          isDefault: false,
+          headCommitId: 'b2c3d4e',
+        );
+
+        when(
+          () => mockRecipesRepo.getRecipe(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            recipeDetail.copyWith(
+              summary: sampleSummary.copyWith(coverPhoto: defaultCover),
+            ),
+          ),
+        );
+
+        when(
+          () => mockBranchesRepo.listBranches(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer((_) async => const Ok([mainBranch, variantBranch]));
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'b2c3d4e',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            commitDetail.copyWith(
+              hash: 'b2c3d4e',
+              snapshot: snapshot.copyWith(coverPhoto: variantCover),
+            ),
+          ),
+        );
+
+        await tester.pumpGastro(
+          const RecipeDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara-clasica',
+            branch: 'exp/spicier',
+          ),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        final heroImage = tester.widget<GastroNetworkImage>(
+          find.byType(GastroNetworkImage),
+        );
+        expect(heroImage.media.mediaId, 'variant-cover');
+        expect(find.text('Spicier variant dish'), findsOneWidget);
+        expect(find.text('Default main branch dish'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'non-default branch with null snapshot coverPhoto shows no hero cover even when summary has coverPhoto',
+      (tester) async {
+        const defaultCover = MediaRefView(
+          mediaId: 'default-cover',
+          altText: 'Default main branch dish',
+        );
+        const variantBranch = BranchView(
+          name: 'exp/spicier',
+          isDefault: false,
+          headCommitId: 'b2c3d4e',
+        );
+
+        when(
+          () => mockRecipesRepo.getRecipe(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            recipeDetail.copyWith(
+              summary: sampleSummary.copyWith(coverPhoto: defaultCover),
+            ),
+          ),
+        );
+
+        when(
+          () => mockBranchesRepo.listBranches(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer((_) async => const Ok([mainBranch, variantBranch]));
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'b2c3d4e',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            commitDetail.copyWith(
+              hash: 'b2c3d4e',
+              snapshot: snapshot.copyWith(coverPhoto: null),
+            ),
+          ),
+        );
+
+        await tester.pumpGastro(
+          const RecipeDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara-clasica',
+            branch: 'exp/spicier',
+          ),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GastroNetworkImage), findsNothing);
+        expect(find.text('Default main branch dish'), findsNothing);
+      },
+    );
   });
 }

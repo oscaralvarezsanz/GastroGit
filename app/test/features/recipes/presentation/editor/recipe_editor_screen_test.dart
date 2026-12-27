@@ -503,7 +503,9 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
 
-        final fakePicker = _FakePermissionDeniedPicker();
+        final fakePicker = _FakePermissionDeniedPicker(
+          code: 'camera_access_denied',
+        );
 
         await tester.pumpWidget(
           buildScreen(
@@ -527,6 +529,45 @@ void main() {
         expect(
           find.text(
             'Camera permission denied. Enable it in Settings or choose from your gallery.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'shows localized warning snackbar when photo library permission is denied',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final fakePicker = _FakePermissionDeniedPicker(
+          code: 'photo_access_denied',
+        );
+
+        await tester.pumpWidget(
+          buildScreen(
+            args: const RecipeEditorArgs(
+              owner: 'oscar',
+              slug: 'roman-carbonara',
+            ),
+            mediaEnabled: true,
+            imagePicker: fakePicker,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Add cover photo'));
+        await tester.pumpAndSettle();
+
+        // In widget tests (non-web), showPhotoSourceSheet displays "Choose from gallery".
+        await tester.tap(find.text('Choose from gallery'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Photo library permission denied. Enable it in Settings to choose a photo.',
           ),
           findsOneWidget,
         );
@@ -568,6 +609,10 @@ void main() {
 }
 
 class _FakePermissionDeniedPicker extends ImagePicker {
+  _FakePermissionDeniedPicker({required this.code});
+
+  final String code;
+
   @override
   Future<XFile?> pickImage({
     required ImageSource source,
@@ -577,9 +622,6 @@ class _FakePermissionDeniedPicker extends ImagePicker {
     CameraDevice preferredCameraDevice = CameraDevice.rear,
     bool requestFullMetadata = true,
   }) async {
-    throw PlatformException(
-      code: 'camera_access_denied',
-      message: 'User denied camera access',
-    );
+    throw PlatformException(code: code, message: 'User denied permission');
   }
 }

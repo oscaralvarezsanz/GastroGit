@@ -2360,6 +2360,12 @@ abstract class AppLocalizations {
   /// **'Camera permission denied. Enable it in Settings or choose from your gallery.'**
   String get recipeEditorCameraPermissionDenied;
 
+  /// Warning message shown when photo library permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library permission denied. Enable it in Settings to choose a photo.'**
+  String get recipeEditorPhotoLibraryPermissionDenied;
+
   /// Warning message shown when picking or reading a photo fails
   ///
   /// In en, this message translates to:
