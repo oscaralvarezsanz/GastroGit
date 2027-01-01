@@ -22,6 +22,7 @@ mixin _$StepView {
   String get instruction => throw _privateConstructorUsedError;
   int? get durationSeconds => throw _privateConstructorUsedError;
   TemperatureView? get temperature => throw _privateConstructorUsedError;
+  MediaRefView? get photo => throw _privateConstructorUsedError;
 
   /// Create a copy of StepView
   /// with the given fields replaced by the non-null parameter values.
@@ -41,9 +42,11 @@ abstract class $StepViewCopyWith<$Res> {
     String instruction,
     int? durationSeconds,
     TemperatureView? temperature,
+    MediaRefView? photo,
   });
 
   $TemperatureViewCopyWith<$Res>? get temperature;
+  $MediaRefViewCopyWith<$Res>? get photo;
 }
 
 /// @nodoc
@@ -66,6 +69,7 @@ class _$StepViewCopyWithImpl<$Res, $Val extends StepView>
     Object? instruction = null,
     Object? durationSeconds = freezed,
     Object? temperature = freezed,
+    Object? photo = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -89,6 +93,10 @@ class _$StepViewCopyWithImpl<$Res, $Val extends StepView>
                 ? _value.temperature
                 : temperature // ignore: cast_nullable_to_non_nullable
                       as TemperatureView?,
+            photo: freezed == photo
+                ? _value.photo
+                : photo // ignore: cast_nullable_to_non_nullable
+                      as MediaRefView?,
           )
           as $Val,
     );
@@ -105,6 +113,20 @@ class _$StepViewCopyWithImpl<$Res, $Val extends StepView>
 
     return $TemperatureViewCopyWith<$Res>(_value.temperature!, (value) {
       return _then(_value.copyWith(temperature: value) as $Val);
+    });
+  }
+
+  /// Create a copy of StepView
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MediaRefViewCopyWith<$Res>? get photo {
+    if (_value.photo == null) {
+      return null;
+    }
+
+    return $MediaRefViewCopyWith<$Res>(_value.photo!, (value) {
+      return _then(_value.copyWith(photo: value) as $Val);
     });
   }
 }
@@ -124,10 +146,13 @@ abstract class _$$StepViewImplCopyWith<$Res>
     String instruction,
     int? durationSeconds,
     TemperatureView? temperature,
+    MediaRefView? photo,
   });
 
   @override
   $TemperatureViewCopyWith<$Res>? get temperature;
+  @override
+  $MediaRefViewCopyWith<$Res>? get photo;
 }
 
 /// @nodoc
@@ -149,6 +174,7 @@ class __$$StepViewImplCopyWithImpl<$Res>
     Object? instruction = null,
     Object? durationSeconds = freezed,
     Object? temperature = freezed,
+    Object? photo = freezed,
   }) {
     return _then(
       _$StepViewImpl(
@@ -172,6 +198,10 @@ class __$$StepViewImplCopyWithImpl<$Res>
             ? _value.temperature
             : temperature // ignore: cast_nullable_to_non_nullable
                   as TemperatureView?,
+        photo: freezed == photo
+            ? _value.photo
+            : photo // ignore: cast_nullable_to_non_nullable
+                  as MediaRefView?,
       ),
     );
   }
@@ -186,6 +216,7 @@ class _$StepViewImpl implements _StepView {
     required this.instruction,
     this.durationSeconds,
     this.temperature,
+    this.photo,
   });
 
   @override
@@ -198,10 +229,12 @@ class _$StepViewImpl implements _StepView {
   final int? durationSeconds;
   @override
   final TemperatureView? temperature;
+  @override
+  final MediaRefView? photo;
 
   @override
   String toString() {
-    return 'StepView(id: $id, number: $number, instruction: $instruction, durationSeconds: $durationSeconds, temperature: $temperature)';
+    return 'StepView(id: $id, number: $number, instruction: $instruction, durationSeconds: $durationSeconds, temperature: $temperature, photo: $photo)';
   }
 
   @override
@@ -216,7 +249,8 @@ class _$StepViewImpl implements _StepView {
             (identical(other.durationSeconds, durationSeconds) ||
                 other.durationSeconds == durationSeconds) &&
             (identical(other.temperature, temperature) ||
-                other.temperature == temperature));
+                other.temperature == temperature) &&
+            (identical(other.photo, photo) || other.photo == photo));
   }
 
   @override
@@ -227,6 +261,7 @@ class _$StepViewImpl implements _StepView {
     instruction,
     durationSeconds,
     temperature,
+    photo,
   );
 
   /// Create a copy of StepView
@@ -245,6 +280,7 @@ abstract class _StepView implements StepView {
     required final String instruction,
     final int? durationSeconds,
     final TemperatureView? temperature,
+    final MediaRefView? photo,
   }) = _$StepViewImpl;
 
   @override
@@ -257,6 +293,8 @@ abstract class _StepView implements StepView {
   int? get durationSeconds;
   @override
   TemperatureView? get temperature;
+  @override
+  MediaRefView? get photo;
 
   /// Create a copy of StepView
   /// with the given fields replaced by the non-null parameter values.

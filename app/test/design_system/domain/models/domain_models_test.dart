@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
@@ -94,6 +95,46 @@ void main() {
       final activeBranch = branch.copyWith(isDefault: true, laneIndex: 2);
       expect(activeBranch.isDefault, isTrue);
       expect(activeBranch.laneIndex, equals(2));
+    });
+
+    test('MediaRefView initializes with optional metadata and equality', () {
+      final expiresAt = DateTime.utc(2026, 12, 27, 12);
+      final media1 = MediaRefView(
+        mediaId: 'm-1',
+        sha256: 'abc123',
+        width: 1600,
+        height: 900,
+        altText: 'Wood-fired pizza',
+        url: 'https://cdn.example.com/pizza.webp',
+        expiresAt: expiresAt,
+      );
+      final media2 = MediaRefView(
+        mediaId: 'm-1',
+        sha256: 'abc123',
+        width: 1600,
+        height: 900,
+        altText: 'Wood-fired pizza',
+        url: 'https://cdn.example.com/pizza.webp',
+        expiresAt: expiresAt,
+      );
+      const minimal = MediaRefView(mediaId: 'm-2');
+
+      expect(media1, equals(media2));
+      expect(minimal.url, isNull);
+      expect(minimal.altText, isNull);
+      expect(minimal.copyWith(altText: 'Updated').altText, equals('Updated'));
+    });
+
+    test('StepView supports optional photo field', () {
+      const photo = MediaRefView(mediaId: 'step-m1', altText: 'Dice onions');
+      const step = StepView(
+        id: 'step-2',
+        number: 2,
+        instruction: 'Dice onions finely',
+        photo: photo,
+      );
+
+      expect(step.photo, equals(photo));
     });
   });
 }

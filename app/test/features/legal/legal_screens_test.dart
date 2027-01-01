@@ -68,6 +68,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
+    expect(find.textContaining('EXIF metadata stripped'), findsOneWidget);
+    expect(find.textContaining('encrypted in transit'), findsOneWidget);
+    expect(
+      find.textContaining('deleted when you delete your account'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(
       buildRoutedApp(const AuthState.guest(), AppRoutes.terms),

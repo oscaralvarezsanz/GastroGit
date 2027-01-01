@@ -6,11 +6,14 @@ import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/core/routing/app_routes.dart';
 import 'package:gastrogit/design_system/domain/branch_pill.dart';
 import 'package:gastrogit/design_system/domain/chef_chip.dart';
+import 'package:gastrogit/design_system/domain/gastro_network_image.dart';
 import 'package:gastrogit/design_system/domain/models/branch_view.dart';
 import 'package:gastrogit/design_system/domain/models/commit_view.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/photo_lightbox.dart';
 import 'package:gastrogit/design_system/domain/recipe_address.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
@@ -382,5 +385,269 @@ void main() {
       expect(pushedLocation, equals('/users/oscar'));
       expect(find.text('Chef Profile Screen'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders tappable hero cover photo with caption, step photo, and owner avatar',
+      (tester) async {
+        const cover = MediaRefView(
+          mediaId: 'cover-1',
+          altText: 'Freshly plated Roman carbonara',
+        );
+        const ownerAvatar = MediaRefView(
+          mediaId: 'avatar-1',
+          url: 'https://cdn.example.com/oscar.webp',
+        );
+        const stepPhoto = MediaRefView(
+          mediaId: 'step-1-photo',
+          altText: 'Guanciale sizzling',
+        );
+
+        when(
+          () => mockRecipesRepo.getRecipe(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            recipeDetail.copyWith(
+              summary: sampleSummary.copyWith(
+                ownerAvatar: ownerAvatar,
+                coverPhoto: cover,
+              ),
+            ),
+          ),
+        );
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'a1b2c3d',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            commitDetail.copyWith(
+              snapshot: snapshot.copyWith(
+                steps: [snapshot.steps.first.copyWith(photo: stepPhoto)],
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpGastro(
+          const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () =>
+                  _TestAuthController(AuthState.authenticated(user: ownerUser)),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        final chefChip = tester.widget<ChefChip>(find.byType(ChefChip));
+        expect(chefChip.avatar, ownerAvatar);
+
+        expect(find.byType(GastroNetworkImage), findsNWidgets(2));
+        expect(find.text('Freshly plated Roman carbonara'), findsOneWidget);
+        expect(find.text('Guanciale sizzling'), findsOneWidget);
+
+        await tester.tap(find.byType(GastroNetworkImage).first);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PhotoLightbox), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'falls back to commit snapshot coverPhoto when recipe summary coverPhoto is null',
+      (tester) async {
+        const snapshotCover = MediaRefView(
+          mediaId: 'snap-cover',
+          altText: 'Snapshot cover dish',
+        );
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'a1b2c3d',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            commitDetail.copyWith(
+              snapshot: snapshot.copyWith(coverPhoto: snapshotCover),
+            ),
+          ),
+        );
+
+        await tester.pumpGastro(
+          const RecipeDetailScreen(owner: 'oscar', slug: 'carbonara-clasica'),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GastroNetworkImage), findsOneWidget);
+        expect(find.text('Snapshot cover dish'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'non-default branch uses branch snapshot coverPhoto instead of summary coverPhoto',
+      (tester) async {
+        const defaultCover = MediaRefView(
+          mediaId: 'default-cover',
+          altText: 'Default main branch dish',
+        );
+        const variantCover = MediaRefView(
+          mediaId: 'variant-cover',
+          altText: 'Spicier variant dish',
+        );
+        const variantBranch = BranchView(
+          name: 'exp/spicier',
+          isDefault: false,
+          headCommitId: 'b2c3d4e',
+        );
+
+        when(
+          () => mockRecipesRepo.getRecipe(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            recipeDetail.copyWith(
+              summary: sampleSummary.copyWith(coverPhoto: defaultCover),
+            ),
+          ),
+        );
+
+        when(
+          () => mockBranchesRepo.listBranches(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer((_) async => const Ok([mainBranch, variantBranch]));
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'b2c3d4e',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            commitDetail.copyWith(
+              hash: 'b2c3d4e',
+              snapshot: snapshot.copyWith(coverPhoto: variantCover),
+            ),
+          ),
+        );
+
+        await tester.pumpGastro(
+          const RecipeDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara-clasica',
+            branch: 'exp/spicier',
+          ),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        final heroImage = tester.widget<GastroNetworkImage>(
+          find.byType(GastroNetworkImage),
+        );
+        expect(heroImage.media.mediaId, 'variant-cover');
+        expect(find.text('Spicier variant dish'), findsOneWidget);
+        expect(find.text('Default main branch dish'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'non-default branch with null snapshot coverPhoto shows no hero cover even when summary has coverPhoto',
+      (tester) async {
+        const defaultCover = MediaRefView(
+          mediaId: 'default-cover',
+          altText: 'Default main branch dish',
+        );
+        const variantBranch = BranchView(
+          name: 'exp/spicier',
+          isDefault: false,
+          headCommitId: 'b2c3d4e',
+        );
+
+        when(
+          () => mockRecipesRepo.getRecipe(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            recipeDetail.copyWith(
+              summary: sampleSummary.copyWith(coverPhoto: defaultCover),
+            ),
+          ),
+        );
+
+        when(
+          () => mockBranchesRepo.listBranches(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+          ),
+        ).thenAnswer((_) async => const Ok([mainBranch, variantBranch]));
+
+        when(
+          () => mockCommitsRepo.getCommit(
+            ownerHandle: 'oscar',
+            recipeSlug: 'carbonara-clasica',
+            commitHash: 'b2c3d4e',
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            commitDetail.copyWith(
+              hash: 'b2c3d4e',
+              snapshot: snapshot.copyWith(coverPhoto: null),
+            ),
+          ),
+        );
+
+        await tester.pumpGastro(
+          const RecipeDetailScreen(
+            owner: 'oscar',
+            slug: 'carbonara-clasica',
+            branch: 'exp/spicier',
+          ),
+          overrides: [
+            recipesRepositoryProvider.overrideWithValue(mockRecipesRepo),
+            branchesRepositoryProvider.overrideWithValue(mockBranchesRepo),
+            commitsRepositoryProvider.overrideWithValue(mockCommitsRepo),
+            authControllerProvider.overrideWith(
+              () => _TestAuthController(const AuthState.guest()),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GastroNetworkImage), findsNothing);
+        expect(find.text('Default main branch dish'), findsNothing);
+      },
+    );
   });
 }

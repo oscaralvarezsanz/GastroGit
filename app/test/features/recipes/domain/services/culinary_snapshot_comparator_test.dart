@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/design_system/domain/models/temperature_view.dart';
@@ -218,6 +219,200 @@ void main() {
         );
 
         final diff = CulinarySnapshotComparator.compare(base, target);
+        expect(diff.hasChanges, isFalse);
+      },
+    );
+
+    test(
+      'detects cover-photo-only change and altText change while ignoring signed URL rotation',
+      () {
+        final base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: const [],
+          steps: const [StepView(id: 's1', number: 1, instruction: 'Step 1')],
+          coverPhoto: MediaRefView(
+            mediaId: 'med-1',
+            altText: 'Plated pasta',
+            url: 'https://cdn.example.com/1?sig=a',
+            expiresAt: DateTime.utc(2026, 11, 1, 1),
+          ),
+        );
+
+        final rotatedUrl = base.copyWith(
+          coverPhoto: MediaRefView(
+            mediaId: 'med-1',
+            altText: 'Plated pasta',
+            url: 'https://cdn.example.com/1?sig=b',
+            expiresAt: DateTime.utc(2026, 11, 1, 2),
+          ),
+        );
+        final rotatedDiff = CulinarySnapshotComparator.compare(
+          base,
+          rotatedUrl,
+        );
+        expect(rotatedDiff.coverPhotoChanged, isFalse);
+        expect(rotatedDiff.hasChanges, isFalse);
+
+        final changedAlt = base.copyWith(
+          coverPhoto: const MediaRefView(
+            mediaId: 'med-1',
+            altText: 'Freshly grated pecorino on pasta',
+          ),
+        );
+        final altDiff = CulinarySnapshotComparator.compare(base, changedAlt);
+        expect(altDiff.coverPhotoChanged, isTrue);
+        expect(altDiff.hasChanges, isTrue);
+
+        final replacedCover = base.copyWith(
+          coverPhoto: const MediaRefView(
+            mediaId: 'med-2',
+            altText: 'Plated pasta',
+          ),
+        );
+        final replacedDiff = CulinarySnapshotComparator.compare(
+          base,
+          replacedCover,
+        );
+        expect(replacedDiff.coverPhotoChanged, isTrue);
+        expect(replacedDiff.hasChanges, isTrue);
+
+        final removedCover = base.copyWith(coverPhoto: null);
+        final removedDiff = CulinarySnapshotComparator.compare(
+          base,
+          removedCover,
+        );
+        expect(removedDiff.coverPhotoChanged, isTrue);
+        expect(removedDiff.hasChanges, isTrue);
+      },
+    );
+
+    test(
+      'emits PhotoDelta badge on step photo changes while ignoring signed URL rotation',
+      () {
+        final photo1 = MediaRefView(
+          mediaId: 'step-med-1',
+          altText: 'Before',
+          url: 'https://cdn.example.com/s1?sig=a',
+          expiresAt: DateTime.utc(2026, 11, 1, 1),
+        );
+        final photo1Rotated = MediaRefView(
+          mediaId: 'step-med-1',
+          altText: 'Before',
+          url: 'https://cdn.example.com/s1?sig=b',
+          expiresAt: DateTime.utc(2026, 11, 1, 2),
+        );
+        const photo2 = MediaRefView(mediaId: 'step-med-2', altText: 'After');
+
+        final base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: const [],
+          steps: [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: photo1,
+            ),
+          ],
+        );
+
+        final rotatedTarget = base.copyWith(
+          steps: [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: photo1Rotated,
+            ),
+          ],
+        );
+        final rotatedDiff = CulinarySnapshotComparator.compare(
+          base,
+          rotatedTarget,
+        );
+        expect(rotatedDiff.techniqueDeltas, isEmpty);
+        expect(rotatedDiff.hasChanges, isFalse);
+
+        final replacedTarget = base.copyWith(
+          steps: const [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: photo2,
+            ),
+          ],
+        );
+        final replacedDiff = CulinarySnapshotComparator.compare(
+          base,
+          replacedTarget,
+        );
+        expect(replacedDiff.hasChanges, isTrue);
+        expect(replacedDiff.techniqueDeltas, hasLength(1));
+        final badge = replacedDiff.techniqueDeltas.first.badges.single;
+        expect(badge, isA<PhotoDelta>());
+        final photoDelta = badge as PhotoDelta;
+        expect(photoDelta.kind, equals(TechniqueDeltaKind.photoChanged));
+        expect(photoDelta.symbol, equals('📷'));
+        expect(photoDelta.from, equals(photo1));
+        expect(photoDelta.to, equals(photo2));
+
+        final altTarget = base.copyWith(
+          steps: const [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: MediaRefView(mediaId: 'step-med-1', altText: 'Updated'),
+            ),
+          ],
+        );
+        final altDiff = CulinarySnapshotComparator.compare(base, altTarget);
+        expect(altDiff.hasChanges, isTrue);
+        expect(altDiff.techniqueDeltas.single.badges.single, isA<PhotoDelta>());
+      },
+    );
+
+    test(
+      'ignores whitespace-only altText differences on cover and step photos',
+      () {
+        const base = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [],
+          coverPhoto: MediaRefView(mediaId: 'cover-1', altText: null),
+          steps: [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: MediaRefView(
+                mediaId: 'step-1',
+                altText: 'Creamy emulsion',
+              ),
+            ),
+          ],
+        );
+
+        const target = RecipeSnapshotView(
+          metadata: meta,
+          ingredients: [],
+          coverPhoto: MediaRefView(mediaId: 'cover-1', altText: '   '),
+          steps: [
+            StepView(
+              id: 's1',
+              number: 1,
+              instruction: 'Mix well',
+              photo: MediaRefView(
+                mediaId: 'step-1',
+                altText: '  Creamy emulsion  ',
+              ),
+            ),
+          ],
+        );
+
+        final diff = CulinarySnapshotComparator.compare(base, target);
+        expect(diff.coverPhotoChanged, isFalse);
+        expect(diff.techniqueDeltas, isEmpty);
         expect(diff.hasChanges, isFalse);
       },
     );

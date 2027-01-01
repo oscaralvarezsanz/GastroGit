@@ -22,45 +22,68 @@ void main() {
   });
 
   group('ExploreRepository.exploreRecipes', () {
-    test('returns Ok with CursorPage of RecipeSummary', () async {
-      final pageResponse = RecipePageResponse(
-        items: [
-          RecipeSummaryResponse(
-            id: 'rec-1',
-            ownerId: 'usr-1',
-            ownerHandle: 'oscar',
-            name: 'Carbonara',
-            slug: 'carbonara',
-            visibility: RecipeVisibility.PUBLIC,
-            defaultBranchId: 'br-1',
-            createdAt: now,
+    test(
+      'returns Ok with CursorPage of RecipeSummary including media',
+      () async {
+        final pageResponse = RecipePageResponse(
+          items: [
+            RecipeSummaryResponse(
+              id: 'rec-1',
+              ownerId: 'usr-1',
+              ownerHandle: 'oscar',
+              ownerAvatar: MediaRef(
+                mediaId: 'avatar-1',
+                url: 'https://cdn.example.com/avatar.webp',
+              ),
+              name: 'Carbonara',
+              slug: 'carbonara',
+              visibility: RecipeVisibility.PUBLIC,
+              defaultBranchId: 'br-1',
+              coverPhoto: MediaRef(
+                mediaId: 'cover-1',
+                url: 'https://cdn.example.com/cover.webp',
+                altText: 'Creamy Roman carbonara',
+              ),
+              createdAt: now,
+            ),
+          ],
+          hasMore: false,
+        );
+
+        when(
+          () => mockExploreApi.exploreRecipes(
+            q: any(named: 'q'),
+            cursor: any(named: 'cursor'),
+            limit: any(named: 'limit'),
           ),
-        ],
-        hasMore: false,
-      );
+        ).thenAnswer(
+          (_) async => Response(
+            data: pageResponse,
+            statusCode: 200,
+            requestOptions: RequestOptions(path: '/recipes/explore'),
+          ),
+        );
 
-      when(
-        () => mockExploreApi.exploreRecipes(
-          q: any(named: 'q'),
-          cursor: any(named: 'cursor'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer(
-        (_) async => Response(
-          data: pageResponse,
-          statusCode: 200,
-          requestOptions: RequestOptions(path: '/recipes/explore'),
-        ),
-      );
+        final result = await repository.exploreRecipes(query: 'pasta');
 
-      final result = await repository.exploreRecipes(query: 'pasta');
-
-      expect(result.isOk, isTrue);
-      final page = (result as Ok<CursorPage<RecipeSummary>, AppFailure>).value;
-      expect(page.items.length, equals(1));
-      expect(page.items.first.slug, equals('carbonara'));
-      expect(page.hasMore, isFalse);
-    });
+        expect(result.isOk, isTrue);
+        final page =
+            (result as Ok<CursorPage<RecipeSummary>, AppFailure>).value;
+        expect(page.items.length, equals(1));
+        expect(page.items.first.slug, equals('carbonara'));
+        expect(page.items.first.ownerAvatar?.mediaId, equals('avatar-1'));
+        expect(
+          page.items.first.ownerAvatar?.url,
+          equals('https://cdn.example.com/avatar.webp'),
+        );
+        expect(page.items.first.coverPhoto?.mediaId, equals('cover-1'));
+        expect(
+          page.items.first.coverPhoto?.altText,
+          equals('Creamy Roman carbonara'),
+        );
+        expect(page.hasMore, isFalse);
+      },
+    );
 
     test('propagates AppFailure when API throws', () async {
       when(

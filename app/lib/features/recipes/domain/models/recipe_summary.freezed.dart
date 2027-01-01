@@ -20,11 +20,13 @@ mixin _$RecipeSummary {
   String get id => throw _privateConstructorUsedError;
   String get ownerId => throw _privateConstructorUsedError;
   String get ownerHandle => throw _privateConstructorUsedError;
+  MediaRefView? get ownerAvatar => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get slug => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   bool get isPublic => throw _privateConstructorUsedError;
   String? get defaultBranchId => throw _privateConstructorUsedError;
+  MediaRefView? get coverPhoto => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
 
   /// Create a copy of RecipeSummary
@@ -45,13 +47,18 @@ abstract class $RecipeSummaryCopyWith<$Res> {
     String id,
     String ownerId,
     String ownerHandle,
+    MediaRefView? ownerAvatar,
     String name,
     String slug,
     String? description,
     bool isPublic,
     String? defaultBranchId,
+    MediaRefView? coverPhoto,
     DateTime createdAt,
   });
+
+  $MediaRefViewCopyWith<$Res>? get ownerAvatar;
+  $MediaRefViewCopyWith<$Res>? get coverPhoto;
 }
 
 /// @nodoc
@@ -72,11 +79,13 @@ class _$RecipeSummaryCopyWithImpl<$Res, $Val extends RecipeSummary>
     Object? id = null,
     Object? ownerId = null,
     Object? ownerHandle = null,
+    Object? ownerAvatar = freezed,
     Object? name = null,
     Object? slug = null,
     Object? description = freezed,
     Object? isPublic = null,
     Object? defaultBranchId = freezed,
+    Object? coverPhoto = freezed,
     Object? createdAt = null,
   }) {
     return _then(
@@ -93,6 +102,10 @@ class _$RecipeSummaryCopyWithImpl<$Res, $Val extends RecipeSummary>
                 ? _value.ownerHandle
                 : ownerHandle // ignore: cast_nullable_to_non_nullable
                       as String,
+            ownerAvatar: freezed == ownerAvatar
+                ? _value.ownerAvatar
+                : ownerAvatar // ignore: cast_nullable_to_non_nullable
+                      as MediaRefView?,
             name: null == name
                 ? _value.name
                 : name // ignore: cast_nullable_to_non_nullable
@@ -113,6 +126,10 @@ class _$RecipeSummaryCopyWithImpl<$Res, $Val extends RecipeSummary>
                 ? _value.defaultBranchId
                 : defaultBranchId // ignore: cast_nullable_to_non_nullable
                       as String?,
+            coverPhoto: freezed == coverPhoto
+                ? _value.coverPhoto
+                : coverPhoto // ignore: cast_nullable_to_non_nullable
+                      as MediaRefView?,
             createdAt: null == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -120,6 +137,34 @@ class _$RecipeSummaryCopyWithImpl<$Res, $Val extends RecipeSummary>
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of RecipeSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MediaRefViewCopyWith<$Res>? get ownerAvatar {
+    if (_value.ownerAvatar == null) {
+      return null;
+    }
+
+    return $MediaRefViewCopyWith<$Res>(_value.ownerAvatar!, (value) {
+      return _then(_value.copyWith(ownerAvatar: value) as $Val);
+    });
+  }
+
+  /// Create a copy of RecipeSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MediaRefViewCopyWith<$Res>? get coverPhoto {
+    if (_value.coverPhoto == null) {
+      return null;
+    }
+
+    return $MediaRefViewCopyWith<$Res>(_value.coverPhoto!, (value) {
+      return _then(_value.copyWith(coverPhoto: value) as $Val);
+    });
   }
 }
 
@@ -136,13 +181,20 @@ abstract class _$$RecipeSummaryImplCopyWith<$Res>
     String id,
     String ownerId,
     String ownerHandle,
+    MediaRefView? ownerAvatar,
     String name,
     String slug,
     String? description,
     bool isPublic,
     String? defaultBranchId,
+    MediaRefView? coverPhoto,
     DateTime createdAt,
   });
+
+  @override
+  $MediaRefViewCopyWith<$Res>? get ownerAvatar;
+  @override
+  $MediaRefViewCopyWith<$Res>? get coverPhoto;
 }
 
 /// @nodoc
@@ -162,11 +214,13 @@ class __$$RecipeSummaryImplCopyWithImpl<$Res>
     Object? id = null,
     Object? ownerId = null,
     Object? ownerHandle = null,
+    Object? ownerAvatar = freezed,
     Object? name = null,
     Object? slug = null,
     Object? description = freezed,
     Object? isPublic = null,
     Object? defaultBranchId = freezed,
+    Object? coverPhoto = freezed,
     Object? createdAt = null,
   }) {
     return _then(
@@ -183,6 +237,10 @@ class __$$RecipeSummaryImplCopyWithImpl<$Res>
             ? _value.ownerHandle
             : ownerHandle // ignore: cast_nullable_to_non_nullable
                   as String,
+        ownerAvatar: freezed == ownerAvatar
+            ? _value.ownerAvatar
+            : ownerAvatar // ignore: cast_nullable_to_non_nullable
+                  as MediaRefView?,
         name: null == name
             ? _value.name
             : name // ignore: cast_nullable_to_non_nullable
@@ -203,6 +261,10 @@ class __$$RecipeSummaryImplCopyWithImpl<$Res>
             ? _value.defaultBranchId
             : defaultBranchId // ignore: cast_nullable_to_non_nullable
                   as String?,
+        coverPhoto: freezed == coverPhoto
+            ? _value.coverPhoto
+            : coverPhoto // ignore: cast_nullable_to_non_nullable
+                  as MediaRefView?,
         createdAt: null == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -219,11 +281,13 @@ class _$RecipeSummaryImpl implements _RecipeSummary {
     required this.id,
     required this.ownerId,
     required this.ownerHandle,
+    this.ownerAvatar,
     required this.name,
     required this.slug,
     this.description,
     required this.isPublic,
     this.defaultBranchId,
+    this.coverPhoto,
     required this.createdAt,
   });
 
@@ -233,6 +297,8 @@ class _$RecipeSummaryImpl implements _RecipeSummary {
   final String ownerId;
   @override
   final String ownerHandle;
+  @override
+  final MediaRefView? ownerAvatar;
   @override
   final String name;
   @override
@@ -244,11 +310,13 @@ class _$RecipeSummaryImpl implements _RecipeSummary {
   @override
   final String? defaultBranchId;
   @override
+  final MediaRefView? coverPhoto;
+  @override
   final DateTime createdAt;
 
   @override
   String toString() {
-    return 'RecipeSummary(id: $id, ownerId: $ownerId, ownerHandle: $ownerHandle, name: $name, slug: $slug, description: $description, isPublic: $isPublic, defaultBranchId: $defaultBranchId, createdAt: $createdAt)';
+    return 'RecipeSummary(id: $id, ownerId: $ownerId, ownerHandle: $ownerHandle, ownerAvatar: $ownerAvatar, name: $name, slug: $slug, description: $description, isPublic: $isPublic, defaultBranchId: $defaultBranchId, coverPhoto: $coverPhoto, createdAt: $createdAt)';
   }
 
   @override
@@ -260,6 +328,8 @@ class _$RecipeSummaryImpl implements _RecipeSummary {
             (identical(other.ownerId, ownerId) || other.ownerId == ownerId) &&
             (identical(other.ownerHandle, ownerHandle) ||
                 other.ownerHandle == ownerHandle) &&
+            (identical(other.ownerAvatar, ownerAvatar) ||
+                other.ownerAvatar == ownerAvatar) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.slug, slug) || other.slug == slug) &&
             (identical(other.description, description) ||
@@ -268,6 +338,8 @@ class _$RecipeSummaryImpl implements _RecipeSummary {
                 other.isPublic == isPublic) &&
             (identical(other.defaultBranchId, defaultBranchId) ||
                 other.defaultBranchId == defaultBranchId) &&
+            (identical(other.coverPhoto, coverPhoto) ||
+                other.coverPhoto == coverPhoto) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
@@ -278,11 +350,13 @@ class _$RecipeSummaryImpl implements _RecipeSummary {
     id,
     ownerId,
     ownerHandle,
+    ownerAvatar,
     name,
     slug,
     description,
     isPublic,
     defaultBranchId,
+    coverPhoto,
     createdAt,
   );
 
@@ -300,11 +374,13 @@ abstract class _RecipeSummary implements RecipeSummary {
     required final String id,
     required final String ownerId,
     required final String ownerHandle,
+    final MediaRefView? ownerAvatar,
     required final String name,
     required final String slug,
     final String? description,
     required final bool isPublic,
     final String? defaultBranchId,
+    final MediaRefView? coverPhoto,
     required final DateTime createdAt,
   }) = _$RecipeSummaryImpl;
 
@@ -315,6 +391,8 @@ abstract class _RecipeSummary implements RecipeSummary {
   @override
   String get ownerHandle;
   @override
+  MediaRefView? get ownerAvatar;
+  @override
   String get name;
   @override
   String get slug;
@@ -324,6 +402,8 @@ abstract class _RecipeSummary implements RecipeSummary {
   bool get isPublic;
   @override
   String? get defaultBranchId;
+  @override
+  MediaRefView? get coverPhoto;
   @override
   DateTime get createdAt;
 

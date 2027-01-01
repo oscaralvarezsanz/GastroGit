@@ -20,6 +20,10 @@ void main() {
 
   final now = DateTime.utc(2026, 10, 31, 12, 0);
 
+  setUpAll(() {
+    registerFallbackValue(UpdateAvatarRequest(mediaId: 'med-fallback'));
+  });
+
   setUp(() {
     mockIdentityApi = MockIdentityApi();
     mockRecipesApi = MockRecipesApi();
@@ -54,6 +58,40 @@ void main() {
       expect(profile.handle, equals('oscar'));
       expect(profile.email, equals('oscar@gastrogit.com'));
     });
+
+    test('maps avatar MediaRef onto ChefProfile', () async {
+      final avatar = MediaRef(
+        mediaId: 'med-avatar',
+        sha256: 'hash',
+        width: 256,
+        height: 256,
+        altText: 'Oscar avatar',
+        url: 'https://cdn.example.com/avatar.webp',
+        expiresAt: now,
+      );
+      final userProfile = UserProfileResponse(
+        id: 'usr-1',
+        handle: 'oscar',
+        displayName: 'Oscar',
+        email: 'oscar@gastrogit.com',
+        avatar: avatar,
+        createdAt: now,
+      );
+
+      when(() => mockIdentityApi.getCurrentUser()).thenAnswer(
+        (_) async => Response(
+          data: userProfile,
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/auth/me'),
+        ),
+      );
+
+      final result = await repository.getMyProfile();
+
+      final profile = (result as Ok<ChefProfile, AppFailure>).value;
+      expect(profile.avatar?.mediaId, equals('med-avatar'));
+      expect(profile.avatar?.url, equals(avatar.url));
+    });
   });
 
   group('ProfileRepository.getPublicProfile', () {
@@ -62,6 +100,10 @@ void main() {
         id: 'usr-2',
         handle: 'chef_mario',
         displayName: 'Mario',
+        avatar: MediaRef(
+          mediaId: 'med-mario',
+          url: 'https://cdn.example.com/mario.webp',
+        ),
         createdAt: now,
       );
 
@@ -81,6 +123,7 @@ void main() {
       final profile = (result as Ok<ChefProfile, AppFailure>).value;
       expect(profile.handle, equals('chef_mario'));
       expect(profile.email, isNull);
+      expect(profile.avatar?.mediaId, equals('med-mario'));
     });
   });
 
@@ -90,10 +133,12 @@ void main() {
         id: 'rec-1',
         ownerId: 'usr-1',
         ownerHandle: 'oscar',
+        ownerAvatar: MediaRef(mediaId: 'med-owner'),
         name: 'Pasta',
         slug: 'pasta',
         visibility: RecipeVisibility.PUBLIC,
         defaultBranchId: 'br-1',
+        coverPhoto: MediaRef(mediaId: 'med-cover'),
         createdAt: now,
       );
       final page = RecipePageResponse(items: [summary], hasMore: false);
@@ -114,6 +159,8 @@ void main() {
       final p = (result as Ok<CursorPage<RecipeSummary>, AppFailure>).value;
       expect(p.items, hasLength(1));
       expect(p.items.first.name, equals('Pasta'));
+      expect(p.items.first.ownerAvatar?.mediaId, equals('med-owner'));
+      expect(p.items.first.coverPhoto?.mediaId, equals('med-cover'));
     });
   });
 
@@ -154,5 +201,74 @@ void main() {
       expect(p.items, hasLength(1));
       expect(p.items.first.name, equals('Pizza'));
     });
+  });
+
+  group('ProfileRepository avatar mutations', () {
+    test(
+      'updateAvatar calls IdentityApi.updateCurrentUserAvatar and maps avatar',
+      () async {
+        final updatedProfile = UserProfileResponse(
+          id: 'usr-1',
+          handle: 'oscar',
+          displayName: 'Oscar',
+          email: 'oscar@gastrogit.com',
+          avatar: MediaRef(
+            mediaId: 'med-new-avatar',
+            url: 'https://cdn.example.com/new-avatar.webp',
+          ),
+          createdAt: now,
+        );
+
+        when(
+          () => mockIdentityApi.updateCurrentUserAvatar(
+            updateAvatarRequest: any(named: 'updateAvatarRequest'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            data: updatedProfile,
+            statusCode: 200,
+            requestOptions: RequestOptions(path: '/api/v1/users/me/avatar'),
+          ),
+        );
+
+        final result = await repository.updateAvatar('med-new-avatar');
+
+        expect(result.isOk, isTrue);
+        final profile = (result as Ok<ChefProfile, AppFailure>).value;
+        expect(profile.avatar?.mediaId, equals('med-new-avatar'));
+        expect(
+          profile.avatar?.url,
+          equals('https://cdn.example.com/new-avatar.webp'),
+        );
+
+        final captured =
+            verify(
+                  () => mockIdentityApi.updateCurrentUserAvatar(
+                    updateAvatarRequest: captureAny(
+                      named: 'updateAvatarRequest',
+                    ),
+                  ),
+                ).captured.single
+                as UpdateAvatarRequest;
+        expect(captured.mediaId, equals('med-new-avatar'));
+      },
+    );
+
+    test(
+      'removeAvatar calls IdentityApi.deleteCurrentUserAvatar and returns Ok',
+      () async {
+        when(() => mockIdentityApi.deleteCurrentUserAvatar()).thenAnswer(
+          (_) async => Response<void>(
+            statusCode: 204,
+            requestOptions: RequestOptions(path: '/api/v1/users/me/avatar'),
+          ),
+        );
+
+        final result = await repository.removeAvatar();
+
+        expect(result.isOk, isTrue);
+        verify(() => mockIdentityApi.deleteCurrentUserAvatar()).called(1);
+      },
+    );
   });
 }

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/design_system/domain/formatters/duration_formatter.dart';
 import 'package:gastrogit/design_system/domain/formatters/quantity_formatter.dart';
+import 'package:gastrogit/design_system/domain/gastro_network_image.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/photo_lightbox.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/design_system/tokens/gastro_typography.dart';
@@ -214,8 +216,40 @@ class ConnectedStepCard extends StatelessWidget {
           ),
           const SizedBox(width: GastroSpacing.mdValue),
 
-          // Instruction body with inline interactive widgets
-          Expanded(child: Text.rich(TextSpan(children: spans))),
+          // Instruction body with inline interactive widgets and optional photo
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text.rich(TextSpan(children: spans)),
+                if (step.photo != null) ...[
+                  const SizedBox(height: GastroSpacing.smValue),
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: GastroNetworkImage(
+                      media: step.photo!,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      borderRadius: context.tokens.radius.mdBorder,
+                      onTap: () =>
+                          PhotoLightbox.show(context, media: step.photo!),
+                    ),
+                  ),
+                  if (step.photo!.altText != null &&
+                      step.photo!.altText!.trim().isNotEmpty) ...[
+                    const SizedBox(height: GastroSpacing.xsValue),
+                    Text(
+                      step.photo!.altText!.trim(),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );

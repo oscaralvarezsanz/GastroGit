@@ -21,18 +21,28 @@ import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
 import 'package:gastrogit/features/auth/presentation/widgets/require_auth_sheet.dart';
 import 'package:gastrogit/features/moderation/presentation/blocked_chefs_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/report_recipe_sheet.dart';
 import 'package:gastrogit/features/profile/presentation/chef_profile_controller.dart';
 import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_header.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/recipe_card.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Screen displaying any chef's public profile and recipes (`/users/:handle`)
 /// aligned with ADR-014, ADR-018, and ADR-019.
 class PublicChefProfileScreen extends ConsumerWidget {
-  const PublicChefProfileScreen({required this.handle, super.key});
+  const PublicChefProfileScreen({
+    required this.handle,
+    this.imagePicker,
+    super.key,
+  });
 
   /// The chef's unique handle.
   final String handle;
+
+  /// Optional [ImagePicker] override for testing avatar upload flows.
+  final ImagePicker? imagePicker;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,7 +75,21 @@ class PublicChefProfileScreen extends ConsumerWidget {
                         minHeight: 48,
                       ),
                       onSelected: (value) async {
-                        if (value == 'block') {
+                        if (value == 'report') {
+                          if (!authState.isAuthenticated) {
+                            await showRequireAuthSheet(
+                              context,
+                              title: l10n.requireAuthReportChefTitle,
+                              description: l10n.requireAuthReportPitch,
+                              returnUri: AppRoutes.userProfile(handle),
+                            );
+                            return;
+                          }
+                          await showReportChefSheet(
+                            context,
+                            ownerHandle: handle,
+                          );
+                        } else if (value == 'block') {
                           if (!authState.isAuthenticated) {
                             await showRequireAuthSheet(
                               context,
@@ -90,6 +114,17 @@ class PublicChefProfileScreen extends ConsumerWidget {
                         }
                       },
                       itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'report',
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.flag_outlined, size: 18),
+                              const SizedBox(width: 8),
+                              Text(l10n.actionReportChef),
+                            ],
+                          ),
+                        ),
                         if (isBlocked)
                           PopupMenuItem(
                             value: 'unblock',
@@ -228,6 +263,7 @@ class PublicChefProfileScreen extends ConsumerWidget {
     bool isBlocked,
   ) {
     final l10n = context.l10n;
+    final mediaEnabled = ref.watch(mediaEnabledProvider);
 
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
@@ -263,6 +299,17 @@ class PublicChefProfileScreen extends ConsumerWidget {
                         onNewRecipeTap: isOwnProfile
                             ? () => context.push(AppRoutes.newRecipe)
                             : null,
+                        onAvatarTap: isOwnProfile && mediaEnabled
+                            ? () => showEditChefAvatarSheet(
+                                context,
+                                ref,
+                                controllerHandle: handle,
+                                hasExistingAvatar: state.profile.avatar != null,
+                                imagePicker: imagePicker,
+                              )
+                            : null,
+                        isUploadingAvatar: state.isUpdatingAvatar,
+                        avatarUploadProgress: state.avatarUploadProgress,
                         recipeCount: state.recipes.length,
                       ),
                       if (isBlocked) ...[

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/config/environment_provider.dart';
 import 'package:gastrogit/features/moderation/data/moderation_repository.dart';
 import 'package:gastrogit/features/moderation/domain/client_policy_model.dart';
@@ -5,6 +6,23 @@ import 'package:gastrogit/features/moderation/domain/semver_comparator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'client_policy_controller.g.dart';
+
+/// Fetches and caches the backend client policy (`GET /api/v1/meta/client-policy`).
+///
+/// Resolves to `null` on network or server errors so callers fail open.
+@Riverpod(keepAlive: true)
+Future<ClientPolicyModel?> clientPolicy(Ref ref) async {
+  final result = await ref.read(moderationRepositoryProvider).getClientPolicy();
+  return result.when(ok: (policy) => policy, err: (_) => null);
+}
+
+/// Exposes whether object-storage media features are enabled by backend policy.
+///
+/// Defaults to `false` while loading or when the policy request fails.
+@Riverpod(keepAlive: true)
+bool mediaEnabled(Ref ref) {
+  return ref.watch(clientPolicyProvider).valueOrNull?.mediaEnabled ?? false;
+}
 
 /// Evaluates whether the running app version meets the backend minimum-supported
 /// version policy (`GET /api/v1/meta/client-policy`).
@@ -14,35 +32,32 @@ part 'client_policy_controller.g.dart';
 class ClientPolicyController extends _$ClientPolicyController {
   @override
   FutureOr<ClientCompatibilityState> build() async {
-    return _evaluate();
+    final policy = await ref.read(clientPolicyProvider.future);
+    return _evaluatePolicy(policy);
   }
 
-  Future<ClientCompatibilityState> _evaluate() async {
+  ClientCompatibilityState _evaluatePolicy(ClientPolicyModel? policy) {
+    if (policy == null) {
+      return const ClientCompatibilityState.compatible();
+    }
     final env = ref.read(environmentProvider);
-    final repo = ref.read(moderationRepositoryProvider);
-
-    final result = await repo.getClientPolicy();
-    return result.when(
-      ok: (policy) {
-        if (SemverComparator.isLowerThan(
-          env.appVersion,
-          policy.minSupportedAppVersion,
-        )) {
-          return ClientCompatibilityState.updateRequired(
-            currentVersion: SemverComparator.normalize(env.appVersion),
-            minVersion: policy.minSupportedAppVersion,
-            latestVersion: policy.latestAppVersion,
-          );
-        }
-        return const ClientCompatibilityState.compatible();
-      },
-      err: (_) => const ClientCompatibilityState.compatible(),
-    );
+    if (SemverComparator.isLowerThan(
+      env.appVersion,
+      policy.minSupportedAppVersion,
+    )) {
+      return ClientCompatibilityState.updateRequired(
+        currentVersion: SemverComparator.normalize(env.appVersion),
+        minVersion: policy.minSupportedAppVersion,
+        latestVersion: policy.latestAppVersion,
+      );
+    }
+    return const ClientCompatibilityState.compatible();
   }
 
   /// Re-fetches the client policy and updates compatibility state.
   Future<void> retry() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(_evaluate);
+    final policy = await ref.refresh(clientPolicyProvider.future);
+    state = AsyncValue.data(_evaluatePolicy(policy));
   }
 }

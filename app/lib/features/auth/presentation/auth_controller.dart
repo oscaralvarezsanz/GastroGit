@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/features/auth/data/auth_repository.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
@@ -77,6 +78,16 @@ class AuthController extends Notifier<AuthState> {
   void handleSessionCompromised() {
     _wasSessionCompromised = true;
     state = const AuthState.guest();
+  }
+
+  /// Updates the cached avatar for the currently authenticated chef.
+  void updateAvatar(MediaRefView? avatar) {
+    final current = state;
+    if (current is AuthAuthenticated) {
+      state = AuthState.authenticated(
+        user: current.user.copyWith(avatar: avatar),
+      );
+    }
   }
 
   /// Testing helper or manual override for setting authenticated state.

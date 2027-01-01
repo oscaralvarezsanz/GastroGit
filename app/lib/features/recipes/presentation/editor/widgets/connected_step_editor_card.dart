@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gastrogit/core/errors/app_failure_l10n.dart';
 import 'package:gastrogit/core/l10n/l10n_ext.dart';
 import 'package:gastrogit/design_system/components/buttons/gg_icon_button.dart';
 import 'package:gastrogit/design_system/components/containers/gg_card.dart';
@@ -6,9 +7,12 @@ import 'package:gastrogit/design_system/components/inputs/gg_text_field.dart';
 import 'package:gastrogit/design_system/domain/formatters/duration_formatter.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
+import 'package:gastrogit/design_system/domain/photo_picker_tile.dart';
 import 'package:gastrogit/design_system/theme/theme_context_ext.dart';
 import 'package:gastrogit/design_system/tokens/gastro_spacing.dart';
 import 'package:gastrogit/features/recipes/domain/services/connected_step_parser.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_state.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_validation.dart';
 
 /// Connected step card with quick autocomplete chips, timer/temp sync, and reorder controls.
 class ConnectedStepEditorCard extends StatefulWidget {
@@ -21,6 +25,12 @@ class ConnectedStepEditorCard extends StatefulWidget {
     this.onMoveDown,
     this.canMoveUp = false,
     this.canMoveDown = false,
+    this.showPhotoPicker = false,
+    this.photoUploadStatus,
+    this.onPickPhoto,
+    this.onRemovePhoto,
+    this.onRetryPhoto,
+    this.onPhotoAltTextChanged,
     super.key,
   });
 
@@ -32,6 +42,12 @@ class ConnectedStepEditorCard extends StatefulWidget {
   final VoidCallback? onMoveDown;
   final bool canMoveUp;
   final bool canMoveDown;
+  final bool showPhotoPicker;
+  final PhotoUploadSlotState? photoUploadStatus;
+  final VoidCallback? onPickPhoto;
+  final VoidCallback? onRemovePhoto;
+  final VoidCallback? onRetryPhoto;
+  final ValueChanged<String>? onPhotoAltTextChanged;
 
   @override
   State<ConnectedStepEditorCard> createState() =>
@@ -246,6 +262,25 @@ class _ConnectedStepEditorCardState extends State<ConnectedStepEditorCard> {
                       },
                     ),
                 ],
+              ),
+            ],
+            if (widget.showPhotoPicker && widget.onPickPhoto != null) ...[
+              const SizedBox(height: GastroSpacing.smValue),
+              PhotoPickerTile(
+                media: widget.step.photo,
+                isUploading: widget.photoUploadStatus?.isUploading ?? false,
+                uploadProgress: widget.photoUploadStatus?.progress,
+                errorMessage:
+                    (widget.photoUploadStatus?.isPhotoLimitError ?? false)
+                    ? l10n.recipeEditorPhotoCountLimit(
+                        RecipeEditorValidation.maxPhotosPerSnapshot,
+                      )
+                    : widget.photoUploadStatus?.errorFailure?.message(l10n),
+                emptyLabel: l10n.recipeEditorAddStepPhoto,
+                onPickTap: widget.onPickPhoto!,
+                onRemoveTap: widget.onRemovePhoto,
+                onRetryTap: widget.onRetryPhoto,
+                onAltTextChanged: widget.onPhotoAltTextChanged,
               ),
             ],
           ],

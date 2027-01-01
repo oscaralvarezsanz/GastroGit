@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:gastrogit/core/errors/app_failure.dart';
+import 'package:gastrogit/core/media/media_purpose_type.dart';
+import 'package:gastrogit/core/media/media_upload_service.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/design_system/domain/models/ingredient_view.dart';
+import 'package:gastrogit/design_system/domain/models/media_ref_view.dart';
 import 'package:gastrogit/design_system/domain/models/quantity_view.dart';
 import 'package:gastrogit/design_system/domain/models/step_view.dart';
 import 'package:gastrogit/features/recipes/data/branches_repository.dart';
@@ -15,6 +20,7 @@ import 'package:gastrogit/features/recipes/domain/services/slug_generators.dart'
 import 'package:gastrogit/features/recipes/domain/services/tasting_note_message_codec.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_args.dart';
 import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_state.dart';
+import 'package:gastrogit/features/recipes/presentation/editor/models/recipe_editor_validation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'recipe_editor_controller.g.dart';
@@ -22,8 +28,19 @@ part 'recipe_editor_controller.g.dart';
 /// Riverpod family notifier managing create recipe and edit iteration (ADR-011, ADR-016, ADR-019).
 @riverpod
 class RecipeEditorController extends _$RecipeEditorController {
+  bool _disposed = false;
+  int _generation = 0;
+  int _coverUploadToken = 0;
+  final Map<String, int> _stepUploadTokens = {};
+
   @override
   FutureOr<RecipeEditorState> build(RecipeEditorArgs args) async {
+    _disposed = false;
+    _generation++;
+    ref.onDispose(() {
+      _disposed = true;
+      _generation++;
+    });
     if (args.isCreate) {
       return const RecipeEditorState(
         isCreateMode: true,
@@ -227,13 +244,276 @@ class RecipeEditorController extends _$RecipeEditorController {
     state = state.whenData((s) {
       final current = [...s.draftSnapshot.steps];
       if (index < 0 || index >= current.length) return s;
-      current.removeAt(index);
+      final removedStep = current.removeAt(index);
+      _stepUploadTokens[removedStep.id] =
+          (_stepUploadTokens[removedStep.id] ?? 0) + 1;
+      final nextStatuses = {...s.stepUploadStatuses}..remove(removedStep.id);
       final renumbered = [
         for (var i = 0; i < current.length; i++)
           current[i].copyWith(number: i + 1),
       ];
       return s.copyWith(
         draftSnapshot: s.draftSnapshot.copyWith(steps: renumbered),
+        stepUploadStatuses: nextStatuses,
+      );
+    });
+  }
+
+  int _attachedPhotoCount(RecipeSnapshotView snapshot) =>
+      (snapshot.coverPhoto != null ? 1 : 0) +
+      snapshot.steps.where((step) => step.photo != null).length;
+
+  Future<void> attachCoverPhoto(Uint8List bytes) async {
+    if (_disposed) return;
+    final gen = _generation;
+    final s = state.valueOrNull;
+    if (s == null) return;
+    if (s.draftSnapshot.coverPhoto == null &&
+        _attachedPhotoCount(s.draftSnapshot) >=
+            RecipeEditorValidation.maxPhotosPerSnapshot) {
+      state = state.whenData(
+        (cur) => cur.copyWith(
+          coverUploadStatus: PhotoUploadSlotState(
+            status: PhotoUploadStatus.error,
+            isPhotoLimitError: true,
+            lastSourceBytes: bytes,
+          ),
+        ),
+      );
+      return;
+    }
+
+    final token = ++_coverUploadToken;
+    state = state.whenData(
+      (cur) => cur.copyWith(
+        coverUploadStatus: PhotoUploadSlotState(
+          status: PhotoUploadStatus.uploading,
+          progress: 0.0,
+          lastSourceBytes: bytes,
+        ),
+      ),
+    );
+
+    final uploadService = ref.read(mediaUploadServiceProvider);
+    final res = await uploadService.uploadBytes(
+      sourceBytes: bytes,
+      purpose: MediaPurposeType.recipePhoto,
+      onProgress: (progress) {
+        if (_disposed || gen != _generation || token != _coverUploadToken) {
+          return;
+        }
+        state = state.whenData(
+          (cur) => cur.copyWith(
+            coverUploadStatus: cur.coverUploadStatus.copyWith(
+              status: PhotoUploadStatus.uploading,
+              progress: progress,
+            ),
+          ),
+        );
+      },
+    );
+
+    if (_disposed || gen != _generation || token != _coverUploadToken) return;
+    switch (res) {
+      case Ok(:final value):
+        state = state.whenData(
+          (cur) => cur.copyWith(
+            draftSnapshot: cur.draftSnapshot.copyWith(
+              coverPhoto: MediaRefView(
+                mediaId: value.mediaId,
+                sha256: value.sha256,
+                width: value.width,
+                height: value.height,
+                url: value.url,
+                expiresAt: value.expiresAt,
+              ),
+            ),
+            coverUploadStatus: const PhotoUploadSlotState(),
+          ),
+        );
+      case Err(:final error):
+        state = state.whenData(
+          (cur) => cur.copyWith(
+            coverUploadStatus: PhotoUploadSlotState(
+              status: PhotoUploadStatus.error,
+              errorFailure: error,
+              lastSourceBytes: bytes,
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> retryCoverPhoto() async {
+    final bytes = state.valueOrNull?.coverUploadStatus.lastSourceBytes;
+    if (bytes == null) return;
+    await attachCoverPhoto(bytes);
+  }
+
+  void removeCoverPhoto() {
+    _coverUploadToken++;
+    state = state.whenData(
+      (cur) => cur.copyWith(
+        draftSnapshot: cur.draftSnapshot.copyWith(coverPhoto: null),
+        coverUploadStatus: const PhotoUploadSlotState(),
+      ),
+    );
+  }
+
+  void updateCoverAltText(String altText) {
+    state = state.whenData((cur) {
+      final cover = cur.draftSnapshot.coverPhoto;
+      if (cover == null) return cur;
+      return cur.copyWith(
+        draftSnapshot: cur.draftSnapshot.copyWith(
+          coverPhoto: cover.copyWith(altText: altText.isEmpty ? null : altText),
+        ),
+      );
+    });
+  }
+
+  Future<void> attachStepPhoto(String stepId, Uint8List bytes) async {
+    if (_disposed) return;
+    final gen = _generation;
+    final s = state.valueOrNull;
+    if (s == null) return;
+    final stepIndex = s.draftSnapshot.steps.indexWhere((st) => st.id == stepId);
+    if (stepIndex == -1) return;
+
+    if (s.draftSnapshot.steps[stepIndex].photo == null &&
+        _attachedPhotoCount(s.draftSnapshot) >=
+            RecipeEditorValidation.maxPhotosPerSnapshot) {
+      state = state.whenData(
+        (cur) => cur.copyWith(
+          stepUploadStatuses: {
+            ...cur.stepUploadStatuses,
+            stepId: PhotoUploadSlotState(
+              status: PhotoUploadStatus.error,
+              isPhotoLimitError: true,
+              lastSourceBytes: bytes,
+            ),
+          },
+        ),
+      );
+      return;
+    }
+
+    final token = (_stepUploadTokens[stepId] ?? 0) + 1;
+    _stepUploadTokens[stepId] = token;
+    state = state.whenData(
+      (cur) => cur.copyWith(
+        stepUploadStatuses: {
+          ...cur.stepUploadStatuses,
+          stepId: PhotoUploadSlotState(
+            status: PhotoUploadStatus.uploading,
+            progress: 0.0,
+            lastSourceBytes: bytes,
+          ),
+        },
+      ),
+    );
+
+    final uploadService = ref.read(mediaUploadServiceProvider);
+    final res = await uploadService.uploadBytes(
+      sourceBytes: bytes,
+      purpose: MediaPurposeType.recipePhoto,
+      onProgress: (progress) {
+        if (_disposed ||
+            gen != _generation ||
+            _stepUploadTokens[stepId] != token) {
+          return;
+        }
+        state = state.whenData((cur) {
+          final existing =
+              cur.stepUploadStatuses[stepId] ?? const PhotoUploadSlotState();
+          return cur.copyWith(
+            stepUploadStatuses: {
+              ...cur.stepUploadStatuses,
+              stepId: existing.copyWith(
+                status: PhotoUploadStatus.uploading,
+                progress: progress,
+              ),
+            },
+          );
+        });
+      },
+    );
+
+    if (_disposed || gen != _generation || _stepUploadTokens[stepId] != token) {
+      return;
+    }
+    switch (res) {
+      case Ok(:final value):
+        state = state.whenData((cur) {
+          final steps = [...cur.draftSnapshot.steps];
+          final idx = steps.indexWhere((st) => st.id == stepId);
+          if (idx == -1) return cur;
+          steps[idx] = steps[idx].copyWith(
+            photo: MediaRefView(
+              mediaId: value.mediaId,
+              sha256: value.sha256,
+              width: value.width,
+              height: value.height,
+              url: value.url,
+              expiresAt: value.expiresAt,
+            ),
+          );
+          final nextStatuses = {...cur.stepUploadStatuses}..remove(stepId);
+          return cur.copyWith(
+            draftSnapshot: cur.draftSnapshot.copyWith(steps: steps),
+            stepUploadStatuses: nextStatuses,
+          );
+        });
+      case Err(:final error):
+        state = state.whenData(
+          (cur) => cur.copyWith(
+            stepUploadStatuses: {
+              ...cur.stepUploadStatuses,
+              stepId: PhotoUploadSlotState(
+                status: PhotoUploadStatus.error,
+                errorFailure: error,
+                lastSourceBytes: bytes,
+              ),
+            },
+          ),
+        );
+    }
+  }
+
+  Future<void> retryStepPhoto(String stepId) async {
+    final bytes =
+        state.valueOrNull?.stepUploadStatuses[stepId]?.lastSourceBytes;
+    if (bytes == null) return;
+    await attachStepPhoto(stepId, bytes);
+  }
+
+  void removeStepPhoto(String stepId) {
+    _stepUploadTokens[stepId] = (_stepUploadTokens[stepId] ?? 0) + 1;
+    state = state.whenData((cur) {
+      final steps = [...cur.draftSnapshot.steps];
+      final idx = steps.indexWhere((st) => st.id == stepId);
+      if (idx == -1) return cur;
+      steps[idx] = steps[idx].copyWith(photo: null);
+      final nextStatuses = {...cur.stepUploadStatuses}..remove(stepId);
+      return cur.copyWith(
+        draftSnapshot: cur.draftSnapshot.copyWith(steps: steps),
+        stepUploadStatuses: nextStatuses,
+      );
+    });
+  }
+
+  void updateStepAltText(String stepId, String altText) {
+    state = state.whenData((cur) {
+      final steps = [...cur.draftSnapshot.steps];
+      final idx = steps.indexWhere((st) => st.id == stepId);
+      if (idx == -1) return cur;
+      final photo = steps[idx].photo;
+      if (photo == null) return cur;
+      steps[idx] = steps[idx].copyWith(
+        photo: photo.copyWith(altText: altText.isEmpty ? null : altText),
+      );
+      return cur.copyWith(
+        draftSnapshot: cur.draftSnapshot.copyWith(steps: steps),
       );
     });
   }
@@ -273,6 +553,15 @@ class RecipeEditorController extends _$RecipeEditorController {
     final s = state.value;
     if (s == null) {
       return const Err(ValidationFailure([], 'Editor state not ready'));
+    }
+
+    if (s.hasActiveUploads) {
+      return const Err(
+        ValidationFailure(
+          [],
+          'Wait for photo uploads to finish before saving.',
+        ),
+      );
     }
 
     final validationErrors = s.validationErrors;
@@ -315,6 +604,15 @@ class RecipeEditorController extends _$RecipeEditorController {
     final s = state.value;
     if (s == null) {
       return const Err(ValidationFailure([], 'Editor state not ready'));
+    }
+
+    if (s.hasActiveUploads) {
+      return const Err(
+        ValidationFailure(
+          [],
+          'Wait for photo uploads to finish before saving.',
+        ),
+      );
     }
 
     if (!s.canSubmit) {

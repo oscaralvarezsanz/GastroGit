@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gastrogit/core/errors/app_failure.dart';
 import 'package:gastrogit/core/network/api_call_guard.dart';
 import 'package:gastrogit/core/network/dio_provider.dart';
+import 'package:gastrogit/core/network/media_ref_mapper.dart';
+import 'package:gastrogit/core/network/recipe_summary_mapper.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
@@ -25,15 +27,36 @@ class ProfileRepository {
   Future<Result<ChefProfile, AppFailure>> getMyProfile() {
     return guardApiCall(() async {
       final response = await _identityApi.getCurrentUser();
-      final data = response.data!;
-      return ChefProfile(
-        id: data.id,
-        handle: data.handle,
-        displayName: data.displayName.isNotEmpty ? data.displayName : null,
-        email: data.email,
-        createdAt: data.createdAt,
-      );
+      return _mapUserProfile(response.data!);
     });
+  }
+
+  /// Sets or replaces the authenticated chef's profile picture.
+  Future<Result<ChefProfile, AppFailure>> updateAvatar(String mediaId) {
+    return guardApiCall(() async {
+      final response = await _identityApi.updateCurrentUserAvatar(
+        updateAvatarRequest: UpdateAvatarRequest(mediaId: mediaId),
+      );
+      return _mapUserProfile(response.data!);
+    });
+  }
+
+  /// Removes the authenticated chef's profile picture.
+  Future<Result<void, AppFailure>> removeAvatar() {
+    return guardApiCall(() async {
+      await _identityApi.deleteCurrentUserAvatar();
+    });
+  }
+
+  ChefProfile _mapUserProfile(UserProfileResponse data) {
+    return ChefProfile(
+      id: data.id,
+      handle: data.handle,
+      displayName: data.displayName.isNotEmpty ? data.displayName : null,
+      email: data.email,
+      avatar: data.avatar?.toDomain(),
+      createdAt: data.createdAt,
+    );
   }
 
   /// Fetches the public profile of a chef by [handle].
@@ -46,6 +69,7 @@ class ProfileRepository {
         handle: data.handle,
         displayName: data.displayName.isNotEmpty ? data.displayName : null,
         email: null,
+        avatar: data.avatar?.toDomain(),
         createdAt: data.createdAt,
       );
     });
@@ -89,22 +113,6 @@ class ProfileRepository {
         hasMore: data.hasMore,
       );
     });
-  }
-}
-
-extension on RecipeSummaryResponse {
-  RecipeSummary toDomain() {
-    return RecipeSummary(
-      id: id,
-      ownerId: ownerId,
-      ownerHandle: ownerHandle,
-      name: name,
-      slug: slug,
-      description: description,
-      isPublic: visibility == RecipeVisibility.PUBLIC,
-      defaultBranchId: defaultBranchId,
-      createdAt: createdAt,
-    );
   }
 }
 

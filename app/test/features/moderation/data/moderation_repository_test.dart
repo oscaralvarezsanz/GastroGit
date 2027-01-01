@@ -58,6 +58,88 @@ void main() {
         ),
       );
     });
+
+    test('maps mediaEnabled true from ClientPolicyResponse', () async {
+      when(() => mockIdentityApi.getClientPolicy()).thenAnswer(
+        (_) async => Response(
+          data: ClientPolicyResponse(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: true,
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/meta/client-policy'),
+        ),
+      );
+
+      final result = await repository.getClientPolicy();
+      expect(
+        result,
+        const Ok<ClientPolicyModel, AppFailure>(
+          ClientPolicyModel(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: true,
+          ),
+        ),
+      );
+    });
+
+    test('maps mediaEnabled false from ClientPolicyResponse', () async {
+      when(() => mockIdentityApi.getClientPolicy()).thenAnswer(
+        (_) async => Response(
+          data: ClientPolicyResponse(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: false,
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/meta/client-policy'),
+        ),
+      );
+
+      final result = await repository.getClientPolicy();
+      expect(
+        result,
+        const Ok<ClientPolicyModel, AppFailure>(
+          ClientPolicyModel(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+          ),
+        ),
+      );
+    });
+
+    test('maps null mediaEnabled to false', () async {
+      when(() => mockIdentityApi.getClientPolicy()).thenAnswer(
+        (_) async => Response(
+          data: ClientPolicyResponse(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+            mediaEnabled: null,
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/api/v1/meta/client-policy'),
+        ),
+      );
+
+      final result = await repository.getClientPolicy();
+      expect(
+        result,
+        const Ok<ClientPolicyModel, AppFailure>(
+          ClientPolicyModel(
+            apiVersion: '1.0.0',
+            minSupportedAppVersion: '0.5.0',
+            latestAppVersion: '1.2.0',
+          ),
+        ),
+      );
+    });
   });
 
   group('ModerationRepository.reportRecipe', () {
@@ -104,6 +186,56 @@ void main() {
       expect(captured.reason, ReportReason.OTHER);
       expect(captured.details, 'Duplicate spam');
     });
+
+    test(
+      'reportUserProfile submits USER_PROFILE target with null recipeSlug',
+      () async {
+        when(
+          () => mockIdentityApi.createContentReport(
+            createContentReportRequest: any(
+              named: 'createContentReportRequest',
+            ),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            data: ContentReportResponse(
+              id: 'rep-2',
+              targetType: ReportTargetType.USER_PROFILE,
+              ownerHandle: 'spam_chef',
+              recipeSlug: null,
+              reason: ReportReason.INAPPROPRIATE,
+              details: 'Abusive bio',
+              status: ReportStatus.OPEN,
+              createdAt: now,
+            ),
+            statusCode: 201,
+            requestOptions: RequestOptions(path: '/api/v1/reports'),
+          ),
+        );
+
+        final result = await repository.reportUserProfile(
+          ownerHandle: 'spam_chef',
+          reason: ReportReasonView.inappropriate,
+          details: '  Abusive bio  ',
+        );
+
+        expect(result.isOk, isTrue);
+        final captured =
+            verify(
+                  () => mockIdentityApi.createContentReport(
+                    createContentReportRequest: captureAny(
+                      named: 'createContentReportRequest',
+                    ),
+                  ),
+                ).captured.single
+                as CreateContentReportRequest;
+        expect(captured.targetType, ReportTargetType.USER_PROFILE);
+        expect(captured.ownerHandle, 'spam_chef');
+        expect(captured.recipeSlug, isNull);
+        expect(captured.reason, ReportReason.INAPPROPRIATE);
+        expect(captured.details, 'Abusive bio');
+      },
+    );
   });
 
   group('ModerationRepository blocks', () {
@@ -115,6 +247,10 @@ void main() {
               id: 'u-1',
               handle: 'spam_chef',
               displayName: 'Spam Chef',
+              avatar: MediaRef(
+                mediaId: 'med-spam-avatar',
+                url: 'https://cdn.example.com/spam.webp',
+              ),
               createdAt: now,
             ),
           ],
@@ -129,6 +265,7 @@ void main() {
       expect(users, hasLength(1));
       expect(users.first.handle, 'spam_chef');
       expect(users.first.displayName, 'Spam Chef');
+      expect(users.first.avatar?.mediaId, 'med-spam-avatar');
     });
 
     test('blockUser and unblockUser call IdentityApi', () async {

@@ -16,6 +16,253 @@ final _privateConstructorUsedError = UnsupportedError(
 );
 
 /// @nodoc
+mixin _$PhotoUploadSlotState {
+  PhotoUploadStatus get status => throw _privateConstructorUsedError;
+  double? get progress => throw _privateConstructorUsedError;
+  AppFailure? get errorFailure => throw _privateConstructorUsedError;
+  bool get isPhotoLimitError => throw _privateConstructorUsedError;
+  Uint8List? get lastSourceBytes => throw _privateConstructorUsedError;
+
+  /// Create a copy of PhotoUploadSlotState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $PhotoUploadSlotStateCopyWith<PhotoUploadSlotState> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $PhotoUploadSlotStateCopyWith<$Res> {
+  factory $PhotoUploadSlotStateCopyWith(
+    PhotoUploadSlotState value,
+    $Res Function(PhotoUploadSlotState) then,
+  ) = _$PhotoUploadSlotStateCopyWithImpl<$Res, PhotoUploadSlotState>;
+  @useResult
+  $Res call({
+    PhotoUploadStatus status,
+    double? progress,
+    AppFailure? errorFailure,
+    bool isPhotoLimitError,
+    Uint8List? lastSourceBytes,
+  });
+}
+
+/// @nodoc
+class _$PhotoUploadSlotStateCopyWithImpl<
+  $Res,
+  $Val extends PhotoUploadSlotState
+>
+    implements $PhotoUploadSlotStateCopyWith<$Res> {
+  _$PhotoUploadSlotStateCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of PhotoUploadSlotState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? status = null,
+    Object? progress = freezed,
+    Object? errorFailure = freezed,
+    Object? isPhotoLimitError = null,
+    Object? lastSourceBytes = freezed,
+  }) {
+    return _then(
+      _value.copyWith(
+            status: null == status
+                ? _value.status
+                : status // ignore: cast_nullable_to_non_nullable
+                      as PhotoUploadStatus,
+            progress: freezed == progress
+                ? _value.progress
+                : progress // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            errorFailure: freezed == errorFailure
+                ? _value.errorFailure
+                : errorFailure // ignore: cast_nullable_to_non_nullable
+                      as AppFailure?,
+            isPhotoLimitError: null == isPhotoLimitError
+                ? _value.isPhotoLimitError
+                : isPhotoLimitError // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            lastSourceBytes: freezed == lastSourceBytes
+                ? _value.lastSourceBytes
+                : lastSourceBytes // ignore: cast_nullable_to_non_nullable
+                      as Uint8List?,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$PhotoUploadSlotStateImplCopyWith<$Res>
+    implements $PhotoUploadSlotStateCopyWith<$Res> {
+  factory _$$PhotoUploadSlotStateImplCopyWith(
+    _$PhotoUploadSlotStateImpl value,
+    $Res Function(_$PhotoUploadSlotStateImpl) then,
+  ) = __$$PhotoUploadSlotStateImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    PhotoUploadStatus status,
+    double? progress,
+    AppFailure? errorFailure,
+    bool isPhotoLimitError,
+    Uint8List? lastSourceBytes,
+  });
+}
+
+/// @nodoc
+class __$$PhotoUploadSlotStateImplCopyWithImpl<$Res>
+    extends _$PhotoUploadSlotStateCopyWithImpl<$Res, _$PhotoUploadSlotStateImpl>
+    implements _$$PhotoUploadSlotStateImplCopyWith<$Res> {
+  __$$PhotoUploadSlotStateImplCopyWithImpl(
+    _$PhotoUploadSlotStateImpl _value,
+    $Res Function(_$PhotoUploadSlotStateImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of PhotoUploadSlotState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? status = null,
+    Object? progress = freezed,
+    Object? errorFailure = freezed,
+    Object? isPhotoLimitError = null,
+    Object? lastSourceBytes = freezed,
+  }) {
+    return _then(
+      _$PhotoUploadSlotStateImpl(
+        status: null == status
+            ? _value.status
+            : status // ignore: cast_nullable_to_non_nullable
+                  as PhotoUploadStatus,
+        progress: freezed == progress
+            ? _value.progress
+            : progress // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        errorFailure: freezed == errorFailure
+            ? _value.errorFailure
+            : errorFailure // ignore: cast_nullable_to_non_nullable
+                  as AppFailure?,
+        isPhotoLimitError: null == isPhotoLimitError
+            ? _value.isPhotoLimitError
+            : isPhotoLimitError // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        lastSourceBytes: freezed == lastSourceBytes
+            ? _value.lastSourceBytes
+            : lastSourceBytes // ignore: cast_nullable_to_non_nullable
+                  as Uint8List?,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+
+class _$PhotoUploadSlotStateImpl extends _PhotoUploadSlotState {
+  const _$PhotoUploadSlotStateImpl({
+    this.status = PhotoUploadStatus.idle,
+    this.progress,
+    this.errorFailure,
+    this.isPhotoLimitError = false,
+    this.lastSourceBytes,
+  }) : super._();
+
+  @override
+  @JsonKey()
+  final PhotoUploadStatus status;
+  @override
+  final double? progress;
+  @override
+  final AppFailure? errorFailure;
+  @override
+  @JsonKey()
+  final bool isPhotoLimitError;
+  @override
+  final Uint8List? lastSourceBytes;
+
+  @override
+  String toString() {
+    return 'PhotoUploadSlotState(status: $status, progress: $progress, errorFailure: $errorFailure, isPhotoLimitError: $isPhotoLimitError, lastSourceBytes: $lastSourceBytes)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$PhotoUploadSlotStateImpl &&
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.progress, progress) ||
+                other.progress == progress) &&
+            (identical(other.errorFailure, errorFailure) ||
+                other.errorFailure == errorFailure) &&
+            (identical(other.isPhotoLimitError, isPhotoLimitError) ||
+                other.isPhotoLimitError == isPhotoLimitError) &&
+            const DeepCollectionEquality().equals(
+              other.lastSourceBytes,
+              lastSourceBytes,
+            ));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    status,
+    progress,
+    errorFailure,
+    isPhotoLimitError,
+    const DeepCollectionEquality().hash(lastSourceBytes),
+  );
+
+  /// Create a copy of PhotoUploadSlotState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$PhotoUploadSlotStateImplCopyWith<_$PhotoUploadSlotStateImpl>
+  get copyWith =>
+      __$$PhotoUploadSlotStateImplCopyWithImpl<_$PhotoUploadSlotStateImpl>(
+        this,
+        _$identity,
+      );
+}
+
+abstract class _PhotoUploadSlotState extends PhotoUploadSlotState {
+  const factory _PhotoUploadSlotState({
+    final PhotoUploadStatus status,
+    final double? progress,
+    final AppFailure? errorFailure,
+    final bool isPhotoLimitError,
+    final Uint8List? lastSourceBytes,
+  }) = _$PhotoUploadSlotStateImpl;
+  const _PhotoUploadSlotState._() : super._();
+
+  @override
+  PhotoUploadStatus get status;
+  @override
+  double? get progress;
+  @override
+  AppFailure? get errorFailure;
+  @override
+  bool get isPhotoLimitError;
+  @override
+  Uint8List? get lastSourceBytes;
+
+  /// Create a copy of PhotoUploadSlotState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$PhotoUploadSlotStateImplCopyWith<_$PhotoUploadSlotStateImpl>
+  get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
 mixin _$RecipeEditorState {
   bool get isCreateMode => throw _privateConstructorUsedError;
   String get recipeName => throw _privateConstructorUsedError;
@@ -28,6 +275,10 @@ mixin _$RecipeEditorState {
   RecipeSnapshotView get draftSnapshot => throw _privateConstructorUsedError;
   String? get expectedHeadCommitId => throw _privateConstructorUsedError;
   String get activeBranchName => throw _privateConstructorUsedError;
+  PhotoUploadSlotState get coverUploadStatus =>
+      throw _privateConstructorUsedError;
+  Map<String, PhotoUploadSlotState> get stepUploadStatuses =>
+      throw _privateConstructorUsedError;
   bool get isSubmitting => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   bool get hasConflict => throw _privateConstructorUsedError;
@@ -59,6 +310,8 @@ abstract class $RecipeEditorStateCopyWith<$Res> {
     RecipeSnapshotView draftSnapshot,
     String? expectedHeadCommitId,
     String activeBranchName,
+    PhotoUploadSlotState coverUploadStatus,
+    Map<String, PhotoUploadSlotState> stepUploadStatuses,
     bool isSubmitting,
     String? errorMessage,
     bool hasConflict,
@@ -67,6 +320,7 @@ abstract class $RecipeEditorStateCopyWith<$Res> {
 
   $RecipeSnapshotViewCopyWith<$Res>? get baseSnapshot;
   $RecipeSnapshotViewCopyWith<$Res> get draftSnapshot;
+  $PhotoUploadSlotStateCopyWith<$Res> get coverUploadStatus;
 }
 
 /// @nodoc
@@ -95,6 +349,8 @@ class _$RecipeEditorStateCopyWithImpl<$Res, $Val extends RecipeEditorState>
     Object? draftSnapshot = null,
     Object? expectedHeadCommitId = freezed,
     Object? activeBranchName = null,
+    Object? coverUploadStatus = null,
+    Object? stepUploadStatuses = null,
     Object? isSubmitting = null,
     Object? errorMessage = freezed,
     Object? hasConflict = null,
@@ -146,6 +402,14 @@ class _$RecipeEditorStateCopyWithImpl<$Res, $Val extends RecipeEditorState>
                 ? _value.activeBranchName
                 : activeBranchName // ignore: cast_nullable_to_non_nullable
                       as String,
+            coverUploadStatus: null == coverUploadStatus
+                ? _value.coverUploadStatus
+                : coverUploadStatus // ignore: cast_nullable_to_non_nullable
+                      as PhotoUploadSlotState,
+            stepUploadStatuses: null == stepUploadStatuses
+                ? _value.stepUploadStatuses
+                : stepUploadStatuses // ignore: cast_nullable_to_non_nullable
+                      as Map<String, PhotoUploadSlotState>,
             isSubmitting: null == isSubmitting
                 ? _value.isSubmitting
                 : isSubmitting // ignore: cast_nullable_to_non_nullable
@@ -190,6 +454,18 @@ class _$RecipeEditorStateCopyWithImpl<$Res, $Val extends RecipeEditorState>
       return _then(_value.copyWith(draftSnapshot: value) as $Val);
     });
   }
+
+  /// Create a copy of RecipeEditorState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PhotoUploadSlotStateCopyWith<$Res> get coverUploadStatus {
+    return $PhotoUploadSlotStateCopyWith<$Res>(_value.coverUploadStatus, (
+      value,
+    ) {
+      return _then(_value.copyWith(coverUploadStatus: value) as $Val);
+    });
+  }
 }
 
 /// @nodoc
@@ -213,6 +489,8 @@ abstract class _$$RecipeEditorStateImplCopyWith<$Res>
     RecipeSnapshotView draftSnapshot,
     String? expectedHeadCommitId,
     String activeBranchName,
+    PhotoUploadSlotState coverUploadStatus,
+    Map<String, PhotoUploadSlotState> stepUploadStatuses,
     bool isSubmitting,
     String? errorMessage,
     bool hasConflict,
@@ -223,6 +501,8 @@ abstract class _$$RecipeEditorStateImplCopyWith<$Res>
   $RecipeSnapshotViewCopyWith<$Res>? get baseSnapshot;
   @override
   $RecipeSnapshotViewCopyWith<$Res> get draftSnapshot;
+  @override
+  $PhotoUploadSlotStateCopyWith<$Res> get coverUploadStatus;
 }
 
 /// @nodoc
@@ -250,6 +530,8 @@ class __$$RecipeEditorStateImplCopyWithImpl<$Res>
     Object? draftSnapshot = null,
     Object? expectedHeadCommitId = freezed,
     Object? activeBranchName = null,
+    Object? coverUploadStatus = null,
+    Object? stepUploadStatuses = null,
     Object? isSubmitting = null,
     Object? errorMessage = freezed,
     Object? hasConflict = null,
@@ -301,6 +583,14 @@ class __$$RecipeEditorStateImplCopyWithImpl<$Res>
             ? _value.activeBranchName
             : activeBranchName // ignore: cast_nullable_to_non_nullable
                   as String,
+        coverUploadStatus: null == coverUploadStatus
+            ? _value.coverUploadStatus
+            : coverUploadStatus // ignore: cast_nullable_to_non_nullable
+                  as PhotoUploadSlotState,
+        stepUploadStatuses: null == stepUploadStatuses
+            ? _value._stepUploadStatuses
+            : stepUploadStatuses // ignore: cast_nullable_to_non_nullable
+                  as Map<String, PhotoUploadSlotState>,
         isSubmitting: null == isSubmitting
             ? _value.isSubmitting
             : isSubmitting // ignore: cast_nullable_to_non_nullable
@@ -337,11 +627,15 @@ class _$RecipeEditorStateImpl extends _RecipeEditorState {
     required this.draftSnapshot,
     this.expectedHeadCommitId,
     this.activeBranchName = 'main',
+    this.coverUploadStatus = const PhotoUploadSlotState(),
+    final Map<String, PhotoUploadSlotState> stepUploadStatuses =
+        const <String, PhotoUploadSlotState>{},
     this.isSubmitting = false,
     this.errorMessage,
     this.hasConflict = false,
     this.conflictSuggestedBranch,
-  }) : super._();
+  }) : _stepUploadStatuses = stepUploadStatuses,
+       super._();
 
   @override
   final bool isCreateMode;
@@ -374,6 +668,19 @@ class _$RecipeEditorStateImpl extends _RecipeEditorState {
   final String activeBranchName;
   @override
   @JsonKey()
+  final PhotoUploadSlotState coverUploadStatus;
+  final Map<String, PhotoUploadSlotState> _stepUploadStatuses;
+  @override
+  @JsonKey()
+  Map<String, PhotoUploadSlotState> get stepUploadStatuses {
+    if (_stepUploadStatuses is EqualUnmodifiableMapView)
+      return _stepUploadStatuses;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_stepUploadStatuses);
+  }
+
+  @override
+  @JsonKey()
   final bool isSubmitting;
   @override
   final String? errorMessage;
@@ -385,7 +692,7 @@ class _$RecipeEditorStateImpl extends _RecipeEditorState {
 
   @override
   String toString() {
-    return 'RecipeEditorState(isCreateMode: $isCreateMode, recipeName: $recipeName, recipeDescription: $recipeDescription, isPublic: $isPublic, initialCommitMessage: $initialCommitMessage, whatChanged: $whatChanged, tastingNote: $tastingNote, baseSnapshot: $baseSnapshot, draftSnapshot: $draftSnapshot, expectedHeadCommitId: $expectedHeadCommitId, activeBranchName: $activeBranchName, isSubmitting: $isSubmitting, errorMessage: $errorMessage, hasConflict: $hasConflict, conflictSuggestedBranch: $conflictSuggestedBranch)';
+    return 'RecipeEditorState(isCreateMode: $isCreateMode, recipeName: $recipeName, recipeDescription: $recipeDescription, isPublic: $isPublic, initialCommitMessage: $initialCommitMessage, whatChanged: $whatChanged, tastingNote: $tastingNote, baseSnapshot: $baseSnapshot, draftSnapshot: $draftSnapshot, expectedHeadCommitId: $expectedHeadCommitId, activeBranchName: $activeBranchName, coverUploadStatus: $coverUploadStatus, stepUploadStatuses: $stepUploadStatuses, isSubmitting: $isSubmitting, errorMessage: $errorMessage, hasConflict: $hasConflict, conflictSuggestedBranch: $conflictSuggestedBranch)';
   }
 
   @override
@@ -415,6 +722,12 @@ class _$RecipeEditorStateImpl extends _RecipeEditorState {
                 other.expectedHeadCommitId == expectedHeadCommitId) &&
             (identical(other.activeBranchName, activeBranchName) ||
                 other.activeBranchName == activeBranchName) &&
+            (identical(other.coverUploadStatus, coverUploadStatus) ||
+                other.coverUploadStatus == coverUploadStatus) &&
+            const DeepCollectionEquality().equals(
+              other._stepUploadStatuses,
+              _stepUploadStatuses,
+            ) &&
             (identical(other.isSubmitting, isSubmitting) ||
                 other.isSubmitting == isSubmitting) &&
             (identical(other.errorMessage, errorMessage) ||
@@ -442,6 +755,8 @@ class _$RecipeEditorStateImpl extends _RecipeEditorState {
     draftSnapshot,
     expectedHeadCommitId,
     activeBranchName,
+    coverUploadStatus,
+    const DeepCollectionEquality().hash(_stepUploadStatuses),
     isSubmitting,
     errorMessage,
     hasConflict,
@@ -473,6 +788,8 @@ abstract class _RecipeEditorState extends RecipeEditorState {
     required final RecipeSnapshotView draftSnapshot,
     final String? expectedHeadCommitId,
     final String activeBranchName,
+    final PhotoUploadSlotState coverUploadStatus,
+    final Map<String, PhotoUploadSlotState> stepUploadStatuses,
     final bool isSubmitting,
     final String? errorMessage,
     final bool hasConflict,
@@ -502,6 +819,10 @@ abstract class _RecipeEditorState extends RecipeEditorState {
   String? get expectedHeadCommitId;
   @override
   String get activeBranchName;
+  @override
+  PhotoUploadSlotState get coverUploadStatus;
+  @override
+  Map<String, PhotoUploadSlotState> get stepUploadStatuses;
   @override
   bool get isSubmitting;
   @override

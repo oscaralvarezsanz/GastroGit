@@ -2,13 +2,21 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/gen/app_localizations.dart';
 import '../components/containers/gg_avatar.dart';
 import '../theme/theme_context_ext.dart';
+import 'models/media_ref_view.dart';
 
 /// GastroGit chip displaying recipe chef avatar and display name/handle (ADR-014, ADR-017 §8).
 class ChefChip extends StatelessWidget {
-  const ChefChip({super.key, this.handle, this.displayName, this.onTap});
+  const ChefChip({
+    super.key,
+    this.handle,
+    this.displayName,
+    this.avatar,
+    this.onTap,
+  });
 
   final String? handle;
   final String? displayName;
+  final MediaRefView? avatar;
   final VoidCallback? onTap;
 
   @override
@@ -29,6 +37,8 @@ class ChefChip extends StatelessWidget {
           name: isDeleted ? '?' : (displayName ?? handle ?? ''),
           seed: isDeleted ? 'deleted' : (handle ?? displayName ?? 'chef'),
           size: 32.0,
+          imageUrl: isDeleted ? null : avatar?.url,
+          cacheKey: isDeleted ? null : avatar?.mediaId,
         ),
         const SizedBox(width: 8),
         Flexible(

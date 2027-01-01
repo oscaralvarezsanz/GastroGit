@@ -20,6 +20,7 @@ mixin _$RecipeSnapshotView {
   List<IngredientView> get ingredients => throw _privateConstructorUsedError;
   List<StepView> get steps => throw _privateConstructorUsedError;
   CookingMetadataView get metadata => throw _privateConstructorUsedError;
+  MediaRefView? get coverPhoto => throw _privateConstructorUsedError;
 
   /// Create a copy of RecipeSnapshotView
   /// with the given fields replaced by the non-null parameter values.
@@ -39,9 +40,11 @@ abstract class $RecipeSnapshotViewCopyWith<$Res> {
     List<IngredientView> ingredients,
     List<StepView> steps,
     CookingMetadataView metadata,
+    MediaRefView? coverPhoto,
   });
 
   $CookingMetadataViewCopyWith<$Res> get metadata;
+  $MediaRefViewCopyWith<$Res>? get coverPhoto;
 }
 
 /// @nodoc
@@ -62,6 +65,7 @@ class _$RecipeSnapshotViewCopyWithImpl<$Res, $Val extends RecipeSnapshotView>
     Object? ingredients = null,
     Object? steps = null,
     Object? metadata = null,
+    Object? coverPhoto = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -77,6 +81,10 @@ class _$RecipeSnapshotViewCopyWithImpl<$Res, $Val extends RecipeSnapshotView>
                 ? _value.metadata
                 : metadata // ignore: cast_nullable_to_non_nullable
                       as CookingMetadataView,
+            coverPhoto: freezed == coverPhoto
+                ? _value.coverPhoto
+                : coverPhoto // ignore: cast_nullable_to_non_nullable
+                      as MediaRefView?,
           )
           as $Val,
     );
@@ -89,6 +97,20 @@ class _$RecipeSnapshotViewCopyWithImpl<$Res, $Val extends RecipeSnapshotView>
   $CookingMetadataViewCopyWith<$Res> get metadata {
     return $CookingMetadataViewCopyWith<$Res>(_value.metadata, (value) {
       return _then(_value.copyWith(metadata: value) as $Val);
+    });
+  }
+
+  /// Create a copy of RecipeSnapshotView
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MediaRefViewCopyWith<$Res>? get coverPhoto {
+    if (_value.coverPhoto == null) {
+      return null;
+    }
+
+    return $MediaRefViewCopyWith<$Res>(_value.coverPhoto!, (value) {
+      return _then(_value.copyWith(coverPhoto: value) as $Val);
     });
   }
 }
@@ -106,10 +128,13 @@ abstract class _$$RecipeSnapshotViewImplCopyWith<$Res>
     List<IngredientView> ingredients,
     List<StepView> steps,
     CookingMetadataView metadata,
+    MediaRefView? coverPhoto,
   });
 
   @override
   $CookingMetadataViewCopyWith<$Res> get metadata;
+  @override
+  $MediaRefViewCopyWith<$Res>? get coverPhoto;
 }
 
 /// @nodoc
@@ -129,6 +154,7 @@ class __$$RecipeSnapshotViewImplCopyWithImpl<$Res>
     Object? ingredients = null,
     Object? steps = null,
     Object? metadata = null,
+    Object? coverPhoto = freezed,
   }) {
     return _then(
       _$RecipeSnapshotViewImpl(
@@ -144,6 +170,10 @@ class __$$RecipeSnapshotViewImplCopyWithImpl<$Res>
             ? _value.metadata
             : metadata // ignore: cast_nullable_to_non_nullable
                   as CookingMetadataView,
+        coverPhoto: freezed == coverPhoto
+            ? _value.coverPhoto
+            : coverPhoto // ignore: cast_nullable_to_non_nullable
+                  as MediaRefView?,
       ),
     );
   }
@@ -156,6 +186,7 @@ class _$RecipeSnapshotViewImpl implements _RecipeSnapshotView {
     required final List<IngredientView> ingredients,
     required final List<StepView> steps,
     required this.metadata,
+    this.coverPhoto,
   }) : _ingredients = ingredients,
        _steps = steps;
 
@@ -177,10 +208,12 @@ class _$RecipeSnapshotViewImpl implements _RecipeSnapshotView {
 
   @override
   final CookingMetadataView metadata;
+  @override
+  final MediaRefView? coverPhoto;
 
   @override
   String toString() {
-    return 'RecipeSnapshotView(ingredients: $ingredients, steps: $steps, metadata: $metadata)';
+    return 'RecipeSnapshotView(ingredients: $ingredients, steps: $steps, metadata: $metadata, coverPhoto: $coverPhoto)';
   }
 
   @override
@@ -194,7 +227,9 @@ class _$RecipeSnapshotViewImpl implements _RecipeSnapshotView {
             ) &&
             const DeepCollectionEquality().equals(other._steps, _steps) &&
             (identical(other.metadata, metadata) ||
-                other.metadata == metadata));
+                other.metadata == metadata) &&
+            (identical(other.coverPhoto, coverPhoto) ||
+                other.coverPhoto == coverPhoto));
   }
 
   @override
@@ -203,6 +238,7 @@ class _$RecipeSnapshotViewImpl implements _RecipeSnapshotView {
     const DeepCollectionEquality().hash(_ingredients),
     const DeepCollectionEquality().hash(_steps),
     metadata,
+    coverPhoto,
   );
 
   /// Create a copy of RecipeSnapshotView
@@ -222,6 +258,7 @@ abstract class _RecipeSnapshotView implements RecipeSnapshotView {
     required final List<IngredientView> ingredients,
     required final List<StepView> steps,
     required final CookingMetadataView metadata,
+    final MediaRefView? coverPhoto,
   }) = _$RecipeSnapshotViewImpl;
 
   @override
@@ -230,6 +267,8 @@ abstract class _RecipeSnapshotView implements RecipeSnapshotView {
   List<StepView> get steps;
   @override
   CookingMetadataView get metadata;
+  @override
+  MediaRefView? get coverPhoto;
 
   /// Create a copy of RecipeSnapshotView
   /// with the given fields replaced by the non-null parameter values.

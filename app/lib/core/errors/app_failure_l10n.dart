@@ -16,6 +16,9 @@ extension AppFailureL10nX on AppFailure {
       RateLimitedFailure(:final retryAfter) => l10n.errorRateLimited(
         retryAfter?.inSeconds ?? 0,
       ),
+      MediaQuotaExceededFailure() => l10n.errorMediaQuotaExceeded,
+      InvalidMediaFailure() => l10n.errorInvalidMedia,
+      MediaUnavailableFailure() => l10n.errorMediaUnavailable,
       NetworkFailure() => l10n.errorNetwork,
       UnknownFailure() => l10n.errorGeneric,
     };

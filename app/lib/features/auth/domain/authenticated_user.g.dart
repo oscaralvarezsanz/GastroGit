@@ -15,6 +15,7 @@ _$AuthenticatedUserImpl _$$AuthenticatedUserImplFromJson(
   handle: json['handle'] as String,
   displayName: json['displayName'] as String?,
   email: json['email'] as String?,
+  avatar: _mediaRefViewFromJson(json['avatar'] as Map<String, dynamic>?),
   createdAt: DateTime.parse(json['createdAt'] as String),
 );
 
@@ -25,5 +26,6 @@ Map<String, dynamic> _$$AuthenticatedUserImplToJson(
   'handle': instance.handle,
   'displayName': instance.displayName,
   'email': instance.email,
+  'avatar': _mediaRefViewToJson(instance.avatar),
   'createdAt': instance.createdAt.toIso8601String(),
 };

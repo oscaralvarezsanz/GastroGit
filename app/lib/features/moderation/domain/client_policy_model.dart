@@ -9,6 +9,7 @@ class ClientPolicyModel with _$ClientPolicyModel {
     required String apiVersion,
     required String minSupportedAppVersion,
     required String latestAppVersion,
+    @Default(false) bool mediaEnabled,
   }) = _ClientPolicyModel;
 }
 

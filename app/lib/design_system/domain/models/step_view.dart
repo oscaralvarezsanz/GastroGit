@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'media_ref_view.dart';
 import 'temperature_view.dart';
 
 part 'step_view.freezed.dart';
@@ -12,5 +13,6 @@ class StepView with _$StepView {
     required String instruction,
     int? durationSeconds,
     TemperatureView? temperature,
+    MediaRefView? photo,
   }) = _StepView;
 }

@@ -25,6 +25,8 @@ mixin _$AuthenticatedUser {
   String get handle => throw _privateConstructorUsedError;
   String? get displayName => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+  MediaRefView? get avatar => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this AuthenticatedUser to a JSON map.
@@ -49,8 +51,12 @@ abstract class $AuthenticatedUserCopyWith<$Res> {
     String handle,
     String? displayName,
     String? email,
+    @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+    MediaRefView? avatar,
     DateTime createdAt,
   });
+
+  $MediaRefViewCopyWith<$Res>? get avatar;
 }
 
 /// @nodoc
@@ -72,6 +78,7 @@ class _$AuthenticatedUserCopyWithImpl<$Res, $Val extends AuthenticatedUser>
     Object? handle = null,
     Object? displayName = freezed,
     Object? email = freezed,
+    Object? avatar = freezed,
     Object? createdAt = null,
   }) {
     return _then(
@@ -92,6 +99,10 @@ class _$AuthenticatedUserCopyWithImpl<$Res, $Val extends AuthenticatedUser>
                 ? _value.email
                 : email // ignore: cast_nullable_to_non_nullable
                       as String?,
+            avatar: freezed == avatar
+                ? _value.avatar
+                : avatar // ignore: cast_nullable_to_non_nullable
+                      as MediaRefView?,
             createdAt: null == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -99,6 +110,20 @@ class _$AuthenticatedUserCopyWithImpl<$Res, $Val extends AuthenticatedUser>
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of AuthenticatedUser
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MediaRefViewCopyWith<$Res>? get avatar {
+    if (_value.avatar == null) {
+      return null;
+    }
+
+    return $MediaRefViewCopyWith<$Res>(_value.avatar!, (value) {
+      return _then(_value.copyWith(avatar: value) as $Val);
+    });
   }
 }
 
@@ -116,8 +141,13 @@ abstract class _$$AuthenticatedUserImplCopyWith<$Res>
     String handle,
     String? displayName,
     String? email,
+    @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+    MediaRefView? avatar,
     DateTime createdAt,
   });
+
+  @override
+  $MediaRefViewCopyWith<$Res>? get avatar;
 }
 
 /// @nodoc
@@ -138,6 +168,7 @@ class __$$AuthenticatedUserImplCopyWithImpl<$Res>
     Object? handle = null,
     Object? displayName = freezed,
     Object? email = freezed,
+    Object? avatar = freezed,
     Object? createdAt = null,
   }) {
     return _then(
@@ -158,6 +189,10 @@ class __$$AuthenticatedUserImplCopyWithImpl<$Res>
             ? _value.email
             : email // ignore: cast_nullable_to_non_nullable
                   as String?,
+        avatar: freezed == avatar
+            ? _value.avatar
+            : avatar // ignore: cast_nullable_to_non_nullable
+                  as MediaRefView?,
         createdAt: null == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -175,6 +210,8 @@ class _$AuthenticatedUserImpl implements _AuthenticatedUser {
     required this.handle,
     this.displayName,
     this.email,
+    @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+    this.avatar,
     required this.createdAt,
   });
 
@@ -190,11 +227,14 @@ class _$AuthenticatedUserImpl implements _AuthenticatedUser {
   @override
   final String? email;
   @override
+  @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+  final MediaRefView? avatar;
+  @override
   final DateTime createdAt;
 
   @override
   String toString() {
-    return 'AuthenticatedUser(id: $id, handle: $handle, displayName: $displayName, email: $email, createdAt: $createdAt)';
+    return 'AuthenticatedUser(id: $id, handle: $handle, displayName: $displayName, email: $email, avatar: $avatar, createdAt: $createdAt)';
   }
 
   @override
@@ -207,14 +247,22 @@ class _$AuthenticatedUserImpl implements _AuthenticatedUser {
             (identical(other.displayName, displayName) ||
                 other.displayName == displayName) &&
             (identical(other.email, email) || other.email == email) &&
+            (identical(other.avatar, avatar) || other.avatar == avatar) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, handle, displayName, email, createdAt);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    handle,
+    displayName,
+    email,
+    avatar,
+    createdAt,
+  );
 
   /// Create a copy of AuthenticatedUser
   /// with the given fields replaced by the non-null parameter values.
@@ -239,6 +287,8 @@ abstract class _AuthenticatedUser implements AuthenticatedUser {
     required final String handle,
     final String? displayName,
     final String? email,
+    @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+    final MediaRefView? avatar,
     required final DateTime createdAt,
   }) = _$AuthenticatedUserImpl;
 
@@ -253,6 +303,9 @@ abstract class _AuthenticatedUser implements AuthenticatedUser {
   String? get displayName;
   @override
   String? get email;
+  @override
+  @JsonKey(fromJson: _mediaRefViewFromJson, toJson: _mediaRefViewToJson)
+  MediaRefView? get avatar;
   @override
   DateTime get createdAt;
 

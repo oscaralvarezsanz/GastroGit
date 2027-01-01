@@ -13,6 +13,10 @@ import 'package:gastrogit/design_system/theme/gastro_theme.dart';
 import 'package:gastrogit/features/auth/domain/auth_state.dart';
 import 'package:gastrogit/features/auth/domain/authenticated_user.dart';
 import 'package:gastrogit/features/auth/presentation/auth_controller.dart';
+import 'package:gastrogit/features/moderation/data/moderation_repository.dart';
+import 'package:gastrogit/features/moderation/domain/report_reason_view.dart';
+import 'package:gastrogit/features/moderation/presentation/blocked_chefs_controller.dart';
+import 'package:gastrogit/features/moderation/presentation/client_policy_controller.dart';
 import 'package:gastrogit/features/profile/data/profile_repository.dart';
 import 'package:gastrogit/features/profile/domain/chef_profile.dart';
 import 'package:gastrogit/features/profile/presentation/public_chef_profile_screen.dart';
@@ -20,6 +24,14 @@ import 'package:gastrogit/features/profile/presentation/widgets/chef_profile_hea
 import 'package:gastrogit/features/recipes/domain/models/cursor_page.dart';
 import 'package:gastrogit/features/recipes/domain/models/recipe_summary.dart';
 import 'package:gastrogit/features/recipes/presentation/widgets/recipe_card.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockModerationRepository extends Mock implements ModerationRepository {}
+
+class _FakeBlockedChefsController extends BlockedChefsController {
+  @override
+  Future<List<ChefProfile>> build() async => const [];
+}
 
 class _FakeAuthController extends AuthController {
   _FakeAuthController(this._initialState);
@@ -89,6 +101,8 @@ Widget _buildPublicProfileApp({
   AuthState authState = const AuthState.guest(),
   Result<ChefProfile, AppFailure>? profileResult,
   List<RecipeSummary> recipes = const [],
+  ModerationRepository? moderationRepository,
+  bool mediaEnabled = false,
 }) {
   final router = GoRouter(
     initialLocation: AppRoutes.userProfile(handle),
@@ -124,6 +138,12 @@ Widget _buildPublicProfileApp({
   return ProviderScope(
     overrides: [
       authControllerProvider.overrideWith(() => _FakeAuthController(authState)),
+      mediaEnabledProvider.overrideWithValue(mediaEnabled),
+      blockedChefsControllerProvider.overrideWith(
+        () => _FakeBlockedChefsController(),
+      ),
+      if (moderationRepository != null)
+        moderationRepositoryProvider.overrideWithValue(moderationRepository),
       profileRepositoryProvider.overrideWithValue(
         _FakeProfileRepository(profileResult: profileResult, recipes: recipes),
       ),
@@ -247,5 +267,117 @@ void main() {
 
       expect(find.byType(NotFoundScreen), findsOneWidget);
     });
+
+    testWidgets(
+      'guest tapping Report chef in overflow menu opens require-auth sheet',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildPublicProfileApp(handle: 'mario', recipes: samplePublicRecipes),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.more_vert_rounded));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Report chef'), findsOneWidget);
+        expect(find.text('Block @mario'), findsOneWidget);
+
+        await tester.tap(find.text('Report chef'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sign in to report chefs'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'authenticated user tapping Report chef submits user profile report',
+      (tester) async {
+        registerFallbackValue(ReportReasonView.spam);
+        final mockModeration = _MockModerationRepository();
+        when(
+          () => mockModeration.reportUserProfile(
+            ownerHandle: any(named: 'ownerHandle'),
+            reason: any(named: 'reason'),
+            details: any(named: 'details'),
+          ),
+        ).thenAnswer((_) async => const Ok<void, AppFailure>(null));
+
+        final user = AuthenticatedUser(
+          id: 'u1',
+          handle: 'oscar',
+          displayName: 'Oscar',
+          createdAt: DateTime(2026, 1, 1),
+        );
+
+        await tester.pumpWidget(
+          _buildPublicProfileApp(
+            handle: 'mario',
+            authState: AuthState.authenticated(user: user),
+            recipes: samplePublicRecipes,
+            moderationRepository: mockModeration,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.more_vert_rounded));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Report chef'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Report chef'), findsOneWidget);
+        expect(find.text('@mario'), findsWidgets);
+
+        await tester.tap(find.widgetWithText(GgButton, 'Submit report'));
+        await tester.pumpAndSettle();
+
+        verify(
+          () => mockModeration.reportUserProfile(
+            ownerHandle: 'mario',
+            reason: ReportReasonView.spam,
+            details: '',
+          ),
+        ).called(1);
+
+        expect(
+          find.text(
+            'Report submitted. Thank you for helping keep GastroGit safe.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'own public profile shows avatar edit badge only when mediaEnabled is true',
+      (tester) async {
+        final user = AuthenticatedUser(
+          id: 'u2',
+          handle: 'oscar',
+          displayName: 'Oscar',
+          createdAt: DateTime(2026, 1, 1),
+        );
+
+        await tester.pumpWidget(
+          _buildPublicProfileApp(
+            handle: 'oscar',
+            authState: AuthState.authenticated(user: user),
+            mediaEnabled: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.camera_alt_outlined), findsNothing);
+
+        await tester.pumpWidget(
+          _buildPublicProfileApp(
+            handle: 'oscar',
+            authState: AuthState.authenticated(user: user),
+            mediaEnabled: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.camera_alt_outlined), findsOneWidget);
+      },
+    );
   });
 }
